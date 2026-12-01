@@ -143,8 +143,7 @@ export function CodingProfilesSection({
   const performSync = useCallback(async (forceRefresh: boolean, signal?: AbortSignal) => {
     if (forceRefresh) setIsRefreshing(true);
     try {
-      const url = forceRefresh ? "/api/coding-stats?refresh=1" : "/api/coding-stats";
-      const res = await fetch(url, { signal, cache: forceRefresh ? "no-store" : "default" });
+      const res = await fetch("/api/coding-stats", { signal, cache: forceRefresh ? "no-store" : "default" });
       if (!res.ok) {
         if (!mountedRef.current || signal?.aborted) return;
         const stored = readStoredBundle();
