@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { normalizeContact, validateContact } from "@/lib/contact-validation";
+import { checkContactRateLimit, contactClientKey } from "@/lib/contact-rate-limit";
 
 const maxRequestBytes = 64 * 1024;
 
@@ -18,6 +19,12 @@ function requestTooLarge() {
 }
 
 export async function POST(request: Request) {
+  const retryAfter = checkContactRateLimit(contactClientKey(request.headers));
+  if (retryAfter !== null) {
+    return NextResponse.json({ success: false, message: "Too many requests. Please try again later." }, {
+      status: 429, headers: { "Retry-After": String(retryAfter), "Cache-Control": "no-store" },
+    });
+  }
   if (Number(request.headers.get("content-length")) > maxRequestBytes) return requestTooLarge();
   const reader = request.body?.getReader();
   const decoder = new TextDecoder("utf-8", { fatal: true });
