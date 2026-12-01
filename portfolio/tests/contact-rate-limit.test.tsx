@@ -20,11 +20,19 @@ test("untrusted proxy headers are ignored outside Vercel", () => {
 
 test("contact returns 429 with Retry-After before provider work", async (t) => {
   const old = process.env.VERCEL;
+  const key = process.env.WEB3FORMS_ACCESS_KEY;
+  const legacy = process.env.WEB3FORMS_KEY;
   process.env.VERCEL = "1";
-  t.after(() => { if (old === undefined) delete process.env.VERCEL; else process.env.VERCEL = old; });
+  delete process.env.WEB3FORMS_ACCESS_KEY;
+  delete process.env.WEB3FORMS_KEY;
+  t.after(() => {
+    if (old === undefined) delete process.env.VERCEL; else process.env.VERCEL = old;
+    if (key === undefined) delete process.env.WEB3FORMS_ACCESS_KEY; else process.env.WEB3FORMS_ACCESS_KEY = key;
+    if (legacy === undefined) delete process.env.WEB3FORMS_KEY; else process.env.WEB3FORMS_KEY = legacy;
+  });
   const fetch = t.mock.method(globalThis, "fetch", async () => { throw new Error("Unexpected provider call"); });
-  const make = () => new Request("http://localhost/api/contact", { method: "POST", headers: { "x-vercel-forwarded-for": "203.0.113.123" }, body: "{}" });
-  for (let i = 0; i < 5; i++) assert.equal((await POST(make())).status, 400);
+  const make = () => new Request("http://localhost/api/contact", { method: "POST", headers: { "x-vercel-forwarded-for": "203.0.113.123" }, body: JSON.stringify({ name: "Test", email: "test@example.test", subject: "Test", message: "Test message" }) });
+  for (let i = 0; i < 5; i++) assert.equal((await POST(make())).status, 503);
   const result = await POST(make());
   assert.equal(result.status, 429);
   assert.ok(Number(result.headers.get("retry-after")) > 0);
