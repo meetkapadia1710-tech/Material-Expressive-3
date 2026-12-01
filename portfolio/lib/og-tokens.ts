@@ -39,7 +39,4 @@ export const OG_IMAGE_SIZE = {
   height: 630,
 };
 
-export function getProductionSiteUrl(): string {
-  return process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://meetkapadia.dev";
-}
 

@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 import { getPublicProjects } from "@/content/projects";
+import { getSiteOrigin } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://meetkapadia.dev";
+  const baseUrl = getSiteOrigin();
   const routes = ["", "/projects", "/about", "/skills", "/achievements", "/contact", "/resume"];
   const projectRoutes = getPublicProjects().map((p) => `/projects/${p.slug}`);
 

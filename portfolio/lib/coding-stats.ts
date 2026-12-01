@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { getSiteOrigin } from "./site-url";
 import { interfaceCopy } from "@/content/interface";
 import { links } from "@/content/links";
 import { profile } from "@/content/profile";
@@ -181,7 +182,7 @@ export function buildAchievementsJsonLd(bundle: CodingStatsBundle | null | undef
     mainEntity: {
       "@type": "Person",
       name: profile.name,
-      url: "https://meetkapadia.dev",
+      url: getSiteOrigin(),
       sameAs,
       affiliation: {
         "@type": "CollegeOrUniversity",

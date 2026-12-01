@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { themeBootstrapScript, introGateScript } from "@/lib/bootstrap-scripts";
+import { getSiteOrigin } from "@/lib/site-url";
 import localFont from "next/font/local";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/dm-sans";
@@ -21,7 +22,7 @@ const displayFont = localFont({ src: "../node_modules/@fontsource-variable/manro
 const bodyFont = localFont({ src: "../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2", variable: "--font-body-local", display: "swap", weight: "100 1000" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://meetkapadia.dev"),
+  metadataBase: new URL(getSiteOrigin()),
   title: { default: siteCopy.metadata.title, template: `%s · ${siteCopy.metadata.title}` },
   description: siteCopy.metadata.description,
 };
