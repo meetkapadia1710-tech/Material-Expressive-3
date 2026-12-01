@@ -1,4 +1,24 @@
 import type { NextConfig } from "next";
+import { createHash } from "node:crypto";
+import { introGateScript, themeBootstrapScript } from "./lib/bootstrap-scripts";
+
+const scriptHash = (script: string) => `'sha256-${createHash("sha256").update(script).digest("base64")}'`;
+// Report-only until Next's per-page inline hydration payloads can be authorized
+// without sacrificing static rendering. The application bootstrap hashes are stable.
+const reportOnlyCsp = [
+  "default-src 'self'",
+  `script-src 'self' ${scriptHash(themeBootstrapScript)} ${scriptHash(introGateScript)}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://raw.githubusercontent.com",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "frame-src 'self'",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join("; ");
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -10,6 +30,7 @@ const nextConfig: NextConfig = {
         { key: "X-Frame-Options", value: "SAMEORIGIN" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        { key: "Content-Security-Policy-Report-Only", value: reportOnlyCsp },
       ],
     }];
   },
