@@ -107,7 +107,6 @@ export function CodingProfilesSection({
   enableClientSync = true,
 }: CodingProfilesSectionProps) {
   const [bundle, setBundle] = useState<CodingStatsBundle | null>(initialCodingStats ?? null);
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const [syncNote, setSyncNote] = useState<string | null>(null);
   const mountedRef = useRef(true);
 
@@ -140,10 +139,9 @@ export function CodingProfilesSection({
     }
   }, [initialCodingStats]);
 
-  const performSync = useCallback(async (forceRefresh: boolean, signal?: AbortSignal) => {
-    if (forceRefresh) setIsRefreshing(true);
+  const performSync = useCallback(async (signal?: AbortSignal) => {
     try {
-      const res = await fetch("/api/coding-stats", { signal, cache: forceRefresh ? "no-store" : "default" });
+      const res = await fetch("/api/coding-stats", { signal });
       if (!res.ok) {
         if (!mountedRef.current || signal?.aborted) return;
         const stored = readStoredBundle();
@@ -180,8 +178,6 @@ export function CodingProfilesSection({
         if (asOf) setSyncNote(`Cached · As of ${formatAsOfDateTime(asOf)}`);
         return fallback ?? prev;
       });
-    } finally {
-      if (mountedRef.current && forceRefresh) setIsRefreshing(false);
     }
   }, []);
 
@@ -204,10 +200,10 @@ export function CodingProfilesSection({
 
     // Even when navigator.onLine is false, fetch("/api/coding-stats") allows an active
     // Service Worker to reply from caches cleanly with cached timestamps.
-    void performSync(false, controller.signal);
+    void performSync(controller.signal);
 
     const onOffline = () => markOfflineCached();
-    const onOnline = () => void performSync(false);
+    const onOnline = () => void performSync();
     window.addEventListener("offline", onOffline);
     window.addEventListener("online", onOnline);
 
@@ -253,8 +249,6 @@ export function CodingProfilesSection({
         <div data-platform-scheme="leetcode" className="leetcode-widget-wrapper">
           <LeetCodeWidget
             stats={leetCodeProfile}
-            onRefresh={initialCodingStats !== undefined ? () => void performSync(true) : undefined}
-            isRefreshing={isRefreshing}
             syncNote={syncNote}
           />
         </div>

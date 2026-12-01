@@ -13,6 +13,7 @@ import { clearCodingStatsCacheForTests } from "../lib/coding-stats-cache";
 import {
   assertDevCodingStatProvenance,
   CODING_STATS_REVALIDATE_SECONDS,
+  formatRelativeAge,
   resetDevProvenanceWarningsForTests,
 } from "../lib/coding-stats-core";
 import { buildLeetCodeStats, getCachedLeetCodeStats } from "../lib/leetcode";
@@ -28,6 +29,16 @@ import {
 } from "../lib/coding-stats";
 import { getSkillDetail } from "../lib/skill-projects";
 import { achievementsPageCopy as copy, codingProfiles } from "../content/achievements";
+
+test("LeetCode status shows data age and actual revalidation interval without a refresh button", () => {
+  const fetchedAt = "2026-01-01T00:00:00.000Z";
+  const stats = buildLeetCodeStats({ username: "fixture", easy: 1, medium: 1, hard: 1, recent: [], fetchedAt });
+  const html = renderToStaticMarkup(<LeetCodeWidget stats={stats} />);
+  assert.match(html, /Updated · As of/);
+  assert.match(html, new RegExp(`Revalidation interval: ${CODING_STATS_REVALIDATE_SECONDS / 60} min`));
+  assert.doesNotMatch(html, /Refresh coding statistics|>Refresh</);
+  assert.equal(formatRelativeAge(fetchedAt, Date.parse(fetchedAt) + 12 * 60_000), "Updated 12 min ago");
+});
 
 function mockUpstreamFetch(options: {
   easy?: number;

@@ -37,7 +37,7 @@ function inspectLayout() {
   };
 
   for (const element of root.querySelectorAll('*')) {
-    if (element.closest('.sr-only, .visually-hidden, [inert], [hidden]') || !element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    if (element.closest('.sr-only, .visually-hidden, [inert], [hidden]') || !element.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true })) continue;
     if (element.closest('svg') && element.localName !== 'svg') continue;
     const rect = element.getBoundingClientRect();
     if (!rect.width || !rect.height) continue;
@@ -180,6 +180,20 @@ async function verifyOverlayStates(page) {
   await capture(page, '/skill-sheet', 390, 'light', null, false);
   await page.keyboard.press('Escape');
   assert(await skill.evaluate((button) => button === document.activeElement));
+  const skillSearch = page.getByRole('searchbox', { name: 'Filter skills or linked projects' });
+  await skillSearch.fill('PostgreSQL');
+  await page.getByRole('group', { name: 'Skill categories' }).getByRole('button', { name: 'Databases', exact: true }).click();
+  const databaseCategory = page.locator('.skills-category').filter({ has: page.getByRole('heading', { name: 'Databases', exact: true }) });
+  const postgres = databaseCategory.locator('.skill-item-interactive').filter({ hasText: 'PostgreSQL' });
+  await postgres.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('dialog').waitFor();
+  await page.keyboard.press('Escape');
+  assert(await postgres.evaluate((button) => button === document.activeElement));
+  await skillSearch.fill('no-such-skill-12345');
+  assert.equal(await page.locator('.skills-category').count(), 0);
+  await page.getByRole('button', { name: 'Reset filters' }).click();
+  assert(await page.locator('.skills-category').count() > 1);
 }
 
 async function verifyShortcutSwitchFocus(page) {
@@ -202,6 +216,36 @@ async function verifyShortcutSwitchFocus(page) {
   });
   assert(visual.focused && visual.style !== 'none' && visual.width >= 2 && visual.contrast >= 3, JSON.stringify(visual));
   await page.keyboard.press('Escape');
+}
+
+async function verifyContainedSkills(page) {
+  await page.goto(base + '/skills');
+  const sections = page.locator('.skills-category');
+  for (let i = 0; i < await sections.count(); i++) {
+    const section = sections.nth(i);
+    await section.scrollIntoViewIfNeeded();
+    const overlaps = await section.evaluate((root) => {
+      const buttons = [...root.querySelectorAll('button')].map((button) => button.getBoundingClientRect());
+      return buttons.some((first, index) => buttons.slice(index + 1).some((second) =>
+        Math.min(first.right, second.right) - Math.max(first.left, second.left) > 1 &&
+        Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top) > 1));
+    });
+    assert.equal(overlaps, false, `overlapping controls in skill section ${i}`);
+  }
+  const craft = page.locator('.craftsmanship-container');
+  await craft.scrollIntoViewIfNeeded();
+  const toggle = craft.locator('.craftsmanship-toggle-button');
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  const tabs = craft.getByRole('tab');
+  await tabs.first().focus();
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await tabs.nth(1).getAttribute('aria-selected'), 'true');
+  const roadmap = page.locator('.roadmap-container');
+  await roadmap.scrollIntoViewIfNeeded();
+  assert(await roadmap.getByRole('heading', { name: 'Active Explorations & Systems Roadmap' }).isVisible());
 }
 
 async function verifyBrowserZoom() {
@@ -323,6 +367,10 @@ try {
     if (!audit && width === 390) {
       try { await verifyShortcutSwitchFocus(page); }
       catch (error) { failures.push(`Shortcut focus ${scheme} ${seed ?? 'Default'}: ${error.message}`); }
+    }
+    if (!audit && width === 320 && scheme === 'light' && !seed) {
+      try { await verifyContainedSkills(page); }
+      catch (error) { failures.push(`Contained skills: ${error.message}`); }
     }
     await context.close();
     console.log(`${width} ${scheme} ${seed ?? 'Default'} checked`);
