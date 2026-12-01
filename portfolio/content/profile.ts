@@ -31,7 +31,7 @@ export const profile = {
     schedule: {
       startHour: 9,
       endHour: 22,
-      activeStatus: "Online now",
+      activeStatus: "Usually available 9am–10pm IST",
       restingStatus: "Resting hours (Replies morning IST)",
     },
     responseCommitment: "Typical response time: within 24 hours",
