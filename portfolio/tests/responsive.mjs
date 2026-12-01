@@ -257,6 +257,27 @@ async function verifyDesktopNavigation() {
   }
 }
 
+async function verifyOfflineFallback() {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    await context.setOffline(true);
+    await assert.rejects(page.goto(base + '/'));
+    await context.setOffline(false);
+    await page.goto(base + '/');
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    await context.setOffline(true);
+    const cached = await page.goto(base + '/');
+    assert.equal(cached.status(), 200);
+    await page.goto(base + '/projects/receipt-scanner');
+    await page.getByRole('heading', { name: 'You’re offline' }).waitFor();
+    assert.equal(await page.getByRole('link', { name: 'Try again' }).count(), 1);
+    assert.equal(await page.getByRole('link', { name: 'Go home' }).getAttribute('href'), '/');
+  } finally { await context.close(); }
+}
+
 const server = process.env.MOBILE_URL ? null : spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '4382'], { stdio: 'inherit' });
 let browser;
 try {
@@ -310,6 +331,8 @@ try {
   else {
     try { await verifyDesktopNavigation(); }
     catch (error) { failures.push(`Expanded navigation: ${error.message}`); }
+    try { await verifyOfflineFallback(); }
+    catch (error) { failures.push(`Offline fallback: ${error.message}`); }
   }
   await writeFile(`${output}/measurements.json`, JSON.stringify(cases, null, 2));
   if (axeResults.length) await writeFile(`${output}/axe.json`, JSON.stringify(axeResults, null, 2));

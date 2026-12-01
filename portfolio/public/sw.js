@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const PAGES_CACHE = `portfolio-pages-${CACHE_VERSION}`;
 const API_CACHE = `portfolio-api-${CACHE_VERSION}`;
 const ASSETS_CACHE = `portfolio-assets-${CACHE_VERSION}`;
@@ -11,7 +11,7 @@ const CODING_API_PATHS = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(self.skipWaiting());
+  event.waitUntil(caches.open(PAGES_CACHE).then((cache) => cache.add("/offline.html")).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -108,6 +108,8 @@ async function handleNavigationRequest(request) {
   } catch {
     const cached = (await cache.match(request)) || (await cache.match(new URL(request.url).pathname));
     if (cached) return cached;
+    const offline = await cache.match("/offline.html");
+    if (offline) return offline;
     return new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } });
   }
 }
