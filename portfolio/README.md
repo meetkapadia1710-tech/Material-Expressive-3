@@ -3,8 +3,8 @@
 
 [![Live Production](https://img.shields.io/badge/Live%20Demo-meet--material--portfolio.vercel.app-6750A4?style=for-the-badge&logo=vercel&logoColor=white)](https://meet-material-portfolio.vercel.app/)
 [![Next.js](<https://img.shields.io/badge/Next.js-16.4%20(Turbopack)-black?style=for-the-badge&logo=next.js>)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8%20Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tests Passing](https://img.shields.io/badge/Tests-51%2F51%20Passing-22c55e?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9%20Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tests Passing](https://img.shields.io/badge/Tests-83%2F83%20Passing-22c55e?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
 
 
 > **Live Deployment:** [https://meet-material-portfolio.vercel.app/](https://meet-material-portfolio.vercel.app/)
@@ -27,7 +27,7 @@ Open [http://localhost:3000](http://localhost:3000).
 ### Production Verification & Build:
 
 ```powershell
-npm test             # Run 51 automated unit, integration, and contrast tests
+npm test             # Run 83 automated unit, integration, and contrast tests
 npm run typecheck    # Strict TypeScript validation
 npm run build        # Compile Next.js production build and SSG static pages
 npm start            # Preview production build locally
@@ -38,8 +38,8 @@ npm start            # Preview production build locally
 ## 📦 What This Application Includes
 
 - **Home (`/`)**: High-contrast editorial hero typography, lead projects showcase, curated skills overview, and building status chips.
-- **Projects Catalog (`/projects`)**: Complete catalog of 20 engineering projects with multi-criteria category and status filter intersection, powered by custom Material 3 floating dropdown surfaces (`MaterialSelect`).
-- **Static Case Studies (`/projects/[slug]`)**: 15 pre-rendered SSG project pages with problem statements, architectural role breakdown, technical challenges, and dynamic OpenGraph image cards.
+- **Projects Catalog (`/projects`)**: Catalog of 16 public engineering projects with multi-criteria category and status filter intersection, powered by custom Material 3 floating dropdown surfaces (`MaterialSelect`).
+- **Static Case Studies (`/projects/[slug]`)**: 16 pre-rendered project pages with available case-study details and dynamic OpenGraph image cards.
 - **About (`/about`)**: Verified chronological education at IIIT Vadodara (CGPA 8.31), corporate web development internship, and technical campus leadership.
 - **Skills Matrix (`/skills`)**: Data-driven skills categorization cleanly differentiating production hands-on work from continuous learning and CS theory.
 - **Achievements (`/achievements`)**: Real-time verified metrics across competitive programming (LeetCode 650+, CodeChef 1462, GeeksforGeeks), hackathons, and certifications.
@@ -75,7 +75,7 @@ components/                  Reusable UI components
   shell/                     Navigation, Footer, ThemeSelector, AudioControls
 content/                     Single source of truth typed content layer
 lib/                         Pure utilities (audio, clipboard, project filtering, HCT tokens)
-tests/                       51 automated test suites (contrast, routing, and filters)
+tests/                       Automated tests (contrast, routing, data and filters)
 ```
 
 
@@ -97,7 +97,7 @@ All content is managed through typed TypeScript modules in `content/`:
 
 - Unknown values explicitly use `null` and are gracefully omitted from UI cards rather than displaying fabricated claims or dead links.
 - A `provided` verification flag denotes facts verified by Meet; unverified items are kept out of production listings.
-- No scraping of live profile pages occurs at runtime; all metrics are verified in the typed data layer.
+- GitHub contribution data and GeeksforGeeks metrics are fetched from public profile HTML; LeetCode and GitHub repository data use APIs, while CodeChef uses a dated manual snapshot.
 
 ---
 
