@@ -19,7 +19,7 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) =>
       Promise.all([
         ...keys
-          .filter((key) => ![PAGES_CACHE, API_CACHE, ASSETS_CACHE].includes(key))
+          .filter((key) => key.startsWith("portfolio-") && ![PAGES_CACHE, API_CACHE, ASSETS_CACHE].includes(key))
           .map((key) => caches.delete(key)),
         self.clients.claim(),
       ]),
