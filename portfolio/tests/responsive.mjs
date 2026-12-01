@@ -182,6 +182,28 @@ async function verifyOverlayStates(page) {
   assert(await skill.evaluate((button) => button === document.activeElement));
 }
 
+async function verifyShortcutSwitchFocus(page) {
+  await page.goto(base);
+  await page.keyboard.press('?');
+  const dialog = page.getByRole('dialog', { name: 'Keyboard Shortcuts' });
+  await dialog.waitFor();
+  const toggle = dialog.getByRole('checkbox', { name: 'Enable single-character keyboard shortcuts' });
+  for (let i = 0; i < 8 && !await toggle.evaluate((node) => node === document.activeElement); i++) await page.keyboard.press('Tab');
+  const visual = await toggle.evaluate((input) => {
+    const track = input.nextElementSibling;
+    const style = getComputedStyle(track);
+    const background = getComputedStyle(input.closest('dialog')).backgroundColor;
+    const luminance = (rgb) => {
+      const channels = rgb.match(/[\d.]+/g).slice(0, 3).map(Number).map((v) => v / 255).map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+    };
+    const values = [luminance(style.outlineColor), luminance(background)].sort((a, b) => b - a);
+    return { focused: input === document.activeElement, style: style.outlineStyle, width: parseFloat(style.outlineWidth), contrast: (values[0] + 0.05) / (values[1] + 0.05) };
+  });
+  assert(visual.focused && visual.style !== 'none' && visual.width >= 2 && visual.contrast >= 3, JSON.stringify(visual));
+  await page.keyboard.press('Escape');
+}
+
 async function verifyBrowserZoom() {
   const extension = resolve(output, 'zoom-extension');
   await mkdir(extension, { recursive: true });
@@ -276,6 +298,10 @@ try {
     if (!audit && width === 390 && scheme === 'light' && !seed) {
       try { await verifyOverlayStates(page); }
       catch (error) { failures.push(`Overlay interaction: ${error.message}`); }
+    }
+    if (!audit && width === 390) {
+      try { await verifyShortcutSwitchFocus(page); }
+      catch (error) { failures.push(`Shortcut focus ${scheme} ${seed ?? 'Default'}: ${error.message}`); }
     }
     await context.close();
     console.log(`${width} ${scheme} ${seed ?? 'Default'} checked`);
