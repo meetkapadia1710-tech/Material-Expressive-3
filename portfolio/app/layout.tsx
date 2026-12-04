@@ -12,7 +12,7 @@ import { ToastProvider } from "@/components/interface-controls";
 import { MotionRuntime } from "@/components/motion/motion-runtime";
 import { ProjectTransitionGroup } from "@/components/motion/shared-project-element";
 import { RouteTransitionContent } from "@/components/motion/route-transition-content";
-import { IntroLoader } from "@/components/motion/intro-loader";
+import { IntroArt } from "@/components/motion/intro-art";
 import { AppShellClientControls } from "@/components/shell/app-shell-controls";
 import { extractCommandCodingItems, getCodingStats } from "@/lib/coding-stats";
 
@@ -38,11 +38,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const codingStats = await getCodingStats();
   const codingEntries = extractCommandCodingItems(codingStats);
 
+  // The head bootstrap owns the shell's session-dependent initial inert attribute.
   return <html suppressHydrationWarning lang="en" data-color-palette="default" className={`${displayFont.variable} ${bodyFont.variable}`}>
     <head>
       <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
       <script dangerouslySetInnerHTML={{ __html: introGateScript }} />
     </head>
-    <body suppressHydrationWarning><ProjectTransitionGroup><ToastProvider><MotionRuntime /><IntroLoader /><a href="#main-content" className="skip-link">{siteCopy.skipLink}</a><div className="site-shell"><SiteNavigation codingEntries={codingEntries} /><main id="main-content" tabIndex={-1} suppressHydrationWarning><RouteTransitionContent>{children}</RouteTransitionContent></main><SiteFooter /></div><AppShellClientControls /></ToastProvider></ProjectTransitionGroup></body>
+    <body suppressHydrationWarning><ProjectTransitionGroup><ToastProvider><MotionRuntime /><IntroArt /><div id="portfolio-app" suppressHydrationWarning><a href="#main-content" className="skip-link">{siteCopy.skipLink}</a><div className="site-shell"><SiteNavigation codingEntries={codingEntries} /><main id="main-content" tabIndex={-1} suppressHydrationWarning><RouteTransitionContent>{children}</RouteTransitionContent></main><SiteFooter /></div><AppShellClientControls /></div></ToastProvider></ProjectTransitionGroup></body>
   </html>;
 }

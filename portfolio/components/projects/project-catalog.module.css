@@ -100,7 +100,7 @@
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .card { display: flex; flex-direction: column; position: relative; min-width: 0; padding: 28px; border-radius: 28px; border: 1px solid var(--default-project-card-outline, var(--color-outline-variant)); background: var(--color-surface-container-lowest); }
 @media (hover: hover) and (pointer: fine) {
-  .card:hover { border-color: var(--default-project-card-hover-outline, var(--color-primary)); }
+  .card:hover { z-index: 1; border-color: var(--default-project-card-hover-outline, var(--color-primary)); }
 }
 .cardMeta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 .cardMeta:empty { display: none; }
@@ -117,6 +117,7 @@
 }
 .cardTitle a:focus { outline: none; }
 .cardTitle a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.card:has(:focus-visible) { z-index: 1; }
 .card:has(:focus-visible) .cardTitle a:focus-visible { outline: none; }
 .cardTitle svg { width: 21px; height: 21px; margin-top: 5px; }
 .tagline { color: var(--color-on-surface-variant); font-size: var(--type-body-supporting-size); line-height: 1.75; margin: 0; }
@@ -192,8 +193,9 @@
   .desktopFilters { display: none; }
   .filtersTrigger { display: inline-flex; align-items: center; gap: var(--control-gap); padding-inline: 16px; border-radius: var(--shape-full); border: 1px solid var(--color-outline); background: var(--color-secondary-container); color: var(--color-on-secondary-container); font: var(--type-label-large); }
   .filtersTrigger span { min-width: 24px; text-align: center; border-radius: var(--shape-full); background: var(--color-secondary); color: var(--color-on-secondary); }
-  .quickChips, .groupNavigation { flex-wrap: nowrap; overflow-x: auto; gap: var(--control-gap); padding: 4px 14px 4px 4px; mask-image: linear-gradient(to left, transparent, var(--color-scrim) 12px); }
+  .quickChips, .groupNavigation { flex-wrap: nowrap; overflow-x: auto; gap: var(--control-gap); padding: 4px 14px 4px 4px; scroll-padding-inline: 4px 14px; }
   .quickChips > *, .groupNavigation > * { flex: none; }
+  .chipActive { box-shadow: inset 0 0 8px color-mix(in srgb, var(--color-on-primary) 28%, transparent); }
   .quickChips :focus-visible, .groupNavigation :focus-visible { outline-offset: -3px; }
   .groupNavigation a { padding-inline: 12px; border-radius: var(--shape-full); background: var(--color-surface-container); }
   .card { padding: 16px; border-radius: var(--shape-extra-large); }

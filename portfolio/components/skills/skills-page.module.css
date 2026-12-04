@@ -211,7 +211,9 @@
   align-items: center;
   gap: 8px;
   overflow-x: auto;
-  padding: 4px 2px 6px;
+  padding: var(--interaction-scroll-gutter) 2px;
+  margin-block: calc(4px - var(--interaction-scroll-gutter)) calc(6px - var(--interaction-scroll-gutter));
+  scroll-padding-inline: 2px;
   scrollbar-width: none;
   -ms-overflow-style: none;
   scroll-behavior: smooth;
@@ -261,7 +263,7 @@
 
 .page :global(.skills-cat-pill:focus-visible) {
   outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  outline-offset: -3px;
 }
 
 .page :global(.skills-cat-pill-active) {
@@ -269,7 +271,7 @@
   color: var(--color-on-secondary-container);
   border-color: var(--color-secondary);
   font-weight: 600;
-  box-shadow: 0 2px 6px color-mix(in srgb, var(--color-secondary) 20%, transparent);
+  box-shadow: inset 0 0 6px color-mix(in srgb, var(--color-secondary) 20%, transparent);
 }
 
 .page :global(.skills-check-icon) {
@@ -303,6 +305,7 @@
 .page :global(.skills-category) {
   display: grid;
   content-visibility: auto;
+  overflow-clip-margin: var(--interaction-headroom);
   contain-intrinsic-size: auto 400px;
   grid-template-columns: 240px minmax(0, 1fr);
   gap: 48px;
@@ -863,6 +866,8 @@
   border: 1px solid var(--color-outline-variant);
   border-radius: 999px;
   padding: 8px 18px;
+  max-inline-size: 100%;
+  text-align: start;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -871,7 +876,7 @@
   font: var(--type-label-medium);
   font-family: var(--font-mono, monospace);
   transition: color 150ms ease, border-color 150ms ease;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   user-select: none;
 }
 
@@ -881,6 +886,8 @@
     color: var(--color-on-surface);
   }
 }
+
+.page :global(.craftsmanship-tab:focus-visible) { outline-offset: -3px; }
 
 .page :global(.craftsmanship-tab.craftsmanship-tab-active) {
   color: var(--color-on-primary-container);
@@ -893,7 +900,7 @@
   inset: -1px;
   border-radius: inherit;
   z-index: 0;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  box-shadow: inset 0 0 14px color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 
 .page :global(.craftsmanship-tab-dot),
@@ -904,6 +911,7 @@
 }
 
 .page :global(.craftsmanship-tab-dot) {
+  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -993,6 +1001,8 @@
   cursor: text;
   user-select: text;
 }
+
+.page :global(.craftsmanship-pre:focus-visible) { outline-offset: -4px; border-radius: inherit; }
 
 .page :global(.craftsmanship-code-line) {
   display: flex;
@@ -1243,4 +1253,8 @@
 .page :global(.skill-modal-links-row) a { min-height: var(--touch-target); }
 @media (--compact) {
   .page :global(.skill-modal-content):modal { inset: auto 0 0; width: 100%; margin: 0; max-height: calc(100dvh - var(--safe-top)); padding: 16px var(--page-inset) calc(16px + var(--safe-bottom)); border-radius: var(--shape-extra-large) var(--shape-extra-large) 0 0; }
+}
+
+@supports not (overflow-clip-margin: 1px) {
+  .page :global(.skills-category) { content-visibility: visible; }
 }

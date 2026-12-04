@@ -14,7 +14,7 @@ const audit = process.argv.includes('--audit');
 const widths = audit ? [320, 360, 375, 390, 412, 430, 599, 600, 768, 1024, 844] : [320, 360, 390, 430, 599, 768, 844, 1024, 1280, 1440, 1920];
 const schemes = audit ? ['light'] : ['light', 'dark'];
 const seeds = audit ? [null] : [null, '#6142AE', '#006A60'];
-const introKey = 'meet-portfolio-intro-seen-v3';
+const introKey = 'meet-portfolio-intro-seen-v4';
 const cases = [];
 const axeResults = [];
 const failures = [];
@@ -198,6 +198,7 @@ async function verifyOverlayStates(page) {
 
 async function verifyShortcutSwitchFocus(page) {
   await page.goto(base);
+  await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
   await page.keyboard.press('?');
   const dialog = page.getByRole('dialog', { name: 'Keyboard Shortcuts' });
   await dialog.waitFor();
