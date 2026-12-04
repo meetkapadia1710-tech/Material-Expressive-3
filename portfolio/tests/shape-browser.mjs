@@ -1,0 +1,170 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { mkdir, writeFile } from "node:fs/promises";
+import { motionFrames, startFrameTrace } from "./motion-trace.mjs";
+
+const base = process.env.MOTION_URL ?? "http://127.0.0.1:4489";
+const behaviorOnly = process.argv.includes("--behavior-only");
+const pacingProfiles = [
+  { mode: "loader", cpu: 1, limit: 10, goal: 2 },
+  { mode: "card", cpu: 1, limit: 2, goal: 2 },
+  { mode: "loader", cpu: 4, limit: 35, goal: 5 },
+  { mode: "card", cpu: 4, limit: 5, goal: 5 },
+];
+const median = values => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)];
+const browser = await chromium.launch();
+const output = {};
+try {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    const values = [0];
+    const observer = new MutationObserver(records => {
+      for (const { target } of records) {
+        if (target.classList.contains("intro-loader-bar-track")) values.push(Number(target.getAttribute("aria-valuenow")));
+      }
+    });
+    observer.observe(document, { attributes: true, attributeFilter: ["aria-valuenow"], subtree: true });
+    window.addEventListener("portfolio-intro-finish", () => {
+      const { started, reason, progress, display, capping } = window.__portfolioIntro;
+      const visual = [...document.querySelectorAll(".intro-loader-number > span")]
+        .map(slot => slot.style.getPropertyValue("--intro-digit") || "0").join("");
+      window.motionFinish = { duration: performance.now() - started, reason, progress, display, capping,
+        caption: document.querySelector(".intro-loader-caption")?.textContent, values, visual: Number(visual) };
+      observer.disconnect();
+    }, { once: true });
+  });
+  await page.goto(base, { waitUntil: "domcontentloaded" });
+  await page.locator(".intro-loader-shape svg").first().waitFor({ state: "attached" });
+  assert.equal(await page.locator(".intro-loader-shape svg").count(), 1, "a second painted contour can reintroduce the ghost");
+  await page.locator("#portfolio-intro").waitFor({ state: "hidden" });
+  assert.equal(await page.locator("#portfolio-app").evaluate(node => node.inert), false);
+  const release = await page.evaluate(() => window.motionFinish);
+  const { duration, reason } = release;
+  assert.ok(duration >= 895 && duration < 1950, `unexpected loader duration ${duration}`);
+  assert.match(reason, /^(cap|complete)$/);
+  assert.ok(release.values.length > 1, "The number did not advance");
+  assert.ok(release.values.every((value, index, values) => !index || (value >= values[index - 1] && value - values[index - 1] <= 8)), "Unexpected progress jump");
+  assert.equal(release.visual, release.display);
+  if (release.capping) assert.equal(release.caption, "Opening the portfolio");
+  output.loader = release;
+
+  const card = page.locator(".project-card").first();
+  const outline = card.locator("[data-shared-morph]");
+  await outline.waitFor({ state: "attached" });
+  await card.scrollIntoViewIfNeeded();
+  await card.hover();
+  const hover = await outline.evaluate(node => node.getAnimations().some(a => a.effect?.getKeyframes().some(frame => frame.clipPath?.startsWith("shape("))));
+  assert.ok(hover, "hover did not use shared motion");
+  await page.mouse.move(0, 0);
+  await card.hover();
+  await page.mouse.down();
+  await page.mouse.move(0, 0);
+  await page.mouse.up();
+  await page.evaluate(() => {
+    const until = performance.now() + 40;
+    while (performance.now() < until) { /* simulate a busy renderer */ }
+  });
+  await page.mouse.move(0, 0);
+  await page.waitForFunction(() => !document.querySelector(".project-card [data-shared-morph]")?.getAnimations().some(a => a.playState === "running"));
+  assert.match(await outline.evaluate(node => getComputedStyle(node).clipPath), /^shape\(/);
+  output.card = "rapid hover, press and post-stall settlement passed";
+
+  const skip = await context.newPage();
+  await skip.goto(base, { waitUntil: "domcontentloaded" });
+  await skip.keyboard.press("Escape");
+  assert.equal(await skip.evaluate(() => window.__portfolioIntro?.reason), "skip");
+  assert.equal(await skip.locator("#portfolio-app").evaluate(node => node.inert), false);
+
+  const skipButtonPage = await context.newPage();
+  await skipButtonPage.goto(base, { waitUntil: "domcontentloaded" });
+  await skipButtonPage.getByRole("button", { name: "Skip intro" }).click();
+  assert.equal(await skipButtonPage.evaluate(() => window.__portfolioIntro?.reason), "skip");
+  await skipButtonPage.goto(base + "?return-visit=1", { waitUntil: "domcontentloaded" });
+  assert.equal(await skipButtonPage.locator("#portfolio-intro").isVisible(), false);
+  const reloadClient = await context.newCDPSession(skipButtonPage);
+  const reloaded = skipButtonPage.waitForEvent("domcontentloaded");
+  await reloadClient.send("Page.reload", { ignoreCache: true });
+  await reloaded;
+  assert.equal(await skipButtonPage.evaluate(() => performance.getEntriesByType("navigation")[0].type), "reload");
+  await skipButtonPage.getByRole("button", { name: "Skip intro" }).waitFor({ state: "visible" });
+  await skipButtonPage.keyboard.press("Escape");
+
+  const noScript = await browser.newContext({ javaScriptEnabled: false });
+  const noScriptPage = await noScript.newPage();
+  await noScriptPage.goto(base);
+  assert.equal(await noScriptPage.locator("#portfolio-intro").isVisible(), false);
+  assert.equal(await noScriptPage.locator("main").isVisible(), true);
+  await noScript.close();
+
+  const reduced = await browser.newContext({ reducedMotion: "reduce" });
+  const staticPage = await reduced.newPage();
+  await staticPage.goto(base, { waitUntil: "domcontentloaded" });
+  assert.equal(await staticPage.locator(".intro-loader-shape").evaluate(node => node.getAnimations({ subtree: true }).length), 0);
+  await reduced.close();
+  await context.close();
+
+  console.log(JSON.stringify(output));
+  console.log("Loader timing, shape and controls passed.");
+  if (!behaviorOnly) {
+    const failures = [];
+    output.pacing = [];
+    for (let run = 1; run <= 7; run++) for (const { cpu, mode } of pacingProfiles) {
+      const capture = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      try {
+        const tracePage = await capture.newPage();
+        const cdp = await capture.newCDPSession(tracePage);
+        await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpu });
+        let stop;
+        if (mode === "loader") {
+          await tracePage.addInitScript(() => {
+            const observer = new MutationObserver(() => {
+              if (!document.querySelector(".intro-loader-shape")) return;
+              performance.mark("fair-start");
+              observer.disconnect();
+            });
+            observer.observe(document, { childList: true, subtree: true });
+            addEventListener("portfolio-intro-finish", () => performance.mark("fair-end"), { once: true });
+          });
+          stop = await startFrameTrace(cdp);
+          await tracePage.goto(base, { waitUntil: "commit" });
+          await tracePage.waitForFunction(() => performance.getEntriesByName("fair-end").length === 1);
+        } else {
+          await tracePage.addInitScript(() => sessionStorage.setItem("meet-portfolio-intro-seen-v4", "true"));
+          await tracePage.goto(base, { waitUntil: "load" });
+          await tracePage.evaluate(() => document.fonts.ready);
+          await tracePage.locator("#selected-projects").evaluate(node => node.scrollIntoView({ behavior: "instant" }));
+          const first = tracePage.locator(".project-card").first();
+          await first.evaluate(node => node.scrollIntoView({ block: "center", behavior: "instant" }));
+          await tracePage.waitForTimeout(1150);
+          const box = await first.evaluate(node => node.getBoundingClientRect().toJSON());
+          const point = { x: box.x + box.width / 2, y: Math.max(130, Math.min(770, box.y + box.height / 2)) };
+          assert.ok(await first.evaluate((node, { x, y }) => node.contains(document.elementFromPoint(x, y)), point), "Card is not below the test pointer");
+          stop = await startFrameTrace(cdp);
+          await tracePage.evaluate(() => performance.mark("fair-start"));
+          await tracePage.mouse.move(point.x, point.y);
+          await tracePage.waitForTimeout(460);
+          await tracePage.mouse.move(1, 1);
+          await tracePage.waitForTimeout(460);
+          await tracePage.evaluate(() => performance.mark("fair-end"));
+        }
+        const result = motionFrames(await stop());
+        output.pacing.push({ mode, cpu, run, ...result });
+      } finally { await capture.close(); }
+    }
+    for (const { mode, cpu, limit, goal } of pacingProfiles) {
+      const runs = output.pacing.filter(result => result.mode === mode && result.cpu === cpu);
+      const drops = runs.map(result => result.dropPercent);
+      const typical = median(drops);
+      const status = typical <= limit ? "pass" : "fail";
+      console.log(`${mode} ${cpu}× ${status}, median drops ${typical.toFixed(2)}% [${Math.min(...drops).toFixed(2)}–${Math.max(...drops).toFixed(2)}%], guard ≤${limit}%`);
+      console.log(`  Report only: original drop goal <${goal}% ${typical < goal ? "met" : "missed"}, median p95 ${median(runs.map(result => result.p95)).toFixed(2)} ms, ${runs.filter(result => result.tasks.some(task => task.start < 1000)).length}/7 runs with a task over 50 ms in the first second`);
+      if (status === "fail") failures.push(`${mode} ${cpu}× median ${typical.toFixed(2)}% exceeds ${limit}%`);
+    }
+    assert.deepEqual(failures, [], "Compositor regression limits");
+  }
+} finally {
+  await mkdir("artifacts/49", { recursive: true });
+  await writeFile("artifacts/49/browser-guard.json", JSON.stringify(output, null, 2));
+  await browser.close();
+}

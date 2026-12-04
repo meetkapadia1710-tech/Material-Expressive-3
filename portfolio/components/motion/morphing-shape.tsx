@@ -1,8 +1,11 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
-export type ShapeName = "roundedSquare" | "circle" | "scalloped" | "blob" | "clover" | "diamond";
+import { connectShape } from "@/lib/shapes/shape-motion";
+import type { ShapeName } from "@/lib/shapes/rounded-polygons";
+
+export type { ShapeName };
 
 const shapes: Record<ShapeName, string> = {
   roundedSquare: "var(--shape-polygon-rounded-square)",
@@ -43,6 +46,26 @@ export function MorphingShape({
   label = "Change decorative shape",
 }: MorphingShapeProps) {
   const [selected, setSelected] = useState(false);
+  const elementRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const element = elementRef.current;
+    if (!element) return;
+    let disconnect: (() => void) | undefined;
+    const connect = () => {
+      const scope = element.closest<HTMLElement>(".project-card, [data-project-slug], .headerArt, .hero-building-banner, .live-status-card--interactive") ?? element;
+      disconnect = connectShape(element, scope, {
+        rest: shape, view: viewShape, hover: hoverShape,
+        focus: focusShape, press: pressShape, selected: selectedShape,
+      });
+    };
+    if (document.documentElement.dataset.introPending) {
+      window.addEventListener("portfolio-intro-finish", connect, { once: true });
+    } else connect();
+    return () => {
+      window.removeEventListener("portfolio-intro-finish", connect);
+      disconnect?.();
+    };
+  }, [shape, viewShape, hoverShape, focusShape, pressShape, selectedShape]);
   const style = {
     "--morph-rest": shapes[shape],
     "--morph-view": shapes[viewShape],
@@ -54,8 +77,8 @@ export function MorphingShape({
   const classes = `shape-morph${morphOnView ? " morph-on-view" : ""}${interactive ? " shape-morph-button" : ""}${className ? ` ${className}` : ""}`;
 
   if (interactive) {
-    return <button type="button" className={classes} style={style} aria-label={label} aria-pressed={selected} data-selected={selected || undefined} onClick={() => setSelected((current) => !current)}>{children}</button>;
+    return <button ref={node => { elementRef.current = node; }} type="button" className={classes} style={style} aria-label={label} aria-pressed={selected} data-selected={selected || undefined} onClick={() => setSelected((current) => !current)}>{children}</button>;
   }
 
-  return <span className={classes} style={style} aria-hidden="true" data-morph-in-view={morphOnView || undefined} data-morphed={morphed ? "true" : undefined}>{children}</span>;
+  return <span ref={node => { elementRef.current = node; }} className={classes} style={style} aria-hidden="true" data-morph-in-view={morphOnView || undefined} data-morphed={morphed ? "true" : undefined}>{children}</span>;
 }

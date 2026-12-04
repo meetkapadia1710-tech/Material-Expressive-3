@@ -11,6 +11,7 @@ import { ColorSeedPicker } from "@/components/color-seed-picker";
 import type { CodingSearchEntry } from "@/lib/coding-stats";
 import { motion } from "framer-motion";
 import { readMotionBezier, readMotionMilliseconds } from "@/components/motion/motion-tokens";
+import { afterIntro } from "@/lib/intro-ready";
 
 const loadCommandPalette = () => import("./command-palette");
 const CommandPalette = lazy(loadCommandPalette);
@@ -48,12 +49,17 @@ function CommandPaletteController({ codingEntries = [] }: { codingEntries?: read
   const closePalette = useCallback(() => setPaletteOpen(false), []);
   const preloadPalette = useCallback(() => { void loadCommandPalette().catch(() => {}); }, []);
   useEffect(() => {
-    if ("requestIdleCallback" in window) {
-      const handle = window.requestIdleCallback(preloadPalette, { timeout: 2000 });
-      return () => window.cancelIdleCallback(handle);
-    }
-    const handle = setTimeout(preloadPalette, 1000);
-    return () => clearTimeout(handle);
+    let cancelIdle: (() => void) | undefined;
+    const cancel = afterIntro(() => {
+      if ("requestIdleCallback" in window) {
+        const handle = window.requestIdleCallback(preloadPalette, { timeout: 2000 });
+        cancelIdle = () => window.cancelIdleCallback(handle);
+      } else {
+        const handle = setTimeout(preloadPalette, 1000);
+        cancelIdle = () => clearTimeout(handle);
+      }
+    });
+    return () => { cancel?.(); cancelIdle?.(); };
   }, [preloadPalette]);
   useEffect(() => {
     const onShortcut = (event: KeyboardEvent) => {

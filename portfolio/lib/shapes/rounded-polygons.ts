@@ -1,38 +1,38 @@
-/** Matched, smooth cubic outlines used by the loader and its early bootstrap. */
-const count = 16;
-function outline(kind: number): number[] {
-  const points: number[] = [];
-  for (let index = 0; index < count; index++) {
-    const angle = -Math.PI / 2 + index * 2 * Math.PI / count;
-    const x = Math.cos(angle), y = Math.sin(angle);
-    if (kind === 0) {
-      points.push(50 + 45 * Math.sign(x) * Math.pow(Math.abs(x), 2 / 3.4), 50 + 45 * Math.sign(y) * Math.pow(Math.abs(y), 2 / 3.4));
-    } else {
-      const radius = kind === 1 ? 45 : kind === 2 ? 43 + 3 * Math.sin(3 * angle + 0.5) : 41 + 4 * Math.cos(4 * angle);
-      points.push(50 + radius * x, 50 + radius * y);
-    }
-  }
-  return points;
-}
-export const expressiveShapes = [0, 2, 3].map(outline);
+// Outlines share a top anchor, clockwise winding and equal feature counts.
+export const shapeOutlines = {
+  roundedSquare: [50, 0, 71.37, 0.5, 80.34, 2.02, 86.83, 4.58, 91.75, 8.25, 95.42, 13.17, 97.98, 19.66, 99.5, 28.63, 100, 50, 99.5, 71.37, 97.98, 80.34, 95.42, 86.83, 91.75, 91.75, 86.83, 95.42, 80.34, 97.98, 71.37, 99.5, 50, 100, 28.63, 99.5, 19.66, 97.98, 13.17, 95.42, 8.25, 91.75, 4.58, 86.83, 2.02, 80.34, 0.5, 71.37, 0, 50, 0.5, 28.63, 2.02, 19.66, 4.58, 13.17, 8.25, 8.25, 13.17, 4.58, 19.66, 2.02, 28.63, 0.5],
+  circle: [50, 0, 59.75, 0.96, 69.13, 3.81, 77.78, 8.43, 85.36, 14.64, 91.57, 22.22, 96.19, 30.87, 99.04, 40.25, 100, 50, 99.04, 59.75, 96.19, 69.13, 91.57, 77.78, 85.36, 85.36, 77.78, 91.57, 69.13, 96.19, 59.75, 99.04, 50, 100, 40.25, 99.04, 30.87, 96.19, 22.22, 91.57, 14.64, 85.36, 8.43, 77.78, 3.81, 69.13, 0.96, 59.75, 0, 50, 0.96, 40.25, 3.81, 30.87, 8.43, 22.22, 14.64, 14.64, 22.22, 8.43, 30.87, 3.81, 40.25, 0.96],
+  scalloped: [50, 0, 57.8, 10.77, 69.13, 3.81, 72.22, 16.74, 85.36, 14.64, 83.26, 27.78, 96.19, 30.87, 89.23, 42.2, 100, 50, 89.23, 57.8, 96.19, 69.13, 83.26, 72.22, 85.36, 85.36, 72.22, 83.26, 69.13, 96.19, 57.8, 89.23, 50, 100, 42.2, 89.23, 30.87, 96.19, 27.78, 83.26, 14.64, 85.36, 16.74, 72.22, 3.81, 69.13, 10.77, 57.8, 0, 50, 10.77, 42.2, 3.81, 30.87, 16.74, 27.78, 14.64, 14.64, 27.78, 16.74, 30.87, 3.81, 42.2, 10.77],
+  blob: [50, 0.77, 59.18, 3.83, 67.68, 7.31, 75.58, 11.72, 82.05, 17.95, 86.42, 25.67, 89.44, 33.66, 92.83, 41.48, 97.14, 50, 100.47, 60.04, 99.78, 70.62, 93.8, 79.27, 84.28, 84.28, 74.39, 86.5, 65.91, 88.41, 58.25, 91.49, 50, 94.77, 40.84, 96.03, 31.71, 94.15, 23.35, 89.88, 15.58, 84.42, 8.26, 77.89, 2.6, 69.64, 0.64, 59.82, 3.14, 50, 8.27, 41.7, 12.94, 34.65, 15.64, 27.04, 17.81, 17.81, 22.17, 8.34, 29.94, 1.57, 39.91, -0.7],
+  clover: [50, 1, 59.22, 3.67, 66.46, 10.27, 71.53, 17.77, 76.16, 23.84, 82.23, 28.47, 89.73, 33.54, 96.33, 40.78, 99, 50, 96.33, 59.22, 89.73, 66.46, 82.23, 71.53, 76.16, 76.16, 71.53, 82.23, 66.46, 89.73, 59.22, 96.33, 50, 99, 40.78, 96.33, 33.54, 89.73, 28.47, 82.23, 23.84, 76.16, 17.77, 71.53, 10.27, 66.46, 3.67, 59.22, 1, 50, 3.67, 40.78, 10.27, 33.54, 17.77, 28.47, 23.84, 23.84, 28.47, 17.77, 33.54, 10.27, 40.78, 3.67],
+  diamond: [50, 1.42, 55.56, 2.2, 61.35, 4.62, 67.86, 9.12, 79.7, 20.3, 90.88, 32.14, 95.38, 38.65, 97.8, 44.44, 98.58, 50, 97.8, 55.56, 95.38, 61.35, 90.88, 67.86, 79.7, 79.7, 67.86, 90.88, 61.35, 95.38, 55.56, 97.8, 50, 98.58, 44.44, 97.8, 38.65, 95.38, 32.14, 90.88, 20.3, 79.7, 9.12, 67.86, 4.62, 61.35, 2.2, 55.56, 1.42, 50, 2.2, 44.44, 4.62, 38.65, 9.12, 32.14, 20.3, 20.3, 32.14, 9.12, 38.65, 4.62, 44.44, 2.2],
+};
+export type ShapeName = keyof typeof shapeOutlines;
 
-// Corresponding vertices share winding and radial order across all outlines.
-export function morphRoundedPolygon(shapes: number[][], progress: number): string {
-  const position = Math.max(0, Math.min(1, progress / 100)) * (shapes.length - 1);
-  const from = Math.min(shapes.length - 2, Math.floor(position));
-  const t = position - from;
-  const points = shapes[from].map((value, index) => value + (shapes[from + 1][index] - value) * t);
-  const length = points.length / 2;
-  const at = (i: number, axis: number) => points[((i + length) % length) * 2 + axis];
-  const fmt = (v: number) => Number(v.toFixed(3));
-  let path = `M${fmt(at(0, 0))} ${fmt(at(0, 1))}`;
-  for (let i = 0; i < length; i++) {
-    const next = (i + 1) % length;
-    const c1x = at(i, 0) + (at(i + 1, 0) - at(i - 1, 0)) / 6;
-    const c1y = at(i, 1) + (at(i + 1, 1) - at(i - 1, 1)) / 6;
-    const c2x = at(next, 0) - (at(next + 1, 0) - at(next - 1, 0)) / 6;
-    const c2y = at(next, 1) - (at(next + 1, 1) - at(next - 1, 1)) / 6;
-    path += `C${fmt(c1x)} ${fmt(c1y)} ${fmt(c2x)} ${fmt(c2y)} ${fmt(at(next, 0))} ${fmt(at(next, 1))}`;
-  }
-  return path + 'Z';
+export function interpolateOutline(from: readonly number[], to: readonly number[], mix: number) {
+  return from.map((value, i) => value + (to[i] - value) * mix);
+}
+
+export function cubicOutline(points: readonly number[]) {
+  const count = points.length / 2;
+  const at = (index: number, axis: number) => points[((index + count) % count) * 2 + axis];
+  return Array.from({ length: count }, (_, i) => {
+    const next = i + 1;
+    return [
+      at(i, 0) + (at(next, 0) - at(i - 1, 0)) / 6,
+      at(i, 1) + (at(next, 1) - at(i - 1, 1)) / 6,
+      at(next, 0) - (at(next + 1, 0) - at(i, 0)) / 6,
+      at(next, 1) - (at(next + 1, 1) - at(i, 1)) / 6,
+      at(next, 0), at(next, 1),
+    ];
+  });
+}
+
+export function svgOutline(points: readonly number[]) {
+  return `M${points[0]} ${points[1]}${cubicOutline(points).map(cubic => `C${cubic.join(" ")}`).join("")}Z`;
+}
+
+export function cssOutline(points: readonly number[]) {
+  return `shape(from ${points[0]}% ${points[1]}%, ${cubicOutline(points).map(([x1,y1,x2,y2,x,y]) =>
+    `curve to ${x}% ${y}% with ${x1}% ${y1}% / ${x2}% ${y2}%`).join(", ")}, close)`;
 }

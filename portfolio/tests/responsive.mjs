@@ -323,6 +323,48 @@ async function verifyOfflineFallback() {
   } finally { await context.close(); }
 }
 
+async function verifyIntroLayout(seed, scheme, width) {
+  const context = await browser.newContext({
+    viewport: { width, height: width < 768 ? 640 : 820 },
+    isMobile: width < 1024, hasTouch: width < 1024,
+    deviceScaleFactor: 1, colorScheme: scheme,
+  });
+  const palette = seed ? { ...createDynamicColorRecord(seed), mode: 'seed' } : { mode: 'default' };
+  try {
+    await context.addInitScript(({ palette, scheme }) => {
+      localStorage.setItem('portfolio-color-palette', JSON.stringify(palette));
+      localStorage.setItem('portfolio-theme', scheme);
+    }, { palette, scheme });
+    const page = await context.newPage();
+    await page.goto(base, { waitUntil: 'commit' });
+    const skip = page.getByRole('button', { name: 'Skip intro' });
+    await skip.waitFor({ state: 'visible' });
+    const geometry = await skip.evaluate(button => {
+      const rect = button.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      const root = document.documentElement;
+      return {
+        fits: rect.left >= viewport.offsetLeft && rect.top >= viewport.offsetTop &&
+          rect.right <= viewport.offsetLeft + viewport.width && rect.bottom <= viewport.offsetTop + viewport.height,
+        targetSize: rect.width >= 44 && rect.height >= 44,
+        unoccluded: button.contains(hit),
+        theme: root.dataset.theme,
+        palette: root.dataset.colorPalette,
+        seed: root.dataset.colorSeed,
+      };
+    });
+    assert.ok(geometry.fits && geometry.targetSize && geometry.unoccluded, JSON.stringify(geometry));
+    assert.equal(geometry.theme, scheme);
+    assert.equal(geometry.palette, palette.mode);
+    if (seed) assert.equal(geometry.seed, seed);
+    if (width < 1024) await skip.tap();
+    else await skip.click();
+    await page.locator('#portfolio-intro').waitFor({ state: 'hidden' });
+    console.log(`Intro ${width} ${scheme} ${seed ?? 'Default'} checked`);
+  } finally { await context.close(); }
+}
+
 const server = process.env.MOBILE_URL ? null : spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '4382'], { stdio: 'inherit' });
 let browser;
 try {
@@ -334,6 +376,10 @@ try {
   await mkdir(output, { recursive: true });
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
   for (const seed of seeds) for (const scheme of schemes) for (const width of widths) {
+    if (!audit && [320, 390, 768, 1440].includes(width)) {
+      try { await verifyIntroLayout(seed, scheme, width); }
+      catch (error) { failures.push(`Intro ${width} ${scheme} ${seed ?? 'Default'}: ${error.message}`); }
+    }
     const context = await browser.newContext({
       viewport: { width, height: width === 844 ? 390 : 820 },
       isMobile: width < 1024, hasTouch: width < 1024,

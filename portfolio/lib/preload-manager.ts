@@ -41,4 +41,5 @@ export function startPreloadTasks(
 }
 
 export const INTRO_SESSION_KEY = "meet-portfolio-intro-seen-v4";
-export const INTRO_DURATION_MS = 3500;
+export const INTRO_MINIMUM_MS = 900;
+export const INTRO_DURATION_MS = 1500;
