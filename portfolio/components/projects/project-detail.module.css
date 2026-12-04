@@ -102,7 +102,7 @@
 }
 
 @media (--compact) {
-  .page :global(.detail-aside) ul { flex-wrap: nowrap; overflow-x: auto; gap: var(--control-gap); padding: 4px 12px 4px 4px; mask-image: linear-gradient(to left, transparent, var(--color-scrim) 12px); }
+  .page :global(.detail-aside) ul { flex-wrap: nowrap; overflow-x: auto; gap: var(--control-gap); padding: 4px 12px 4px 4px; scroll-padding-inline: 4px 12px; }
   .page :global(.detail-aside) li { flex: none; }
   .page :global(.detail-aside) a { padding-inline: 12px; background: var(--color-surface-container-high); border-radius: var(--shape-full); }
   .page :global(.detail-aside) a:focus-visible { outline-offset: -3px; }

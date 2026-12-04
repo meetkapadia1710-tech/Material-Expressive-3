@@ -1,0 +1,3 @@
+{
+  "entry": ["public/sw.js", "tests/**/*.test.tsx", "tests/responsive.mjs"]
+}

@@ -58,6 +58,8 @@ test("schedule edge hours switch cleanly between resting and active online state
   assert.equal(atStart.timeStr, "09:00 AM");
   assert.equal(atStart.isOnline, true);
   assert.equal(atStart.scheduleLabel, profile.availability.schedule.activeStatus);
+  assert.equal(atStart.scheduleLabel, "Usually available 9am–10pm IST");
+  assert.equal(profile.availability.responseCommitment, "Typical response time: within 24 hours");
 
   // 21:59 IST = 16:29 UTC -> Online
   const beforeEnd = computeAvailabilityTime(

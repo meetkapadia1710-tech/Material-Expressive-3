@@ -298,15 +298,15 @@ export function CodeCraftsmanshipShowcase() {
           <motion.div
             key="craftsmanship-collapse"
             className="craftsmanship-collapse-wrapper"
-            initial={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0, scale: 0.985 }}
-            animate={shouldReduceMotion ? { opacity: 1 } : { height: "auto", opacity: 1, scale: 1 }}
-            exit={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0, scale: 0.985 }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0, scale: 0.985, overflow: "hidden" }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { height: "auto", opacity: 1, scale: 1, transitionEnd: { overflow: "visible" } }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0, scale: 0.985, overflow: "hidden" }}
             transition={
               shouldReduceMotion
                 ? { duration: 0.01 }
                 : { type: "spring", stiffness: 280, damping: 28, mass: 0.85 }
             }
-            style={{ overflow: "hidden", transformOrigin: "top center" }}
+            style={{ transformOrigin: "top center" }}
           >
             <div className="craftsmanship-collapse-inner">
               <div className="craftsmanship-viewer">

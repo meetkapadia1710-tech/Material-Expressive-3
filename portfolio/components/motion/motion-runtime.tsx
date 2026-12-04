@@ -391,7 +391,7 @@ export function MotionRuntime() {
 
   // Idle prefetcher for main routes: respects Save-Data and 2G connections
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || window.__portfolioIntro) return;
     const conn = (navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (matchMedia("(pointer: coarse)").matches || conn?.saveData || conn?.effectiveType === "2g" || conn?.effectiveType === "slow-2g") return;
 

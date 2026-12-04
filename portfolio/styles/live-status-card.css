@@ -43,7 +43,7 @@
     opacity: 0.08;
   }
   .live-status-card--interactive:hover .live-status-clock-badge {
-    clip-path: var(--morph-hover);
+    --morph-state: hover; clip-path: var(--morph-hover);
   }
 }
 
@@ -57,7 +57,7 @@
 }
 
 .live-status-card--interactive:focus-visible .live-status-clock-badge {
-  clip-path: var(--morph-focus);
+  --morph-state: focus; clip-path: var(--morph-focus);
 }
 
 .live-status-card--interactive:active {
@@ -69,7 +69,7 @@
 }
 
 .live-status-card--interactive:active .live-status-clock-badge {
-  clip-path: var(--morph-press);
+  --morph-state: press; clip-path: var(--morph-press);
 }
 
 .live-status-header {

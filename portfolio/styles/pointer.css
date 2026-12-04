@@ -23,3 +23,6 @@
 [data-project-slug]:focus-within:not(:has(:focus-visible)) { outline: none; }
 .project-card:focus-visible .project-title-link svg,
 .project-card:has(:focus-visible) .project-title-link svg { transform: translate(3px, -3px); }
+
+/* Keep an active card above siblings without changing the grid geometry. */
+[data-pointer-effect="card"]:is(:hover, :focus-within) { z-index: 1; }

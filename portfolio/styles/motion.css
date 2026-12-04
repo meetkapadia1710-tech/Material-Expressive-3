@@ -1,6 +1,9 @@
 /* Project motion tokens. These retain existing behavior; values are not
    presented as official Material token values. */
 :root {
+  /* Budget for a lifted card, outer focus ring, and its elevated shadow. */
+  --interaction-headroom: 64px;
+  --interaction-scroll-gutter: calc(var(--interaction-headroom) / 4);
   --motion-project-spatial-easing: cubic-bezier(.38, 1.21, .22, 1);
   --motion-project-effects-easing: ease-out;
   --motion-project-content-easing: cubic-bezier(.2, .75, .2, 1);

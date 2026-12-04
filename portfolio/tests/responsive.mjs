@@ -14,7 +14,7 @@ const audit = process.argv.includes('--audit');
 const widths = audit ? [320, 360, 375, 390, 412, 430, 599, 600, 768, 1024, 844] : [320, 360, 390, 430, 599, 768, 844, 1024, 1280, 1440, 1920];
 const schemes = audit ? ['light'] : ['light', 'dark'];
 const seeds = audit ? [null] : [null, '#6142AE', '#006A60'];
-const introKey = 'meet-portfolio-intro-seen-v3';
+const introKey = 'meet-portfolio-intro-seen-v4';
 const cases = [];
 const axeResults = [];
 const failures = [];
@@ -37,7 +37,7 @@ function inspectLayout() {
   };
 
   for (const element of root.querySelectorAll('*')) {
-    if (element.closest('.sr-only, .visually-hidden, [inert], [hidden]') || !element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    if (element.closest('.sr-only, .visually-hidden, [inert], [hidden]') || !element.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true })) continue;
     if (element.closest('svg') && element.localName !== 'svg') continue;
     const rect = element.getBoundingClientRect();
     if (!rect.width || !rect.height) continue;
@@ -180,6 +180,73 @@ async function verifyOverlayStates(page) {
   await capture(page, '/skill-sheet', 390, 'light', null, false);
   await page.keyboard.press('Escape');
   assert(await skill.evaluate((button) => button === document.activeElement));
+  const skillSearch = page.getByRole('searchbox', { name: 'Filter skills or linked projects' });
+  await skillSearch.fill('PostgreSQL');
+  await page.getByRole('group', { name: 'Skill categories' }).getByRole('button', { name: 'Databases', exact: true }).click();
+  const databaseCategory = page.locator('.skills-category').filter({ has: page.getByRole('heading', { name: 'Databases', exact: true }) });
+  const postgres = databaseCategory.locator('.skill-item-interactive').filter({ hasText: 'PostgreSQL' });
+  await postgres.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('dialog').waitFor();
+  await page.keyboard.press('Escape');
+  assert(await postgres.evaluate((button) => button === document.activeElement));
+  await skillSearch.fill('no-such-skill-12345');
+  assert.equal(await page.locator('.skills-category').count(), 0);
+  await page.getByRole('button', { name: 'Reset filters' }).click();
+  assert(await page.locator('.skills-category').count() > 1);
+}
+
+async function verifyShortcutSwitchFocus(page) {
+  await page.goto(base);
+  await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
+  await page.keyboard.press('?');
+  const dialog = page.getByRole('dialog', { name: 'Keyboard Shortcuts' });
+  await dialog.waitFor();
+  const toggle = dialog.getByRole('checkbox', { name: 'Enable single-character keyboard shortcuts' });
+  for (let i = 0; i < 8 && !await toggle.evaluate((node) => node === document.activeElement); i++) await page.keyboard.press('Tab');
+  const visual = await toggle.evaluate((input) => {
+    const track = input.nextElementSibling;
+    const style = getComputedStyle(track);
+    const background = getComputedStyle(input.closest('dialog')).backgroundColor;
+    const luminance = (rgb) => {
+      const channels = rgb.match(/[\d.]+/g).slice(0, 3).map(Number).map((v) => v / 255).map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+    };
+    const values = [luminance(style.outlineColor), luminance(background)].sort((a, b) => b - a);
+    return { focused: input === document.activeElement, style: style.outlineStyle, width: parseFloat(style.outlineWidth), contrast: (values[0] + 0.05) / (values[1] + 0.05) };
+  });
+  assert(visual.focused && visual.style !== 'none' && visual.width >= 2 && visual.contrast >= 3, JSON.stringify(visual));
+  await page.keyboard.press('Escape');
+}
+
+async function verifyContainedSkills(page) {
+  await page.goto(base + '/skills');
+  const sections = page.locator('.skills-category');
+  for (let i = 0; i < await sections.count(); i++) {
+    const section = sections.nth(i);
+    await section.scrollIntoViewIfNeeded();
+    const overlaps = await section.evaluate((root) => {
+      const buttons = [...root.querySelectorAll('button')].map((button) => button.getBoundingClientRect());
+      return buttons.some((first, index) => buttons.slice(index + 1).some((second) =>
+        Math.min(first.right, second.right) - Math.max(first.left, second.left) > 1 &&
+        Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top) > 1));
+    });
+    assert.equal(overlaps, false, `overlapping controls in skill section ${i}`);
+  }
+  const craft = page.locator('.craftsmanship-container');
+  await craft.scrollIntoViewIfNeeded();
+  const toggle = craft.locator('.craftsmanship-toggle-button');
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  const tabs = craft.getByRole('tab');
+  await tabs.first().focus();
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await tabs.nth(1).getAttribute('aria-selected'), 'true');
+  const roadmap = page.locator('.roadmap-container');
+  await roadmap.scrollIntoViewIfNeeded();
+  assert(await roadmap.getByRole('heading', { name: 'Active Explorations & Systems Roadmap' }).isVisible());
 }
 
 async function verifyBrowserZoom() {
@@ -235,6 +302,69 @@ async function verifyDesktopNavigation() {
   }
 }
 
+async function verifyOfflineFallback() {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    await context.setOffline(true);
+    await assert.rejects(page.goto(base + '/'));
+    await context.setOffline(false);
+    await page.goto(base + '/');
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    await context.setOffline(true);
+    const cached = await page.goto(base + '/');
+    assert.equal(cached.status(), 200);
+    await page.goto(base + '/projects/receipt-scanner');
+    await page.getByRole('heading', { name: 'You’re offline' }).waitFor();
+    assert.equal(await page.getByRole('link', { name: 'Try again' }).count(), 1);
+    assert.equal(await page.getByRole('link', { name: 'Go home' }).getAttribute('href'), '/');
+  } finally { await context.close(); }
+}
+
+async function verifyIntroLayout(seed, scheme, width) {
+  const context = await browser.newContext({
+    viewport: { width, height: width < 768 ? 640 : 820 },
+    isMobile: width < 1024, hasTouch: width < 1024,
+    deviceScaleFactor: 1, colorScheme: scheme,
+  });
+  const palette = seed ? { ...createDynamicColorRecord(seed), mode: 'seed' } : { mode: 'default' };
+  try {
+    await context.addInitScript(({ palette, scheme }) => {
+      localStorage.setItem('portfolio-color-palette', JSON.stringify(palette));
+      localStorage.setItem('portfolio-theme', scheme);
+    }, { palette, scheme });
+    const page = await context.newPage();
+    await page.goto(base, { waitUntil: 'commit' });
+    const skip = page.getByRole('button', { name: 'Skip intro' });
+    await skip.waitFor({ state: 'visible' });
+    const geometry = await skip.evaluate(button => {
+      const rect = button.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      const root = document.documentElement;
+      return {
+        fits: rect.left >= viewport.offsetLeft && rect.top >= viewport.offsetTop &&
+          rect.right <= viewport.offsetLeft + viewport.width && rect.bottom <= viewport.offsetTop + viewport.height,
+        targetSize: rect.width >= 44 && rect.height >= 44,
+        unoccluded: button.contains(hit),
+        theme: root.dataset.theme,
+        palette: root.dataset.colorPalette,
+        seed: root.dataset.colorSeed,
+      };
+    });
+    assert.ok(geometry.fits && geometry.targetSize && geometry.unoccluded, JSON.stringify(geometry));
+    assert.equal(geometry.theme, scheme);
+    assert.equal(geometry.palette, palette.mode);
+    if (seed) assert.equal(geometry.seed, seed);
+    if (width < 1024) await skip.tap();
+    else await skip.click();
+    await page.locator('#portfolio-intro').waitFor({ state: 'hidden' });
+    console.log(`Intro ${width} ${scheme} ${seed ?? 'Default'} checked`);
+  } finally { await context.close(); }
+}
+
 const server = process.env.MOBILE_URL ? null : spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '4382'], { stdio: 'inherit' });
 let browser;
 try {
@@ -246,6 +376,10 @@ try {
   await mkdir(output, { recursive: true });
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
   for (const seed of seeds) for (const scheme of schemes) for (const width of widths) {
+    if (!audit && [320, 390, 768, 1440].includes(width)) {
+      try { await verifyIntroLayout(seed, scheme, width); }
+      catch (error) { failures.push(`Intro ${width} ${scheme} ${seed ?? 'Default'}: ${error.message}`); }
+    }
     const context = await browser.newContext({
       viewport: { width, height: width === 844 ? 390 : 820 },
       isMobile: width < 1024, hasTouch: width < 1024,
@@ -277,6 +411,14 @@ try {
       try { await verifyOverlayStates(page); }
       catch (error) { failures.push(`Overlay interaction: ${error.message}`); }
     }
+    if (!audit && width === 390) {
+      try { await verifyShortcutSwitchFocus(page); }
+      catch (error) { failures.push(`Shortcut focus ${scheme} ${seed ?? 'Default'}: ${error.message}`); }
+    }
+    if (!audit && width === 320 && scheme === 'light' && !seed) {
+      try { await verifyContainedSkills(page); }
+      catch (error) { failures.push(`Contained skills: ${error.message}`); }
+    }
     await context.close();
     console.log(`${width} ${scheme} ${seed ?? 'Default'} checked`);
   }
@@ -284,6 +426,8 @@ try {
   else {
     try { await verifyDesktopNavigation(); }
     catch (error) { failures.push(`Expanded navigation: ${error.message}`); }
+    try { await verifyOfflineFallback(); }
+    catch (error) { failures.push(`Offline fallback: ${error.message}`); }
   }
   await writeFile(`${output}/measurements.json`, JSON.stringify(cases, null, 2));
   if (axeResults.length) await writeFile(`${output}/axe.json`, JSON.stringify(axeResults, null, 2));

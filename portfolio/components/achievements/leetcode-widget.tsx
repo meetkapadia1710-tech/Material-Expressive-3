@@ -4,6 +4,7 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import type { LeetCodeBreakdown, LeetCodeSubmissionItem } from "@/content/achievements";
 import {
   assertDevCodingStatProvenance,
+  CODING_STATS_REVALIDATE_SECONDS,
   formatAsOfDateTime,
   formatRelativeAge,
 } from "@/lib/coding-stats-core";
@@ -12,8 +13,6 @@ import { useCountUp } from "@/components/motion/use-count-up";
 
 interface LeetCodeWidgetProps {
   stats: LeetCodeBreakdown | null;
-  onRefresh?: () => void;
-  isRefreshing?: boolean;
   syncNote?: string | null;
   className?: string;
 }
@@ -62,8 +61,6 @@ function LeetCodeCenterCount({ target }: { target: number }) {
 
 export function LeetCodeWidget({
   stats,
-  onRefresh,
-  isRefreshing = false,
   syncNote = null,
   className = "",
 }: LeetCodeWidgetProps) {
@@ -165,9 +162,9 @@ export function LeetCodeWidget({
         : "Cached"
       : stats.fetchedAt
         ? nowMs !== null
-          ? `Synced · ${formatRelativeAge(stats.fetchedAt, nowMs)}`
-          : `Synced · As of ${formatAsOfDateTime(stats.fetchedAt)}`
-        : "Synced · Hourly";
+          ? formatRelativeAge(stats.fetchedAt, nowMs)
+          : `Updated · As of ${formatAsOfDateTime(stats.fetchedAt)}`
+        : "Update time unavailable";
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     const ids: Array<"all" | "easy" | "medium" | "hard"> = ["all", "easy", "medium", "hard"];
@@ -204,23 +201,12 @@ export function LeetCodeWidget({
             </span>
             <span
               className={`leetcode-live-badge m3-assist-chip ${isLive ? "is-live-source" : "is-cache-source"}`}
-              title="Hourly synchronization with LeetCode GraphQL API (3600s cache)"
+              title={`Revalidation interval: ${CODING_STATS_REVALIDATE_SECONDS / 60} minutes`}
             >
               <span className={`live-pulse-dot ${isLive ? "pulse-active" : "is-cached-dot"}`} aria-hidden="true" />
               <span suppressHydrationWarning>{syncNote ?? ageLabel}</span>
             </span>
-            {onRefresh ? (
-              <button
-                type="button"
-                className="leetcode-refresh-button m3-assist-chip"
-                onClick={onRefresh}
-                disabled={isRefreshing}
-                aria-label={isRefreshing ? "Refreshing coding statistics" : "Refresh coding statistics"}
-              >
-                <Icon name="spark" className="leetcode-icon-inline" />
-                <span>{isRefreshing ? "Syncing…" : "Refresh"}</span>
-              </button>
-            ) : null}
+            <span className="leetcode-live-badge m3-assist-chip">Revalidation interval: {CODING_STATS_REVALIDATE_SECONDS / 60} min</span>
           </div>
           <h3>LeetCode Problem Distribution</h3>
         </div>

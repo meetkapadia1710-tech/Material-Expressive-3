@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { LayoutGroup, motion } from "framer-motion";
 import { readMotionBezier, readMotionMilliseconds } from "./motion-tokens";
+import { afterIntro } from "@/lib/intro-ready";
 
 const SharedMotionContext = createContext(false);
 export const sharedProjectMotionQuery = "(width >= 600px) and (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)";
@@ -12,9 +13,14 @@ export function ProjectTransitionGroup({ children }: { children: ReactNode }) {
   useEffect(() => {
     const query = matchMedia(sharedProjectMotionQuery);
     const update = () => setEnabled(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
+    const cancel = afterIntro(() => {
+      update();
+      query.addEventListener("change", update);
+    });
+    return () => {
+      cancel?.();
+      query.removeEventListener("change", update);
+    };
   }, []);
   return <SharedMotionContext.Provider value={enabled}><LayoutGroup id="portfolio-project-transition">{children}</LayoutGroup></SharedMotionContext.Provider>;
 }

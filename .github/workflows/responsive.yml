@@ -16,6 +16,10 @@ jobs:
           cache: npm
           cache-dependency-path: portfolio/package-lock.json
       - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck -- --incremental false
+      - run: npm test
+      - run: npm audit --audit-level=high
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:responsive

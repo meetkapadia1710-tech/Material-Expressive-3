@@ -165,6 +165,11 @@
   transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
 }
 
+.m3Switch input:focus-visible + .switchTrack {
+  outline: 3px solid var(--color-on-surface);
+  outline-offset: 3px;
+}
+
 .switchThumb {
   position: absolute;
   top: 6px;
