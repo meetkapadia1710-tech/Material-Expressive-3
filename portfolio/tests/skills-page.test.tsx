@@ -23,10 +23,10 @@ test("every content item appears once under its category, without losing the leg
   }
 });
 
-test("named AI study topics, fundamentals and current learning are not presented as hands-on", () => {
+test("fundamentals and current learning are not presented as hands-on, and removed AI study topics stay excluded", () => {
   const ai = groupSkillItems(skillCategories.find((group) => group.id === "ai-ml")!);
   assert.deepEqual(ai.handsOn.map((item) => item.name), ["Gemini integration", "Groq integration", "Ollama integration", "RAG"]);
-  assert.deepEqual(ai.learningStudy.map((item) => item.name), ["Bayesian inference", "HMM", "EM", "K-means", "GMM"]);
+  assert.equal(ai.learningStudy.length, 0);
   const current = groupSkillItems(skillCategories.find((group) => group.id === "learning")!);
   assert.equal(current.handsOn.length, 0);
   assert.ok(current.learningStudy.every((item) => item.practice === "learning"));

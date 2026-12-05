@@ -302,43 +302,6 @@ export const skillDetailsMap: Record<string, SkillDetail> = {
     highlights: ["Chunking & overlap strategies for source code and documents", "Context window budgeting to avoid hallucination", "Grounded README generation from real repository ASTs"],
   },
 
-  // Academic AI / ML Foundations
-  "Bayesian inference": {
-    name: "Bayesian inference",
-    role: "Probabilistic Modeling & Statistical Foundation",
-    description: "Mathematical study of prior distributions, likelihood estimation, and posterior updates via Bayes' Theorem under uncertainty.",
-    projects: [],
-    highlights: ["Prior to posterior probability updating", "Maximum A Posteriori (MAP) vs Maximum Likelihood (MLE)", "Probabilistic graphical model foundations"],
-  },
-  "HMM": {
-    name: "HMM",
-    role: "Hidden Markov Models & Sequential State Inference",
-    description: "Probabilistic graphical models representing systems that transition between unobserved latent states over discrete time steps.",
-    projects: [],
-    highlights: ["Forward-Backward algorithm for state likelihoods", "Viterbi algorithm for most probable sequence decoding", "Baum-Welch algorithm for parameter estimation"],
-  },
-  "EM": {
-    name: "EM",
-    role: "Expectation-Maximization Optimization",
-    description: "Iterative mathematical optimization algorithm finding maximum likelihood estimates in statistical models with unobserved latent variables.",
-    projects: [],
-    highlights: ["E-step: calculating expected log-likelihood of latent states", "M-step: maximizing parameters with respect to expectations", "Convergence proofs and local maxima behavior"],
-  },
-  "K-means": {
-    name: "K-means",
-    role: "Unsupervised Centroid-Based Clustering",
-    description: "Iterative vector quantization algorithm partitioning observations into k Voronoi cells minimizing within-cluster sum of squares.",
-    projects: [],
-    highlights: ["Voronoi cell geometric partitioning", "Elbow method & silhouette coefficient evaluation", "Initialization heuristics (K-means++)"],
-  },
-  "GMM": {
-    name: "GMM",
-    role: "Gaussian Mixture Models & Density Estimation",
-    description: "Probabilistic model assuming data points are generated from a mixture of finite Gaussian distributions with unknown parameters.",
-    projects: [],
-    highlights: ["Soft clustering with posterior probability assignment", "Multivariate covariance matrix structures (full vs diagonal)", "Trained via Expectation-Maximization"],
-  },
-
   // Tools
   "Git": {
     name: "Git",
