@@ -51,21 +51,52 @@ export function MorphingShape({
     const element = elementRef.current;
     if (!element) return;
     let disconnect: (() => void) | undefined;
+    let frameId = 0;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+    let observer: IntersectionObserver | undefined;
+    let connected = false;
+
     const connect = () => {
-      const scope = element.closest<HTMLElement>(".project-card, [data-project-slug], .headerArt, .hero-building-banner, .live-status-card--interactive") ?? element;
+      if (connected || !element.isConnected) return;
+      connected = true;
+      observer?.disconnect();
+      const scope = element.closest<HTMLElement>(".brand, .project-card, [data-project-slug], .headerArt, .hero-building-banner, .live-status-card--interactive") ?? element;
       disconnect = connectShape(element, scope, {
         rest: shape, view: viewShape, hover: hoverShape,
         focus: focusShape, press: pressShape, selected: selectedShape,
       });
     };
+
+    const scheduleConnect = () => {
+      const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+      if (finePointer || interactive) {
+        frameId = requestAnimationFrame(() => {
+          timerId = setTimeout(connect, 0);
+        });
+        return;
+      }
+      if ("IntersectionObserver" in window) {
+        observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) connect();
+          },
+          { rootMargin: "200px" },
+        );
+        observer.observe(element);
+      }
+    };
+
     if (document.documentElement.dataset.introPending) {
-      window.addEventListener("portfolio-intro-finish", connect, { once: true });
-    } else connect();
+      window.addEventListener("portfolio-intro-finish", scheduleConnect, { once: true });
+    } else scheduleConnect();
     return () => {
-      window.removeEventListener("portfolio-intro-finish", connect);
+      window.removeEventListener("portfolio-intro-finish", scheduleConnect);
+      if (frameId) cancelAnimationFrame(frameId);
+      if (timerId !== undefined) clearTimeout(timerId);
+      observer?.disconnect();
       disconnect?.();
     };
-  }, [shape, viewShape, hoverShape, focusShape, pressShape, selectedShape]);
+  }, [shape, viewShape, hoverShape, focusShape, pressShape, selectedShape, interactive]);
   const style = {
     "--morph-rest": shapes[shape],
     "--morph-view": shapes[viewShape],

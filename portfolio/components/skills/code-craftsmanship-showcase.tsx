@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { ScrollFade } from "@/components/ui/scroll-fade";
+import { getFramerSpring } from "@/lib/shapes/spring-driver";
 import { copyToClipboard } from "@/lib/clipboard";
-import { playTactileSound } from "@/lib/sound-engine";
+import { playTactileSound, triggerFeedback, triggerHaptic } from "@/lib/sound-engine";
 
 interface Snippet {
   id: string;
@@ -243,6 +245,7 @@ export function CodeCraftsmanshipShowcase() {
     if (!success) {
       setCopied(false);
     } else {
+      triggerHaptic("copy");
       setTimeout(() => setCopied(false), 2000);
     }
   };
@@ -260,7 +263,7 @@ export function CodeCraftsmanshipShowcase() {
         <button
           type="button"
           className="craftsmanship-toggle-button"
-          onClick={() => setIsExpanded((prev) => !prev)}
+          onClick={() => { triggerFeedback("toggle"); setIsExpanded((prev) => !prev); }}
           aria-expanded={isExpanded}
         >
           <AnimatePresence mode="wait" initial={false}>
@@ -277,7 +280,7 @@ export function CodeCraftsmanshipShowcase() {
           <motion.svg
             className="craftsmanship-toggle-icon"
             animate={{ rotate: isExpanded ? 0 : 180 }}
-            transition={{ type: "spring", stiffness: 340, damping: 26 }}
+            transition={getFramerSpring("effects")}
             width="14"
             height="14"
             viewBox="0 0 24 24"
@@ -304,14 +307,14 @@ export function CodeCraftsmanshipShowcase() {
             transition={
               shouldReduceMotion
                 ? { duration: 0.01 }
-                : { type: "spring", stiffness: 280, damping: 28, mass: 0.85 }
+                : getFramerSpring("spatial")
             }
             style={{ transformOrigin: "top center" }}
           >
             <div className="craftsmanship-collapse-inner">
               <div className="craftsmanship-viewer">
                 {/* Tabs */}
-                <div className="craftsmanship-tab-bar" data-scroll-region role="tablist" aria-label="Code snippet tabs">
+                <ScrollFade className="craftsmanship-tab-bar" hideScrollbar role="tablist" aria-label="Code snippet tabs">
                   {snippets.map((snippet, index) => {
                     const selected = snippet.id === activeTab;
                     return (
@@ -325,6 +328,7 @@ export function CodeCraftsmanshipShowcase() {
                         id={`tab-${snippet.id}`}
                         className={`craftsmanship-tab${selected ? " craftsmanship-tab-active" : ""}`}
                         onClick={() => {
+                          if (!selected) triggerFeedback("tab");
                           setActiveTab(snippet.id);
                           setCopied(false);
                         }}
@@ -344,7 +348,7 @@ export function CodeCraftsmanshipShowcase() {
                           <motion.span
                             layoutId="active-craftsmanship-tab-pill"
                             className="craftsmanship-tab-active-pill"
-                            transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                            transition={getFramerSpring("spatial")}
                           />
                         ) : null}
                         <span className="craftsmanship-tab-dot" />
@@ -353,7 +357,7 @@ export function CodeCraftsmanshipShowcase() {
                       </button>
                     );
                   })}
-                </div>
+                </ScrollFade>
 
                 {snippets.map((snippet) => (
                   <div
@@ -405,7 +409,7 @@ export function CodeCraftsmanshipShowcase() {
                         </div>
 
                         <div className="craftsmanship-code-wrapper">
-                          <pre className="craftsmanship-pre" data-scroll-region tabIndex={0} aria-label={`${activeSnippet.filename} source code`}>
+                          <ScrollFade as="pre" className="craftsmanship-pre" hideScrollbar tabIndex={0} aria-label={`${activeSnippet.filename} source code`}>
                             <code>
                               {activeSnippet.code.split("\n").map((line, idx) => (
                                 <div key={idx} className="craftsmanship-code-line">
@@ -416,7 +420,7 @@ export function CodeCraftsmanshipShowcase() {
                                 </div>
                               ))}
                             </code>
-                          </pre>
+                          </ScrollFade>
                         </div>
 
                         <div className="craftsmanship-architecture-box">

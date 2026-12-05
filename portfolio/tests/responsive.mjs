@@ -1,19 +1,25 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { chromium } from 'playwright';
+import { interfaceCopy } from '../content/interface.ts';
 import { createDynamicColorRecord } from '../lib/dynamic-colors.ts';
 
 const routes = ['/', '/projects', '/projects/repograde', '/about', '/skills', '/achievements', '/contact', '/resume', '/phase-38-404'];
 const base = process.env.MOBILE_URL ?? 'http://127.0.0.1:4382';
 const output = process.env.MOBILE_OUTPUT ?? 'artifacts/mobile/verification';
 const audit = process.argv.includes('--audit');
-const widths = audit ? [320, 360, 375, 390, 412, 430, 599, 600, 768, 1024, 844] : [320, 360, 390, 430, 599, 768, 844, 1024, 1280, 1440, 1920];
-const schemes = audit ? ['light'] : ['light', 'dark'];
-const seeds = audit ? [null] : [null, '#6142AE', '#006A60'];
+const touchSmoke = process.argv.includes('--touch-smoke');
+const landscape = process.argv.includes('--landscape');
+const detailRoutes = audit ? Object.keys(JSON.parse(await readFile('.next/prerender-manifest.json', 'utf8')).routes)
+  .filter(route => /^\/projects\/[\w-]+$/.test(route) && !routes.includes(route)) : [];
+const widths = touchSmoke ? [390] : audit ? [320, 360, 375, 390, 412, 430, 599, 600, 768, 839, 840, 844, 1024] : landscape ? [320, 360, 390, 412, 430, 599, 600, 768, 839, 840, 844, 1024] : [320, 360, 390, 412, 430, 599, 600, 768, 839, 840, 1024, 1440, 1920];
+const landscapeSweepWidths = [599, 600, 768, 839, 840, 844];
+const schemes = audit || touchSmoke ? ['light'] : ['light', 'dark'];
+const seeds = audit || touchSmoke ? [null] : [null, ...interfaceCopy.colors.presets.map((preset) => preset.seed)];
 const introKey = 'meet-portfolio-intro-seen-v4';
 const cases = [];
 const axeResults = [];
@@ -120,6 +126,24 @@ async function capture(page, route, width, scheme, seed, screenshot) {
 
 async function verifyOverlayStates(page) {
   await page.goto(base);
+  const actions = await page.locator('.hero-actions').evaluate(group => [...group.children].map(child => {
+    const { width, height } = child.getBoundingClientRect();
+    return { width, height };
+  }));
+  assert(actions.every(action => action.height >= 48));
+  assert.equal(actions[1].width, actions[2].width);
+  if (actions.length === 5) assert.equal(actions[3].width, actions[4].width);
+  const client = await page.context().newCDPSession(page);
+  const tab = page.getByRole('navigation', { name: 'Mobile Navigation' }).getByRole('link', { name: 'Projects' });
+  const tabBox = await tab.boundingBox();
+  const touchPoint = { x: tabBox.x + tabBox.width / 2, y: tabBox.y + tabBox.height / 2 };
+  await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [touchPoint] });
+  await tab.locator('xpath=self::*[@data-highlighted="true"]').waitFor();
+  assert.equal(await tab.locator('svg').getAttribute('fill'), 'currentColor');
+  assert.equal(new URL(page.url()).pathname, '/');
+  await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForURL(base + '/projects');
+  await page.goto(base);
   await page.getByRole('button', { name: 'More navigation and settings' }).click();
   const more = page.getByRole('dialog', { name: 'More Navigation & Tools' });
   await more.waitFor();
@@ -143,15 +167,35 @@ async function verifyOverlayStates(page) {
   const filters = page.getByRole('dialog', { name: 'Filters' });
   await filters.waitFor();
   await capture(page, '/projects-filter-sheet', 390, 'light', null, false);
-  await filters.getByRole('combobox', { name: /category/i }).click();
-  await capture(page, '/projects-category-menu', 390, 'light', null, false);
-  await filters.getByRole('option', { name: 'Developer tooling' }).click();
-  await page.getByRole('button', { name: 'Done' }).click();
+  await filters.getByRole('button', { name: 'Developer tooling' }).click();
+  await filters.getByRole('button', { name: /show [1-9]\d* results/i }).click();
   await page.getByRole('button', { name: /filters.*1/i }).waitFor();
+  await page.getByRole('button', { name: /filters.*1/i }).click();
+  const handle = await filters.locator('[data-filter-drag-handle]').boundingBox();
+  const drag = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
+  await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [drag] });
+  await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: drag.x, y: drag.y + 100 }] });
+  await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await filters.waitFor({ state: 'hidden' });
   await page.getByRole('button', { name: /quick preview of repograde/i }).click();
   await page.getByRole('dialog').waitFor();
   await capture(page, '/projects-preview', 390, 'light', null, false);
   await page.keyboard.press('Escape');
+  const project = page.getByRole('link', { name: 'RepoGrade' }).first();
+  await project.scrollIntoViewIfNeeded();
+  const projectBox = await project.boundingBox();
+  const scrollStart = { x: projectBox.x + projectBox.width / 2, y: projectBox.y + projectBox.height / 2 };
+  const listUrl = page.url();
+  await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [scrollStart] });
+  for (const distance of [24, 60, 100]) {
+    await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: scrollStart.x, y: scrollStart.y - distance }] });
+  }
+  await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  assert.equal(page.url(), listUrl);
+  // A fresh visit isolates a plain tap from native momentum and fling cancellation.
+  await page.goto(listUrl);
+  await project.tap();
+  await page.waitForURL(url => url.pathname === '/projects/repograde', { waitUntil: 'commit' });
   await page.goto(base + '/contact');
   const field = page.locator('textarea');
   await field.fill('Keyboard reflow check');
@@ -160,9 +204,10 @@ async function verifyOverlayStates(page) {
   await capture(page, '/contact-reduced-height', 390, 'light', null, false);
   await page.goto(base + '/achievements');
   const heatmap = page.getByRole('region', { name: 'Contribution calendar' });
+  await heatmap.scrollIntoViewIfNeeded();
   await page.waitForFunction(() => {
     const region = document.querySelector('.heatmap-scroll-area');
-    return region && region.scrollWidth - region.clientWidth - region.scrollLeft < 2;
+    return region && region.querySelector('.heatmap-weeks') && region.scrollWidth - region.clientWidth - region.scrollLeft < 2;
   });
   assert(await heatmap.isVisible());
   await page.locator('.credential-view-btn').first().click();
@@ -173,6 +218,12 @@ async function verifyOverlayStates(page) {
   await more.getByRole('link', { name: /skills & craft/i }).click();
   await page.waitForURL(base + '/skills');
   await more.waitFor({ state: 'hidden' });
+  const sectionNav = page.getByRole('navigation', { name: 'Skills sections' });
+  const sectionLink = sectionNav.getByRole('link', { name: 'Databases', exact: true });
+  await sectionLink.tap();
+  assert.equal(await sectionLink.getAttribute('aria-current'), 'location');
+  assert.equal(await sectionNav.locator('[data-scroll-region]').evaluate(row => getComputedStyle(row).scrollbarWidth), 'none');
+  await page.goto(base + '/skills');
   const skill = page.locator('.skill-item-interactive').first();
   await skill.focus();
   await page.keyboard.press('Enter');
@@ -182,7 +233,10 @@ async function verifyOverlayStates(page) {
   assert(await skill.evaluate((button) => button === document.activeElement));
   const skillSearch = page.getByRole('searchbox', { name: 'Filter skills or linked projects' });
   await skillSearch.fill('PostgreSQL');
-  await page.getByRole('group', { name: 'Skill categories' }).getByRole('button', { name: 'Databases', exact: true }).click();
+  await page.getByRole('button', { name: /^Filters/ }).click();
+  const skillsFilters = page.getByRole('dialog', { name: 'Filters' });
+  await skillsFilters.getByRole('button', { name: 'Databases', exact: true }).click();
+  await skillsFilters.getByRole('button', { name: /show [1-9]\d* results/i }).click();
   const databaseCategory = page.locator('.skills-category').filter({ has: page.getByRole('heading', { name: 'Databases', exact: true }) });
   const postgres = databaseCategory.locator('.skill-item-interactive').filter({ hasText: 'PostgreSQL' });
   await postgres.focus();
@@ -258,11 +312,11 @@ async function verifyBrowserZoom() {
   }));
   await writeFile(resolve(extension, 'worker.js'), 'chrome.runtime.onInstalled.addListener(() => {});');
   const context = await chromium.launchPersistentContext('', {
-    channel: 'chromium', viewport: { width: 1024, height: 800 }, colorScheme: 'light', reducedMotion: 'reduce',
-    args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
+    channel: 'chromium', timeout: 20000, viewport: { width: 1024, height: 800 }, colorScheme: 'light', reducedMotion: 'reduce',
+    args: ['--headless=new', `--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
   });
   try {
-    const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker');
+    const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker', { timeout: 10000 });
     const page = await context.newPage();
     await page.goto(base);
     const zoom = await worker.evaluate(async (url) => {
@@ -280,6 +334,7 @@ async function verifyBrowserZoom() {
   } finally {
     await context.close();
   }
+  console.log('Browser zoom 200% completed');
 }
 
 async function verifyDesktopNavigation() {
@@ -300,6 +355,7 @@ async function verifyDesktopNavigation() {
   } finally {
     await context.close();
   }
+  console.log('Browser zoom 200% completed');
 }
 
 async function verifyOfflineFallback() {
@@ -320,6 +376,35 @@ async function verifyOfflineFallback() {
     await page.getByRole('heading', { name: 'You’re offline' }).waitFor();
     assert.equal(await page.getByRole('link', { name: 'Try again' }).count(), 1);
     assert.equal(await page.getByRole('link', { name: 'Go home' }).getAttribute('href'), '/');
+  } finally { await context.close(); }
+}
+
+async function verifyNavigationRail() {
+  const context = await browser.newContext({ viewport: { width: 600, height: 650 }, hasTouch: true, isMobile: true });
+  try {
+    await context.addInitScript(key => sessionStorage.setItem(key, 'true'), introKey);
+    const page = await context.newPage();
+    await page.goto(base);
+    const nav = page.getByRole('navigation', { name: 'Mobile Navigation' });
+    for (const width of [600, 768, 839]) {
+      await page.setViewportSize({ width, height: 650 });
+      const rail = await nav.boundingBox();
+      assert(rail && rail.height > rail.width && rail.width >= 64);
+      assert((await page.locator('main').boundingBox()).x >= rail.x + rail.width - 1);
+    }
+    await nav.getByRole('button', { name: 'More navigation and settings' }).tap();
+    const more = page.getByRole('dialog', { name: 'More Navigation & Tools' });
+    await more.waitFor();
+    await page.keyboard.press('Escape');
+    await more.waitFor({ state: 'hidden' });
+    await nav.getByRole('link', { name: 'Projects' }).tap();
+    await page.waitForURL(base + '/projects');
+    await page.setViewportSize({ width: 840, height: 650 });
+    assert.equal(await nav.isVisible(), false);
+    await page.setViewportSize({ width: 599, height: 360 });
+    const bar = await nav.boundingBox();
+    assert(bar && bar.height <= 58 && bar.width > bar.height);
+    for (const target of await nav.getByRole('link').all()) assert((await target.boundingBox()).height >= 48);
   } finally { await context.close(); }
 }
 
@@ -365,6 +450,478 @@ async function verifyIntroLayout(seed, scheme, width) {
   } finally { await context.close(); }
 }
 
+function inspectPlatformPanelContrast() {
+  const parseColor = (str) => {
+    if (!str || str === 'none' || str === 'transparent') return [0, 0, 0, 0];
+    let m = str.match(/rgba?\(([^)]+)\)/i);
+    if (m) {
+      const parts = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+      return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0, parts[3] ?? 1];
+    }
+    m = str.match(/color\(\s*srgb\s+([\d.eE+-]+)\s+([\d.eE+-]+)\s+([\d.eE+-]+)(?:\s*\/\s*([\d.eE+-]+))?\s*\)/i);
+    if (m) {
+      return [
+        Math.min(255, Math.max(0, Number(m[1]) * 255)),
+        Math.min(255, Math.max(0, Number(m[2]) * 255)),
+        Math.min(255, Math.max(0, Number(m[3]) * 255)),
+        m[4] !== undefined ? Number(m[4]) : 1,
+      ];
+    }
+    const ctx = (window.__contrastCanvasCtx ??= document.createElement('canvas').getContext('2d'));
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = '#000000';
+    ctx.fillStyle = str;
+    ctx.fillRect(0, 0, 1, 1);
+    const d = ctx.getImageData(0, 0, 1, 1).data;
+    return [d[0], d[1], d[2], d[3] / 255];
+  };
+  const compositeOver = (fg, bg) => {
+    const a = fg[3];
+    if (a >= 0.999) return [fg[0], fg[1], fg[2], 1];
+    if (a <= 0.001) return bg;
+    const outA = a + bg[3] * (1 - a);
+    if (outA <= 0.001) return [0, 0, 0, 0];
+    return [
+      (fg[0] * a + bg[0] * bg[3] * (1 - a)) / outA,
+      (fg[1] * a + bg[1] * bg[3] * (1 - a)) / outA,
+      (fg[2] * a + bg[2] * bg[3] * (1 - a)) / outA,
+      outA,
+    ];
+  };
+  const luminance = ([r, g, b]) => {
+    const ch = [r, g, b].map((v) => {
+      const s = v / 255;
+      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  };
+  const contrastRatio = (c1, c2) => {
+    const l1 = luminance(c1);
+    const l2 = luminance(c2);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  };
+  const hex = (rgba) => '#' + rgba.slice(0, 3).map((n) => Math.round(n).toString(16).padStart(2, '0')).join('');
+  const selectorOf = (el) => `${el.localName}${typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter(Boolean).slice(0, 3).map((c) => `.${c}`).join('') : ''}`;
+  const bodyBg = parseColor(getComputedStyle(document.body).backgroundColor);
+  const rootBg = bodyBg[3] > 0.5 ? bodyBg : parseColor(getComputedStyle(document.documentElement).backgroundColor);
+
+  const getEffectiveBgAtPoint = (targetEl, x, y, excludeSelf = false) => {
+    const panel = targetEl.closest('[data-platform-scheme]') || document.body;
+    const candidates = [document.documentElement, document.body];
+    const anc = [];
+    for (let cur = panel; cur && cur !== document.body; cur = cur.parentElement) anc.push(cur);
+    candidates.push(...anc.reverse());
+    const hitting = [];
+    for (const el of [panel, ...panel.querySelectorAll('*')]) {
+      if (el.closest('.sr-only, .visually-hidden, [hidden]')) continue;
+      if (excludeSelf && (el === targetEl || targetEl.contains(el))) continue;
+      if (!excludeSelf && targetEl !== el && targetEl.contains(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      if (x >= r.left - 0.5 && x <= r.right + 0.5 && y >= r.top - 0.5 && y <= r.bottom + 0.5) hitting.push(el);
+    }
+    const targetZ = (() => {
+      for (let cur = targetEl; cur && cur !== panel; cur = cur.parentElement) {
+        const z = getComputedStyle(cur).zIndex;
+        if (z !== 'auto' && !Number.isNaN(Number(z))) return Number(z);
+      }
+      return 0;
+    })();
+    const ordered = [...new Set([...candidates, ...hitting])].filter((el) => {
+      if (el === targetEl) return !excludeSelf;
+      if (el.contains(targetEl)) return true;
+      const st = getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return false;
+      const z = st.zIndex !== 'auto' && !Number.isNaN(Number(st.zIndex)) ? Number(st.zIndex) : 0;
+      if (z > targetZ) return false;
+      if (z === targetZ) return Boolean(targetEl.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING);
+      return true;
+    });
+    ordered.sort((a, b) => {
+      if (a.contains(b)) return -1;
+      if (b.contains(a)) return 1;
+      const na = getComputedStyle(a).zIndex !== 'auto' ? Number(getComputedStyle(a).zIndex) : 0;
+      const nb = getComputedStyle(b).zIndex !== 'auto' ? Number(getComputedStyle(b).zIndex) : 0;
+      if (na !== nb) return na - nb;
+      return (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1;
+    });
+    let bg = [...rootBg];
+    for (const el of ordered) {
+      const st = getComputedStyle(el);
+      const c = parseColor(st.backgroundColor);
+      const op = Number(st.opacity);
+      if (c[3] > 0 && op > 0) bg = compositeOver([c[0], c[1], c[2], c[3] * op], bg);
+    }
+    return bg;
+  };
+
+  const issues = [];
+  for (const panel of document.querySelectorAll('[data-platform-scheme]')) {
+    const scheme = panel.getAttribute('data-platform-scheme');
+    const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.textContent || !node.textContent.trim()) continue;
+      const el = node.parentElement;
+      if (!el || el.closest('.sr-only, .visually-hidden, [hidden], svg')) continue;
+      const st = getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const rect = range.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) continue;
+      const fgRaw = parseColor(st.color);
+      const fg = [fgRaw[0], fgRaw[1], fgRaw[2], fgRaw[3] * Number(st.opacity)];
+      const fontSize = parseFloat(st.fontSize);
+      const fontWeight = parseFloat(st.fontWeight) || 400;
+      const minRatio = (fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700)) ? 3.0 : 4.5;
+      const y = rect.top + rect.height * 0.5;
+      for (const x of [rect.left + Math.min(4, rect.width * 0.2), rect.left + rect.width * 0.5, rect.right - Math.min(4, rect.width * 0.2)]) {
+        const bg = getEffectiveBgAtPoint(el, x, y, false);
+        const effFg = compositeOver(fg, bg);
+        const ratio = contrastRatio(effFg, bg);
+        if (ratio < minRatio) {
+          issues.push(`${scheme} text ${selectorOf(el)} "${node.textContent.trim().slice(0, 30)}": ${hex(effFg)} on ${hex(bg)} = ${ratio.toFixed(2)} < ${minRatio}`);
+          break;
+        }
+      }
+    }
+    for (const svg of panel.querySelectorAll('svg')) {
+      if (svg.closest('.sr-only, .visually-hidden') || svg.classList.contains('leetcode-donut-svg') || svg.classList.contains('heatmap-weeks')) continue;
+      const rect = svg.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) continue;
+      const st = getComputedStyle(svg);
+      const fgRaw = parseColor(st.color);
+      const bg = getEffectiveBgAtPoint(svg, rect.left + rect.width / 2, rect.top + rect.height / 2, true);
+      const effFg = compositeOver([fgRaw[0], fgRaw[1], fgRaw[2], fgRaw[3] * Number(st.opacity)], bg);
+      const ratio = contrastRatio(effFg, bg);
+      if (ratio < 3.0) issues.push(`${scheme} icon ${selectorOf(svg.parentElement)}: ${hex(effFg)} on ${hex(bg)} = ${ratio.toFixed(2)} < 3.0`);
+    }
+    for (const sel of ['.segmented-dot', '.leetcode-dot', '.live-pulse-dot', '.live-dot', '.cached-dot', '.leetcode-progress-fill']) {
+      for (const el of panel.querySelectorAll(sel)) {
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 1 || rect.height < 1) continue;
+        const st = getComputedStyle(el);
+        const fgRaw = parseColor(st.backgroundColor);
+        const bg = getEffectiveBgAtPoint(el, rect.left + rect.width / 2, rect.top + rect.height / 2, true);
+        const effFg = compositeOver([fgRaw[0], fgRaw[1], fgRaw[2], fgRaw[3] * Number(st.opacity)], bg);
+        const ratio = contrastRatio(effFg, bg);
+        if (ratio < 3.0) issues.push(`${scheme} graphic ${selectorOf(el)}: ${hex(effFg)} on ${hex(bg)} = ${ratio.toFixed(2)} < 3.0`);
+      }
+    }
+    for (const seg of panel.querySelectorAll('.leetcode-donut-segment:not(.segment-dimmed)')) {
+      const rect = seg.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) continue;
+      const st = getComputedStyle(seg);
+      const strokeRaw = parseColor(st.stroke);
+      const bg = parseColor(getComputedStyle(panel.querySelector('.leetcode-widget') || panel).backgroundColor);
+      const effStroke = compositeOver([strokeRaw[0], strokeRaw[1], strokeRaw[2], strokeRaw[3] * Number(st.opacity)], bg);
+      const ratio = contrastRatio(effStroke, bg);
+      if (ratio < 3.0) issues.push(`${scheme} donut ${selectorOf(seg)}: ${hex(effStroke)} on ${hex(bg)} = ${ratio.toFixed(2)} < 3.0`);
+    }
+    for (const cell of panel.querySelectorAll('.legend-cell')) {
+      const st = getComputedStyle(cell);
+      const bg = parseColor(getComputedStyle(cell.closest('.heatmap-card') || panel).backgroundColor);
+      const best = Math.max(contrastRatio(parseColor(st.backgroundColor), bg), contrastRatio(parseColor(st.borderTopColor), bg));
+      if (best < 3.0) issues.push(`${scheme} legend ${selectorOf(cell)}: ${best.toFixed(2)} < 3.0`);
+    }
+    for (const p of panel.querySelectorAll('.heatmap-weeks path')) {
+      const st = getComputedStyle(p);
+      const bg = parseColor(getComputedStyle(p.closest('.heatmap-card') || panel).backgroundColor);
+      const best = Math.max(contrastRatio(parseColor(st.fill), bg), contrastRatio(parseColor(st.stroke), bg));
+      if (best < 3.0) issues.push(`${scheme} heatmap ${p.getAttribute('class')}: ${best.toFixed(2)} < 3.0`);
+    }
+  }
+  return issues;
+}
+
+async function verifyPlatformContrast() {
+  const paletteChoices = [null, ...interfaceCopy.colors.presets.map((preset) => preset.seed)];
+  for (const seed of paletteChoices) {
+    const palette = seed ? { ...createDynamicColorRecord(seed), mode: 'seed' } : { mode: 'default' };
+    for (const scheme of ['light', 'dark']) {
+      for (const vp of [{ name: 'mobile', width: 390, height: 820, isMobile: true, hasTouch: true }, { name: 'desktop', width: 1280, height: 900, isMobile: false, hasTouch: false }]) {
+        const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.isMobile, hasTouch: vp.hasTouch, colorScheme: scheme });
+        try {
+          await context.addInitScript(({ palette, scheme, introKey }) => {
+            localStorage.setItem('portfolio-color-palette', JSON.stringify(palette));
+            localStorage.setItem('portfolio-theme', scheme);
+            sessionStorage.setItem(introKey, 'true');
+          }, { palette, scheme, introKey });
+          const page = await context.newPage();
+          await page.goto(base + '/achievements', { waitUntil: 'domcontentloaded' });
+          await page.locator('.leetcode-widget').waitFor({ state: 'attached' });
+          await page.evaluate(() => document.fonts.ready);
+          const checkState = async (label) => {
+            const issues = await page.evaluate(inspectPlatformPanelContrast);
+            for (const issue of issues) failures.push(`Platform contrast ${vp.name} ${scheme} ${seed ?? 'Default'} (${label}): ${issue}`);
+          };
+          await checkState('initial-paint');
+          await page.waitForTimeout(400);
+          const heatmapRegion = page.locator('.heatmap-scroll-area');
+          if (await heatmapRegion.count()) {
+            await heatmapRegion.scrollIntoViewIfNeeded();
+            await page.locator('.heatmap-weeks').waitFor({ state: 'attached' });
+          }
+          await checkState('settled');
+          for (const seg of ['easy', 'medium', 'hard', 'all']) {
+            const btn = page.locator(`.segmented-button.segment-${seg}`);
+            await btn.scrollIntoViewIfNeeded();
+            await btn.click();
+            await page.waitForTimeout(40);
+            await checkState(`seg-${seg}-animating`);
+            await page.waitForTimeout(420);
+            await checkState(`seg-${seg}-settled`);
+          }
+          await page.locator('.leetcode-bar-card').nth(1).click();
+          await page.waitForTimeout(420);
+          await checkState('bar-card-selected');
+          await page.locator('.leetcode-bar-card').nth(1).click();
+          if (vp.name === 'desktop') {
+            for (const [label, loc] of [
+              ['hover-seg-easy', '.segmented-button.segment-easy'],
+              ['hover-bar-easy', '.leetcode-bar-card >> nth=0'],
+              ['hover-pattern-0', '.leetcode-pattern-card >> nth=0'],
+              ['hover-recent-link-0', '.recent-link-button >> nth=0'],
+              ['hover-recent-toggle', '.leetcode-recent-toggle'],
+              ['hover-profile-0', '.coding-profile >> nth=0'],
+              ['hover-profile-1', '.coding-profile >> nth=1'],
+              ['hover-profile-2', '.coding-profile >> nth=2'],
+              ['hover-github-repo-0', '.github-repo-link >> nth=0'],
+            ]) {
+              const el = page.locator(loc);
+              if (await el.count()) {
+                await el.scrollIntoViewIfNeeded();
+                await el.hover();
+                await page.waitForTimeout(200);
+                await checkState(label);
+              }
+            }
+            const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+            if (axe.violations.length) failures.push(`Platform axe ${vp.name} ${scheme} ${seed ?? 'Default'}: ${axe.violations.map((v) => v.id).join(', ')}`);
+          }
+        } finally { await context.close(); }
+      }
+    }
+  }
+  console.log('Platform contrast checks across all palettes and themes completed');
+}
+
+async function verifyPhase52Features() {
+  const pageErrors = [];
+  const consoleErrors = [];
+  const attachErrorListeners = (p) => {
+    p.on('pageerror', (e) => pageErrors.push(e.message));
+    p.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+  };
+
+  // 1. Touch ripple, corner morph, cleanup, no-hover under (hover: none), and cancelled touch
+  const touchCtx = await browser.newContext({
+    viewport: { width: 390, height: 820 },
+    isMobile: true,
+    hasTouch: true,
+    colorScheme: 'light',
+    reducedMotion: 'no-preference',
+  });
+  try {
+    await touchCtx.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+    const page = await touchCtx.newPage();
+    attachErrorListeners(page);
+    const client = await touchCtx.newCDPSession(page);
+
+    await page.goto(base, { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('html[data-touch-ripple-ready="true"]').waitFor({ state: 'attached' });
+
+    // No hover styles applied under (hover: none)
+    const primaryBtn = page.locator('.hero-actions .button-primary').first();
+    const beforeHover = await primaryBtn.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { bg: s.backgroundColor, transform: s.transform, boxShadow: s.boxShadow };
+    });
+    const btnBox = await primaryBtn.boundingBox();
+    await page.mouse.move(btnBox.x + btnBox.width / 2, btnBox.y + btnBox.height / 2);
+    await page.waitForTimeout(80);
+    const afterHover = await primaryBtn.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { bg: s.backgroundColor, transform: s.transform, boxShadow: s.boxShadow };
+    });
+    assert.deepEqual(afterHover, beforeHover, 'Hover styles must not apply under (hover: none)');
+
+    // Touch ripple + corner morph on press and clean node removal on release
+    const pt = { x: btnBox.x + btnBox.width / 2, y: btnBox.y + btnBox.height / 2 };
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt] });
+    await primaryBtn.locator('[data-touch-layer] .touch-ripple').waitFor({ state: 'attached', timeout: 500 });
+    assert.equal(await primaryBtn.locator('.touch-ripple').count(), 1);
+    assert.equal(await primaryBtn.getAttribute('data-touch-morph'), 'true');
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForFunction(() => document.querySelectorAll('.touch-ripple, [data-touch-layer]').length === 0, null, { timeout: 2000 });
+
+    // Cancelled touch (>10px move inside link) never navigates and cleans up ripple nodes
+    await page.goto(base + '/projects', { waitUntil: 'load' });
+    const repoLink = page.getByRole('link', { name: 'RepoGrade' }).first();
+    await repoLink.scrollIntoViewIfNeeded();
+    const linkBox = await repoLink.boundingBox();
+    const startPt = { x: linkBox.x + 14, y: linkBox.y + linkBox.height / 2 };
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [startPt] });
+    await page.waitForTimeout(30);
+    await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: startPt.x + 18, y: startPt.y }] });
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(250);
+    assert.equal(new URL(page.url()).pathname, '/projects', 'Cancelled touch must never navigate');
+    assert.equal(await page.locator('.touch-ripple').count(), 0);
+
+    // ScrollFade checks on /projects (applied filters + medium bar), /projects/repograde, /achievements, /skills
+    await page.getByRole('button', { name: /^Filters/ }).first().click();
+    const filterDialog = page.getByRole('dialog', { name: 'Filters' });
+    await filterDialog.waitFor();
+    await filterDialog.getByRole('button', { name: 'Developer tooling' }).click();
+    await filterDialog.getByRole('button', { name: /show \d+ results/i }).click();
+    await page.locator('[class*="appliedFilters"][data-scroll-fade="true"]').waitFor({ state: 'visible' });
+
+    await page.goto(base + '/projects/api-traffic-optimizer', { waitUntil: 'load' });
+    await page.locator('.detail-aside ul[data-scroll-fade="true"]').waitFor({ state: 'attached' });
+    assert.ok((await page.locator('.detail-aside ul[data-scroll-fade="true"]').count()) >= 1);
+
+    await page.goto(base + '/achievements', { waitUntil: 'load' });
+    const heatmap = page.locator('.heatmap-scroll-area');
+    await heatmap.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => {
+      const r = document.querySelector('.heatmap-scroll-area');
+      return r && r.dataset.scrollFade === 'true' && r.dataset.hideScrollbar === 'true' && r.dataset.fadeStart === 'true';
+    });
+    assert.equal(await heatmap.evaluate((el) => getComputedStyle(el).overscrollBehaviorX), 'contain');
+    const beforeKeyLeft = await heatmap.evaluate((el) => el.scrollLeft);
+    await heatmap.focus();
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForTimeout(60);
+    const afterKeyLeft = await heatmap.evaluate((el) => el.scrollLeft);
+    assert.ok(afterKeyLeft < beforeKeyLeft, 'Keyboard ArrowLeft must scroll heatmap horizontally');
+    assert.ok((await page.locator('.achievements-segmented-group[data-scroll-fade="true"]').count()) === 1);
+    assert.ok((await page.locator('.leetcode-segmented-group[data-scroll-fade="true"]').count()) === 1);
+
+    await page.goto(base + '/skills', { waitUntil: 'load' });
+    for (const sel of ['.craftsmanship-tab-bar', '.craftsmanship-pre']) {
+      const loc = page.locator(sel);
+      await loc.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(60);
+      assert.equal(await loc.getAttribute('data-scroll-fade'), 'true', `${sel} must mount ScrollFade`);
+      assert.equal(await loc.evaluate((el) => getComputedStyle(el).overscrollBehaviorX), 'contain');
+    }
+    const codePre = page.locator('.craftsmanship-pre');
+    await codePre.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(60);
+    assert.ok((await codePre.evaluate((el) => el.scrollLeft)) > 0, 'Keyboard ArrowRight must scroll code block');
+
+    await page.setViewportSize({ width: 768, height: 820 });
+    for (const sel of ['.skills-view-mode-group', '.skills-category-pills']) {
+      const loc = page.locator(sel);
+      await loc.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(60);
+      assert.equal(await loc.getAttribute('data-scroll-fade'), 'true', `${sel} must mount ScrollFade`);
+      assert.equal(await loc.evaluate((el) => getComputedStyle(el).overscrollBehaviorX), 'contain');
+    }
+    await page.setViewportSize({ width: 390, height: 820 });
+
+    // Haptic feedback switch: default false, persists across reload, synced with shortcuts, iOS safe
+    await page.goto(base, { waitUntil: 'load' });
+    await page.evaluate(() => { Object.defineProperty(navigator, 'vibrate', { value: undefined, configurable: true }); });
+    await page.getByRole('button', { name: 'More navigation and settings' }).click();
+    const more = page.getByRole('dialog', { name: 'More Navigation & Tools' });
+    await more.waitFor();
+    const hapticSwitch = more.getByRole('checkbox', { name: 'Toggle haptic feedback' });
+    assert.equal(await hapticSwitch.isChecked(), false, 'Haptic feedback must default off');
+    const switchTarget = await hapticSwitch.locator('xpath=ancestor::label[1]').boundingBox();
+    assert.ok(switchTarget && switchTarget.height >= 44, 'Haptic switch label target >= 44px');
+    await hapticSwitch.check();
+    assert.equal(await page.evaluate(() => localStorage.getItem('portfolio-haptic-enabled')), 'true');
+    await page.reload({ waitUntil: 'load' });
+    await page.getByRole('button', { name: 'More navigation and settings' }).click();
+    await more.waitFor();
+    assert.equal(await more.getByRole('checkbox', { name: 'Toggle haptic feedback' }).isChecked(), true);
+    await more.getByRole('button', { name: /shortcuts/i }).click();
+    const shortcutsDialog = page.getByRole('dialog', { name: 'Keyboard Shortcuts' });
+    await shortcutsDialog.waitFor();
+    assert.equal(await shortcutsDialog.getByRole('checkbox', { name: 'Toggle haptic feedback' }).isChecked(), true);
+    await shortcutsDialog.getByRole('checkbox', { name: 'Toggle haptic feedback' }).uncheck();
+    assert.equal(await page.evaluate(() => localStorage.getItem('portfolio-haptic-enabled')), 'false');
+    await client.detach();
+  } finally {
+    await touchCtx.close();
+  }
+
+  // 2. Reduced motion touch falls back to static state layer with zero ripple nodes & check migrated morphs
+  const reducedCtx = await browser.newContext({ viewport: { width: 390, height: 820 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  try {
+    await reducedCtx.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+    const page = await reducedCtx.newPage();
+    attachErrorListeners(page);
+    await page.goto(base, { waitUntil: 'load' });
+    await page.locator('.brand-mark[data-shared-morph]').waitFor({ state: 'attached' });
+    await page.locator('html[data-touch-ripple-ready="true"]').waitFor({ state: 'attached' });
+    assert.equal(await page.locator('.brand-mark[data-shared-morph]').count(), 1);
+    const cdp = await reducedCtx.newCDPSession(page);
+    const btn = page.locator('.hero-actions .button-primary').first();
+    const box = await btn.boundingBox();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] });
+    await page.waitForTimeout(60);
+    assert.equal(await btn.getAttribute('data-touch-pressed'), 'true');
+    assert.equal(await page.locator('.touch-ripple').count(), 0);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+
+    await page.setViewportSize({ width: 1024, height: 820 });
+    await page.goto(base + '/about', { waitUntil: 'load' });
+    await page.locator('.about-header-art[data-shared-morph]').waitFor({ state: 'attached' });
+    assert.equal(await page.locator('.about-header-art[data-shared-morph]').count(), 1);
+
+    await page.setViewportSize({ width: 600, height: 820 });
+    await page.goto(base + '/projects', { waitUntil: 'load' });
+    await page.waitForFunction(() => document.querySelectorAll('[data-scroll-fade="true"]').length >= 2);
+    assert.equal(await page.locator('[data-scroll-fade="true"]').count() >= 2, true);
+  } finally {
+    await reducedCtx.close();
+  }
+
+  assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors.join('; ')}`);
+  assert.deepEqual(consoleErrors, [], `Unexpected console errors: ${consoleErrors.join('; ')}`);
+  console.log('Phase 52 interaction checks (ripple, haptics, ScrollFade, migrated morphs) passed');
+}
+
+async function verifyLandscapeSweep() {
+  for (const scheme of ['light', 'dark']) {
+    for (const width of landscapeSweepWidths) {
+      const height = Math.min(430, Math.max(320, Math.round(width * 0.54)));
+      const ctx = await browser.newContext({
+        viewport: { width, height },
+        isMobile: true,
+        hasTouch: true,
+        reducedMotion: 'reduce',
+        colorScheme: scheme,
+      });
+      try {
+        await ctx.addInitScript(({ scheme, key }) => {
+          localStorage.setItem('portfolio-theme', scheme);
+          sessionStorage.setItem(key, 'true');
+        }, { scheme, key: introKey });
+        const page = await ctx.newPage();
+        for (const route of ['/', '/projects', '/achievements', '/skills', '/contact']) {
+          const response = await page.goto(base + route, { waitUntil: 'load' });
+          assert.equal(response.status(), 200, `Landscape ${route} ${width}x${height}`);
+          await page.evaluate(() => document.fonts.ready);
+          await capture(page, route, `${width}x${height} landscape`, scheme, null, false);
+        }
+      } finally {
+        await ctx.close();
+      }
+    }
+  }
+  console.log('Landscape viewport sweep completed');
+}
+
 const server = process.env.MOBILE_URL ? null : spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '4382'], { stdio: 'inherit' });
 let browser;
 try {
@@ -375,14 +932,17 @@ try {
   }
   await mkdir(output, { recursive: true });
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
-  for (const seed of seeds) for (const scheme of schemes) for (const width of widths) {
-    if (!audit && [320, 390, 768, 1440].includes(width)) {
+  if (process.argv.includes('--phase52-only')) {
+    await verifyPhase52Features();
+  } else {
+    for (const seed of seeds) for (const scheme of schemes) for (const width of widths) {
+    if (!audit && !landscape && [320, 390, 768, 1440].includes(width)) {
       try { await verifyIntroLayout(seed, scheme, width); }
       catch (error) { failures.push(`Intro ${width} ${scheme} ${seed ?? 'Default'}: ${error.message}`); }
     }
     const context = await browser.newContext({
-      viewport: { width, height: width === 844 ? 390 : 820 },
-      isMobile: width < 1024, hasTouch: width < 1024,
+      viewport: { width, height: landscape ? Math.min(430, Math.round(width * 0.56)) : width === 844 ? 390 : 820 },
+      isMobile: landscape || width <= 1024, hasTouch: landscape || width <= 1024,
       deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: scheme,
     });
     const palette = seed ? { ...createDynamicColorRecord(seed), mode: 'seed' } : { mode: 'default' };
@@ -392,30 +952,30 @@ try {
       sessionStorage.setItem(introKey, 'true');
     }, { palette, scheme, introKey });
     const page = await context.newPage();
-    for (const route of routes) {
+    for (const route of audit && [360, 390].includes(width) ? [...routes, ...detailRoutes] : routes) {
       const response = await page.goto(base + route, { waitUntil: 'load' });
-      assert.equal(response.status(), route === routes.at(-1) ? 404 : 200, route);
+      assert.equal(response.status(), route === '/phase-38-404' ? 404 : 200, route);
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.locator('html').getAttribute('data-color-palette'), palette.mode);
       assert.equal(await page.locator('html').getAttribute('data-theme'), scheme);
       if (seed) assert.equal(await page.locator('html').getAttribute('data-color-seed'), seed);
       await capture(page, route, width, scheme, seed, audit && [360, 390].includes(width));
-      if (!audit && width === 390 && !seed) {
+      if (!audit && !landscape && width === 390 && !seed) {
         const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         const violations = result.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }));
         axeResults.push({ route, scheme, violations });
         if (violations.length) failures.push(`${route} ${scheme} axe: ${violations.map((violation) => violation.id).join(', ')}`);
       }
     }
-    if (!audit && width === 390 && scheme === 'light' && !seed) {
+    if (!audit && !landscape && width === 390 && scheme === 'light' && !seed) {
       try { await verifyOverlayStates(page); }
       catch (error) { failures.push(`Overlay interaction: ${error.message}`); }
     }
-    if (!audit && width === 390) {
+    if (!audit && !landscape && width === 390) {
       try { await verifyShortcutSwitchFocus(page); }
       catch (error) { failures.push(`Shortcut focus ${scheme} ${seed ?? 'Default'}: ${error.message}`); }
     }
-    if (!audit && width === 320 && scheme === 'light' && !seed) {
+    if (!audit && !landscape && width === 320 && scheme === 'light' && !seed) {
       try { await verifyContainedSkills(page); }
       catch (error) { failures.push(`Contained skills: ${error.message}`); }
     }
@@ -423,11 +983,24 @@ try {
     console.log(`${width} ${scheme} ${seed ?? 'Default'} checked`);
   }
   if (audit) await verifyBrowserZoom();
-  else {
+  else if (!landscape) {
+    try { await verifyNavigationRail(); }
+    catch (error) { failures.push(`Adaptive navigation: ${error.message}`); }
     try { await verifyDesktopNavigation(); }
     catch (error) { failures.push(`Expanded navigation: ${error.message}`); }
     try { await verifyOfflineFallback(); }
     catch (error) { failures.push(`Offline fallback: ${error.message}`); }
+    if (!touchSmoke) {
+      try { await verifyLandscapeSweep(); }
+      catch (error) { failures.push(`Landscape sweep: ${error.message}`); }
+      try { await verifyBrowserZoom(); }
+      catch (error) { failures.push(`Browser zoom 200%: ${error.message}`); }
+      try { await verifyPhase52Features(); }
+      catch (error) { failures.push(`Phase 52 features: ${error.message}`); }
+      try { await verifyPlatformContrast(); }
+      catch (error) { failures.push(`Platform contrast: ${error.message}`); }
+    }
+  }
   }
   await writeFile(`${output}/measurements.json`, JSON.stringify(cases, null, 2));
   if (axeResults.length) await writeFile(`${output}/axe.json`, JSON.stringify(axeResults, null, 2));

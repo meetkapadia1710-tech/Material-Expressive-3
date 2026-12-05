@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
+import { chromium } from "playwright";
 import { motionFrames, startFrameTrace } from "./motion-trace.mjs";
 
 const base = process.env.MOTION_URL ?? "http://127.0.0.1:4489";
@@ -12,9 +14,25 @@ const pacingProfiles = [
   { mode: "card", cpu: 4, limit: 5, goal: 5 },
 ];
 const median = values => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)];
-const browser = await chromium.launch();
+const server = process.env.MOTION_URL
+  ? null
+  : spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", "4489"], {
+      stdio: "inherit",
+      windowsHide: true,
+    });
+let browser;
 const output = {};
 try {
+  for (let attempt = 0; ; attempt += 1) {
+    if (await fetch(base).then((response) => response.ok).catch(() => false)) break;
+    if (attempt >= 60 || server?.exitCode != null) {
+      throw new Error("Production server unavailable. Run npm run build first.");
+    }
+    await delay(500);
+  }
+  browser = await chromium.launch(
+    process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : undefined,
+  );
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
   await page.addInitScript(() => {
@@ -109,7 +127,7 @@ try {
   if (!behaviorOnly) {
     const failures = [];
     output.pacing = [];
-    for (let run = 1; run <= 7; run++) for (const { cpu, mode } of pacingProfiles) {
+    for (let run = 1; run <= 7; run++) for (const { cpu, mode } of run % 2 ? pacingProfiles : [...pacingProfiles].reverse()) {
       const capture = await browser.newContext({ viewport: { width: 1280, height: 800 } });
       try {
         const tracePage = await capture.newPage();
@@ -166,5 +184,6 @@ try {
 } finally {
   await mkdir("artifacts/49", { recursive: true });
   await writeFile("artifacts/49/browser-guard.json", JSON.stringify(output, null, 2));
-  await browser.close();
+  await browser?.close();
+  server?.kill();
 }

@@ -102,7 +102,6 @@ export function BlurText({
               }
               style={{
                 display: "inline-block",
-                willChange: "transform, opacity, filter",
               }}
             >
               {segment}

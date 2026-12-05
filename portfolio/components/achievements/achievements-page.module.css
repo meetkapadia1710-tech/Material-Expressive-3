@@ -710,9 +710,6 @@
   left: 0;
   border-radius: 9999px;
   background: var(--color-secondary-container);
-  transition:
-    transform var(--motion-duration-medium2, 0.32s) var(--spring, cubic-bezier(0.2, 0, 0, 1)),
-    width var(--motion-duration-medium2, 0.32s) var(--spring, cubic-bezier(0.2, 0, 0, 1));
   z-index: 1;
   pointer-events: none;
 }
@@ -1008,32 +1005,41 @@
   top: 4px;
   bottom: 4px;
   left: 0;
+  box-sizing: border-box;
   border-radius: 9999px;
-  transition:
-    transform var(--motion-duration-medium2, 0.32s) var(--spring, cubic-bezier(0.2, 0, 0, 1)),
-    width var(--motion-duration-medium2, 0.32s) var(--spring, cubic-bezier(0.2, 0, 0, 1)),
-    background-color var(--motion-duration-short3, 0.2s) ease;
+  border: 1.5px solid var(--color-outline);
+  background: var(--color-surface-container-lowest);
   z-index: 1;
   pointer-events: none;
 }
 
+.page :global(.leetcode-segmented-group[data-indicator-ready="true"] .leetcode-segmented-indicator) {
+  transition:
+    background-color var(--motion-duration-short3, 0.2s) ease,
+    border-color var(--motion-duration-short3, 0.2s) ease;
+}
+
 .page :global(.leetcode-segmented-indicator.indicator-all) {
-  background: var(--color-secondary-container);
+  background: var(--color-surface-container-lowest);
+  border-color: var(--color-outline);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 }
 
 .page :global(.leetcode-segmented-indicator.indicator-easy) {
-  background: var(--color-tertiary-container);
+  background: var(--color-surface-container-lowest);
+  border-color: var(--color-tertiary);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 }
 
 .page :global(.leetcode-segmented-indicator.indicator-medium) {
-  background: var(--color-primary-container);
+  background: var(--color-surface-container-lowest);
+  border-color: var(--color-primary);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 }
 
 .page :global(.leetcode-segmented-indicator.indicator-hard) {
-  background: color-mix(in srgb, var(--color-error-container) 85%, transparent);
+  background: var(--color-surface-container-lowest);
+  border-color: var(--color-error);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 }
 
@@ -1047,7 +1053,7 @@
   min-height: var(--touch-target);
   padding: 0 14px;
   border-radius: 9999px;
-  border: none;
+  border: 1.5px solid transparent;
   background: transparent;
   color: var(--color-on-surface-variant);
   font-family: var(--body);
@@ -1085,23 +1091,83 @@
   font-weight: 700;
 }
 
+.page :global(.leetcode-segmented-group:not([data-indicator-ready="true"]) .segmented-button.is-selected) {
+  background: var(--color-surface-container-lowest);
+  border-color: var(--color-outline);
+}
+
+.page :global(.leetcode-segmented-group:not([data-indicator-ready="true"]) .segmented-button.segment-easy.is-selected) {
+  border-color: var(--color-tertiary);
+}
+
+.page :global(.leetcode-segmented-group:not([data-indicator-ready="true"]) .segmented-button.segment-medium.is-selected) {
+  border-color: var(--color-primary);
+}
+
+.page :global(.leetcode-segmented-group:not([data-indicator-ready="true"]) .segmented-button.segment-hard.is-selected) {
+  border-color: var(--color-error);
+}
+
 .page :global(.segmented-button.segment-all.is-selected) {
-  color: var(--color-on-secondary-container);
+  color: var(--color-on-surface);
 }
 
 .page :global(.segmented-button.segment-easy.is-selected),
 .page :global(.filter-easy.filter-active) {
-  color: var(--color-on-tertiary-container);
+  color: var(--color-tertiary);
 }
 
 .page :global(.segmented-button.segment-medium.is-selected),
 .page :global(.filter-medium.filter-active) {
-  color: var(--color-on-primary-container);
+  color: var(--color-primary);
 }
 
 .page :global(.segmented-button.segment-hard.is-selected),
 .page :global(.filter-hard.filter-active) {
-  color: var(--color-on-error-container, var(--color-error));
+  color: var(--color-error);
+}
+
+:global(:root[data-theme="dark"]) .page :global(.leetcode-segmented-indicator.indicator-all),
+:global(:root[data-theme="dark"]) .page :global(.leetcode-segmented-group:not([data-indicator-ready="true"]) .segmented-button.segment-all.is-selected) {
+  background: var(--color-surface-container-highest);
+  border-color: var(--color-outline);
+}
+
+:global(:root[data-theme="dark"]) .page :global(.leetcode-segmented-indicator.indicator-easy),
+:global(:root[data-theme="dark"]) .page :global(.leetcode-segmented-group:not([data-indicator-ready="true"]) .segmented-button.segment-easy.is-selected) {
+  background: var(--color-tertiary-container);
+  border-color: var(--color-tertiary);
+}
+
+:global(:root[data-theme="dark"]) .page :global(.leetcode-segmented-indicator.indicator-medium),
+:global(:root[data-theme="dark"]) .page :global(.leetcode-segmented-group:not([data-indicator-ready="true"]) .segmented-button.segment-medium.is-selected) {
+  background: var(--color-primary-container);
+  border-color: var(--color-primary);
+}
+
+:global(:root[data-theme="dark"]) .page :global(.leetcode-segmented-indicator.indicator-hard),
+:global(:root[data-theme="dark"]) .page :global(.leetcode-segmented-group:not([data-indicator-ready="true"]) .segmented-button.segment-hard.is-selected) {
+  background: var(--color-error-container);
+  border-color: var(--color-error);
+}
+
+:global(:root[data-theme="dark"]) .page :global(.segmented-button.segment-all.is-selected) {
+  color: var(--color-on-surface);
+}
+
+:global(:root[data-theme="dark"]) .page :global(.segmented-button.segment-easy.is-selected),
+:global(:root[data-theme="dark"]) .page :global(.filter-easy.filter-active) {
+  color: var(--color-on-tertiary-container);
+}
+
+:global(:root[data-theme="dark"]) .page :global(.segmented-button.segment-medium.is-selected),
+:global(:root[data-theme="dark"]) .page :global(.filter-medium.filter-active) {
+  color: var(--color-on-primary-container);
+}
+
+:global(:root[data-theme="dark"]) .page :global(.segmented-button.segment-hard.is-selected),
+:global(:root[data-theme="dark"]) .page :global(.filter-hard.filter-active) {
+  color: var(--color-on-error-container);
 }
 
 .page :global(.segmented-dot) {
@@ -1423,7 +1489,7 @@
 :global(.github-heading-row) h2 { font: var(--type-achievement-section); letter-spacing: -0.045em; margin: 0; color: var(--color-on-surface); }
 :global(.github-live-pill) { display: inline-flex; align-items: center; gap: 6px; font: var(--type-label-small); font-weight: 600; padding: 4px 12px; border-radius: 999px; background: var(--color-secondary-container); color: var(--color-on-secondary-container); border: 1px solid var(--color-secondary); }
 :global(.github-cached-pill) { display: inline-flex; align-items: center; gap: 6px; font: var(--type-label-small); font-weight: 600; padding: 4px 12px; border-radius: 999px; background: var(--color-surface-container-high); color: var(--color-on-surface-variant); border: 1px solid var(--color-outline-variant); }
-:global(.live-dot) { width: 6px; height: 6px; border-radius: 50%; background: var(--color-secondary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-secondary) 30%, transparent); }
+:global(.live-dot) { width: 6px; height: 6px; border-radius: 50%; background: var(--color-on-secondary-container); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-on-secondary-container) 28%, transparent); }
 :global(.cached-dot) { width: 6px; height: 6px; border-radius: 50%; background: var(--color-primary); }
 
 /* Heatmap Metrics Row */
@@ -1455,7 +1521,7 @@
 :global(.heatmap-live-badge) { display: inline-flex; align-items: center; gap: 6px; font: var(--type-label-small); padding: 3px 10px; border-radius: 999px; background: var(--color-surface-container-high); color: var(--color-on-surface-variant); border: 1px solid var(--color-outline-variant); }
 
 /* Grid Layout */
-:global(.heatmap-scroll-area) { width: 100%; overflow-x: auto; padding-bottom: 8px; }
+:global(.heatmap-scroll-area) { width: 100%; overflow-x: auto; overscroll-behavior-x: contain; padding-block: 6px 10px; margin-block: -4px; scroll-padding-inline: 18px; }
 :global(.heatmap-grid-wrapper) { min-width: 880px; display: flex; flex-direction: column; gap: 10px; }
 :global(.heatmap-months-row) { display: flex; gap: 10px; height: 18px; }
 :global(.day-spacer) { width: 32px; flex-shrink: 0; }
@@ -1629,6 +1695,10 @@
   color: var(--color-on-secondary-container);
   border-color: var(--color-secondary);
 }
+.page :global(.leetcode-live-badge.is-live-source .live-pulse-dot.pulse-active) {
+  background: var(--color-on-secondary-container);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-on-secondary-container) 28%, transparent);
+}
 .page :global(.leetcode-live-badge.is-cache-source) {
   background: var(--color-surface-container-high);
   color: var(--color-on-surface-variant);
@@ -1671,7 +1741,7 @@
 .page :global(.doc-chip-label) { white-space: normal; }
 .page :global(.achievement-id-chip) { max-width: 100%; min-width: 0; }
 .page :global(.achievement-id-copy-btn) { flex: none; }
-.page :global(.leetcode-segmented-group) { max-width: 100%; overflow-x: auto; scrollbar-width: none; gap: var(--control-gap); padding-inline-end: 14px; }
+.page :global(.leetcode-segmented-group) { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; gap: var(--control-gap); scroll-padding-inline: 18px; }
 .page :global(.leetcode-segmented-group) > button { flex: none; }
 .page :global(.leetcode-donut-wrapper) { width: min(170px, 100%); height: auto; aspect-ratio: 1; }
 :global(.heatmap-scroll-hint) { display: none; margin: 0; font: var(--type-label-medium); color: var(--color-on-surface-variant); }
@@ -1694,7 +1764,7 @@
   :global(.cert-modal-close) { position: static; align-self: end; }
 }
 
-.page :global(.achievements-segmented-group) { gap: var(--control-gap); }
+.page :global(.achievements-segmented-group) { gap: var(--control-gap); scroll-padding-inline: var(--interaction-scroll-gutter); }
 .page :global(.nav-segment-button) { flex: none; }
 .page :global(.achievement-id-chip) { font-size: var(--type-label-small-size); }
 
@@ -1703,3 +1773,55 @@
 }
 
 :global(.cert-action-buttons) a { min-height: var(--touch-target); }
+
+:global(.heatmap-scroll-area) { min-height: 179px; }
+
+.page :global(.leetcode-recent-toggle) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  min-height: var(--touch-target);
+  margin-top: 10px;
+  padding: 0 18px;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--shape-full);
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+  font: var(--type-label-large);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-short2) ease, border-color var(--motion-duration-short2) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .page :global(.leetcode-recent-toggle:hover) {
+    background: var(--color-primary-container);
+    color: var(--color-on-primary-container);
+    border-color: var(--color-primary);
+  }
+}
+
+@media (--compact) {
+  @supports (content-visibility: auto) and (overflow-clip-margin: 1px) {
+    .page :global(#achievement-hackathons) {
+      content-visibility: auto;
+      overflow-clip-margin: var(--interaction-headroom);
+      contain-intrinsic-block-size: auto clamp(1064px, calc(1685px - 104vw), 1355px);
+    }
+    .page :global(#achievement-certifications) {
+      content-visibility: auto;
+      overflow-clip-margin: var(--interaction-headroom);
+      contain-intrinsic-block-size: auto clamp(2327px, calc(4310px - 335vw), 3324px);
+    }
+    .page :global(#achievement-coding) {
+      content-visibility: auto;
+      overflow-clip-margin: var(--interaction-headroom);
+      contain-intrinsic-block-size: auto clamp(2973px, calc(3640px - 114vw), 3292px);
+    }
+    .page :global(#achievement-github) {
+      content-visibility: auto;
+      overflow-clip-margin: var(--interaction-headroom);
+      contain-intrinsic-block-size: auto clamp(1465px, calc(2220px - 140vw), 1880px);
+    }
+  }
+}

@@ -1,10 +1,9 @@
-
 # Meet Kapadia — Material 3 Expressive Portfolio
 
 [![Live Production](https://img.shields.io/badge/Live%20Demo-meet--material--portfolio.vercel.app-6750A4?style=for-the-badge&logo=vercel&logoColor=white)](https://meet-material-portfolio.vercel.app/)
 [![Next.js](<https://img.shields.io/badge/Next.js-16.4%20(Turbopack)-black?style=for-the-badge&logo=next.js>)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8%20Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tests Passing](https://img.shields.io/badge/Tests-51%2F51%20Passing-22c55e?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
+[![Tests Passing](https://img.shields.io/badge/Tests-95%2F95%20Passing-22c55e?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
 [![Accessibility](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-blueviolet?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
 
 > **Live Deployment:** [https://meet-material-portfolio.vercel.app/](https://meet-material-portfolio.vercel.app/)
@@ -18,73 +17,82 @@ A production-grade, editorial developer portfolio and design engineering system 
 This repository contains the complete full-stack codebase for Meet Kapadia's personal website and engineering portfolio, alongside an offline research knowledge base documenting the implementation of Material 3 Expressive on the web.
 
 The project goes beyond typical static portfolios by treating the developer portfolio as a high-fidelity digital product with:
-* **Zero CSS framework bloat**: 100% vanilla CSS Modules coupled with semantic Material 3 custom properties and design tokens.
-* **HCT Algorithmic Theming**: Real-time color generation using `@material/material-color-utilities` ensuring perceptually uniform contrast in both Light and Dark modes.
-* **Strict Ethical Content Layer**: A single source of truth (`portfolio/content/`) with verification flags (`provided` vs `unverified`), ensuring no exaggerated metrics or fabricated achievements.
-* **Production Reliability**: 51 automated unit/integration tests running via the native Node.js test runner covering theme contrast, route integrity, and catalog filtering.
+
+- **Zero CSS framework bloat**: 100% vanilla CSS Modules coupled with semantic Material 3 custom properties and design tokens.
+- **HCT Algorithmic Theming**: Real-time color generation using `@material/material-color-utilities` ensuring perceptually uniform contrast in both Light and Dark modes.
+- **Strict Ethical Content Layer**: A single source of truth (`portfolio/content/`) with verification flags (`provided` vs `unverified`), ensuring no exaggerated metrics or fabricated achievements.
+- **Production Reliability**: 95 automated unit/integration tests (`node --test` / `tsx`), plus Playwright responsive/contrast/zoom verification (`test:responsive`) and loader frame-pacing checks (`test:loader`).
 
 ---
 
 ## 🚀 Key Features & Route Architecture
 
 ### 1. Home (`/`)
-* **Editorial Hero & Typography**: Bold display hierarchy featuring high-contrast text treatments and dynamic status badges (`Currently building: RepoGrade`).
-* **Featured Showcase**: Deep-dive cards into lead projects with stack badges, status chips, and direct links to full case studies.
-* **Curated Toolkits**: Instant preview of core programming languages, database architectures, and systems fundamentals.
+
+- **Editorial Hero & Typography**: Bold display hierarchy featuring high-contrast text treatments and dynamic status badges (`Currently building: RepoGrade`).
+- **Featured Showcase**: Deep-dive cards into lead projects with stack badges, status chips, and direct links to full case studies.
+- **Curated Toolkits**: Instant preview of core programming languages, database architectures, and systems fundamentals.
 
 ### 2. Projects Catalog & Case Studies (`/projects` & `/projects/[slug]`)
-* **Catalog Exploration**: Complete directory of 21 engineering projects grouped into *Featured*, *More Projects*, and *Explorations & Ideas*.
-* **Custom M3 Select Controls**: Custom floating surface dropdowns with 20px corner radii, spring-rotating chevrons, and full WAI-ARIA 1.2 listbox keyboard accessibility.
-* **Multi-Filter Intersection**: Simultaneous filtering across technical categories and development statuses (*Shipped*, *In Progress*, *Concept*, *Prototype*).
-* **Static Case Studies (SSG)**: 16 statically generated detail routes (`/projects/[slug]`) featuring problem statements, technical architecture, challenges, and lessons learned.
-* **Dynamic OpenGraph Cards**: Automated social sharing image generation via `@vercel/og` Edge runtime for every project slug.
+
+- **Catalog Exploration**: Complete directory of 21 engineering projects grouped into _Featured_, _More Projects_, and _Explorations & Ideas_.
+- **Custom M3 Select Controls**: Custom floating surface dropdowns with 20px corner radii, spring-rotating chevrons, and full WAI-ARIA 1.2 listbox keyboard accessibility.
+- **Multi-Filter Intersection**: Simultaneous filtering across technical categories and development statuses (_Shipped_, _In Progress_, _Concept_, _Prototype_).
+- **Static Case Studies (SSG)**: 16 statically generated detail routes (`/projects/[slug]`) featuring problem statements, technical architecture, challenges, and lessons learned.
+- **Dynamic OpenGraph Cards**: Automated social sharing image generation via `@vercel/og` Edge runtime for every project slug.
 
 ### 3. Digital Resume (`/resume`)
-* **Dual Format Presentation**: Human-readable interactive digital resume paired with an instant **"Copy ATS Plaintext"** fast-path (<1ms execution) and print stylesheet.
-* **Tactile Audio Feedback**: Subtle auditory click confirmations using the Web Audio API with an omnipresent mute control.
+
+- **Dual Format Presentation**: Human-readable interactive digital resume paired with an instant **"Copy ATS Plaintext"** fast-path (<1ms execution) and print stylesheet.
+- **Tactile Audio & Optional Haptics**: Subtle Web Audio API feedback alongside an optional, default-off **Haptic feedback** switch (`navigator.vibrate`, persisted in `localStorage`) in the More sheet, Shortcuts Settings, and Command Palette.
 
 ### 4. Interactive Contact Experience (`/contact`)
-* **🟢 Real-Time IST Availability Badge**:
-  * Live ticking Indian Standard Time clock (`Asia/Kolkata` • UTC+5:30) with tabular numerals to eliminate layout shift.
-  * Context-aware daytime/nighttime availability indicator (*Active hours* vs *Resting hours*).
-  * Prominent availability signal: `Open to SDE & Full-Stack Internships (2026–2027)`.
-* **💼 Material 3 Expressive Inquiry Topic Cards**:
-  * Topic cards for internships, collaboration, tech chats, and feedback on RepoGrade and MeetOS.
-  * One-tap auto-fill: sets the subject line and tailors the message placeholder guide.
-  * URL query parameter pre-fill support (`/contact?topic=internship` or `/contact?project=repograde`).
-* **✉️ Direct Web Form Delivery**:
-  * Seamless browser form submission powered by **Web3Forms** with invisible bot suppression honeypot (`botcheck`).
-  * Inline loading spinner and Material 3 confirmation state.
-  * Built-in graceful fallback to local desktop email clients (`mailto:`) if connectivity fails.
-* **Harmonious Baseline Geometry**: Symmetrically balanced grid alignment ensuring both the contact aside and form cards terminate on the exact same horizontal baseline (`0px delta`).
+
+- **🟢 Real-Time IST Availability Badge**:
+  - Live ticking Indian Standard Time clock (`Asia/Kolkata` • UTC+5:30) with tabular numerals to eliminate layout shift.
+  - Context-aware daytime/nighttime availability indicator (_Active hours_ vs _Resting hours_).
+  - Prominent availability signal: `Open to SDE & Full-Stack Internships (2026–2027)`.
+- **💼 Material 3 Expressive Inquiry Topic Cards**:
+  - Topic cards for internships, collaboration, tech chats, and feedback on RepoGrade and MeetOS.
+  - One-tap auto-fill: sets the subject line and tailors the message placeholder guide.
+  - URL query parameter pre-fill support (`/contact?topic=internship` or `/contact?project=repograde`).
+- **✉️ Direct Web Form Delivery**:
+  - Seamless browser form submission powered by **Web3Forms** with invisible bot suppression honeypot (`botcheck`).
+  - Inline loading spinner and Material 3 confirmation state.
+  - Built-in graceful fallback to local desktop email clients (`mailto:`) if connectivity fails.
+- **Harmonious Baseline Geometry**: Symmetrically balanced grid alignment ensuring both the contact aside and form cards terminate on the exact same horizontal baseline (`0px delta`).
 
 ### 5. About & Background (`/about`)
-* Authentic chronological timeline covering engineering coursework at IIIT Vadodara (CGPA 8.31), corporate web development internship experience, and active campus leadership in 9bit Technical Community and Dot Design Club.
+
+- Authentic chronological timeline covering engineering coursework at IIIT Vadodara (CGPA 8.31), corporate web development internship experience, and active campus leadership in 9bit Technical Community and Dot Design Club.
 
 ### 6. Skills Matrix (`/skills`)
-* Data-driven skills breakdown separating verified production experience (*Hands-on*) from continuous learning topics and academic computer science fundamentals.
+
+- Data-driven skills breakdown separating verified production experience (_Hands-on_) from continuous learning topics and academic computer science fundamentals.
 
 ### 7. Achievements & Competitive Programming (`/achievements`)
-* Verified competitive programming metrics (LeetCode 650+ solved, CodeChef 1462 rating, GeeksforGeeks), hackathon podium placements, and technical certifications.
+
+- Verified competitive programming metrics (LeetCode 650+ solved, CodeChef 1462 rating, GeeksforGeeks), hackathon podium placements, and technical certifications.
 
 ### 8. Global Command Palette (`⌘K` / `Ctrl+K`)
-* Keyboard-driven command center supporting fuzzy search across all pages, project case studies, external social profiles, and instant theme toggling.
+
+- Keyboard-driven command center supporting fuzzy search across all pages, project case studies, external social profiles, and instant theme toggling.
 
 ---
 
 ## 🛠️ Technology Stack
 
-| Layer | Technology | Purpose |
-| :--- | :--- | :--- |
-| **Framework** | [Next.js 16.4.3](https://nextjs.org/) (Turbopack) | App Router, SSG static pre-rendering, Server Functions & Edge API routes |
-| **Language** | [TypeScript 5.8](https://www.typescriptlang.org/) | Strict end-to-end type safety |
-| **Design System** | Google Material 3 Expressive | Custom design tokens, spring timing functions, and asymmetric containers |
-| **Color Engine** | `@material/material-color-utilities` | Perceptually uniform HCT (Hue-Chroma-Tone) tonal palettes |
-| **Typography** | Fontsource Manrope & DM Sans | Self-hosted variable typography (zero external CDN network requests) |
-| **Forms & Email** | [Web3Forms](https://web3forms.com/) | Direct browser web forms with server-side proxy fallback |
-| **Audio** | HTML5 Web Audio API | Synthesized tactile micro-interaction sounds (no heavy audio assets) |
-| **Testing** | Node.js Test Runner + `tsx` | 51 automated unit, integration, and contrast verification test suites |
-| **Deployment** | [Vercel](https://vercel.com/) | Edge network hosting, continuous integration, and global CDN caching |
+| Layer             | Technology                                        | Purpose                                                                                 |
+| :---------------- | :------------------------------------------------ | :-------------------------------------------------------------------------------------- |
+| **Framework**     | [Next.js 16.4.3](https://nextjs.org/) (Turbopack) | App Router, SSG static pre-rendering, Server Functions & Edge API routes                |
+| **Language**      | [TypeScript 5.8](https://www.typescriptlang.org/) | Strict end-to-end type safety                                                           |
+| **Design System** | Google Material 3 Expressive                      | Custom design tokens, spring timing functions, and asymmetric containers                |
+| **Color Engine**  | `@material/material-color-utilities`              | Perceptually uniform HCT (Hue-Chroma-Tone) tonal palettes                               |
+| **Typography**    | Fontsource Manrope & DM Sans                      | Self-hosted variable typography (zero external CDN network requests)                    |
+| **Forms & Email** | [Web3Forms](https://web3forms.com/)               | Direct browser web forms with server-side proxy fallback                                |
+| **Audio**         | HTML5 Web Audio API                               | Synthesized tactile micro-interaction sounds (no heavy audio assets)                    |
+| **Testing**       | Node.js Test Runner + `tsx` + Playwright          | 95 automated unit/integration tests, full viewport/axe/contrast suite, and loader guard |
+| **Deployment**    | [Vercel](https://vercel.com/)                     | Edge network hosting, continuous integration, and global CDN caching                    |
 
 ---
 
@@ -100,8 +108,9 @@ The project goes beyond typical static portfolios by treating the developer port
 │   │   └── layout.tsx               # Root layout with skip-links, navbar & footer
 │   ├── components/                  # Reusable UI component library
 │   │   ├── contact/                 # Contact page, LiveStatusCard, and M3 Topic Cards
-│   │   ├── ui/                      # MaterialSelect, HighlightText, CommandPalette
-│   │   └── shell/                   # Navigation, Footer, ThemeSelector, AudioControls
+│   │   ├── motion/                  # MorphingShape runtime, spring engine, and touch ripple layer
+│   │   ├── ui/                      # MaterialSelect, HighlightText, ScrollFade, CommandPalette
+│   │   └── shell/                   # Navigation, BottomBar/Rail, FilterSheet, ThemeSelector, Audio/Haptics
 │   ├── content/                     # Single source of truth typed content layer
 │   │   ├── profile.ts               # Bio, education, contact info & timeline milestones
 │   │   ├── projects.ts              # 20 detailed project schemas and case studies
@@ -110,17 +119,16 @@ The project goes beyond typical static portfolios by treating the developer port
 │   │   └── links.ts                 # External profiles with verification flags
 │   ├── lib/                         # Pure helper utilities
 │   │   ├── clipboard.ts             # Synchronous fast-path clipboard copy
-│   │   ├── audio.ts                 # Web Audio API sound synthesis
+│   │   ├── sound-engine.ts          # Web Audio API sound synthesis & rate-limited haptic patterns
+│   │   ├── shapes/                  # Polygon shape generators and shared spring driver
 │   │   ├── project-catalog.ts       # Multi-criteria project filtering logic
 │   │   └── theme-tokens.ts          # HCT color palette mathematics
-│   └── tests/                       # 51 automated test suites
+│   └── tests/                       # 95 unit tests + Playwright responsive/loader suites
 ├── knowledge-base/                  # Material 3 Expressive research documentation
 └── README.md                        # Root repository guide
-````
-
+```
 
 ---
-
 
 ## 💻 Local Development Setup
 
@@ -167,15 +175,24 @@ The project goes beyond typical static portfolios by treating the developer port
 The codebase includes an extensive automated test harness to ensure strict adherence to accessibility, token contrast ratios, and content accuracy.
 
 ```bash
-# Run all 51 automated tests
-npm test --prefix portfolio
-
-# Run TypeScript strict typecheck
+# Run lint and TypeScript strict typecheck
+npm run lint --prefix portfolio
 npm run typecheck --prefix portfolio
+
+# Run all 95 unit and integration tests
+npm test --prefix portfolio
 
 # Verify production build and SSG page generation
 npm run build --prefix portfolio
+
+# Run full Playwright responsive, 200% zoom, axe, and platform-contrast suite
+npm run test:responsive --prefix portfolio
+
+# Run standalone loader & card frame-pacing regression guard
+npm run test:loader --prefix portfolio
 ```
+
+CI (`.github/workflows/responsive.yml`) runs `lint`, `typecheck`, `npm test`, `npm audit --audit-level=high`, `npm run build`, `npm run test:responsive`, and `npm run test:loader`.
 
 ---
 

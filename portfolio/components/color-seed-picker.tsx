@@ -5,6 +5,7 @@ import { interfaceCopy } from "@/content/interface";
 import { Icon } from "@/components/icon";
 import { runThemeReveal, useToast } from "@/components/interface-controls";
 import { readStoredPaletteChoice } from "@/lib/dynamic-color-state";
+import { triggerFeedback } from "@/lib/sound-engine";
 import styles from "./color-seed-picker.module.css";
 
 const presetSeeds = interfaceCopy.colors.presets;
@@ -71,6 +72,7 @@ export function ColorSeedPicker({ inline = false }: { inline?: boolean } = {}) {
       }, rootRef.current?.querySelector("summary"));
       setSeed(record.seed);
       setPaletteMode("seed");
+      triggerFeedback("toggle");
     } catch {
       if (request === latestRequest.current) notify(interfaceCopy.colors.fallback);
     } finally {
@@ -89,6 +91,7 @@ export function ColorSeedPicker({ inline = false }: { inline?: boolean } = {}) {
       }, rootRef.current?.querySelector("summary"));
       setSeed(defaultSeed);
       setPaletteMode("default");
+      triggerFeedback("toggle");
     } finally {
       setBusy(false);
     }
@@ -127,7 +130,7 @@ export function ColorSeedPicker({ inline = false }: { inline?: boolean } = {}) {
           disabled={busy}
           onKeyDown={(event) => moveSwatch(event, 0)}
           onClick={selectDefault}
-        ><span className={styles.defaultSwatchColors} aria-hidden="true"><i /><i />{paletteMode === "default" ? <b>✓</b> : null}</span><small>{interfaceCopy.colors.default}</small></button>
+        ><span className={styles.defaultSwatchColors} aria-hidden="true"><i /><i />{paletteMode === "default" ? <b><Icon name="check" className="glyph-icon" /></b> : null}</span><small>{interfaceCopy.colors.default}</small></button>
         {presetSeeds.map((preset, index) => <button
           key={preset.seed}
           ref={(element) => { swatchRefs.current[index + 1] = element; }}
@@ -141,7 +144,7 @@ export function ColorSeedPicker({ inline = false }: { inline?: boolean } = {}) {
           disabled={busy}
           onKeyDown={(event) => moveSwatch(event, index + 1)}
           onClick={() => void chooseSeed(preset.seed)}
-        ><span aria-hidden="true">{paletteMode === "seed" && seed.toUpperCase() === preset.seed ? "✓" : ""}</span><small>{preset.label}</small></button>)}
+        ><span aria-hidden="true">{paletteMode === "seed" && seed.toUpperCase() === preset.seed ? <Icon name="check" className="glyph-icon" /> : null}</span><small>{preset.label}</small></button>)}
       </div>
       <label className={styles.custom}>
         <span>{interfaceCopy.colors.custom}</span>

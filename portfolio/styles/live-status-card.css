@@ -315,24 +315,11 @@
   }
 }
 
-@media (hover: none), (pointer: coarse) {
-  .live-status-card--interactive:hover {
-    transform: none;
-    border-radius: var(--shape-extra-large, 28px) var(--shape-extra-large, 28px) 44px var(--shape-extra-large, 28px);
-  }
-  .live-status-card--interactive:hover::before {
-    opacity: 0;
-  }
-}
-
 @media (--compact) {
   .live-status-card {
     padding: 20px;
     border-radius: 24px 24px 36px 24px;
     gap: 14px;
-  }
-  .live-status-card--interactive:hover {
-    border-radius: 24px 24px 36px 24px;
   }
   .live-status-clock-badge {
     width: 44px;

@@ -146,6 +146,32 @@ export function MotionRuntime() {
   }, []);
 
   useEffect(() => {
+    const coarse = matchMedia("(hover: none), (pointer: coarse)");
+    const canTouch = () => coarse.matches || navigator.maxTouchPoints > 0;
+    let dispose: (() => void) | undefined;
+    let generation = 0;
+    const sync = async () => {
+      const current = ++generation;
+      dispose?.();
+      dispose = undefined;
+      if (!canTouch()) return;
+      try {
+        const { mountTouchEffects } = await import("./touch-effects");
+        if (current === generation) dispose = mountTouchEffects();
+      } catch {
+        /* Decorative touch feedback: retain native controls if unavailable. */
+      }
+    };
+    void sync();
+    coarse.addEventListener("change", sync);
+    return () => {
+      ++generation;
+      dispose?.();
+      coarse.removeEventListener("change", sync);
+    };
+  }, []);
+
+  useEffect(() => {
     const viewTransitionDocument = document as RouteTransitionDocument;
     const routeRoot = document.documentElement;
     const supportsViewTransitions = () => typeof viewTransitionDocument.startViewTransition === "function";
@@ -206,7 +232,7 @@ export function MotionRuntime() {
       }
     };
 
-    const pushRoute = (href: string, shared = false) => {
+    const pushRoute = (href: string, shared = false, mobileDestination = false) => {
       const target = new URL(href, window.location.href);
       if (target.origin !== window.location.origin) return;
       const currentPath = activePath.current;
@@ -216,11 +242,12 @@ export function MotionRuntime() {
         return;
       }
       routeScrollPositions.current.set(currentPath, window.scrollY);
-      historyNavigation.current = false;
+      if (mobileDestination && !routeScrollPositions.current.has(target.pathname)) routeScrollPositions.current.set(target.pathname, 0);
+      historyNavigation.current = mobileDestination;
       sendIntent(currentPath, target.pathname, shared);
       if (shared) routeRoot.dataset.projectOrigin = projectCollectionOrigin(currentPath) ?? "";
 
-      const reduced = matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches;
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches || (!mobileDestination && matchMedia("(pointer: coarse)").matches);
       if (!shared && !reduced && supportsViewTransitions()) {
         const pathChange = waitForPath(target.pathname);
         const started = runNativeTransition(async () => {
@@ -256,7 +283,7 @@ export function MotionRuntime() {
         activeRouteTransition.current?.skipTransition();
       } catch {}
       router.prefetch(target.pathname);
-      pushRoute(`${target.pathname}${target.search}${target.hash}`);
+      pushRoute(`${target.pathname}${target.search}${target.hash}`, false, link.hasAttribute("data-mobile-destination"));
     };
 
     const onRouteRequest = (event: Event) => {

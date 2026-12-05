@@ -65,9 +65,36 @@ export function PlatformProfileCard({
   const [nowMs, setNowMs] = useState<number | null>(null);
 
   useEffect(() => {
-    setNowMs(Date.now());
-    const timer = window.setInterval(() => setNowMs(Date.now()), 60_000);
-    return () => window.clearInterval(timer);
+    let interval: number | undefined;
+    let observer: IntersectionObserver | undefined;
+    let fallbackTimer: number | undefined;
+    let activated = false;
+    const startClock = () => {
+      if (activated) return;
+      activated = true;
+      observer?.disconnect();
+      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+      setNowMs(Date.now());
+      interval = window.setInterval(() => setNowMs(Date.now()), 60_000);
+    };
+    const section = document.getElementById("achievement-coding");
+    if (section && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) startClock();
+        },
+        { rootMargin: "350px 0px" },
+      );
+      observer.observe(section);
+      fallbackTimer = window.setTimeout(startClock, 2600);
+    } else {
+      startClock();
+    }
+    return () => {
+      observer?.disconnect();
+      window.clearTimeout(fallbackTimer);
+      if (interval !== undefined) window.clearInterval(interval);
+    };
   }, [profile.fetchedAt, profile.updatedAt]);
 
   if (profile.provenance) {

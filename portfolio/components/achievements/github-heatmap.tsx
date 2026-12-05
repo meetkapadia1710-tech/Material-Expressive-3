@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { GitHubCalendarData, GitHubCalendarWithMeta } from "@/lib/github-calendar";
 import { formatAsOfDateTime } from "@/lib/coding-stats-core";
 import { Icon } from "@/components/icon";
+import { refreshScrollFade, ScrollFade, useScrollFadeRef } from "@/components/ui/scroll-fade";
 
 type CalendarInput = GitHubCalendarData | GitHubCalendarWithMeta;
 
@@ -29,13 +30,38 @@ const dayNames = ["", "Mon", "", "Wed", "", "Fri", ""];
 export function GitHubHeatmap({ initialData }: GitHubHeatmapProps) {
   const [data, setData] = useState(initialData);
   const [hoveredDay, setHoveredDay] = useState<{ date: string; count: number; x: number; y: number } | null>(null);
+  const [calendarReady, setCalendarReady] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const setScrollRef = useScrollFadeRef(scrollRef, { hideScrollbar: true });
 
   useEffect(() => {
     const region = scrollRef.current;
+    if (!region || calendarReady) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setCalendarReady(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          setCalendarReady(true);
+        }
+      },
+      { rootMargin: "450px 0px" },
+    );
+    observer.observe(region);
+    return () => observer.disconnect();
+  }, [calendarReady]);
+
+  useEffect(() => {
+    if (!calendarReady) return;
+    const region = scrollRef.current;
     if (!region) return;
     region.scrollLeft = region.scrollWidth - region.clientWidth;
-  }, [data]);
+    const frame = requestAnimationFrame(() => refreshScrollFade(region));
+    return () => cancelAnimationFrame(frame);
+  }, [calendarReady, data]);
 
   const chartWidth = Math.max(0, (data?.weeks.length ?? 0) - 1) * cellStep + cellSize;
   const chartPaths = useMemo(() => {
@@ -95,9 +121,9 @@ export function GitHubHeatmap({ initialData }: GitHubHeatmapProps) {
     return (
       <div className="heatmap-card">
         <h3>Continuous Contribution Heatmap</h3>
-        <div className="heatmap-scroll-area" role="region" aria-label="Contribution calendar">
+        <ScrollFade className="heatmap-scroll-area" hideScrollbar role="region" aria-label="Contribution calendar">
           <p role="status">GitHub contribution data is currently unavailable.</p>
-        </div>
+        </ScrollFade>
       </div>
     );
   }
@@ -164,7 +190,8 @@ export function GitHubHeatmap({ initialData }: GitHubHeatmapProps) {
         </div>
 
         <p className="heatmap-scroll-hint" id="heatmap-scroll-hint">Scroll horizontally to see earlier weeks.</p>
-        <div ref={scrollRef} className="heatmap-scroll-area" data-scroll-region onScroll={() => { if (hoveredDay) setHoveredDay(null); }} tabIndex={0} role="region" aria-label="Contribution calendar" aria-describedby="heatmap-scroll-hint">
+        <div ref={setScrollRef} className="heatmap-scroll-area" data-scroll-region onScroll={() => { if (hoveredDay) setHoveredDay(null); }} tabIndex={0} role="region" aria-label="Contribution calendar" aria-describedby="heatmap-scroll-hint">
+          {calendarReady ? (
           <div className="heatmap-grid-wrapper">
             {/* Months Header */}
             <div className="heatmap-months-row">
@@ -220,6 +247,7 @@ export function GitHubHeatmap({ initialData }: GitHubHeatmapProps) {
               </div>
             </div>
           </div>
+          ) : null}
         </div>
 
         {/* Floating Tooltip */}

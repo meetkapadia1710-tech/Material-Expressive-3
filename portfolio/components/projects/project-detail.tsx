@@ -9,6 +9,7 @@ import { projectAccentStyle } from "@/lib/project-accent";
 import { Icon } from "@/components/icon";
 import { SharedProjectElement } from "@/components/motion/shared-project-element";
 import { MorphingShape } from "@/components/motion/morphing-shape";
+import { ScrollFade } from "@/components/ui/scroll-fade";
 import { TextGenerateEffect } from "@/components/ui/text-generate-effect";
 
 function DetailSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -69,7 +70,7 @@ export function ProjectDetail({ project, previous, next, className = "" }: { pro
           {ideaNote ? <p>{ideaNote}</p> : null}
         </div></DetailSection> : null}
       </div>
-      {hasSectionIndex ? <aside className="detail-aside"><nav aria-label={projectDetailCopy.sectionNavigation}><p>{projectDetailCopy.onThisPage}</p><ul data-scroll-region>{content.sections.map((section) => <li key={section.id}><a href={`#${section.id}`}>{section.title}<span aria-hidden="true">↗</span></a></li>)}</ul></nav></aside> : null}
+      {hasSectionIndex ? <aside className="detail-aside"><nav aria-label={projectDetailCopy.sectionNavigation}><p>{projectDetailCopy.onThisPage}</p><ScrollFade as="ul" hideScrollbar>{content.sections.map((section) => <li key={section.id}><a href={`#${section.id}`}>{section.title}<span aria-hidden="true">↗</span></a></li>)}</ScrollFade></nav></aside> : null}
     </div> : null}
 
     {previous || next ? <nav className="detail-pagination" aria-label={projectDetailCopy.projectNavigation}>

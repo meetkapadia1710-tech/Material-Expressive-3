@@ -8,7 +8,7 @@ import { MorphingShape, type ShapeName } from "@/components/motion/morphing-shap
 import { DocumentChips } from "./document-chips";
 import { useToast } from "@/components/interface-controls";
 import { copyToClipboard } from "@/lib/clipboard";
-import { playTactileSound } from "@/lib/sound-engine";
+import { playTactileSound, triggerHaptic } from "@/lib/sound-engine";
 
 interface AchievementCardProps {
   entry: Achievement;
@@ -67,6 +67,7 @@ export function AchievementCard({
       setCopied(false);
       toast("Failed to copy credential ID");
     } else {
+      triggerHaptic("copy");
       setTimeout(() => setCopied(false), 2000);
     }
   };

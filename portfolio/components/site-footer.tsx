@@ -6,7 +6,7 @@ import { Icon } from "./icon";
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      <div><p className="footer-name">{profile.name}<span aria-hidden="true"> ✳</span></p><p className="footer-note">{siteCopy.footerNote}</p></div>
+      <div><p className="footer-name">{profile.name}<span aria-hidden="true"><Icon name="asterisk" className="glyph-icon" /></span></p><p className="footer-note">{siteCopy.footerNote}</p></div>
       <nav className="footer-links" aria-label={siteCopy.footerLabel}>
         {footerLinkIds.map((id) => {
           const link = links[id];

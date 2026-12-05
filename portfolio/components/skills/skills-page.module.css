@@ -146,6 +146,8 @@
   flex-shrink: 0;
   max-width: 100%;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 18px;
   scrollbar-width: none;
 }
 
@@ -157,9 +159,6 @@
   left: 0;
   border-radius: 9999px;
   background: var(--color-secondary-container);
-  transition:
-    transform var(--motion-duration-medium2, 0.32s) var(--spring, cubic-bezier(0.2, 0, 0, 1)),
-    width var(--motion-duration-medium2, 0.32s) var(--spring, cubic-bezier(0.2, 0, 0, 1));
   z-index: 1;
   pointer-events: none;
 }
@@ -211,9 +210,11 @@
   align-items: center;
   gap: 8px;
   overflow-x: auto;
-  padding: var(--interaction-scroll-gutter) 2px;
+  overscroll-behavior-x: contain;
+  --fade-gutter-block: var(--interaction-scroll-gutter);
+  padding: var(--interaction-scroll-gutter) 22px var(--interaction-scroll-gutter) 4px;
   margin-block: calc(4px - var(--interaction-scroll-gutter)) calc(6px - var(--interaction-scroll-gutter));
-  scroll-padding-inline: 2px;
+  scroll-padding-inline: 4px 22px;
   scrollbar-width: none;
   -ms-overflow-style: none;
   scroll-behavior: smooth;
@@ -853,8 +854,12 @@
   align-items: center;
   gap: 8px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  --fade-gutter-block: 4px;
+  padding: 4px 22px 12px 4px;
+  margin-top: -4px;
+  scroll-padding-inline: 4px 22px;
   border-bottom: 1px solid var(--color-outline-variant);
-  padding-bottom: 12px;
   margin-bottom: 24px;
 }
 
@@ -992,8 +997,10 @@
 
 .page :global(.craftsmanship-pre) {
   margin: 0;
-  padding: 22px;
+  padding: 22px 28px 22px 22px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 18px;
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, "SF Mono", Consolas, monospace);
   font-size: var(--type-body-small-size);
   line-height: 1.65;
@@ -1257,4 +1264,15 @@
 
 @supports not (overflow-clip-margin: 1px) {
   .page :global(.skills-category) { content-visibility: visible; }
+}
+.page :global(.skills-filter-trigger), .page :global(.skills-applied-filters) { display: none; }
+@media (--compact) {
+  .page :global(.skills-toolbar) :global(.skills-filter-trigger) { display: inline-flex; justify-self: start; }
+  .page :global(.skills-toolbar) :global(.skills-view-mode-group),
+  .page :global(.skills-toolbar) :global(.skills-category-pills) { display: none; }
+  .page :global(.skills-toolbar) :global(.skills-applied-filters) { display: flex; flex-wrap: wrap; gap: var(--control-gap); margin-block-start: var(--control-gap); }
+}
+
+@media (--short-window) {
+  .page :global(.skills-toolbar) { position: static; }
 }

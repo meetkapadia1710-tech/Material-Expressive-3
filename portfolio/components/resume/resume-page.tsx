@@ -12,7 +12,7 @@ import { skillCategories } from "@/content/skills";
 import { Icon } from "@/components/icon";
 import { useToast } from "@/components/interface-controls";
 import { copyToClipboard } from "@/lib/clipboard";
-import { playTactileSound } from "@/lib/sound-engine";
+import { playTactileSound, triggerHaptic } from "@/lib/sound-engine";
 import styles from "./resume-page.module.css";
 
 export function ResumePage({ codingStats = null }: { codingStats?: CodingStatsBundle | null } = {}) {
@@ -91,7 +91,10 @@ SKILLS
 
     const success = await copyToClipboard(textResume);
     setCopyStatus(success ? "copied" : "failed");
-    if (success) notify("Plain text resume copied to clipboard!");
+    if (success) {
+      triggerHaptic("copy");
+      notify("Plain text resume copied to clipboard!");
+    }
   };
 
   const flagshipProjects = getPublicProjects().filter(

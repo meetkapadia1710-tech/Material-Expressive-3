@@ -5,7 +5,7 @@ import { Icon } from "./icon";
 import { registerViewTransition, skipActiveViewTransition } from "./motion/view-transition-coordinator";
 import { applyStoredColorScheme } from "@/lib/dynamic-color-state";
 import { copyToClipboard } from "@/lib/clipboard";
-import { playTactileSound } from "@/lib/sound-engine";
+import { playTactileSound, triggerFeedback, triggerHaptic } from "@/lib/sound-engine";
 const ToastContext = createContext<(message: string) => void>(() => {});
 export function useToast() { return useContext(ToastContext); }
 let colorTransitionTimer = 0;
@@ -110,7 +110,7 @@ export function ThemeToggle() {
     };
   }, []);
   const options = [{ value: "light", label: copy.light, icon: "sun" }, { value: "dark", label: copy.dark, icon: "moon" }, { value: "system", label: copy.system, icon: "monitor" }] as const;
-  return <fieldset className="theme-control"><legend className="sr-only">{copy.theme}</legend>{options.map((option) => <label className="theme-option" key={option.value} title={option.label}><input className="sr-only" type="radio" name="appearance" value={option.value} checked={choice === option.value} onChange={(event) => { setChoice(option.value); setThemeChoice(option.value, event.currentTarget.closest(".theme-option") as HTMLElement | null); }} /><span className="theme-icon"><Icon name={option.icon} /></span><span className="sr-only">{option.label}</span></label>)}</fieldset>;
+  return <fieldset className="theme-control"><legend className="sr-only">{copy.theme}</legend>{options.map((option) => <label className="theme-option" key={option.value} title={option.label}><input className="sr-only" type="radio" name="appearance" value={option.value} checked={choice === option.value} onChange={(event) => { triggerFeedback("toggle"); setChoice(option.value); setThemeChoice(option.value, event.currentTarget.closest(".theme-option") as HTMLElement | null); }} /><span className="theme-icon"><Icon name={option.icon} /></span><span className="sr-only">{option.label}</span></label>)}</fieldset>;
 }
 export function CopyEmail({ email }: { email: string }) {
   const notify = useContext(ToastContext);
@@ -128,6 +128,7 @@ export function CopyEmail({ email }: { email: string }) {
       setFallback(true);
       notify(copy.copyFailed);
     } else {
+      triggerHaptic("copy");
       setTimeout(() => setCopied(false), 2000);
     }
   }

@@ -10,8 +10,10 @@ import { Icon } from "@/components/icon";
 import { ColorSeedPicker } from "@/components/color-seed-picker";
 import type { CodingSearchEntry } from "@/lib/coding-stats";
 import { motion } from "framer-motion";
-import { readMotionBezier, readMotionMilliseconds } from "@/components/motion/motion-tokens";
+import { MorphingShape } from "@/components/motion/morphing-shape";
+import { getFramerSpring } from "@/lib/shapes/spring-driver";
 import { afterIntro } from "@/lib/intro-ready";
+import { triggerFeedback } from "@/lib/sound-engine";
 
 const loadCommandPalette = () => import("./command-palette");
 const CommandPalette = lazy(loadCommandPalette);
@@ -20,17 +22,14 @@ const NavigationLinks = memo(function NavigationLinks() {
   const pathname = usePathname();
   const router = useRouter();
   const layoutTransition = {
-    layout: {
-      duration: readMotionMilliseconds("--motion-duration-navigation", 250) / 1000,
-      ease: readMotionBezier("--motion-project-spatial-easing", [0.38, 1.21, 0.22, 1]),
-    },
+    layout: getFramerSpring("spatial"),
   };
 
   return <nav className="navigation" aria-label={siteCopy.navigationLabel}>
     {navigation.map((item) => {
       const active = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`);
       const prefetch = () => router.prefetch(item.href);
-      return <Link key={item.href} href={item.href} prefetch className={`nav-link${active ? " active" : ""}`} aria-current={active ? "page" : undefined} onMouseEnter={prefetch} onFocus={prefetch} onPointerDown={prefetch}>
+      return <Link key={item.href} href={item.href} prefetch className={`nav-link${active ? " active" : ""}`} aria-current={active ? "page" : undefined} onMouseEnter={prefetch} onFocus={prefetch} onPointerDown={prefetch} onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) triggerFeedback("tab"); }}>
         {active ? <motion.span layoutId="portfolio-active-nav-indicator" className="nav-active-indicator" aria-hidden="true" transition={layoutTransition} /> : null}
         <span className="nav-link-label">{item.label}</span>
       </Link>;
@@ -81,10 +80,30 @@ function CommandPaletteController({ codingEntries = [] }: { codingEntries?: read
 }
 
 export function SiteNavigation({ codingEntries = [] }: { codingEntries?: readonly CodingSearchEntry[] } = {}) {
+  const [brandHovered, setBrandHovered] = useState(false);
   return (
     <header className="site-header">
-      <Link className="brand" href="/" title={siteCopy.homeLinkLabel}>
-        <span className="brand-mark" aria-hidden="true">{profile.initials}<span /></span>
+      <Link
+        className="brand"
+        href="/"
+        title={siteCopy.homeLinkLabel}
+        onMouseEnter={() => setBrandHovered(true)}
+        onMouseLeave={() => setBrandHovered(false)}
+      >
+        <span className="brand-mark-wrap" aria-hidden="true">
+          <MorphingShape
+            className="brand-mark"
+            shape="roundedSquare"
+            viewShape="scalloped"
+            hoverShape="scalloped"
+            pressShape="diamond"
+            focusShape="circle"
+            morphed={brandHovered}
+          >
+            {profile.initials}
+          </MorphingShape>
+          <span className="brand-mark-dot" />
+        </span>
         <span className="brand-name">{profile.displayName}<span aria-hidden="true">.</span></span>
         <span className="sr-only"> home</span>
       </Link>

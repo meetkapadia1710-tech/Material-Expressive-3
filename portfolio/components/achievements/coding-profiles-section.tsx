@@ -127,15 +127,19 @@ export function CodingProfilesSection({
   // or persist SSR live/cached bundle for offline reloads.
   useEffect(() => {
     if (initialCodingStats === undefined) return;
-    const stored = readStoredBundle();
     if (initialCodingStats && (initialCodingStats.leetcode || initialCodingStats.geeksforgeeks)) {
-      writeStoredBundle(initialCodingStats);
-      setBundle(initialCodingStats);
-    } else {
-      const recovered = mergeWithStoredFallback(initialCodingStats, stored);
-      if (recovered) {
-        setBundle(recovered);
+      setBundle((prev) => (prev === initialCodingStats ? prev : initialCodingStats));
+      const persist = () => writeStoredBundle(initialCodingStats);
+      if (typeof window.requestIdleCallback === "function") {
+        const idleId = window.requestIdleCallback(persist, { timeout: 2500 });
+        return () => window.cancelIdleCallback(idleId);
       }
+      const timer = window.setTimeout(persist, 200);
+      return () => window.clearTimeout(timer);
+    }
+    const recovered = mergeWithStoredFallback(initialCodingStats, readStoredBundle());
+    if (recovered) {
+      setBundle(recovered);
     }
   }, [initialCodingStats]);
 
@@ -200,7 +204,29 @@ export function CodingProfilesSection({
 
     // Even when navigator.onLine is false, fetch("/api/coding-stats") allows an active
     // Service Worker to reply from caches cleanly with cached timestamps.
-    void performSync(controller.signal);
+    let synced = false;
+    let observer: IntersectionObserver | undefined;
+    let fallbackTimer: number | undefined;
+    const triggerSync = () => {
+      if (synced) return;
+      synced = true;
+      observer?.disconnect();
+      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+      void performSync(controller.signal);
+    };
+    const codingSection = document.getElementById("achievement-coding");
+    if (codingSection && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) triggerSync();
+        },
+        { rootMargin: "400px 0px" },
+      );
+      observer.observe(codingSection);
+      fallbackTimer = window.setTimeout(triggerSync, 2600);
+    } else {
+      triggerSync();
+    }
 
     const onOffline = () => markOfflineCached();
     const onOnline = () => void performSync();
@@ -208,6 +234,8 @@ export function CodingProfilesSection({
     window.addEventListener("online", onOnline);
 
     return () => {
+      window.clearTimeout(fallbackTimer);
+      observer?.disconnect();
       controller.abort();
       window.removeEventListener("offline", onOffline);
       window.removeEventListener("online", onOnline);

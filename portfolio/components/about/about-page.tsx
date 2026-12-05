@@ -20,7 +20,16 @@ export function AboutPage({
       <header className="about-header">
         <p className="eyebrow">{pageCopy.about.eyebrow}</p>
         <h1>{pageCopy.about.title}</h1>
-        <span className="about-header-art" aria-hidden="true"><Icon name="spark" /></span>
+        <MorphingShape
+          className="about-header-art"
+          shape="clover"
+          viewShape="blob"
+          hoverShape="scalloped"
+          pressShape="roundedSquare"
+          morphOnView
+        >
+          <Icon name="spark" />
+        </MorphingShape>
       </header>
 
       {/* 1. Bio & Engineering Principles Bento */}

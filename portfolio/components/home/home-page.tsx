@@ -141,7 +141,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
 
           <p className="eyebrow hero-eyebrow">
             <span className="hero-greeting-part">
-              <span className="tiny-spark" aria-hidden="true">✳</span>
+              <span className="tiny-spark" aria-hidden="true"><Icon name="asterisk" className="glyph-icon" /></span>
               {homeCopy.eyebrow}
             </span>
             <span className="location">{profile.location.label}</span>
@@ -220,7 +220,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
                   />
                 </em>
               </div>
-              <div className="small-star star-one">✦</div><div className="small-star star-two">✦</div>
+              <div className="small-star star-one" aria-hidden="true"><Icon name="spark" filled className="glyph-icon" /></div><div className="small-star star-two" aria-hidden="true"><Icon name="spark" filled className="glyph-icon" /></div>
               <span className="art-caption bottom-caption">
                 {homeCopy.illustration.bottomLabel}
                 <Icon name="arrow-up-right" />
@@ -251,7 +251,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
               <Icon name="spark" />
             </button>
           </div>
-          <p className="aside-note"><span aria-hidden="true">↳</span><BlurText text={homeCopy.introduction} delay={50} /></p>
+          <p className="aside-note"><span aria-hidden="true"><Icon name="corner-down-right" className="glyph-icon" /></span><BlurText text={homeCopy.introduction} delay={50} /></p>
         </div>
       </section>
 
@@ -361,7 +361,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
               {homeCopy.skills.linkLabel}
               <Icon name="arrow-up-right" />
             </Link>
-            <span className="skills-flower" aria-hidden="true">✳</span>
+            <span className="skills-flower" aria-hidden="true"><Icon name="asterisk" className="glyph-icon" /></span>
           </div>
           <dl className="skills-overview">
             {skills.map((group) => (
@@ -380,7 +380,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
 
       <section className="contact-section page-width section-space" aria-labelledby="contact-heading">
         <div className="contact-panel">
-          <div className="contact-decoration" data-decoration aria-hidden="true"><span className="contact-flower">✳</span></div>
+          <div className="contact-decoration" data-decoration aria-hidden="true"><span className="contact-flower"><Icon name="asterisk" className="glyph-icon" /></span></div>
           <p className="eyebrow">{homeCopy.contact.eyebrow}</p>
           <h2 id="contact-heading">
             Something <HighlightText text="thoughtful" highlightColor="linear-gradient(120deg, color-mix(in srgb, var(--color-primary-container) 95%, transparent) 0%, color-mix(in srgb, var(--color-primary) 18%, transparent) 100%)" /> starts with a conversation.

@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.tsx",
     "test:responsive": "tsx tests/responsive.mjs",
+    "test:loader": "node tests/shape-browser.mjs",
     "lint": "eslint ."
   },
   "dependencies": {
