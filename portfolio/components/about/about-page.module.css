@@ -1,10 +1,7 @@
 .page { padding-top: 62px; padding-bottom: 56px; }
 .page :global(.about-header) { position: relative; padding: 0 160px 0 0; margin-bottom: 38px; min-height: 130px; }
 .page :global(.about-header) h1 { font: var(--type-about-display); letter-spacing: -.065em; margin: 0; }
-.page :global(.about-header-art) { position: absolute; right: 16px; top: 0; width: 120px; height: 120px; border-radius: 50% 36px 50% 36px; background: var(--color-secondary); color: var(--color-on-secondary); display: grid; place-items: center; transform: rotate(-10deg); transition: transform var(--motion-duration-standard) var(--spring); }
-@media (hover: hover) and (pointer: fine) {
-  .page :global(.about-header-art):hover { transform: rotate(5deg) scale(1.05); }
-}
+.page :global(.about-header-art) { position: absolute; right: 16px; top: 0; width: 120px; height: 120px; background: var(--color-secondary); color: var(--color-on-secondary); display: grid; place-items: center; transform: rotate(-10deg); }
 .page :global(.about-header-art) svg { width: 60px; height: 60px; color: var(--color-on-secondary); }
 
 /* 1. Bio & Engineering Principles (M3 Expressive Surfaces & Multi-tone Accents) */
@@ -1072,7 +1069,7 @@
   .page { padding-top: 44px; }
   .page :global(.about-header) { padding-right: 90px; margin-bottom: 26px; min-height: 90px; }
   .page :global(.about-header) h1 { font-size: 52px; }
-  .page :global(.about-header-art) { width: 68px; height: 68px; right: 0; top: 14px; border-radius: 50% 22px 50% 22px; }
+  .page :global(.about-header-art) { width: 68px; height: 68px; right: 0; top: 14px; }
   .page :global(.about-header-art) svg { width: 36px; height: 36px; }
   .page :global(.about-bio) { padding: 28px; border-radius: 26px; }
   .page :global(.about-bio) > p { font-size: var(--type-body-large-size); line-height: 1.8; }

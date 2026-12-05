@@ -1,11 +1,9 @@
-
 # Meet Kapadia · Material 3 Expressive Portfolio
 
 [![Live Production](https://img.shields.io/badge/Live%20Demo-meet--material--portfolio.vercel.app-6750A4?style=for-the-badge&logo=vercel&logoColor=white)](https://meet-material-portfolio.vercel.app/)
 [![Next.js](<https://img.shields.io/badge/Next.js-16.4%20(Turbopack)-black?style=for-the-badge&logo=next.js>)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9%20Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tests Passing](https://img.shields.io/badge/Tests-83%2F83%20Passing-22c55e?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
-
+[![Tests Passing](https://img.shields.io/badge/Tests-95%2F95%20Passing-22c55e?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
 
 > **Live Deployment:** [https://meet-material-portfolio.vercel.app/](https://meet-material-portfolio.vercel.app/)
 
@@ -27,13 +25,14 @@ Open [http://localhost:3000](http://localhost:3000).
 ### Production Verification & Build:
 
 ```powershell
-npm test             # Run 83 automated unit, integration, and contrast tests
-npm run typecheck    # Strict TypeScript validation
-npm run build        # Compile Next.js production build and SSG static pages
-npm start            # Preview production build locally
+npm run lint            # ESLint checks
+npm test                # Run 95 automated unit, integration, and contrast tests
+npm run typecheck       # Strict TypeScript validation
+npm run build           # Compile Next.js production build and SSG static pages
+npm run test:responsive # Full viewport, orientation, 200% zoom, axe & platform contrast matrix
+npm run test:loader     # Standalone loader & card frame-pacing regression guard
+npm start               # Preview production build locally
 ```
-
-
 
 ## 📦 What This Application Includes
 
@@ -51,7 +50,8 @@ npm start            # Preview production build locally
   - **0px Baseline Alignment**: Equal-height flexbox column architecture ensuring both columns terminate cleanly on the exact same baseline.
 - **Command Palette (`⌘K` / `Ctrl+K`)**: Global spotlight modal for fast fuzzy navigation across all pages and actions.
 - **HCT Color Engine & Themes**: Perceptually uniform contrast palettes supporting Default, Light, Dark, and dynamic seed colors with checked WCAG AA contrast.
-- **Tactile Audio**: Synthesized Web Audio API interaction sounds with global mute control.
+- **Tactile Audio & Optional Haptics**: Synthesized Web Audio API interaction sounds alongside a default-off **Haptic feedback** switch (`navigator.vibrate`, `localStorage`-persisted, rate-limited 5–10 ms patterns, off under reduced motion) synced across the More sheet, Shortcuts Settings, and Command Palette.
+- **Responsive Navigation & Touch Polish**: Adaptive mobile bottom bar (`<600 px`), leading navigation rail (`600–839 px`), native drag-dismissible filter sheets (`Filters` on Projects/Skills), shared `ScrollFade` horizontal scroll cues, and delegated Material touch ripples with shape-scale corner morphs.
 
 ---
 
@@ -71,13 +71,13 @@ app/                         Next.js App Router pages, layouts, and API routes
   globals.css                Shared Material 3 tokens, colors & typography
 components/                  Reusable UI components
   contact/                   Contact page, LiveStatusCard, and M3 Topic Cards
-  ui/                        MaterialSelect, HighlightText, CommandPalette
-  shell/                     Navigation, Footer, ThemeSelector, AudioControls
+  motion/                    MorphingShape runtime, spring animations, and touch ripple layer
+  ui/                        MaterialSelect, HighlightText, ScrollFade, CommandPalette
+  shell/                     Navigation, BottomBar, FilterSheet, MoreSheet, ThemeSelector, Audio/Haptics
 content/                     Single source of truth typed content layer
-lib/                         Pure utilities (audio, clipboard, project filtering, HCT tokens)
-tests/                       Automated tests (contrast, routing, data and filters)
+lib/                         Pure utilities (sound/haptics, clipboard, project filtering, HCT tokens, spring driver)
+tests/                       95 unit tests + Playwright responsive/contrast and loader pacing suites
 ```
-
 
 ---
 
@@ -112,7 +112,6 @@ WEB3FORMS_ACCESS_KEY=your_key_here
 
 Remove any legacy `NEXT_PUBLIC_WEB3FORMS_KEY` deployment setting. The browser submits to `/api/contact`. Web3Forms requires a paid subscription and a provider-allowlisted server IP for server-side delivery. The form retains the draft and offers explicit email recovery when delivery is unavailable. [Web3Forms troubleshooting](https://docs.web3forms.com/getting-started/troubleshooting)
 
-
 ## 📄 License
 
-  MIT © [Meet Kapadia](https://meet-material-portfolio.vercel.app/)
+MIT © [Meet Kapadia](https://meet-material-portfolio.vercel.app/)

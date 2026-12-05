@@ -5,7 +5,18 @@ import { useRouter } from "next/navigation";
 import { MobileBottomBar } from "./mobile-bottom-bar";
 import { ShortcutsModal } from "./shortcuts-modal";
 import { SwRegistrar } from "./sw-registrar";
-import { playTactileSound, type SoundKind } from "@/lib/sound-engine";
+import {
+  HAPTIC_PREFERENCE_EVENT,
+  SOUND_PREFERENCE_EVENT,
+  isHapticEnabled,
+  isSoundEnabled,
+  playTactileSound,
+  setHapticEnabledPref,
+  setSoundEnabledPref,
+  triggerFeedback,
+  type HapticKind,
+  type SoundKind,
+} from "@/lib/sound-engine";
 import { toggleThemeChoice } from "@/components/interface-controls";
 
 export function AppShellClientControls() {
@@ -14,27 +25,42 @@ export function AppShellClientControls() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [singleKeyEnabled, setSingleKeyEnabled] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [hapticEnabled, setHapticEnabled] = useState(false);
 
-  // Initialize sound preference and single-key shortcut preference from localStorage
+  // Initialize and keep sound, haptic, and single-key shortcut preferences synchronized
   useEffect(() => {
     try {
-      const soundPref = localStorage.getItem("portfolio-sound-enabled") === "true";
-      setSoundEnabled(soundPref);
+      setSoundEnabled(isSoundEnabled());
+      setHapticEnabled(isHapticEnabled());
       const singleKeyPref = localStorage.getItem("portfolio-single-key-shortcuts");
       if (singleKeyPref !== null) {
         setSingleKeyEnabled(singleKeyPref === "true");
       }
     } catch {}
+    const onSoundPref = (event: Event) => setSoundEnabled(Boolean((event as CustomEvent<boolean>).detail));
+    const onHapticPref = (event: Event) => setHapticEnabled(Boolean((event as CustomEvent<boolean>).detail));
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === "portfolio-sound-enabled") setSoundEnabled(event.newValue === "true");
+      if (event.key === "portfolio-haptic-enabled") setHapticEnabled(event.newValue === "true");
+    };
+    window.addEventListener(SOUND_PREFERENCE_EVENT, onSoundPref);
+    window.addEventListener(HAPTIC_PREFERENCE_EVENT, onHapticPref);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(SOUND_PREFERENCE_EVENT, onSoundPref);
+      window.removeEventListener(HAPTIC_PREFERENCE_EVENT, onHapticPref);
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
 
   const handleToggleSound = useCallback((enabled: boolean) => {
     setSoundEnabled(enabled);
-    try {
-      localStorage.setItem("portfolio-sound-enabled", enabled ? "true" : "false");
-    } catch {}
-    if (enabled) {
-      playTactileSound("toggle");
-    }
+    setSoundEnabledPref(enabled);
+  }, []);
+
+  const handleToggleHaptic = useCallback((enabled: boolean) => {
+    setHapticEnabled(enabled);
+    setHapticEnabledPref(enabled);
   }, []);
 
   const handleToggleSingleKey = useCallback((enabled: boolean) => {
@@ -42,10 +68,15 @@ export function AppShellClientControls() {
     try {
       localStorage.setItem("portfolio-single-key-shortcuts", enabled ? "true" : "false");
     } catch {}
+    triggerFeedback("toggle");
   }, []);
 
   const handlePlaySound = useCallback((kind: SoundKind) => {
     playTactileSound(kind);
+  }, []);
+
+  const handleTriggerFeedback = useCallback((kind: HapticKind) => {
+    triggerFeedback(kind);
   }, []);
 
   const handleOpenCommandPalette = useCallback(() => {
@@ -136,13 +167,20 @@ export function AppShellClientControls() {
         onOpenCommandPalette={handleOpenCommandPalette}
         soundEnabled={soundEnabled}
         onToggleSound={handleToggleSound}
+        hapticEnabled={hapticEnabled}
+        onToggleHaptic={handleToggleHaptic}
         onPlaySound={handlePlaySound}
+        onTriggerFeedback={handleTriggerFeedback}
       />
       <ShortcutsModal
         open={shortcutsOpen}
         onClose={() => setShortcutsOpen(false)}
         singleKeyShortcutsEnabled={singleKeyEnabled}
         onToggleSingleKeyShortcuts={handleToggleSingleKey}
+        soundEnabled={soundEnabled}
+        onToggleSound={handleToggleSound}
+        hapticEnabled={hapticEnabled}
+        onToggleHaptic={handleToggleHaptic}
       />
     </>
   );

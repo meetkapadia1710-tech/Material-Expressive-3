@@ -15,9 +15,7 @@ export const CatalogCard = memo(function CatalogCard({ project, accentStyle, onE
   const shared = useSharedProjectTransitionEnabled();
   const isExploration = project.status === "concept" || project.status === "prototype";
   const isReview = project.visibility === "review" || project.verification === "unverified";
-  const layoutDuration = shared ? readMotionMilliseconds("--motion-duration-card", 400) / 1000 : 0;
-  const layoutEasing = shared ? readMotionBezier("--motion-project-spatial-easing", [0.38, 1.21, 0.22, 1]) : undefined;
-  return <motion.article layout={shared ? "position" : false} layoutId={sharedProjectLayoutId("catalog", project.slug, "container", shared)} transition={{ layout: { duration: layoutDuration, ease: layoutEasing } }} className={`${styles.card}${isExploration ? ` ${styles.ideaCard}` : ""}`} style={accentStyle} data-project-accent={accentStyle ? "true" : undefined} data-project-slug={project.slug}>
+  const cardContent = <>
     <div className={styles.cardMeta}>
       <SharedProjectElement slug={project.slug} scope="catalog" element="shape" className={styles.cardShape} ariaHidden>
         <MorphingShape className={styles.cardShapeInner} shape="roundedSquare" viewShape="scalloped" hoverShape="circle" focusShape="blob" morphOnView>
@@ -38,5 +36,12 @@ export const CatalogCard = memo(function CatalogCard({ project, accentStyle, onE
       {project.repoUrl ? <a href={project.repoUrl} target="_blank" rel="noopener noreferrer"><Icon name="github" />{projectCatalogCopy.repoLabel}<Icon name="arrow-up-right" /></a> : null}
       {project.liveUrl ? <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">{projectCatalogCopy.liveLabel}<Icon name="arrow-up-right" /></a> : null}
     </div> : null}
-  </motion.article>;
+  </>;
+  const className = `${styles.card}${isExploration ? ` ${styles.ideaCard}` : ""}`;
+  if (!shared) {
+    return <article className={className} style={accentStyle} data-project-accent={accentStyle ? "true" : undefined} data-project-slug={project.slug}>{cardContent}</article>;
+  }
+  const layoutDuration = readMotionMilliseconds("--motion-duration-card", 400) / 1000;
+  const layoutEasing = readMotionBezier("--motion-project-spatial-easing", [0.38, 1.21, 0.22, 1]);
+  return <motion.article layout="position" layoutId={sharedProjectLayoutId("catalog", project.slug, "container", true)} transition={{ layout: { duration: layoutDuration, ease: layoutEasing } }} className={className} style={accentStyle} data-project-accent={accentStyle ? "true" : undefined} data-project-slug={project.slug}>{cardContent}</motion.article>;
 });

@@ -47,7 +47,7 @@ export function MaskContainer({
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
+    if (!el || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
     let animRadius: ReturnType<typeof animate> | null = null;
     let animOpacity: ReturnType<typeof animate> | null = null;
@@ -179,7 +179,7 @@ export function SVGMaskEffectDemo({
         revealText={
           <div className="m3-mask-demo-text m3-mask-demo-reveal">
             <span className="m3-mask-spark" aria-hidden="true">
-              ✦
+              <svg className="glyph-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8L12 2Z" /></svg>
             </span>
             <p>
               Crafting interfaces that feel{" "}
@@ -195,7 +195,7 @@ export function SVGMaskEffectDemo({
       >
         <div className="m3-mask-demo-text m3-mask-demo-base">
           <span className="m3-mask-spark" aria-hidden="true">
-            ✳
+            <svg className="glyph-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5 4.2 16.5" /></svg>
           </span>
           <p>
             Crafting interfaces that feel natural, responsive, and unmistakably{" "}

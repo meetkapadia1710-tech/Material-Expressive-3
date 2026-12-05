@@ -2,8 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { themeBootstrapScript, introGateScript } from "@/lib/bootstrap-scripts";
 import { getSiteOrigin } from "@/lib/site-url";
 import localFont from "next/font/local";
-import "@fontsource-variable/manrope";
-import "@fontsource-variable/dm-sans";
 import "./globals.css";
 import { SiteNavigation } from "@/components/site-navigation";
 import { SiteFooter } from "@/components/site-footer";

@@ -25,4 +25,159 @@
 .project-card:has(:focus-visible) .project-title-link svg { transform: translate(3px, -3px); }
 
 /* Keep an active card above siblings without changing the grid geometry. */
-[data-pointer-effect="card"]:is(:hover, :focus-within) { z-index: 1; }
+[data-pointer-effect="card"]:focus-within { z-index: 1; }
+@media (hover: hover) and (pointer: fine) {
+  [data-pointer-effect="card"]:hover { z-index: 1; }
+}
+
+@media (hover: none), (pointer: coarse) {
+  :where(
+    .button,
+    button,
+    [role="button"],
+    [role="tab"],
+    [role="radio"],
+    [role="option"],
+    button[aria-pressed],
+    button[role="tab"],
+    [data-mobile-destination],
+    .nav-link,
+    .nav-segment-button,
+    .filter-sheet-chip,
+    .about-doc-chip.is-link,
+    .achievement-doc-chip.is-link,
+    .project-title-link,
+    [data-project-slug] [data-project-transition],
+    .project-card,
+    article[data-project-slug],
+    .achievement-card,
+    .achievement-entry,
+    .hero-badge-trigger,
+    .hero-building-banner,
+    .detail-pagination > a,
+    .detail-aside a,
+    .skill-chip-card,
+    .skill-item-interactive,
+    .skill-modal-project-card,
+    .theme-option,
+    a[class*="sheetNavLink"],
+    [class*="actionChip"],
+    a[class*="actionButton"],
+    a.actionButton,
+    a.github-link,
+    a.project-action-link,
+    a.credential-view-btn
+  ) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :where(
+    button[aria-pressed],
+    button[role="tab"],
+    [data-mobile-destination],
+    .project-title-link,
+    [data-project-slug] [data-project-transition],
+    .nav-segment-button,
+    .filter-sheet-chip
+  ):not(.button) {
+    transition: scale var(--motion-duration-fast) var(--motion-project-spatial-easing);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(
+      button[aria-pressed],
+      button[role="tab"],
+      [data-mobile-destination],
+      .project-title-link,
+      [data-project-slug] [data-project-transition],
+      .nav-segment-button,
+      .filter-sheet-chip
+    ):not(.button):not([data-touch-morph="true"]):active {
+      scale: .97;
+    }
+
+    [data-touch-morph="true"] {
+      transition:
+        border-radius var(--motion-duration-fast) var(--motion-project-spatial-easing),
+        scale var(--motion-duration-fast) var(--motion-project-spatial-easing);
+    }
+
+    [data-touch-morph="true"][data-touch-pressed="true"] {
+      border-radius: var(--touch-press-radius, var(--touch-rest-radius, inherit));
+      scale: var(--touch-press-scale, 0.97);
+    }
+  }
+
+  :where(
+    .button,
+    button,
+    [role="button"],
+    [role="tab"],
+    [role="radio"],
+    [role="option"],
+    button[aria-pressed],
+    button[role="tab"],
+    [data-mobile-destination],
+    .nav-link,
+    .nav-segment-button,
+    .filter-sheet-chip,
+    .about-doc-chip.is-link,
+    .achievement-doc-chip.is-link,
+    .project-title-link,
+    [data-project-slug] [data-project-transition],
+    .project-card,
+    article[data-project-slug],
+    .achievement-card,
+    .achievement-entry,
+    .hero-badge-trigger,
+    .hero-building-banner,
+    .detail-pagination > a,
+    .detail-aside a,
+    .skill-chip-card,
+    .skill-item-interactive,
+    .skill-modal-project-card,
+    .theme-option,
+    a[class*="sheetNavLink"],
+    [class*="actionChip"],
+    a[class*="actionButton"],
+    a.actionButton,
+    a.github-link,
+    a.project-action-link,
+    a.credential-view-btn
+  ):where(:active, [data-touch-pressed="true"]):not([data-touch-ripple-active="true"]) {
+    box-shadow: inset 0 0 0 999px color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  :where(button, summary)[data-touch-ripple-active="true"] {
+    filter: none;
+  }
+}
+
+[data-touch-positioned="true"] {
+  position: relative;
+}
+
+.touch-state-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: clip;
+  pointer-events: none;
+  z-index: 1;
+  contain: layout style paint;
+}
+
+.touch-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  transform-origin: center;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .touch-state-layer {
+    display: none;
+  }
+}

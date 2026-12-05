@@ -8,6 +8,8 @@ export type IconName =
   | "mail"
   | "search"
   | "spark"
+  | "asterisk"
+  | "corner-down-right"
   | "code"
   | "layers"
   | "sun"
@@ -32,6 +34,7 @@ export type IconName =
   | "more"
   | "volume"
   | "volume-x"
+  | "haptic"
   | "keyboard"
   | "download"
   | "copy"
@@ -43,7 +46,16 @@ export type IconName =
   | "coffee"
   | "lightbulb";
 
-export function Icon({ name, className = "" }: { name: IconName; className?: string }) {
+const filledNavigation: Partial<Record<IconName, ReactNode>> = {
+  home: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" />,
+  layers: <path d="m12 2 11 5.5L12 13 1 7.5Zm-10 10 10 5 10-5v3l-10 5-10-5Z" />,
+  user: <><circle cx="12" cy="7" r="4" /><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2Z" /></>,
+  trophy: <path d="M6 3h12v2h4v2a5 5 0 0 1-4.9 5A6 6 0 0 1 13 15.9V19h4v2H7v-2h4v-3.1A6 6 0 0 1 6.9 12 5 5 0 0 1 2 7V5h4Zm12 4v3a3 3 0 0 0 2-3ZM4 7a3 3 0 0 0 2 3V7Z" />,
+  spark: <path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8L12 2Z" />,
+};
+
+export function Icon({ name, className = "", filled = false }: { name: IconName; className?: string; filled?: boolean }) {
+  const silhouette = filled ? filledNavigation[name] : undefined;
   const paths: Record<IconName, ReactNode> = {
     sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></>,
     moon: <path d="M20.5 13.2A8.7 8.7 0 0 1 10.8 3.5 8.7 8.7 0 1 0 20.5 13.2Z" />,
@@ -55,6 +67,8 @@ export function Icon({ name, className = "" }: { name: IconName; className?: str
     linkedin: <><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" /><rect x="2" y="9" width="4" height="12" /><circle cx="4" cy="4" r="2" /></>,
     mail: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></>,
     spark: <path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8L12 2Z" />,
+    asterisk: <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5 4.2 16.5" />,
+    "corner-down-right": <><polyline points="15 10 20 15 15 20" /><path d="M4 4v7a4 4 0 0 0 4 4h12" /></>,
     code: <><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18" /></>,
     layers: <><path d="m12 3 10 5-10 5L2 8l10-5Zm-9 10 9 4.5 9-4.5M3 18l9 4 9-4" /></>,
     palette: <><path d="M12 3a9 9 0 1 0 0 18h1.1a2 2 0 0 0 1.4-3.4 1.5 1.5 0 0 1 1.1-2.6h.9A4.5 4.5 0 0 0 21 10.5 7.5 7.5 0 0 0 12 3Z" /><circle cx="7.5" cy="10" r=".9" fill="currentColor" stroke="none" /><circle cx="11" cy="7" r=".9" fill="currentColor" stroke="none" /><circle cx="15" cy="8" r=".9" fill="currentColor" stroke="none" /></>,
@@ -76,6 +90,7 @@ export function Icon({ name, className = "" }: { name: IconName; className?: str
     more: <><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /><circle cx="5" cy="12" r="1.5" /></>,
     volume: <><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></>,
     "volume-x": <><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><line x1="22" y1="9" x2="16" y2="15" /><line x1="16" y1="9" x2="22" y2="15" /></>,
+    haptic: <><rect x="7" y="4" width="10" height="16" rx="2" /><path d="M3 8l1.5 2L3 12l1.5 2L3 16" /><path d="M21 8l-1.5 2 1.5 2-1.5 2 1.5 2" /></>,
     keyboard: <><rect x="2" y="4" width="20" height="16" rx="2" /><line x1="6" y1="8" x2="6.01" y2="8" /><line x1="10" y1="8" x2="10.01" y2="8" /><line x1="14" y1="8" x2="14.01" y2="8" /><line x1="18" y1="8" x2="18.01" y2="8" /><line x1="6" y1="12" x2="6.01" y2="12" /><line x1="10" y1="12" x2="10.01" y2="12" /><line x1="14" y1="12" x2="14.01" y2="12" /><line x1="18" y1="12" x2="18.01" y2="12" /><line x1="8" y1="16" x2="16" y2="16" /></>,
     download: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></>,
     copy: <><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></>,
@@ -87,5 +102,5 @@ export function Icon({ name, className = "" }: { name: IconName; className?: str
     coffee: <><path d="M17 8h1a4 4 0 1 1 0 8h-1" /><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" /><line x1="6" y1="2" x2="6" y2="4" /><line x1="10" y1="2" x2="10" y2="4" /><line x1="14" y1="2" x2="14" y2="4" /></>,
     lightbulb: <><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></>,
   };
-  return <svg className={className} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>;
+  return <svg className={className} width="22" height="22" viewBox="0 0 24 24" fill={silhouette ? "currentColor" : "none"} stroke={silhouette ? "none" : "currentColor"} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{silhouette ?? paths[name]}</svg>;
 }

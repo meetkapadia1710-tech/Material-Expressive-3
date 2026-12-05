@@ -1,5 +1,6 @@
 "use client";
 
+import { FilterSheet, filterChipClass } from "@/components/shell/filter-sheet";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { interfaceCopy as copy } from "@/content/interface";
 import { projectCatalogCopy } from "@/content/projects";
@@ -9,6 +10,8 @@ import { Icon } from "@/components/icon";
 import { CatalogCard } from "./catalog-card";
 import { ExpandableProjectModal } from "@/components/ui/expandable-card";
 import { MaterialSelect } from "@/components/ui/material-select";
+import { ScrollFade } from "@/components/ui/scroll-fade";
+import { triggerFeedback } from "@/lib/sound-engine";
 import styles from "./project-catalog.module.css";
 
 const initialFilters: ProjectFilters = { category: ALL_PROJECTS, status: ALL_PROJECTS };
@@ -109,22 +112,26 @@ export function ProjectCatalog({ entries, accentStyles = {} }: { entries: readon
         </div>
         <div className={styles.desktopFilters}>{filterFields()}</div>
       </div>
-      <button className={styles.filtersTrigger} type="button" aria-haspopup="dialog" onClick={() => filterDialog.current?.showModal()}>
+      <button className={styles.filtersTrigger} type="button" aria-haspopup="dialog" onClick={() => { triggerFeedback("sheet"); filterDialog.current?.showModal(); }}>
         Filters {activeCount > 0 && <span aria-label={`${activeCount} active filters`}>{activeCount}</span>}
       </button>
     </div>
-    <dialog ref={filterDialog} className="adaptive-sheet" aria-labelledby="project-filters-heading">
-      <header><h2 id="project-filters-heading">Filters</h2><button type="button" className="button button-secondary" onClick={() => filterDialog.current?.close()}>Done</button></header>
-      <div className={styles.sheetFields}>{filterFields("-sheet")}</div>
-    </dialog>
+    <FilterSheet dialogRef={filterDialog} count={visible.length} canClear={filtered} onClear={clearAll}>
+        <fieldset><legend>{projectCatalogCopy.filters.category}</legend>
+          {categoryOptions.map(({ value, label }) => <button key={value} type="button" className={filterChipClass} aria-pressed={filters.category === value} onClick={() => { triggerFeedback("toggle"); setFilters(previous => ({ ...previous, category: value })); }}>{label}</button>)}
+        </fieldset>
+        <fieldset><legend>{projectCatalogCopy.filters.status}</legend>
+          {statusOptions.map(({ value, label }) => <button key={value} type="button" className={filterChipClass} aria-pressed={filters.status === value} onClick={() => { triggerFeedback("toggle"); setFilters(previous => ({ ...previous, status: value as ProjectFilters["status"] })); }}>{label}</button>)}
+        </fieldset>
+    </FilterSheet>
 
     {/* Quick Status Pill Bar */}
-    <div className={styles.quickChips} data-scroll-region role="toolbar" aria-label="Quick status filter chips">
+    <ScrollFade className={styles.quickChips} hideScrollbar role="toolbar" aria-label="Quick status filter chips">
       <button
         type="button"
         aria-pressed={filters.status === ALL_PROJECTS}
         className={`${styles.chip} ${filters.status === ALL_PROJECTS ? styles.chipActive : ""}`}
-        onClick={() => setFilters((prev) => ({ ...prev, status: ALL_PROJECTS }))}
+        onClick={() => { triggerFeedback("toggle"); setFilters((prev) => ({ ...prev, status: ALL_PROJECTS })); }}
       >
         All Statuses
       </button>
@@ -134,20 +141,25 @@ export function ProjectCatalog({ entries, accentStyles = {} }: { entries: readon
           type="button"
           aria-pressed={filters.status === status}
           className={`${styles.chip} ${filters.status === status ? styles.chipActive : ""}`}
-          onClick={() => setFilters((prev) => ({ ...prev, status: status as ProjectFilters["status"] }))}
+          onClick={() => { triggerFeedback("toggle"); setFilters((prev) => ({ ...prev, status: status as ProjectFilters["status"] })); }}
         >
           {label}
         </button>
       ))}
-    </div>
+    </ScrollFade>
 
     <div className={styles.resultSummary}>
       <p role="status" aria-live="polite" aria-atomic="true">{projectCatalogCopy.resultsLabel(visible.length, entries.length)}</p>
-      {visible.length ? <nav className={styles.groupNavigation} data-scroll-region aria-label={projectCatalogCopy.groupNavigationLabel}>{projectGroupOrder.filter((group) => groups[group].length).map((group) => <a key={group} href={`#projects-${group}`}>{projectCatalogCopy.groups[group].title}<span aria-hidden="true">↘</span></a>)}</nav> : null}
+      {activeCount > 0 && <ScrollFade className={styles.appliedFilters} hideScrollbar>
+        {filters.category !== ALL_PROJECTS && <button className={styles.chip} type="button" onClick={() => { triggerFeedback("toggle"); setFilters(previous => ({ ...previous, category: ALL_PROJECTS })); }}>Remove {categoryOptions.find(option => option.value === filters.category)?.label} ×</button>}
+        {filters.status !== ALL_PROJECTS && <button className={styles.chip} type="button" onClick={() => { triggerFeedback("toggle"); setFilters(previous => ({ ...previous, status: ALL_PROJECTS })); }}>Remove {statusOptions.find(option => option.value === filters.status)?.label} ×</button>}
+      </ScrollFade>}
+      {visible.length ? <ScrollFade as="nav" className={styles.groupNavigation} hideScrollbar aria-label={projectCatalogCopy.groupNavigationLabel}>{projectGroupOrder.filter((group) => groups[group].length).map((group) => <a key={group} href={`#projects-${group}`}>{projectCatalogCopy.groups[group].title}<span aria-hidden="true">↘</span></a>)}</ScrollFade> : null}
+      {visible.length > 0 && <details className={styles.groupMenu}><summary>{projectCatalogCopy.groupNavigationLabel}</summary>{projectGroupOrder.filter(group => groups[group].length).map(group => <a key={group} href={`#projects-${group}`} onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); }}>{projectCatalogCopy.groups[group].title}</a>)}</details>}
     </div>
 
     <div id="project-results">
-      {visible.length ? projectGroupOrder.map((group) => groups[group].length ? <section className={styles.projectGroup} key={group} id={`projects-${group}`} aria-labelledby={`projects-${group}-heading`}>
+      {visible.length ? projectGroupOrder.map((group) => groups[group].length ? <section className={styles.projectGroup} key={group} id={`projects-${group}`} data-catalog-filtered={filtered || undefined} aria-labelledby={`projects-${group}-heading`}>
         <header className={styles.groupHeader}><div><h2 id={`projects-${group}-heading`}>{projectCatalogCopy.groups[group].title}</h2><p>{projectCatalogCopy.groups[group].description}</p></div><span className={styles.groupCount}>{projectCatalogCopy.groupCountLabel(groups[group].length)}</span></header>
         <div className={`${styles.grid}${group === "explorations" ? ` ${styles.ideaGrid}` : ""}`}>{groups[group].map((project) => <CatalogCard key={project.slug} project={project} accentStyle={accentStyles[project.slug]} onExpand={openPreview} />)}</div>
       </section> : null) : <div className={styles.empty}><Icon name="spark" /><h2>{copy.emptyTitle}</h2><p>{copy.emptyDescription}</p><button type="button" className="button button-primary" onClick={clearAll}>{copy.clearFilters}</button></div>}

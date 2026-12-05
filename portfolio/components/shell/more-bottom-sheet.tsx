@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { Icon } from "@/components/icon";
 import { ThemeToggle } from "@/components/interface-controls";
 import { ColorSeedPicker } from "@/components/color-seed-picker";
+import { interfaceCopy } from "@/content/interface";
+import { triggerFeedback } from "@/lib/sound-engine";
 import styles from "./mobile-bottom-bar.module.css";
 
 interface MoreBottomSheetProps {
@@ -17,6 +19,8 @@ interface MoreBottomSheetProps {
   onTriggerInstall?: () => void;
   soundEnabled?: boolean;
   onToggleSound?: (enabled: boolean) => void;
+  hapticEnabled?: boolean;
+  onToggleHaptic?: (enabled: boolean) => void;
 }
 
 export function MoreBottomSheet({
@@ -28,17 +32,24 @@ export function MoreBottomSheet({
   onTriggerInstall,
   soundEnabled = false,
   onToggleSound,
+  hapticEnabled = false,
+  onToggleHaptic,
 }: MoreBottomSheetProps) {
   const pathname = usePathname();
   const sheetRef = useRef<HTMLDialogElement>(null);
+  const dragStart = useRef<{ y: number; time: number } | null>(null);
   useEffect(() => {
     const sheet = sheetRef.current;
-    if (open && !sheet?.open) sheet?.showModal();
+    if (open && !sheet?.open) {
+      sheet?.showModal();
+    }
   }, [open]);
 
   if (!open) return null;
 
-  function dismiss() {
+  function dismiss(withSnap = false) {
+    if (withSnap) triggerFeedback("sheet");
+    sheetRef.current?.style.removeProperty("--sheet-drag");
     sheetRef.current?.close();
     onClose();
   }
@@ -48,13 +59,40 @@ export function MoreBottomSheet({
         ref={sheetRef}
         aria-labelledby="more-sheet-title"
         className={styles.sheet}
-        onCancel={(event) => { event.preventDefault(); dismiss(); }}
+        onCancel={(event) => { event.preventDefault(); dismiss(true); }}
         onClick={(event) => { if (event.target === event.currentTarget) {
           const box = event.currentTarget.getBoundingClientRect();
-          if (event.clientY < box.top || event.clientX < box.left || event.clientX > box.right) dismiss();
+          if (event.clientY < box.top || event.clientX < box.left || event.clientX > box.right) dismiss(true);
         } }}
       >
-        <div className={styles.handleContainer}>
+        <div
+          className={styles.handleContainer}
+          data-sheet-drag-handle
+          onPointerDown={(event) => {
+            if (!event.isPrimary || event.button !== 0) return;
+            dragStart.current = { y: event.clientY, time: performance.now() };
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={(event) => {
+            if (dragStart.current) {
+              sheetRef.current?.style.setProperty("--sheet-drag", `${Math.max(0, event.clientY - dragStart.current.y)}px`);
+            }
+          }}
+          onPointerCancel={() => {
+            dragStart.current = null;
+            sheetRef.current?.style.removeProperty("--sheet-drag");
+          }}
+          onPointerUp={(event) => {
+            const start = dragStart.current;
+            dragStart.current = null;
+            sheetRef.current?.style.removeProperty("--sheet-drag");
+            if (!start) return;
+            const distance = event.clientY - start.y;
+            if (distance > 72 || (distance > 24 && distance / Math.max(1, performance.now() - start.time) > 0.55)) {
+              dismiss(true);
+            }
+          }}
+        >
           <div className={styles.dragHandle} aria-hidden="true" />
         </div>
 
@@ -65,7 +103,7 @@ export function MoreBottomSheet({
           <button
             type="button"
             className={styles.closeButton}
-            onClick={dismiss}
+            onClick={() => dismiss(true)}
             aria-label="Close menu"
           >
             <Icon name="close" />
@@ -80,7 +118,7 @@ export function MoreBottomSheet({
               <Link
                 href="/skills"
                 className={`${styles.sheetNavLink} ${pathname === "/skills" ? styles.sheetNavActive : ""}`}
-                onClick={dismiss}
+                onClick={() => { triggerFeedback("tab"); dismiss(); }}
               >
                 <span className={styles.sheetNavIcon}>
                   <Icon name="code" />
@@ -94,7 +132,7 @@ export function MoreBottomSheet({
               <Link
                 href="/contact"
                 className={`${styles.sheetNavLink} ${pathname === "/contact" ? styles.sheetNavActive : ""}`}
-                onClick={dismiss}
+                onClick={() => { triggerFeedback("tab"); dismiss(); }}
               >
                 <span className={styles.sheetNavIcon}>
                   <Icon name="mail" />
@@ -109,7 +147,7 @@ export function MoreBottomSheet({
                 href="/resume"
                 className={`${styles.sheetNavLink} ${pathname === "/resume" ? styles.sheetNavActive : ""}`}
                 aria-current={pathname === "/resume" ? "page" : undefined}
-                onClick={dismiss}
+                onClick={() => { triggerFeedback("tab"); dismiss(); }}
               >
                 <span className={styles.sheetNavIcon}><Icon name="file" /></span>
                 <div className={styles.sheetNavMeta}>
@@ -170,14 +208,14 @@ export function MoreBottomSheet({
             </div>
           </div>
 
-          {/* Audio & Haptic Switch */}
+          {/* Audio & Haptic Switches */}
           {onToggleSound ? (
             <div className={styles.soundControlRow}>
               <div className={styles.soundMeta}>
                 <Icon name={soundEnabled ? "volume" : "volume-x"} />
                 <div>
-                  <span className={styles.soundTitle}>Tactile Sound FX</span>
-                  <p className={styles.soundDesc}>Subtle synthesized audio clicks on navigation</p>
+                  <span className={styles.soundTitle}>{interfaceCopy.feedback.soundTitle}</span>
+                  <p className={styles.soundDesc}>{interfaceCopy.feedback.soundDescription}</p>
                 </div>
               </div>
               <label className={styles.m3Switch}>
@@ -185,7 +223,30 @@ export function MoreBottomSheet({
                   type="checkbox"
                   checked={soundEnabled}
                   onChange={(e) => onToggleSound(e.target.checked)}
-                  aria-label="Toggle tactile sound effects"
+                  aria-label={interfaceCopy.feedback.soundAriaLabel}
+                />
+                <span className={styles.switchTrack}>
+                  <span className={styles.switchThumb} />
+                </span>
+              </label>
+            </div>
+          ) : null}
+
+          {onToggleHaptic ? (
+            <div className={styles.soundControlRow}>
+              <div className={styles.soundMeta}>
+                <Icon name="haptic" />
+                <div>
+                  <span className={styles.soundTitle}>{interfaceCopy.feedback.hapticTitle}</span>
+                  <p className={styles.soundDesc}>{interfaceCopy.feedback.hapticDescription}</p>
+                </div>
+              </div>
+              <label className={styles.m3Switch}>
+                <input
+                  type="checkbox"
+                  checked={hapticEnabled}
+                  onChange={(e) => onToggleHaptic(e.target.checked)}
+                  aria-label={interfaceCopy.feedback.hapticAriaLabel}
                 />
                 <span className={styles.switchTrack}>
                   <span className={styles.switchThumb} />

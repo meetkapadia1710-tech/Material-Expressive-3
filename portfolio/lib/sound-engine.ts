@@ -2,7 +2,14 @@
 
 let audioCtx: AudioContext | null = null;
 let lastSoundTime = 0;
+let lastHapticTime = 0;
 const MIN_SOUND_INTERVAL = 45; // ms rate limiting
+const MIN_HAPTIC_INTERVAL = 45; // ms rate limiting
+
+export const SOUND_STORAGE_KEY = "portfolio-sound-enabled";
+export const HAPTIC_STORAGE_KEY = "portfolio-haptic-enabled";
+export const SOUND_PREFERENCE_EVENT = "portfolio:sound-preference";
+export const HAPTIC_PREFERENCE_EVENT = "portfolio:haptic-preference";
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -27,17 +34,99 @@ function getAudioContext(): AudioContext | null {
 }
 
 export type SoundKind = "click" | "tick" | "toggle";
+export type HapticKind = "tab" | "toggle" | "sheet" | "copy";
+
+export interface TactileEventSpec {
+  sound: SoundKind;
+  /** Short millisecond vibration pattern (5–10 ms pulses) for supported devices. */
+  haptic: number | readonly number[];
+}
+
+/** Shared event-to-sound and event-to-haptic pattern map. */
+export const TACTILE_FEEDBACK_MAP: Record<HapticKind, TactileEventSpec> = {
+  tab: { sound: "tick", haptic: 6 },
+  toggle: { sound: "toggle", haptic: 8 },
+  sheet: { sound: "click", haptic: 5 },
+  copy: { sound: "click", haptic: [6, 28, 9] },
+};
+
+export function isSoundEnabled(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(SOUND_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+export function setSoundEnabledPref(enabled: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(SOUND_STORAGE_KEY, enabled ? "true" : "false");
+  } catch {
+    // Ignore storage quota or private-mode restrictions.
+  }
+  window.dispatchEvent(new CustomEvent<boolean>(SOUND_PREFERENCE_EVENT, { detail: enabled }));
+  if (enabled) playTactileSound("toggle");
+}
+
+export function isHapticEnabled(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(HAPTIC_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+export function triggerHaptic(kind: HapticKind): boolean {
+  if (typeof window === "undefined" || typeof navigator === "undefined") return false;
+  if (!isHapticEnabled()) return false;
+  try {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
+  } catch {
+    return false;
+  }
+
+  const now = performance.now();
+  if (now - lastHapticTime < MIN_HAPTIC_INTERVAL) return false;
+  lastHapticTime = now;
+
+  if (typeof navigator.vibrate !== "function") return false;
+  try {
+    const pattern = TACTILE_FEEDBACK_MAP[kind].haptic;
+    const vibratePattern: VibratePattern =
+      typeof pattern === "number" ? pattern : Array.from(pattern);
+    return navigator.vibrate(vibratePattern);
+  } catch {
+    return false;
+  }
+}
+
+export function setHapticEnabledPref(enabled: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(HAPTIC_STORAGE_KEY, enabled ? "true" : "false");
+  } catch {
+    // Ignore storage quota or private-mode restrictions.
+  }
+  window.dispatchEvent(new CustomEvent<boolean>(HAPTIC_PREFERENCE_EVENT, { detail: enabled }));
+  if (enabled) triggerHaptic("toggle");
+}
+
+export function triggerFeedback(kind: HapticKind): void {
+  playTactileSound(TACTILE_FEEDBACK_MAP[kind].sound);
+  triggerHaptic(kind);
+}
+
+export function resetFeedbackRateLimitsForTests(): void {
+  lastSoundTime = 0;
+  lastHapticTime = 0;
+}
 
 export function playTactileSound(kind: SoundKind) {
   if (typeof window === "undefined") return;
-
-  // Verify user has enabled sound in preferences
-  try {
-    const enabled = localStorage.getItem("portfolio-sound-enabled") === "true";
-    if (!enabled) return;
-  } catch {
-    return;
-  }
+  if (!isSoundEnabled()) return;
 
   // Rate limit triggers
   const now = performance.now();

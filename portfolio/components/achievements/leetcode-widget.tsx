@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useLayoutEffect, useState, useRef, useCallback } from "react";
 import type { LeetCodeBreakdown, LeetCodeSubmissionItem } from "@/content/achievements";
 import {
   assertDevCodingStatProvenance,
@@ -10,6 +10,9 @@ import {
 } from "@/lib/coding-stats-core";
 import { Icon } from "@/components/icon";
 import { useCountUp } from "@/components/motion/use-count-up";
+import { useScrollFadeRef } from "@/components/ui/scroll-fade";
+import { animateSlidingIndicator } from "@/lib/shapes/spring-driver";
+import { triggerFeedback } from "@/lib/sound-engine";
 
 interface LeetCodeWidgetProps {
   stats: LeetCodeBreakdown | null;
@@ -37,6 +40,8 @@ function formatRelativeTime(timestamp: string, nowMs: number | null): string {
   if (diffDays < 30) return `${diffDays}d ago`;
   return stableDate;
 }
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function LeetCodeCenterCount({ target }: { target: number }) {
   const countRef = useRef<HTMLSpanElement>(null);
@@ -66,11 +71,16 @@ export function LeetCodeWidget({
 }: LeetCodeWidgetProps) {
   const [activeSegment, setActiveSegment] = useState<"all" | "easy" | "medium" | "hard">("all");
   const [activePattern, setActivePattern] = useState<number | null>(null);
+  const [recentExpanded, setRecentExpanded] = useState(false);
   const [nowMs, setNowMs] = useState<number | null>(null);
+  const [nearViewport, setNearViewport] = useState(false);
 
   // M3 Shared Sliding Indicator state and refs
-  const [indicatorStyle, setIndicatorStyle] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
+  const [indicatorReady, setIndicatorReady] = useState(false);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+  const lastSegmentRef = useRef<"all" | "easy" | "medium" | "hard" | null>(null);
   const groupRef = useRef<HTMLDivElement>(null);
+  const setGroupRef = useScrollFadeRef(groupRef, { hideScrollbar: true });
   const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
   if (stats) {
@@ -78,27 +88,84 @@ export function LeetCodeWidget({
   }
 
   useEffect(() => {
-    setNowMs(Date.now());
-    const timer = window.setInterval(() => setNowMs(Date.now()), 60_000);
-    return () => window.clearInterval(timer);
-  }, [stats?.fetchedAt]);
-
-  const updateIndicator = useCallback(() => {
-    const btn = buttonRefs.current.get(activeSegment);
     const container = groupRef.current;
-    if (!btn || !container) return;
-    setIndicatorStyle({
-      left: btn.offsetLeft,
-      width: btn.offsetWidth,
-    });
-  }, [activeSegment]);
+    if (!container || nearViewport) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setNearViewport(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "350px 0px" },
+    );
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [nearViewport]);
 
   useEffect(() => {
-    updateIndicator();
-    const handleResize = () => updateIndicator();
+    let interval: number | undefined;
+    const activateClock = () => {
+      setNowMs(Date.now());
+      interval = window.setInterval(() => setNowMs(Date.now()), 60_000);
+    };
+    if (nearViewport) {
+      activateClock();
+      return () => {
+        if (interval !== undefined) window.clearInterval(interval);
+      };
+    }
+    const fallbackTimer = window.setTimeout(activateClock, 2600);
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      if (interval !== undefined) window.clearInterval(interval);
+    };
+  }, [nearViewport, stats?.fetchedAt]);
+
+  const updateIndicator = useCallback((animate = false) => {
+    const btn = buttonRefs.current.get(activeSegment);
+    const container = groupRef.current;
+    const marker = indicatorRef.current;
+    if (!btn || !container || !marker) return;
+    const width = btn.offsetWidth;
+    if (width <= 0) return;
+    animateSlidingIndicator(marker, btn.offsetLeft, width, { animate, opacity: 1 });
+    setIndicatorReady(true);
+  }, [activeSegment]);
+
+  useIsomorphicLayoutEffect(() => {
+    if (!nearViewport) return;
+    const changed = lastSegmentRef.current !== null && lastSegmentRef.current !== activeSegment;
+    lastSegmentRef.current = activeSegment;
+    updateIndicator(changed);
+  }, [nearViewport, activeSegment, updateIndicator, stats?.total, stats?.easy.count, stats?.medium.count, stats?.hard.count]);
+
+  useEffect(() => {
+    if (!nearViewport) return;
+    const container = groupRef.current;
+    const btn = buttonRefs.current.get(activeSegment);
+    const handleResize = () => updateIndicator(false);
     window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [updateIndicator, stats?.total, stats?.easy.count, stats?.medium.count, stats?.hard.count]);
+    let observer: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(handleResize);
+      if (container) observer.observe(container);
+      if (btn) observer.observe(btn);
+    }
+    let cancelled = false;
+    void document.fonts?.ready.then(() => {
+      if (!cancelled) updateIndicator(false);
+    });
+    return () => {
+      cancelled = true;
+      observer?.disconnect();
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [nearViewport, activeSegment, updateIndicator, stats?.total, stats?.easy.count, stats?.medium.count, stats?.hard.count]);
 
   if (!stats) {
     return null;
@@ -172,19 +239,23 @@ export function LeetCodeWidget({
     if (e.key === "ArrowRight" || e.key === "ArrowDown") {
       e.preventDefault();
       const next = ids[(curIdx + 1) % ids.length];
+      triggerFeedback("tab");
       setActiveSegment(next);
       buttonRefs.current.get(next)?.focus();
     } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
       e.preventDefault();
       const prev = ids[(curIdx - 1 + ids.length) % ids.length];
+      triggerFeedback("tab");
       setActiveSegment(prev);
       buttonRefs.current.get(prev)?.focus();
     } else if (e.key === "Home") {
       e.preventDefault();
+      triggerFeedback("tab");
       setActiveSegment("all");
       buttonRefs.current.get("all")?.focus();
     } else if (e.key === "End") {
       e.preventDefault();
+      triggerFeedback("tab");
       setActiveSegment("hard");
       buttonRefs.current.get("hard")?.focus();
     }
@@ -213,20 +284,19 @@ export function LeetCodeWidget({
 
         {/* M3 Connected Segmented Button Group with Shared Morphing Indicator */}
         <div
-          ref={groupRef}
+          ref={setGroupRef}
           className="leetcode-segmented-group"
           data-scroll-region
           role="radiogroup"
           aria-label="Difficulty Filter"
           data-active-segment={activeSegment}
+          data-indicator-ready={indicatorReady ? "true" : undefined}
           onKeyDown={handleKeyDown}
         >
           <span
+            ref={indicatorRef}
             className={`leetcode-segmented-indicator indicator-${activeSegment}`}
-            style={{
-              transform: `translateX(${indicatorStyle.left}px)`,
-              width: `${indicatorStyle.width}px`,
-            }}
+            style={{ opacity: indicatorReady ? 1 : 0 }}
             aria-hidden="true"
           />
 
@@ -242,7 +312,11 @@ export function LeetCodeWidget({
               aria-checked={activeSegment === seg.id}
               tabIndex={activeSegment === seg.id ? 0 : -1}
               className={`segmented-button segment-${seg.id} ${activeSegment === seg.id ? "is-selected" : ""}`}
-              onClick={() => setActiveSegment(seg.id)}
+              onClick={() => {
+                triggerFeedback("tab");
+                setNearViewport(true);
+                setActiveSegment(seg.id);
+              }}
             >
               {seg.dotClass ? <span className={`segmented-dot ${seg.dotClass}`} aria-hidden="true" /> : null}
               <span className="segmented-label">{seg.label}</span>
@@ -324,12 +398,19 @@ export function LeetCodeWidget({
           {/* Easy Row */}
           <div
             className={`leetcode-bar-card ${activeSegment === "easy" ? "bar-card-selected" : ""}`}
-            onClick={() => setActiveSegment(activeSegment === "easy" ? "all" : "easy")}
+            onClick={() => {
+              triggerFeedback("tab");
+              setActiveSegment(activeSegment === "easy" ? "all" : "easy");
+            }}
             role="button"
             tabIndex={0}
             aria-pressed={activeSegment === "easy"}
             onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") setActiveSegment(activeSegment === "easy" ? "all" : "easy");
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                triggerFeedback("tab");
+                setActiveSegment(activeSegment === "easy" ? "all" : "easy");
+              }
             }}
           >
             <div className="leetcode-bar-header">
@@ -353,12 +434,19 @@ export function LeetCodeWidget({
           {/* Medium Row */}
           <div
             className={`leetcode-bar-card ${activeSegment === "medium" ? "bar-card-selected" : ""}`}
-            onClick={() => setActiveSegment(activeSegment === "medium" ? "all" : "medium")}
+            onClick={() => {
+              triggerFeedback("tab");
+              setActiveSegment(activeSegment === "medium" ? "all" : "medium");
+            }}
             role="button"
             tabIndex={0}
             aria-pressed={activeSegment === "medium"}
             onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") setActiveSegment(activeSegment === "medium" ? "all" : "medium");
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                triggerFeedback("tab");
+                setActiveSegment(activeSegment === "medium" ? "all" : "medium");
+              }
             }}
           >
             <div className="leetcode-bar-header">
@@ -383,12 +471,19 @@ export function LeetCodeWidget({
           {/* Hard Row */}
           <div
             className={`leetcode-bar-card ${activeSegment === "hard" ? "bar-card-selected" : ""}`}
-            onClick={() => setActiveSegment(activeSegment === "hard" ? "all" : "hard")}
+            onClick={() => {
+              triggerFeedback("tab");
+              setActiveSegment(activeSegment === "hard" ? "all" : "hard");
+            }}
             role="button"
             tabIndex={0}
             aria-pressed={activeSegment === "hard"}
             onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") setActiveSegment(activeSegment === "hard" ? "all" : "hard");
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                triggerFeedback("tab");
+                setActiveSegment(activeSegment === "hard" ? "all" : "hard");
+              }
             }}
           >
             <div className="leetcode-bar-header">
@@ -491,11 +586,11 @@ export function LeetCodeWidget({
             <span className="leetcode-recent-count recent-subtitle">Latest accepted algorithmic solutions</span>
           </div>
           <div className="leetcode-recent-list" role="list">
-            {recentList.slice(0, 10).map((item) => (
+            {(recentExpanded ? recentList.slice(0, 10) : recentList.slice(0, 4)).map((item) => (
               <div key={`${item.titleSlug}-${item.timestamp}`} className="leetcode-recent-item m3-list-item" role="listitem">
                 <div className="leetcode-recent-info">
                   <div className="recent-leading-shape leetcode-recent-status" aria-hidden="true">
-                    <span className="recent-status-icon">✓</span>
+                    <span className="recent-status-icon"><Icon name="check" className="glyph-icon" /></span>
                   </div>
                   <span className="leetcode-recent-title recent-title">{item.title}</span>
                 </div>
@@ -517,6 +612,18 @@ export function LeetCodeWidget({
               </div>
             ))}
           </div>
+          {recentList.length > 4 ? (
+            <button
+              type="button"
+              className="leetcode-recent-toggle"
+              aria-expanded={recentExpanded}
+              onClick={() => setRecentExpanded((prev) => !prev)}
+            >
+              {recentExpanded
+                ? "Show fewer submissions"
+                : `Show all ${Math.min(recentList.length, 10)} submissions`}
+            </button>
+          ) : null}
         </div>
       ) : null}
     </div>

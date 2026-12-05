@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback, useId, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icon";
-import { playTactileSound } from "@/lib/sound-engine";
+import { playTactileSound, triggerFeedback } from "@/lib/sound-engine";
 import styles from "./material-select.module.css";
 
 export interface MaterialSelectOption {
@@ -77,7 +77,7 @@ export function MaterialSelect({
     (optValue: string) => {
       onChange(optValue);
       setOpen(false);
-      playTactileSound("click");
+      triggerFeedback("toggle");
       triggerRef.current?.focus();
     },
     [onChange]

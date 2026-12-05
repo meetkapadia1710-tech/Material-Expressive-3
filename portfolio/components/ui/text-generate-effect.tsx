@@ -104,7 +104,6 @@ export function TextGenerateEffect({
               }
               style={{
                 display: "inline-block",
-                willChange: "opacity, filter",
               }}
             >
               {word}

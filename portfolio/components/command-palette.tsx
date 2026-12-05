@@ -9,7 +9,15 @@ import { links } from "@/content/links";
 import { useToast, toggleThemeChoice } from "@/components/interface-controls";
 import { Icon } from "@/components/icon";
 import { copyToClipboard } from "@/lib/clipboard";
-import { playTactileSound } from "@/lib/sound-engine";
+import {
+  isHapticEnabled,
+  isSoundEnabled,
+  playTactileSound,
+  setHapticEnabledPref,
+  setSoundEnabledPref,
+  triggerFeedback,
+  triggerHaptic,
+} from "@/lib/sound-engine";
 import type { CodingSearchEntry } from "@/lib/coding-stats";
 import styles from "./command-palette.module.css";
 
@@ -21,7 +29,7 @@ type CommandItem = {
   group: GroupName;
   href?: string;
   external?: boolean;
-  action?: "copy-email" | "toggle-theme";
+  action?: "copy-email" | "toggle-theme" | "toggle-sound" | "toggle-haptics";
   searchText?: string;
 };
 
@@ -118,6 +126,8 @@ function getBaseItems(codingEntries: readonly CodingSearchEntry[] = []): Command
     ...(links.linkedin.href ? [{ id: "action:linkedin", label: copy.command.openLinkedIn, detail: links.linkedin.value ?? "", group: "Actions" as const, href: links.linkedin.href, external: true }] : []),
     ...(links.resume.href ? [{ id: "action:resume", label: copy.command.openResume, detail: links.resume.verification === "unverified" ? copy.command.unverified : links.resume.value ?? "", group: "Actions" as const, href: links.resume.href, external: true }] : []),
     { id: "action:theme", label: copy.command.toggleTheme, detail: "", group: "Actions", action: "toggle-theme" },
+    { id: "action:sound", label: copy.command.toggleSound, detail: copy.feedback.soundTitle, group: "Actions", action: "toggle-sound" },
+    { id: "action:haptics", label: copy.command.toggleHaptics, detail: copy.feedback.hapticTitle, group: "Actions", action: "toggle-haptics" },
   ];
   return [...pages, ...statItems, ...projectItems, ...actions];
 }
@@ -213,15 +223,29 @@ export default function CommandPalette({
     const success = await copyToClipboard(email);
     if (!success) {
       notify(copy.copyFailed);
+    } else {
+      triggerHaptic("copy");
     }
   }
 
   function selectItem(item: CommandItem) {
     saveRecent(item);
     if (item.action === "copy-email") { void copyAddress(); return; }
-    if (item.action === "toggle-theme") { toggleThemeChoice(); return; }
+    if (item.action === "toggle-theme") { triggerFeedback("toggle"); toggleThemeChoice(); return; }
+    if (item.action === "toggle-sound") {
+      const next = !isSoundEnabled();
+      setSoundEnabledPref(next);
+      notify(next ? copy.feedback.soundOn : copy.feedback.soundOff);
+      return;
+    }
+    if (item.action === "toggle-haptics") {
+      const next = !isHapticEnabled();
+      setHapticEnabledPref(next);
+      notify(next ? copy.feedback.hapticOn : copy.feedback.hapticOff);
+      return;
+    }
     if (item.href && item.external) { window.open(item.href, "_blank", "noopener,noreferrer"); return; }
-    if (item.href) window.dispatchEvent(new CustomEvent("portfolio:route-request", { detail: item.href }));
+    if (item.href) { triggerFeedback("tab"); window.dispatchEvent(new CustomEvent("portfolio:route-request", { detail: item.href })); }
   }
 
   function dismiss(dialog: HTMLDialogElement | null) {

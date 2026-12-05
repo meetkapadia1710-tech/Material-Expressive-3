@@ -8,6 +8,11 @@ import { groupSkillItems } from "@/lib/skill-groups";
 import { getSkillDetail, type SkillDetail } from "@/lib/skill-projects";
 import type { LeetCodeStats } from "@/lib/leetcode";
 import { MorphingShape } from "@/components/motion/morphing-shape";
+import { FilterSheet, filterChipClass } from "@/components/shell/filter-sheet";
+import { SectionScrollNav } from "@/components/achievements/achievements-scroll-nav";
+import { ScrollFade, useScrollFadeRef } from "@/components/ui/scroll-fade";
+import { animateSlidingIndicator } from "@/lib/shapes/spring-driver";
+import { triggerFeedback } from "@/lib/sound-engine";
 
 interface SkillsInteractiveViewProps {
   categories: readonly SkillCategory[];
@@ -33,27 +38,35 @@ export function SkillsInteractiveView({ categories, groupLabels, leetCodeStats =
   const [activeSkill, setActiveSkill] = useState<SkillDetail | null>(null);
 
   // Sliding indicator for view-mode segmented group
-  const [vmIndicator, setVmIndicator] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
+  const vmIndicatorRef = useRef<HTMLSpanElement>(null);
+  const lastVmModeRef = useRef<ViewMode | null>(null);
   const vmGroupRef = useRef<HTMLDivElement>(null);
+  const setVmGroupRef = useScrollFadeRef(vmGroupRef, { hideScrollbar: true });
   const vmButtonRefs = useRef<Map<ViewMode, HTMLButtonElement>>(new Map());
 
   const skillDialog = useRef<HTMLDialogElement>(null);
+  const filtersDialog = useRef<HTMLDialogElement>(null);
+  const activeFilters = Number(selectedCategory !== "all") + Number(viewMode !== "all");
+  const resetFilters = () => { setQuery(""); setSelectedCategory("all"); setViewMode("all"); };
   const searchInputId = useId();
 
   // Update sliding indicator position
-  const updateVmIndicator = useCallback(() => {
+  const updateVmIndicator = useCallback((animate = false) => {
     const btn = vmButtonRefs.current.get(viewMode);
     const container = vmGroupRef.current;
-    if (!btn || !container) return;
-    setVmIndicator({ left: btn.offsetLeft, width: btn.offsetWidth });
+    const marker = vmIndicatorRef.current;
+    if (!btn || !container || !marker) return;
+    animateSlidingIndicator(marker, btn.offsetLeft, btn.offsetWidth, { animate });
   }, [viewMode]);
 
   useLayoutEffect(() => {
-    updateVmIndicator();
-  }, [updateVmIndicator]);
+    const changed = lastVmModeRef.current !== null && lastVmModeRef.current !== viewMode;
+    lastVmModeRef.current = viewMode;
+    updateVmIndicator(changed);
+  }, [viewMode, updateVmIndicator]);
 
   useEffect(() => {
-    const ro = new ResizeObserver(() => updateVmIndicator());
+    const ro = new ResizeObserver(() => updateVmIndicator(false));
     if (vmGroupRef.current) ro.observe(vmGroupRef.current);
     return () => ro.disconnect();
   }, [updateVmIndicator]);
@@ -210,9 +223,21 @@ export function SkillsInteractiveView({ categories, groupLabels, leetCodeStats =
             ) : null}
           </div>
 
+          <button type="button" className="button button-secondary skills-filter-trigger" aria-haspopup="dialog" onClick={() => { triggerFeedback("sheet"); filtersDialog.current?.showModal(); }}>
+            Filters {activeFilters > 0 && <span aria-label={`${activeFilters} active filters`}>{activeFilters}</span>}
+          </button>
+          <FilterSheet dialogRef={filtersDialog} count={totalMatchingSkills} canClear={Boolean(cleanQuery || activeFilters)} onClear={resetFilters}>
+            <fieldset><legend>Skill categories</legend>
+              <button type="button" className={filterChipClass} aria-pressed={selectedCategory === "all"} onClick={() => { triggerFeedback("toggle"); setSelectedCategory("all"); }}>All Categories</button>
+              {categories.map(category => <button key={category.id} type="button" className={filterChipClass} aria-pressed={selectedCategory === category.id} onClick={() => { triggerFeedback("toggle"); setSelectedCategory(category.id); }}>{category.name}</button>)}
+            </fieldset>
+            <fieldset><legend>Competency</legend>
+              {VIEW_MODES.map(mode => <button key={mode.value} type="button" className={filterChipClass} aria-pressed={viewMode === mode.value} onClick={() => { triggerFeedback("toggle"); setViewMode(mode.value); }}>{mode.label}</button>)}
+            </fieldset>
+          </FilterSheet>
           {/* View Mode: M3 Segmented Group with shared sliding indicator */}
           <div
-            ref={vmGroupRef}
+            ref={setVmGroupRef}
             className="skills-view-mode-group"
             data-scroll-region
             role="radiogroup"
@@ -220,11 +245,8 @@ export function SkillsInteractiveView({ categories, groupLabels, leetCodeStats =
           >
             {/* Shared sliding active indicator */}
             <span
+              ref={vmIndicatorRef}
               className="skills-mode-indicator"
-              style={{
-                transform: `translateX(${vmIndicator.left}px)`,
-                width: `${vmIndicator.width}px`,
-              }}
               aria-hidden="true"
             />
             {VIEW_MODES.map(({ value, label }, index) => (
@@ -239,7 +261,7 @@ export function SkillsInteractiveView({ categories, groupLabels, leetCodeStats =
                   else vmButtonRefs.current.delete(value);
                 }}
                 className={`skills-mode-pill${viewMode === value ? " skills-mode-pill-active" : ""}`}
-                onClick={(event) => { setViewMode(value); event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" }); }}
+                onClick={(event) => { if (viewMode !== value) triggerFeedback("tab"); setViewMode(value); event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" }); }}
                 onKeyDown={(event) => {
                   const { key } = event;
                   const step = key === "ArrowRight" || key === "ArrowDown" ? 1
@@ -259,12 +281,12 @@ export function SkillsInteractiveView({ categories, groupLabels, leetCodeStats =
         </div>
 
         {/* Category Pills Bar */}
-        <div className="skills-category-pills" data-scroll-region role="group" aria-label="Skill categories">
+        <ScrollFade className="skills-category-pills" hideScrollbar role="group" aria-label="Skill categories">
           <button
             type="button"
             aria-pressed={selectedCategory === "all"}
             className={`skills-cat-pill${selectedCategory === "all" ? " skills-cat-pill-active" : ""}`}
-            onClick={(event) => { setSelectedCategory("all"); event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" }); }}
+            onClick={(event) => { if (selectedCategory !== "all") triggerFeedback("toggle"); setSelectedCategory("all"); event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" }); }}
           >
             {selectedCategory === "all" ? (
               <svg className="skills-check-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -281,7 +303,7 @@ export function SkillsInteractiveView({ categories, groupLabels, leetCodeStats =
                 type="button"
                 aria-pressed={isSelected}
                 className={`skills-cat-pill${isSelected ? " skills-cat-pill-active" : ""}`}
-                onClick={(event) => { setSelectedCategory(cat.id); event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" }); }}
+                onClick={(event) => { if (!isSelected) triggerFeedback("toggle"); setSelectedCategory(cat.id); event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" }); }}
               >
                 {isSelected ? (
                   <svg className="skills-check-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -292,9 +314,13 @@ export function SkillsInteractiveView({ categories, groupLabels, leetCodeStats =
               </button>
             );
           })}
-        </div>
+        </ScrollFade>
 
         {/* Live Filter Result Count */}
+        {activeFilters > 0 && <div className="skills-applied-filters">
+          {selectedCategory !== "all" && <button className="button button-secondary" type="button" onClick={() => { triggerFeedback("toggle"); setSelectedCategory("all"); }}>Remove {categories.find(category => category.id === selectedCategory)?.name} ×</button>}
+          {viewMode !== "all" && <button className="button button-secondary" type="button" onClick={() => { triggerFeedback("toggle"); setViewMode("all"); }}>Remove {VIEW_MODES.find(mode => mode.value === viewMode)?.label} ×</button>}
+        </div>}
         {(cleanQuery || selectedCategory !== "all" || viewMode !== "all") ? (
           <div className="skills-filter-summary" role="status" aria-live="polite">
             <span>
@@ -303,11 +329,7 @@ export function SkillsInteractiveView({ categories, groupLabels, leetCodeStats =
             <button
               type="button"
               className="skills-reset-link"
-              onClick={() => {
-                setQuery("");
-                setSelectedCategory("all");
-                setViewMode("all");
-              }}
+              onClick={resetFilters}
             >
               Reset filters
             </button>
@@ -315,11 +337,13 @@ export function SkillsInteractiveView({ categories, groupLabels, leetCodeStats =
         ) : null}
       </div>
 
+      {filteredCategories.length > 1 && <SectionScrollNav compactOnly label="Skills sections" destinations={filteredCategories.map(category => ({ id: `skills-section-${category.id}`, label: category.name }))} />}
       {/* Render Filtered Category Sections with Event Delegation for Cross-Linking */}
       <div className="skills-category-list">
         {filteredCategories.map((category) => {
           return (
             <section
+              id={`skills-section-${category.id}`}
               className="skills-category"
               key={category.id}
               aria-labelledby={`skills-${category.id}-heading`}

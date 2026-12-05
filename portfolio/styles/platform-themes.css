@@ -219,7 +219,7 @@
   --github-heatmap-level-0: var(--color-surface-container);
   --github-heatmap-level-0-border: var(--color-outline-variant);
   --github-heatmap-level-1: #95E88F;
-  --github-heatmap-level-1-border: #6DBD6A;
+  --github-heatmap-level-1-border: var(--github-heatmap-level-2-border);
   --github-heatmap-level-2: #6DBD6A;
   --github-heatmap-level-2-border: #38873A;
   --github-heatmap-level-3: #38873A;
@@ -270,7 +270,7 @@
   --github-heatmap-level-0: var(--color-surface-container-high);
   --github-heatmap-level-0-border: var(--color-outline-variant);
   --github-heatmap-level-1: #00460E;
-  --github-heatmap-level-1-border: #1B6D24;
+  --github-heatmap-level-1-border: var(--github-heatmap-level-2-border);
   --github-heatmap-level-2: #1B6D24;
   --github-heatmap-level-2-border: #53A252;
   --github-heatmap-level-3: #53A252;

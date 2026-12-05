@@ -13,18 +13,19 @@
 .popover h2 { margin: 0 0 14px; font: var(--type-title-medium); }
 .swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .swatch { display: grid; justify-items: center; gap: 5px; min-height: 70px; padding: 5px 2px; border: 1px solid transparent; border-radius: 14px; color: var(--color-on-surface-variant); background: transparent; cursor: pointer; transition: transform var(--motion-duration-fast) var(--motion-project-spatial-easing), background-color var(--motion-duration-fast) var(--motion-project-effects-easing); }
-.swatch > span { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; border: 2px solid var(--color-outline); background: var(--seed-color); color: var(--seed-on-color); font-size: 14px; font-weight: 700; }
+.swatch > span:not([data-touch-layer]) { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; border: 2px solid var(--color-outline); background: var(--seed-color); color: var(--seed-on-color); font-size: 14px; font-weight: 700; }
 .swatch small { font: var(--type-label-small); }
 @media (hover: hover) and (pointer: fine) {
   .swatch:hover { transform: translateY(-2px); background: var(--color-surface-variant); }
 }
 .swatch[aria-checked="true"] { border-color: var(--color-primary); background: var(--color-primary-container); color: var(--color-on-primary-container); }
-.swatch[aria-checked="true"] > span { border-color: var(--color-on-primary-container); outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.swatch[aria-checked="true"] > span:not([data-touch-layer]) { border-color: var(--color-on-primary-container); outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .defaultSwatchColors { position: relative; overflow: hidden; background: var(--color-surface-container-lowest); color: transparent; }
 .defaultSwatchColors i { position: absolute; width: 15px; height: 15px; border: 1px solid var(--color-surface-container-lowest); border-radius: 50%; background: var(--picker-default-violet); }
 .defaultSwatchColors i:first-child { left: 3px; top: 3px; }
 .defaultSwatchColors i:nth-child(2) { right: 3px; bottom: 3px; background: var(--picker-default-lime); }
 .defaultSwatchColors b { position: absolute; inset: 0; display: grid; place-items: center; color: var(--color-on-primary-container); font-size: 13px; text-shadow: 0 1px 2px var(--color-surface-container-lowest); }
+.defaultSwatchColors b svg { filter: drop-shadow(0 1px 2px var(--color-surface-container-lowest)); }
 .custom { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 54px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--color-outline-variant); font: var(--type-body-medium); }
 .custom input { width: 48px; height: var(--touch-target); padding: 3px; border: 1px solid var(--color-outline); border-radius: 12px; background: var(--color-surface); cursor: pointer; }
 .custom input:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }

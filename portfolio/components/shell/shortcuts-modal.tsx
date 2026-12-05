@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { SHORTCUTS, SHORTCUT_GROUPS } from "@/content/shortcuts";
+import { interfaceCopy } from "@/content/interface";
 import { Icon } from "@/components/icon";
 import styles from "./shortcuts-modal.module.css";
 
@@ -10,6 +11,10 @@ interface ShortcutsModalProps {
   onClose: () => void;
   singleKeyShortcutsEnabled: boolean;
   onToggleSingleKeyShortcuts: (enabled: boolean) => void;
+  soundEnabled?: boolean;
+  onToggleSound?: (enabled: boolean) => void;
+  hapticEnabled?: boolean;
+  onToggleHaptic?: (enabled: boolean) => void;
 }
 
 export function ShortcutsModal({
@@ -17,6 +22,10 @@ export function ShortcutsModal({
   onClose,
   singleKeyShortcutsEnabled,
   onToggleSingleKeyShortcuts,
+  soundEnabled = false,
+  onToggleSound,
+  hapticEnabled = false,
+  onToggleHaptic,
 }: ShortcutsModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -64,25 +73,65 @@ export function ShortcutsModal({
           </button>
         </div>
 
-        {/* WCAG 2.1.4: Single-character shortcuts toggle */}
-        <div className={styles.wcagControl}>
-          <div className={styles.wcagMeta}>
-            <span className={styles.wcagTitle}>Single-key Shortcuts</span>
-            <span className={styles.wcagDesc}>
-              Allow number keys 1–6 and T without modifiers (WCAG 2.1.4)
-            </span>
+        {/* WCAG 2.1.4: Single-character shortcuts & tactile feedback toggles */}
+        <div className={styles.controlsStack}>
+          <div className={styles.wcagControl}>
+            <div className={styles.wcagMeta}>
+              <span className={styles.wcagTitle}>Single-key Shortcuts</span>
+              <span className={styles.wcagDesc}>
+                Allow number keys 1–6 and T without modifiers (WCAG 2.1.4)
+              </span>
+            </div>
+            <label className={styles.m3Switch}>
+              <input
+                type="checkbox"
+                checked={singleKeyShortcutsEnabled}
+                onChange={(e) => onToggleSingleKeyShortcuts(e.target.checked)}
+                aria-label="Enable single-character keyboard shortcuts"
+              />
+              <span className={styles.switchTrack}>
+                <span className={styles.switchThumb} />
+              </span>
+            </label>
           </div>
-          <label className={styles.m3Switch}>
-            <input
-              type="checkbox"
-              checked={singleKeyShortcutsEnabled}
-              onChange={(e) => onToggleSingleKeyShortcuts(e.target.checked)}
-              aria-label="Enable single-character keyboard shortcuts"
-            />
-            <span className={styles.switchTrack}>
-              <span className={styles.switchThumb} />
-            </span>
-          </label>
+          {onToggleSound ? (
+            <div className={styles.wcagControl}>
+              <div className={styles.wcagMeta}>
+                <span className={styles.wcagTitle}>{interfaceCopy.feedback.soundTitle}</span>
+                <span className={styles.wcagDesc}>{interfaceCopy.feedback.soundDescription}</span>
+              </div>
+              <label className={styles.m3Switch}>
+                <input
+                  type="checkbox"
+                  checked={soundEnabled}
+                  onChange={(e) => onToggleSound(e.target.checked)}
+                  aria-label={interfaceCopy.feedback.soundAriaLabel}
+                />
+                <span className={styles.switchTrack}>
+                  <span className={styles.switchThumb} />
+                </span>
+              </label>
+            </div>
+          ) : null}
+          {onToggleHaptic ? (
+            <div className={styles.wcagControl}>
+              <div className={styles.wcagMeta}>
+                <span className={styles.wcagTitle}>{interfaceCopy.feedback.hapticTitle}</span>
+                <span className={styles.wcagDesc}>{interfaceCopy.feedback.hapticDescription}</span>
+              </div>
+              <label className={styles.m3Switch}>
+                <input
+                  type="checkbox"
+                  checked={hapticEnabled}
+                  onChange={(e) => onToggleHaptic(e.target.checked)}
+                  aria-label={interfaceCopy.feedback.hapticAriaLabel}
+                />
+                <span className={styles.switchTrack}>
+                  <span className={styles.switchThumb} />
+                </span>
+              </label>
+            </div>
+          ) : null}
         </div>
 
         <div className={styles.body}>
