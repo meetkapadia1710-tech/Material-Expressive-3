@@ -150,9 +150,11 @@ try {
         } else {
           await tracePage.addInitScript(() => sessionStorage.setItem("meet-portfolio-intro-seen-v4", "true"));
           await tracePage.goto(base, { waitUntil: "load" });
+          await tracePage.locator("[data-route-ready=true]").waitFor({ state: "attached" });
           await tracePage.evaluate(() => document.fonts.ready);
           await tracePage.locator("#selected-projects").evaluate(node => node.scrollIntoView({ behavior: "instant" }));
           const first = tracePage.locator(".project-card").first();
+          await first.scrollIntoViewIfNeeded();
           await first.evaluate(node => node.scrollIntoView({ block: "center", behavior: "instant" }));
           await tracePage.waitForTimeout(1150);
           const box = await first.evaluate(node => node.getBoundingClientRect().toJSON());

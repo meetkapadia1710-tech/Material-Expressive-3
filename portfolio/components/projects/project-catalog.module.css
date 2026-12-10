@@ -104,6 +104,8 @@
 }
 .cardMeta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 .cardMeta:empty { display: none; }
+.cardThumb { position: relative; aspect-ratio: 16 / 9.5; margin: -28px -28px 20px; border-radius: 27px 27px 0 0; overflow: hidden; border-bottom: 1px solid var(--color-outline-variant); background: var(--color-surface-container-low); }
+.cardThumbImg { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; }
 .cardShape { width: 42px; height: 42px; display: grid; place-items: center; color: var(--default-project-card-icon, var(--color-on-primary-container)); background: transparent; }
 .cardShapeInner { width: 100%; height: 100%; display: grid; place-items: center; background: var(--color-primary-container); color: inherit; }
 .cardShape svg { width: 19px; height: 19px; }
@@ -212,6 +214,7 @@
   .quickChips :focus-visible, .groupNavigation :focus-visible { outline-offset: -3px; }
   .groupNavigation a { padding-inline: 12px; border-radius: var(--shape-full); background: var(--color-surface-container); }
   .card { padding: 16px; border-radius: var(--shape-extra-large); }
+  .cardThumb { margin: -16px -16px 16px; border-radius: calc(var(--shape-extra-large) - 1px) calc(var(--shape-extra-large) - 1px) 0 0; }
   .cardMeta { justify-content: flex-start; }
   .cardShape { width: 100%; height: 64px; justify-items: start; }
   .cardShapeInner { width: 48px; height: 48px; }
@@ -230,11 +233,11 @@
       contain-intrinsic-block-size: auto var(--catalog-group-estimate);
       overflow-clip-margin: var(--interaction-headroom);
     }
-    .page :global(#projects-more) { --catalog-group-estimate: clamp(1360px, calc(2160px - 130vw), 1760px); }
+    .page :global(#projects-more) { --catalog-group-estimate: clamp(460px, calc(760px - 40vw), 640px); }
     .page :global(#projects-explorations) { --catalog-group-estimate: clamp(4900px, calc(5600px - 120vw), 5260px); }
     .page :global(#projects-featured):not([data-catalog-filtered]) .card:nth-child(n+3) {
       content-visibility: auto;
-      contain-intrinsic-block-size: auto 500px;
+      contain-intrinsic-block-size: auto 680px;
       overflow-clip-margin: var(--interaction-headroom);
     }
   }

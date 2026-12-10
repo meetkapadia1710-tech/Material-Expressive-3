@@ -1,4 +1,4 @@
-export type Verification = "provided" | "unverified";
+export type Verification = "provided" | "unverified" | "confirmed by owner";
 export type Visibility = "public" | "review";
 export type ProjectStatus = "shipped" | "in-progress" | "prototype" | "concept";
 export type LinkId = "email" | "github" | "linkedin" | "leetcode" | "codechef" | "codolio" | "geeksforgeeks" | "resume";
@@ -17,6 +17,18 @@ export interface ProjectMedia {
   kind: "image" | "video";
   width?: number | null;
   height?: number | null;
+  viewport?: "desktop" | "mobile";
+  label?: string | null;
+  caption?: string | null;
+  sourceUrl?: string | null;
+  capturedAt?: string | null;
+  blurDataURL?: string | null;
+  sizeBytes?: number | null;
+}
+
+export interface ProjectLiveLink {
+  label: string;
+  url: string;
 }
 
 export interface Project {
@@ -32,6 +44,7 @@ export interface Project {
   stack: readonly string[] | null;
   features: readonly string[] | null;
   currentlyBuilding?: boolean;
+  clientProject?: boolean;
   benchmark?: {
     methodology: string;
     findings: readonly { workload: string; result: string }[];
@@ -39,6 +52,7 @@ export interface Project {
   };
   repoUrl: string | null;
   liveUrl: string | null;
+  liveLinks?: readonly ProjectLiveLink[] | null;
   media: readonly ProjectMedia[] | null;
   challenges: string | null;
   lessons: string | null;
@@ -62,6 +76,36 @@ export type SkillPractice = "hands-on" | "learning" | "study";
 export interface SkillItem {
   name: string;
   practice: SkillPractice;
+  level?: string | null;
+}
+
+export interface RoadmapTopic {
+  id: string;
+  title: string;
+  area: string;
+  focus: string;
+  milestone: string;
+  stepIndex: 1 | 2 | 3 | 4;
+  details: readonly string[];
+}
+
+export interface CraftsmanshipSnippet {
+  id: string;
+  title: string;
+  language: string;
+  filename: string;
+  tagline: string;
+  architectureNote: string;
+  code: string;
+}
+
+export interface AboutPrinciple {
+  id: string;
+  title: string;
+  description: string;
+  dynamicSummaryMode?: "leetcode-dsa";
+  icon: "code" | "layers" | "spark" | "monitor";
+  tone: "primary" | "secondary" | "tertiary" | "accent";
 }
 
 export interface SkillCategory extends Omit<SkillGroup, "items"> {

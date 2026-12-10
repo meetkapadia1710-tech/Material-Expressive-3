@@ -39,46 +39,26 @@ export function AboutPage({
 
         {/* 4-Tile "How I Build" Bento with Dynamic M3 Expressive Colors */}
         <div className="about-principles-grid">
-          <div className="about-principle-card tone-primary">
-            <div className="about-principle-icon" aria-hidden="true"><Icon name="code" /></div>
-            <h3>Grounded in Reality</h3>
-            <p>No synthetic AI fluff; software built on real codebases, verified data, and rigorous edge-case testing.</p>
-          </div>
-          <div className="about-principle-card tone-secondary">
-            <div className="about-principle-icon" aria-hidden="true"><Icon name="layers" /></div>
-            <h3>Local-First & Privacy</h3>
-            <p>Prioritizing on-device models (Ollama, Supermemory) and efficient SQLite/Postgres for private, zero-latency workflows.</p>
-          </div>
-          <div className="about-principle-card tone-tertiary">
-            <div className="about-principle-icon" aria-hidden="true"><Icon name="spark" /></div>
-            <h3>M3 Expressive Aesthetics</h3>
-            <p>Interfaces that respond with fluid physical springs, purposeful shape morphing, and accessible WCAG AA contrast.</p>
-          </div>
-          <div className="about-principle-card tone-accent">
-            <div className="about-principle-icon" aria-hidden="true"><Icon name="monitor" /></div>
-            <h3>Deep Fundamentals</h3>
-            <p>
-              {leetCodeStats
-                ? `Strong DSA base (${leetCodeStats.totalDisplay} LeetCode solved: ${leetCodeStats.easy.count} Easy, ${leetCodeStats.medium.count} Medium, ${leetCodeStats.hard.count} Hard) married to modern web frameworks, system design, and database engineering.`
-                : "Strong DSA and algorithmic fundamentals married to modern web frameworks, system design, and database engineering."}
-            </p>
-          </div>
+          {aboutCopy.principles.map((principle) => (
+            <div key={principle.id} className={`about-principle-card tone-${principle.tone}`}>
+              <div className="about-principle-icon" aria-hidden="true"><Icon name={principle.icon} /></div>
+              <h3>{principle.title}</h3>
+              <p>
+                {principle.dynamicSummaryMode === "leetcode-dsa" && leetCodeStats
+                  ? `Strong DSA base (${leetCodeStats.totalDisplay} LeetCode solved: ${leetCodeStats.easy.count} Easy, ${leetCodeStats.medium.count} Medium, ${leetCodeStats.hard.count} Hard) married to modern web frameworks, system design, and database engineering.`
+                  : principle.description}
+              </p>
+            </div>
+          ))}
         </div>
 
         {/* Minimalist Tooling Strip */}
         <div className="about-tooling-strip">
-          <span className="about-tooling-label">Daily environment:</span>
+          <span className="about-tooling-label">{aboutCopy.dailyEnvironmentLabel}</span>
           <ul className="about-tooling-pills">
-            <li>Neovim / VS Code</li>
-            <li>Windows Terminal</li>
-            <li>Arch / WSL</li>
-            <li>TypeScript</li>
-            <li>Go</li>
-            <li>Python</li>
-            <li>Next.js</li>
-            <li>Turborepo</li>
-            <li>PostgreSQL</li>
-            <li>Blender</li>
+            {aboutCopy.dailyEnvironment.map((tool) => (
+              <li key={tool}>{tool}</li>
+            ))}
           </ul>
         </div>
       </section>

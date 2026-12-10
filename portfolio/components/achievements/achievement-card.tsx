@@ -182,7 +182,7 @@ export function AchievementCard({
           <DocumentChips documents={entry.documents} />
         ) : null}
 
-        {entry.url && !onViewDetails ? (
+        {entry.url && !onViewDetails && !entry.documents?.some((doc) => doc.url === entry.url) ? (
           <a
             className="text-link achievement-entry-link"
             href={entry.url}

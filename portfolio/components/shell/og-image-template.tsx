@@ -7,6 +7,7 @@ interface OgPreviewData {
   eyebrow?: string;
   badge?: string;
   stack?: readonly string[];
+  imageDataUri?: string | null;
 }
 
 export function renderOgImage(data: OgPreviewData): ImageResponse {
@@ -153,68 +154,103 @@ export function renderOgImage(data: OgPreviewData): ImageResponse {
             ) : null}
           </div>
 
-          {/* Focal Center Area: Title & Subtitle */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "16px", margin: "24px 0" }}>
-            {data.badge ? (
-              <div style={{ display: "flex" }}>
-                <span
-                  style={{
-                    fontSize: "13px",
-                    fontWeight: "700",
-                    padding: "4px 14px",
-                    borderRadius: "8px",
-                    backgroundColor: OG_COLORS.secondaryContainer,
-                    color: OG_COLORS.onSecondaryContainer,
-                  }}
-                >
-                  {data.badge}
-                </span>
-              </div>
-            ) : null}
-
-            <div
-              style={{
-                fontSize: titleClamped.length > 30 ? "46px" : "56px",
-                fontWeight: "800",
-                color: OG_COLORS.onSurface,
-                letterSpacing: "-1.5px",
-                lineHeight: 1.15,
-              }}
-            >
-              {titleClamped}
-            </div>
-
-            {subtitleClamped ? (
-              <div
-                style={{
-                  fontSize: "22px",
-                  color: OG_COLORS.onSurfaceVariant,
-                  lineHeight: 1.45,
-                  maxWidth: "920px",
-                }}
-              >
-                {subtitleClamped}
-              </div>
-            ) : null}
-
-            {data.stack?.length ? (
-              <div style={{ display: "flex", gap: "10px", marginTop: "12px", flexWrap: "wrap" }}>
-                {data.stack.slice(0, 5).map((tech) => (
+          {/* Focal Center Area: Title, Subtitle & Optional Screenshot Preview */}
+          <div
+            style={{
+              display: "flex",
+              flexDirection: data.imageDataUri ? "row" : "column",
+              alignItems: data.imageDataUri ? "center" : "stretch",
+              justifyContent: "space-between",
+              gap: "32px",
+              margin: "24px 0",
+            }}
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: "16px", flex: 1 }}>
+              {data.badge ? (
+                <div style={{ display: "flex" }}>
                   <span
-                    key={tech}
                     style={{
-                      fontSize: "14px",
-                      fontWeight: "600",
-                      padding: "6px 14px",
+                      fontSize: "13px",
+                      fontWeight: "700",
+                      padding: "4px 14px",
                       borderRadius: "8px",
-                      backgroundColor: OG_COLORS.surfaceContainerHighest,
-                      color: OG_COLORS.onSurface,
-                      border: `1px solid ${OG_COLORS.outlineVariant}`,
+                      backgroundColor: OG_COLORS.secondaryContainer,
+                      color: OG_COLORS.onSecondaryContainer,
                     }}
                   >
-                    {tech}
+                    {data.badge}
                   </span>
-                ))}
+                </div>
+              ) : null}
+
+              <div
+                style={{
+                  fontSize: data.imageDataUri ? (titleClamped.length > 26 ? "38px" : "44px") : titleClamped.length > 30 ? "46px" : "56px",
+                  fontWeight: "800",
+                  color: OG_COLORS.onSurface,
+                  letterSpacing: "-1.5px",
+                  lineHeight: 1.15,
+                }}
+              >
+                {titleClamped}
+              </div>
+
+              {subtitleClamped ? (
+                <div
+                  style={{
+                    fontSize: data.imageDataUri ? "19px" : "22px",
+                    color: OG_COLORS.onSurfaceVariant,
+                    lineHeight: 1.45,
+                    maxWidth: data.imageDataUri ? "560px" : "920px",
+                  }}
+                >
+                  {subtitleClamped}
+                </div>
+              ) : null}
+
+              {data.stack?.length ? (
+                <div style={{ display: "flex", gap: "10px", marginTop: "8px", flexWrap: "wrap" }}>
+                  {data.stack.slice(0, 5).map((tech) => (
+                    <span
+                      key={tech}
+                      style={{
+                        fontSize: "14px",
+                        fontWeight: "600",
+                        padding: "6px 14px",
+                        borderRadius: "8px",
+                        backgroundColor: OG_COLORS.surfaceContainerHighest,
+                        color: OG_COLORS.onSurface,
+                        border: `1px solid ${OG_COLORS.outlineVariant}`,
+                      }}
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            {data.imageDataUri ? (
+              <div
+                style={{
+                  display: "flex",
+                  width: "420px",
+                  height: "264px",
+                  borderRadius: "20px",
+                  overflow: "hidden",
+                  border: `1px solid ${OG_COLORS.outlineVariant}`,
+                  backgroundColor: OG_COLORS.surfaceContainerHighest,
+                  flexShrink: 0,
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={data.imageDataUri}
+                  alt={data.title}
+                  width={420}
+                  height={264}
+                  style={{ width: "420px", height: "264px", objectFit: "cover" }}
+                />
               </div>
             ) : null}
           </div>

@@ -6,6 +6,16 @@ export function nonEmptyText(value: string | null): string | null {
 }
 
 export function getProjectDetailContent(project: Project) {
+  const liveLinks = (project.liveLinks ?? [])
+    .map((entry) => ({ label: entry.label.trim(), url: entry.url.trim() }))
+    .filter((entry) => entry.label && entry.url);
+  const liveUrl = nonEmptyText(project.liveUrl) ?? liveLinks[0]?.url ?? null;
+  const resolvedLiveLinks = liveLinks.length
+    ? liveLinks
+    : liveUrl
+      ? [{ label: projectDetailCopy.demo, url: liveUrl }]
+      : [];
+
   const content = {
     overview: nonEmptyText(project.tagline),
     problem: nonEmptyText(project.problem),
@@ -17,7 +27,9 @@ export function getProjectDetailContent(project: Project) {
     challenges: nonEmptyText(project.challenges),
     lessons: nonEmptyText(project.lessons),
     repoUrl: nonEmptyText(project.repoUrl),
-    liveUrl: nonEmptyText(project.liveUrl),
+    liveUrl,
+    liveLinks: resolvedLiveLinks,
+    clientProject: Boolean(project.clientProject),
     status: project.status,
     statusDetail: nonEmptyText(project.statusDetail),
   };
@@ -30,7 +42,7 @@ export function getProjectDetailContent(project: Project) {
   if (content.benchmark) sections.push({ id: "project-benchmark", title: projectDetailCopy.benchmark });
   if (content.media.length) sections.push({ id: "project-media", title: projectDetailCopy.media });
   if (content.challenges || content.lessons) sections.push({ id: "project-reflection", title: projectDetailCopy.reflection });
-  if (content.repoUrl || content.liveUrl) sections.push({ id: "project-links", title: projectDetailCopy.links });
+  if (content.repoUrl || content.liveLinks.length) sections.push({ id: "project-links", title: projectDetailCopy.links });
   if (content.status || content.statusDetail) sections.push({ id: "project-status", title: projectDetailCopy.status });
   return { ...content, sections };
 }

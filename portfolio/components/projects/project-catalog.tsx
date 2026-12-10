@@ -161,7 +161,7 @@ export function ProjectCatalog({ entries, accentStyles = {} }: { entries: readon
     <div id="project-results">
       {visible.length ? projectGroupOrder.map((group) => groups[group].length ? <section className={styles.projectGroup} key={group} id={`projects-${group}`} data-catalog-filtered={filtered || undefined} aria-labelledby={`projects-${group}-heading`}>
         <header className={styles.groupHeader}><div><h2 id={`projects-${group}-heading`}>{projectCatalogCopy.groups[group].title}</h2><p>{projectCatalogCopy.groups[group].description}</p></div><span className={styles.groupCount}>{projectCatalogCopy.groupCountLabel(groups[group].length)}</span></header>
-        <div className={`${styles.grid}${group === "explorations" ? ` ${styles.ideaGrid}` : ""}`}>{groups[group].map((project) => <CatalogCard key={project.slug} project={project} accentStyle={accentStyles[project.slug]} onExpand={openPreview} />)}</div>
+        <div className={`${styles.grid}${group === "explorations" ? ` ${styles.ideaGrid}` : ""}`}>{groups[group].map((project, index) => <CatalogCard key={project.slug} project={project} accentStyle={accentStyles[project.slug]} priority={group === "featured" && index === 0} onExpand={openPreview} />)}</div>
       </section> : null) : <div className={styles.empty}><Icon name="spark" /><h2>{copy.emptyTitle}</h2><p>{copy.emptyDescription}</p><button type="button" className="button button-primary" onClick={clearAll}>{copy.clearFilters}</button></div>}
     </div>
     <ExpandableProjectModal

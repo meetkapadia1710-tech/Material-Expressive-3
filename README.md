@@ -3,7 +3,7 @@
 [![Live Production](https://img.shields.io/badge/Live%20Demo-meet--material--portfolio.vercel.app-6750A4?style=for-the-badge&logo=vercel&logoColor=white)](https://meet-material-portfolio.vercel.app/)
 [![Next.js](<https://img.shields.io/badge/Next.js-16.4%20(Turbopack)-black?style=for-the-badge&logo=next.js>)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8%20Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tests Passing](https://img.shields.io/badge/Tests-95%2F95%20Passing-22c55e?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
+[![Tests Passing](https://img.shields.io/badge/Tests-102%2F102%20Passing-22c55e?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
 [![Accessibility](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-blueviolet?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
 
 > **Live Deployment:** [https://meet-material-portfolio.vercel.app/](https://meet-material-portfolio.vercel.app/)
@@ -21,7 +21,7 @@ The project goes beyond typical static portfolios by treating the developer port
 - **Zero CSS framework bloat**: 100% vanilla CSS Modules coupled with semantic Material 3 custom properties and design tokens.
 - **HCT Algorithmic Theming**: Real-time color generation using `@material/material-color-utilities` ensuring perceptually uniform contrast in both Light and Dark modes.
 - **Strict Ethical Content Layer**: A single source of truth (`portfolio/content/`) with verification flags (`provided` vs `unverified`), ensuring no exaggerated metrics or fabricated achievements.
-- **Production Reliability**: 95 automated unit/integration tests (`node --test` / `tsx`), plus Playwright responsive/contrast/zoom verification (`test:responsive`) and loader frame-pacing checks (`test:loader`).
+- **Production Reliability**: 102 automated unit/integration tests (`node --test` / `tsx`), idempotent single-WebP screenshot capture (`npm run shots`), plus Playwright responsive/contrast/lightbox/zoom verification (`test:responsive`) and loader frame-pacing checks (`test:loader`).
 
 ---
 
@@ -29,7 +29,7 @@ The project goes beyond typical static portfolios by treating the developer port
 
 ### 1. Home (`/`)
 
-- **Editorial Hero & Typography**: Bold display hierarchy featuring high-contrast text treatments and dynamic status badges (`Currently building: RepoGrade`).
+- **Editorial Hero & Typography**: Bold display hierarchy featuring high-contrast text treatments, a Top 8 featured project count tile derived from content, and optional building banner support when a project sets `currentlyBuilding`.
 - **Featured Showcase**: Deep-dive cards into lead projects with stack badges, status chips, and direct links to full case studies.
 - **Curated Toolkits**: Instant preview of core programming languages, database architectures, and systems fundamentals.
 
@@ -38,8 +38,8 @@ The project goes beyond typical static portfolios by treating the developer port
 - **Catalog Exploration**: Complete directory of 21 engineering projects grouped into _Featured_, _More Projects_, and _Explorations & Ideas_.
 - **Custom M3 Select Controls**: Custom floating surface dropdowns with 20px corner radii, spring-rotating chevrons, and full WAI-ARIA 1.2 listbox keyboard accessibility.
 - **Multi-Filter Intersection**: Simultaneous filtering across technical categories and development statuses (_Shipped_, _In Progress_, _Concept_, _Prototype_).
-- **Static Case Studies (SSG)**: 16 statically generated detail routes (`/projects/[slug]`) featuring problem statements, technical architecture, challenges, and lessons learned.
-- **Dynamic OpenGraph Cards**: Automated social sharing image generation via `@vercel/og` Edge runtime for every project slug.
+- **Static Case Studies (SSG)**: 16 statically generated detail routes (`/projects/[slug]`) featuring responsive desktop/mobile screenshot frames, an accessible keyboard/swipe lightbox, multi-link support, and case-study breakdowns.
+- **Dynamic OpenGraph Cards**: Automated social sharing image generation with embedded project thumbnails via `next/og` and `sharp` for every project slug.
 
 ### 3. Digital Resume (`/resume`)
 
@@ -64,7 +64,7 @@ The project goes beyond typical static portfolios by treating the developer port
 
 ### 5. About & Background (`/about`)
 
-- Authentic chronological timeline covering engineering coursework at IIIT Vadodara (CGPA 8.31), corporate web development internship experience, and active campus leadership in 9bit Technical Community and Dot Design Club.
+- Authentic chronological timeline covering engineering coursework at IIIT Vadodara (CGPA 8.31), corporate web development internship experience (`Bharuch`, links to `bdbuildcon.com` and `bhumidevelopers.co.in`), and campus club memberships (`9bit Technical Community`, `Dot Design Club`, `Obscura Photography Club`).
 
 ### 6. Skills Matrix (`/skills`)
 
@@ -72,7 +72,7 @@ The project goes beyond typical static portfolios by treating the developer port
 
 ### 7. Achievements & Competitive Programming (`/achievements`)
 
-- Verified competitive programming metrics (LeetCode 650+ solved, CodeChef 1462 rating, GeeksforGeeks), hackathon podium placements, and technical certifications.
+- Verified competitive programming metrics (LeetCode, CodeChef 1462 rating, GeeksforGeeks), hackathon builds, and technical certifications.
 
 ### 8. Global Command Palette (`⌘K` / `Ctrl+K`)
 
@@ -82,17 +82,17 @@ The project goes beyond typical static portfolios by treating the developer port
 
 ## 🛠️ Technology Stack
 
-| Layer             | Technology                                        | Purpose                                                                                 |
-| :---------------- | :------------------------------------------------ | :-------------------------------------------------------------------------------------- |
-| **Framework**     | [Next.js 16.4.3](https://nextjs.org/) (Turbopack) | App Router, SSG static pre-rendering, Server Functions & Edge API routes                |
-| **Language**      | [TypeScript 5.8](https://www.typescriptlang.org/) | Strict end-to-end type safety                                                           |
-| **Design System** | Google Material 3 Expressive                      | Custom design tokens, spring timing functions, and asymmetric containers                |
-| **Color Engine**  | `@material/material-color-utilities`              | Perceptually uniform HCT (Hue-Chroma-Tone) tonal palettes                               |
-| **Typography**    | Fontsource Manrope & DM Sans                      | Self-hosted variable typography (zero external CDN network requests)                    |
-| **Forms & Email** | [Web3Forms](https://web3forms.com/)               | Direct browser web forms with server-side proxy fallback                                |
-| **Audio**         | HTML5 Web Audio API                               | Synthesized tactile micro-interaction sounds (no heavy audio assets)                    |
-| **Testing**       | Node.js Test Runner + `tsx` + Playwright          | 95 automated unit/integration tests, full viewport/axe/contrast suite, and loader guard |
-| **Deployment**    | [Vercel](https://vercel.com/)                     | Edge network hosting, continuous integration, and global CDN caching                    |
+| Layer             | Technology                                        | Purpose                                                                                                               |
+| :---------------- | :------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------- |
+| **Framework**     | [Next.js 16.4.3](https://nextjs.org/) (Turbopack) | App Router, SSG static pre-rendering, Server Functions & Edge API routes                                              |
+| **Language**      | [TypeScript 5.8](https://www.typescriptlang.org/) | Strict end-to-end type safety                                                                                         |
+| **Design System** | Google Material 3 Expressive                      | Custom design tokens, spring timing functions, and asymmetric containers                                              |
+| **Color Engine**  | `@material/material-color-utilities`              | Perceptually uniform HCT (Hue-Chroma-Tone) tonal palettes                                                             |
+| **Typography**    | Fontsource Manrope & DM Sans                      | Self-hosted variable typography (zero external CDN network requests)                                                  |
+| **Forms & Email** | [Web3Forms](https://web3forms.com/)               | Direct browser web forms with server-side proxy fallback                                                              |
+| **Audio**         | HTML5 Web Audio API                               | Synthesized tactile micro-interaction sounds (no heavy audio assets)                                                  |
+| **Testing**       | Node.js Test Runner + `tsx` + Playwright          | 102 automated unit/integration tests, screenshot capture, full viewport/axe/contrast/lightbox suite, and loader guard |
+| **Deployment**    | [Vercel](https://vercel.com/)                     | Edge network hosting, continuous integration, and global CDN caching                                                  |
 
 ---
 
@@ -123,7 +123,7 @@ The project goes beyond typical static portfolios by treating the developer port
 │   │   ├── shapes/                  # Polygon shape generators and shared spring driver
 │   │   ├── project-catalog.ts       # Multi-criteria project filtering logic
 │   │   └── theme-tokens.ts          # HCT color palette mathematics
-│   └── tests/                       # 95 unit tests + Playwright responsive/loader suites
+│   └── tests/                       # 102 unit tests + Playwright responsive/lightbox/loader suites
 ├── knowledge-base/                  # Material 3 Expressive research documentation
 └── README.md                        # Root repository guide
 ```
@@ -179,13 +179,16 @@ The codebase includes an extensive automated test harness to ensure strict adher
 npm run lint --prefix portfolio
 npm run typecheck --prefix portfolio
 
-# Run all 95 unit and integration tests
+# Run all 102 unit and integration tests
 npm test --prefix portfolio
+
+# Capture single-WebP desktop/mobile project screenshots from live URLs/repos
+npm run shots --prefix portfolio
 
 # Verify production build and SSG page generation
 npm run build --prefix portfolio
 
-# Run full Playwright responsive, 200% zoom, axe, and platform-contrast suite
+# Run full Playwright responsive, 200% zoom, axe, lightbox, and platform-contrast suite
 npm run test:responsive --prefix portfolio
 
 # Run standalone loader & card frame-pacing regression guard
@@ -211,6 +214,6 @@ Developed by **Meet Kapadia**
 - **Portfolio**: [https://meet-material-portfolio.vercel.app/](https://meet-material-portfolio.vercel.app/)
 - **Email**: [meetkapadia1710@gmail.com](mailto:meetkapadia1710@gmail.com)
 - **GitHub**: [@meetkapadia1710-tech](https://github.com/meetkapadia1710-tech)
-- **LinkedIn**: [Meet Kapadia](https://www.linkedin.com/in/meet-kapadia17)
+- **LinkedIn**: [Meet Kapadia](https://www.linkedin.com/in/meet-kapadia17/)
 
 This project is open-source under the [MIT License](LICENSE).

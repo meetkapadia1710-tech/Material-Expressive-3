@@ -5,8 +5,8 @@ import { ALL_PROJECTS, WITHOUT_VALUE, filterProjects, getProjectCategories, getP
 
 test("every supplied project appears exactly once in the three groups", () => {
   const groups = groupProjects(projects);
-  assert.equal(groups.featured.length, 5);
-  assert.equal(groups.more.length, 3);
+  assert.equal(groups.featured.length, 7);
+  assert.equal(groups.more.length, 1);
   assert.equal(groups.explorations.length, 13);
   assert.ok(groups.explorations.some((p) => p.slug === "api-traffic-optimizer"));
   const grouped = Object.values(groups).flat();
@@ -42,6 +42,6 @@ test("filters and grouping preserve content order without mutating the input", (
   const before = reversed.map((p) => p.slug);
   const result = filterProjects(reversed, { category: ALL_PROJECTS, status: ALL_PROJECTS });
   assert.deepEqual(result.map((p) => p.slug), projects.map((p) => p.slug));
-  assert.deepEqual(groupProjects(reversed).more.map((p) => p.slug), ["learnflex", "mann-beauty-studio", "wanderstay"]);
+  assert.deepEqual(groupProjects(reversed).more.map((p) => p.slug), ["wanderstay"]);
   assert.deepEqual(reversed.map((p) => p.slug), before);
 });

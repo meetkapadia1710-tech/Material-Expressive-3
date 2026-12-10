@@ -174,13 +174,14 @@ export function SkillsInteractiveView({ categories, groupLabels, leetCodeStats =
     setActiveSkill(null);
   }
 
-  function skillItem(name: string, index: number) {
-    const detail = getSkillDetail(name, leetCodeStats);
-    return <li key={`${name}-${index}`}>
+  function skillItem(item: { name: string; level?: string | null }, index: number) {
+    const detail = getSkillDetail(item.name, leetCodeStats);
+    return <li key={`${item.name}-${index}`}>
       {detail ? <button type="button" className="skill-item-interactive" aria-haspopup="dialog" onClick={() => setActiveSkill(detail)}>
-        {name}
+        {item.name}
+        {item.level ? <span className="skill-level-note"> · {item.level}</span> : null}
         {detail.projects.length > 0 && <span className="skill-project-indicator" aria-hidden="true">↗ {detail.projects.length}</span>}
-      </button> : name}
+      </button> : <>{item.name}{item.level ? <span className="skill-level-note"> · {item.level}</span> : null}</>}
     </li>;
   }
 
@@ -357,7 +358,7 @@ export function SkillsInteractiveView({ categories, groupLabels, leetCodeStats =
                     <div className="skills-practice" data-practice="hands-on">
                       <h3>{groupLabels.handsOn}</h3>
                       <ul>
-                        {category.handsOn.map((item, index) => skillItem(item.name, index))}
+                        {category.handsOn.map((item, index) => skillItem(item, index))}
                       </ul>
                     </div>
                   ) : null}
@@ -366,7 +367,7 @@ export function SkillsInteractiveView({ categories, groupLabels, leetCodeStats =
                     <div className="skills-practice" data-practice="learning-study">
                       <h3>{groupLabels.learningStudy}</h3>
                       <ul>
-                        {category.learningStudy.map((item, index) => skillItem(item.name, index))}
+                        {category.learningStudy.map((item, index) => skillItem(item, index))}
                       </ul>
                     </div>
                   ) : null}

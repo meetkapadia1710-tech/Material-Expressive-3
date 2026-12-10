@@ -13,6 +13,11 @@ export const contactCopy = {
   messagePlaceholder: "Tell me a little about your idea...",
   submit: "Open email app",
   opening: "Opening your email app",
+  resumeCard: {
+    label: "Resume",
+    summary: "View coursework, credentials, and coding metrics, or print an ATS-ready copy.",
+    cta: "View Digital Resume",
+  },
   errors: {
     nameRequired: "Enter your name.",
     nameTooLong: "Keep your name under 100 characters.",

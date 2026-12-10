@@ -23,18 +23,28 @@ const reportOnlyCsp = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{
-      source: "/:path*",
-      headers: [
-        { key: "X-Content-Type-Options", value: "nosniff" },
-        { key: "X-Frame-Options", value: "SAMEORIGIN" },
-        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-        { key: "Content-Security-Policy-Report-Only", value: reportOnlyCsp },
-      ],
-    }];
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          { key: "Content-Security-Policy-Report-Only", value: reportOnlyCsp },
+        ],
+      },
+      {
+        source: "/projects/:slug/:file*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+    ];
   },
   images: {
+    formats: ["image/avif", "image/webp"],
+    deviceSizes: [390, 480, 640, 780, 960, 1280, 1440],
     remotePatterns: [new URL("https://raw.githubusercontent.com/meetkapadia1710-tech/**")],
   },
 };

@@ -27,6 +27,8 @@ test("fundamentals and current learning are not presented as hands-on, and remov
   const ai = groupSkillItems(skillCategories.find((group) => group.id === "ai-ml")!);
   assert.deepEqual(ai.handsOn.map((item) => item.name), ["Gemini integration", "Groq integration", "Ollama integration", "RAG"]);
   assert.equal(ai.learningStudy.length, 0);
+  const goItem = skillCategories.find((group) => group.id === "languages")!.items.find((item) => item.name === "Go");
+  assert.equal(goItem?.level, "Basic to intermediate");
   const current = groupSkillItems(skillCategories.find((group) => group.id === "learning")!);
   assert.equal(current.handsOn.length, 0);
   assert.ok(current.learningStudy.every((item) => item.practice === "learning"));

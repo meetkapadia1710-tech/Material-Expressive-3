@@ -56,20 +56,14 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
   const rawBuildingStatus = homeCopy.buildingStatus;
 
   const buildingStatus = useMemo(() => {
-    if (!rawBuildingStatus && !currentlyBuildingProject) return null;
-    const project = currentlyBuildingProject?.name ?? rawBuildingStatus?.project;
-    if (!project) return null;
+    if (!currentlyBuildingProject) return null;
     const tag = rawBuildingStatus?.tag || "Currently building";
-    const desc = rawBuildingStatus?.desc ?? currentlyBuildingProject?.tagline ?? "";
-    let href: string | null = null;
-    if (currentlyBuildingProject) {
-      const publicProject = getProjectBySlug(currentlyBuildingProject.slug);
-      if (publicProject && publicProject.visibility === "public") {
-        href = `/projects/${currentlyBuildingProject.slug}`;
-      }
-    } else if (rawBuildingStatus?.href) {
-      href = rawBuildingStatus.href;
-    }
+    const project = currentlyBuildingProject.name;
+    const desc = currentlyBuildingProject.statusDetail ?? currentlyBuildingProject.tagline ?? "";
+    const publicProject = getProjectBySlug(currentlyBuildingProject.slug);
+    const href = publicProject && publicProject.visibility === "public"
+      ? `/projects/${currentlyBuildingProject.slug}`
+      : null;
     return { tag, project, desc, href };
   }, [rawBuildingStatus, currentlyBuildingProject]);
 
@@ -276,34 +270,31 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
                   <span className="impact-value">DSA</span>
                   <span className="impact-label">LeetCode Practice</span>
                 </div>
-                <span className="impact-tag">DSA &amp; System Design Mastery</span>
+                <span className="impact-tag">Consistent problem solving across data structures &amp; algorithms</span>
               </>
             )}
           </div>
           <div className="impact-card">
             <span className="impact-icon" aria-hidden="true"><Icon name="layers" /></span>
             <div className="impact-data">
-              <span className="impact-value">8<span className="impact-plus">+</span></span>
-              <span className="impact-label">Full-Stack Builds</span>
+              <span className="impact-value tabular-nums">{featured.length}</span>
+              <span className="impact-label">Selected Projects</span>
             </div>
-            <span className="impact-tag">Next.js · FastAPI · Postgres</span>
+            <span className="impact-tag">Featured builds across web, systems &amp; AI</span>
           </div>
-          <div className="impact-card">
-            <span className="impact-icon" aria-hidden="true"><Icon name="spark" /></span>
-            <div className="impact-data">
-              <span className="impact-value">8.31</span>
-              <span className="impact-label">CGPA · B.Tech CSE</span>
+          {profile.education.cgpa !== null ? (
+            <div className="impact-card">
+              <span className="impact-icon" aria-hidden="true"><Icon name="spark" /></span>
+              <div className="impact-data">
+                <span className="impact-value tabular-nums">
+                  {profile.education.cgpa}
+                  {profile.education.cgpaScale !== null ? <span className="impact-plus">/ {profile.education.cgpaScale}</span> : null}
+                </span>
+                <span className="impact-label">CGPA · {profile.education.degree} CSE</span>
+              </div>
+              <span className="impact-tag">{profile.education.institution} ({profile.education.startYear}–{profile.education.endYear})</span>
             </div>
-            <span className="impact-tag">IIIT Vadodara (2024–2028)</span>
-          </div>
-          <div className="impact-card">
-            <span className="impact-icon" aria-hidden="true"><Icon name="spark" /></span>
-            <div className="impact-data">
-              <span className="impact-value">100<span className="impact-percent">%</span></span>
-              <span className="impact-label">Local-First AI Focus</span>
-            </div>
-            <span className="impact-tag">Ollama · Supermemory Hackathon</span>
-          </div>
+          ) : null}
         </div>
       </section>
 

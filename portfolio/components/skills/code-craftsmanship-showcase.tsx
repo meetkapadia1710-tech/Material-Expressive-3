@@ -2,203 +2,11 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { craftsmanshipCopy, craftsmanshipSnippets } from "@/content/skills";
 import { ScrollFade } from "@/components/ui/scroll-fade";
 import { getFramerSpring } from "@/lib/shapes/spring-driver";
 import { copyToClipboard } from "@/lib/clipboard";
 import { playTactileSound, triggerFeedback, triggerHaptic } from "@/lib/sound-engine";
-
-interface Snippet {
-  id: string;
-  title: string;
-  language: string;
-  filename: string;
-  tagline: string;
-  architectureNote: string;
-  code: string;
-}
-
-const snippets: Snippet[] = [
-  {
-    id: "spring-hook",
-    title: "Fluid Spring Velocity Hook",
-    language: "TypeScript / React",
-    filename: "useSpringVelocity.ts",
-    tagline: "Critically damped harmonic oscillator physics with delta-time RAF interpolation and guaranteed frame cleanup.",
-    architectureNote: "Decouples render timing from physical clock intervals. Clamps delta-time to prevent spring explosion on tab resume, and guarantees frame cleanup on unmount.",
-    code: `import { useEffect, useRef, useState } from "react";
-
-interface SpringConfig {
-  stiffness?: number; // Tension coefficient (k)
-  damping?: number;   // Friction drag (c)
-  precision?: number; // Settle threshold epsilon
-}
-
-/**
- * Fluid spring velocity listener with RAF interpolation & lifecycle cleanup.
- * Implements second-order differential equation physics without external animation bloat.
- */
-export function useSpringVelocity(target: number, config: SpringConfig = {}) {
-  const { stiffness = 180, damping = 24, precision = 0.001 } = config;
-  const [current, setCurrent] = useState(target);
-  const state = useRef({ current: target, velocity: 0, target });
-  state.current.target = target;
-
-  useEffect(() => {
-    let frameId: number;
-    let lastTime = performance.now();
-
-    const loop = (time: number) => {
-      // Clamp delta-time (max 64ms) to prevent simulation explosions on tab unfocus
-      const dt = Math.min((time - lastTime) / 1000, 0.064);
-      lastTime = time;
-
-      const { current: x, velocity: v, target: xTarget } = state.current;
-      const displacement = x - xTarget;
-      const springForce = -stiffness * displacement;
-      const dampingForce = -damping * v;
-      const acceleration = springForce + dampingForce;
-
-      const nextVelocity = v + acceleration * dt;
-      const nextPosition = x + nextVelocity * dt;
-
-      if (Math.abs(displacement) < precision && Math.abs(nextVelocity) < precision) {
-        state.current.current = xTarget;
-        state.current.velocity = 0;
-        setCurrent(xTarget);
-        return; // Equilibrated: cancel RAF loop to free CPU cycles
-      }
-
-      state.current.current = nextPosition;
-      state.current.velocity = nextVelocity;
-      setCurrent(nextPosition);
-      frameId = requestAnimationFrame(loop);
-    };
-
-    frameId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(frameId); // Guaranteed subscriber cancellation
-  }, [target, stiffness, damping, precision]);
-
-  return { value: current, velocity: state.current.velocity };
-}`,
-  },
-  {
-    id: "drizzle-schema",
-    title: "PostgreSQL 3NF Drizzle Schema",
-    language: "TypeScript / Drizzle",
-    filename: "schema.ts",
-    tagline: "Normalized third normal form relations for repository audits with cascade deletes and composite indexes.",
-    architectureNote: "Maintains relational integrity between repositories and automated code health audits, employing multi-column index coverage for low-latency score lookups.",
-    code: `import { pgTable, serial, text, integer, timestamp, index, uniqueIndex } from "drizzle-orm/pg-core";
-import { relations } from "drizzle-orm";
-
-/**
- * Normalized 3NF PostgreSQL schema for RepoGrade repository health analytics.
- * Enforces referential integrity with ON DELETE CASCADE and composite indexes.
- */
-export const repositories = pgTable(
-  "repositories",
-  {
-    id: serial("id").primaryKey(),
-    owner: text("owner").notNull(),
-    name: text("name").notNull(),
-    primaryLanguage: text("primary_language"),
-    defaultBranch: text("default_branch").default("main").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
-  },
-  (table) => [
-    uniqueIndex("repo_owner_name_idx").on(table.owner, table.name),
-    index("repo_language_idx").on(table.primaryLanguage),
-  ]
-);
-
-export const repoAudits = pgTable(
-  "repo_audits",
-  {
-    id: serial("id").primaryKey(),
-    repoId: integer("repo_id")
-      .notNull()
-      .references(() => repositories.id, { onDelete: "cascade" }),
-    healthScore: integer("health_score").notNull(), // 0 to 100
-    codeQualityRating: text("code_quality_rating").notNull(), // "A+", "A", "B", ...
-    readmeFreshness: integer("readme_freshness").notNull(),
-    testCoverageEstimate: integer("test_coverage_estimate"),
-    auditCommitSha: text("audit_commit_sha").notNull(),
-    generatedAt: timestamp("generated_at", { withTimezone: true }).defaultNow().notNull(),
-  },
-  (table) => [
-    index("audit_repo_timestamp_idx").on(table.repoId, table.generatedAt),
-    index("audit_score_idx").on(table.healthScore),
-  ]
-);
-
-export const repositoriesRelations = relations(repositories, ({ many }) => ({
-  audits: many(repoAudits),
-}));`,
-  },
-  {
-    id: "fastapi-stream",
-    title: "FastAPI Local AI SSE Stream",
-    language: "Python / FastAPI",
-    filename: "stream_analysis.py",
-    tagline: "Asynchronous Server-Sent Events (SSE) streaming gateway routing prompts to local Ollama inference runtime.",
-    architectureNote: "Zero-cloud dependencies. Employs connection keep-alive pooling, handles token-by-token backpressure, and streams typed chunks with graceful error recovery.",
-    code: `import json
-import httpx
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field
-
-app = FastAPI(title="Hindsight Memory Inference Gateway", version="1.0.0")
-
-class AnalysisRequest(BaseModel):
-    prompt: str = Field(..., min_length=3, max_length=4000)
-    model: str = Field(default="deepseek-r1:8b")
-    temperature: float = Field(default=0.2, ge=0.0, le=1.0)
-
-async def stream_ollama_generator(request: AnalysisRequest):
-    """
-    Asynchronously streams NDJSON token chunks from local Ollama runtime.
-    Implements persistent connection pooling and handles backpressure safely.
-    """
-    ollama_url = "http://127.0.0.1:11434/api/generate"
-    payload = {
-        "model": request.model,
-        "prompt": request.prompt,
-        "stream": True,
-        "options": {"temperature": request.temperature}
-    }
-    
-    async with httpx.AsyncClient(timeout=60.0) as client:
-        try:
-            async with client.stream("POST", ollama_url, json=payload) as response:
-                if response.status_code != 200:
-                    yield f"event: error\\ndata: {json.dumps({'error': 'Local Ollama runtime unreachable'})}\\n\\n"
-                    return
-
-                async for line in response.aiter_lines():
-                    if not line:
-                        continue
-                    chunk = json.loads(line)
-                    token = chunk.get("response", "")
-                    is_done = chunk.get("done", False)
-                    
-                    # Yield Server-Sent Event (SSE) frame
-                    yield f"data: {json.dumps({'token': token, 'done': is_done})}\\n\\n"
-                    if is_done:
-                        break
-        except httpx.RequestError as exc:
-            yield f"event: error\\ndata: {json.dumps({'error': str(exc)})}\\n\\n"
-
-@app.post("/api/analyze/stream")
-async def stream_analysis(request: AnalysisRequest):
-    return StreamingResponse(
-        stream_ollama_generator(request),
-        media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
-    )`,
-  },
-];
 
 function renderHighlightedCode(line: string) {
   const trimmed = line.trim();
@@ -230,12 +38,12 @@ function renderHighlightedCode(line: string) {
 }
 
 export function CodeCraftsmanshipShowcase() {
-  const [activeTab, setActiveTab] = useState(snippets[0].id);
+  const [activeTab, setActiveTab] = useState<string>(craftsmanshipSnippets[0].id);
   const [copied, setCopied] = useState(false);
   const [isExpanded, setIsExpanded] = useState(true);
   const shouldReduceMotion = useReducedMotion();
 
-  const activeSnippet = snippets.find((s) => s.id === activeTab) ?? snippets[0];
+  const activeSnippet = craftsmanshipSnippets.find((s) => s.id === activeTab) ?? craftsmanshipSnippets[0];
 
   const handleCopy = async () => {
     // Instant optimistic feedback (0ms)
@@ -254,11 +62,9 @@ export function CodeCraftsmanshipShowcase() {
     <aside className="craftsmanship-container" aria-labelledby="craftsmanship-heading">
       <div className="craftsmanship-header">
         <div className="craftsmanship-title-group">
-          <p className="eyebrow">Engineering Depth</p>
-          <h2 id="craftsmanship-heading">Code Craftsmanship Showcase</h2>
-          <p className="craftsmanship-subtitle">
-            Real, production-grade architectural snippets written by Meet across frontend spring physics, normalized relational schemas, and local streaming AI.
-          </p>
+          <p className="eyebrow">{craftsmanshipCopy.eyebrow}</p>
+          <h2 id="craftsmanship-heading">{craftsmanshipCopy.heading}</h2>
+          <p className="craftsmanship-subtitle">{craftsmanshipCopy.subtitle}</p>
         </div>
         <button
           type="button"
@@ -274,7 +80,7 @@ export function CodeCraftsmanshipShowcase() {
               exit={{ opacity: 0, y: isExpanded ? 3 : -3 }}
               transition={{ duration: 0.15 }}
             >
-              {isExpanded ? "Collapse Snippet Viewer" : "Expand Snippet Viewer"}
+              {isExpanded ? craftsmanshipCopy.collapseLabel : craftsmanshipCopy.expandLabel}
             </motion.span>
           </AnimatePresence>
           <motion.svg
@@ -315,7 +121,7 @@ export function CodeCraftsmanshipShowcase() {
               <div className="craftsmanship-viewer">
                 {/* Tabs */}
                 <ScrollFade className="craftsmanship-tab-bar" hideScrollbar role="tablist" aria-label="Code snippet tabs">
-                  {snippets.map((snippet, index) => {
+                  {craftsmanshipSnippets.map((snippet, index) => {
                     const selected = snippet.id === activeTab;
                     return (
                       <button
@@ -336,9 +142,9 @@ export function CodeCraftsmanshipShowcase() {
                           const { key } = event;
                           if (key !== "ArrowRight" && key !== "ArrowLeft" && key !== "Home" && key !== "End") return;
                           event.preventDefault();
-                          const last = snippets.length - 1;
+                          const last = craftsmanshipSnippets.length - 1;
                           const nextIndex = key === "Home" ? 0 : key === "End" ? last
-                            : (index + (key === "ArrowRight" ? 1 : -1) + snippets.length) % snippets.length;
+                            : (index + (key === "ArrowRight" ? 1 : -1) + craftsmanshipSnippets.length) % craftsmanshipSnippets.length;
                           const next = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIndex];
                           next?.focus();
                           next?.click();
@@ -359,7 +165,7 @@ export function CodeCraftsmanshipShowcase() {
                   })}
                 </ScrollFade>
 
-                {snippets.map((snippet) => (
+                {craftsmanshipSnippets.map((snippet) => (
                   <div
                     key={snippet.id}
                     id={`panel-${snippet.id}`}

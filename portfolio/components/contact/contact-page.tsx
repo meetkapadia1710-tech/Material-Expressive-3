@@ -298,10 +298,10 @@ export function ContactPage() {
         </div>
         <div className={styles.resumeCard}>
           <span className={styles.resumeIcon} aria-hidden="true"><Icon name="file" /></span>
-          <p className={styles.cardLabel}>Verified Resume</p>
-          <p className={styles.resumeSummary}>Inspect verified coursework, credentials, competitive metrics, or print an ATS-ready copy.</p>
+          <p className={styles.cardLabel}>{copy.resumeCard.label}</p>
+          <p className={styles.resumeSummary}>{copy.resumeCard.summary}</p>
           <Link href="/resume" className={styles.resumeLink}>
-            <span>View Digital Resume</span>
+            <span>{copy.resumeCard.cta}</span>
             <Icon name="arrow-right" />
           </Link>
         </div>
@@ -309,7 +309,7 @@ export function ContactPage() {
           <h2>{copy.socialTitle}</h2>
           <ul>{socialIds.map((id) => {
             const link = links[id];
-            return link.href && link.verification === "provided" ? <li key={id}><a href={link.href} target="_blank" rel="noreferrer"><span>{link.label}</span><span className={styles.socialValue}>{link.value}</span><Icon name="arrow-up-right" /></a></li> : null;
+            return link.href && link.verification !== "unverified" ? <li key={id}><a href={link.href} target="_blank" rel="noreferrer"><span>{link.label}</span><span className={styles.socialValue}>{link.value}</span><Icon name="arrow-up-right" /></a></li> : null;
           })}</ul>
         </nav>
       </aside>

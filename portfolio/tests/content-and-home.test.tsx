@@ -12,7 +12,17 @@ import { hackathons, codingProfiles } from "../content/achievements";
 import { buildLeetCodeStats } from "../lib/leetcode";
 
 test("featured order and links preserve the supplied selection", () => {
-  assert.deepEqual(getFeaturedProjects().map((p) => p.slug), ["repograde", "hindsight", "playhub", "bd-buildcon-bhumi-developers", "api-traffic-optimizer", "meetos"]);
+  assert.deepEqual(getFeaturedProjects().map((p) => p.slug), [
+    "repograde",
+    "hindsight",
+    "playhub",
+    "bd-buildcon-bhumi-developers",
+    "api-traffic-optimizer",
+    "learnflex",
+    "mann-beauty-studio",
+    "meetos",
+  ]);
+  assert.equal(getFeaturedProjects().length, 8);
   assert.equal(new Set(projects.map((p) => p.slug)).size, projects.length);
   for (const p of getFeaturedProjects()) assert.equal(getProjectBySlug(p.slug)?.name, p.name);
 });
@@ -33,10 +43,13 @@ test("unknown and unverified fields remain explicit", () => {
   assert.equal(profile.phone, null);
   assert.equal(profile.education.cgpaScale, null);
   assert.equal(links.geeksforgeeks.verification, "provided");
+  assert.equal(links.linkedin.verification, "confirmed by owner");
+  assert.equal(links.leetcode.verification, "confirmed by owner");
   assert.equal(links.resume.verification, "unverified");
   assert.equal(projects.filter((p) => p.repoUrl !== null).length, 6);
   assert.equal(projects.filter((p) => p.liveUrl !== null).length, 5);
-  assert.equal(projects.filter((p) => p.media !== null).length, 4);
+  assert.equal(getProjectBySlug("bd-buildcon-bhumi-developers")?.liveLinks?.length, 2);
+  assert.equal(getProjectBySlug("meetos")?.liveUrl, "https://meetdevos.vercel.app/");
   assert.equal(getProjectBySlug("repograde")?.repoUrl, null);
   assert.equal(getProjectBySlug("wanderstay")?.repoUrl, null);
   assert.equal(getProjectBySlug("meetos")?.repoUrl, null);
@@ -75,22 +88,11 @@ test("Home uses content, the project scroll target, all featured routes and skil
   assert.ok(html.includes('href="mailto:meetkapadia1710@gmail.com"'));
   assert.ok(!html.includes("Agrisetu") && !html.includes("Adobe") && !html.includes("null"));
 
-  // Phase 41: Currently building banner in Material 3 Expressive
-  assert.ok(html.includes('class="hero-building-banner"'));
-  assert.ok(html.includes('aria-label="Currently building RepoGrade, AST code scoring &amp; ratings. Open project."'));
-  assert.ok(html.includes('class="hero-building-leading"'));
-  assert.ok(html.includes('class="hero-building-pulse"'));
-  assert.ok(html.includes('class="hero-building-label"'));
-  assert.ok(html.includes('Currently building</span>'));
-  assert.ok(html.includes('class="hero-building-name"'));
-  assert.ok(html.includes('RepoGrade</strong>'));
-  assert.ok(html.includes('class="hero-building-desc"'));
-  assert.ok(html.includes('class="hero-building-trailing"'));
-  // Ensure no nested buttons or links inside the banner link
-  const bannerLinkMatch = html.match(/<a[^>]*class="hero-building-banner"[^>]*>([\s\S]*?)<\/a>/);
-  assert.ok(bannerLinkMatch, "Banner must render as an <a> link");
-  assert.ok(!bannerLinkMatch[1].includes("<a "), "Banner link must not contain nested <a> links");
-  assert.ok(!bannerLinkMatch[1].includes("<button"), "Banner link must not contain nested <button> elements");
+  // Phase 53: Currently building banner hides cleanly when no project has currentlyBuilding set
+  assert.ok(!html.includes('class="hero-building-banner"'));
+  assert.ok(html.includes(`>${getFeaturedProjects().length}<`));
+  assert.ok(!html.includes("100% Local-First AI Focus"));
+  assert.ok(!html.includes("DSA &amp; System Design Mastery"));
 
   // Greeting row with responsive location
   assert.ok(html.includes('class="eyebrow hero-eyebrow"'));

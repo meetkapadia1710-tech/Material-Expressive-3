@@ -118,7 +118,16 @@ function getBaseItems(codingEntries: readonly CodingSearchEntry[] = []): Command
     detail: project.verification === "unverified" ? projectCatalogCopy.reviewLabel : project.category ?? project.status ?? "",
     group: "Projects",
     href: `/projects/${project.slug}`,
-    searchText: [project.name, project.tagline, project.category, project.status, project.reviewNote, ...(project.stack ?? [])].filter(Boolean).join(" "),
+    searchText: [
+      project.name,
+      project.tagline,
+      project.category,
+      project.status,
+      project.reviewNote,
+      project.clientProject ? "Client project" : null,
+      ...(project.liveLinks?.flatMap((link) => [link.label, link.url]) ?? []),
+      ...(project.stack ?? []),
+    ].filter(Boolean).join(" "),
   }));
   const actions: CommandItem[] = [
     { id: "action:copy-email", label: copy.command.copyEmail, detail: links.email.value ?? "", group: "Actions", action: "copy-email" },

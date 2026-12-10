@@ -13,7 +13,7 @@ export const skillCategories: readonly SkillCategory[] = [
       { name: "Python", practice: "hands-on" },
       { name: "JavaScript", practice: "hands-on" },
       { name: "TypeScript", practice: "hands-on" },
-      { name: "Go", practice: "hands-on" },
+      { name: "Go", practice: "hands-on", level: "Basic to intermediate" },
     ],
     note: null, overview: "C, C++, Java, Python, JavaScript, TypeScript, Go",
   },
@@ -115,3 +115,271 @@ export const skillsPageCopy = {
   description: "Tools, languages, and foundations — with hands-on work separated from current learning and study topics.",
   groupLabels: { handsOn: "Hands-on", learningStudy: "Currently learning / study topics" },
 };
+
+export const learningRoadmapCopy = {
+  eyebrow: "Currently Learning",
+  heading: "Active Explorations & Learning Roadmap",
+  subtitle: "Study and exploration tracks matching the Current Learning topics in the skills layer.",
+};
+
+export const learningRoadmapTopics = [
+  {
+    id: "go-systems",
+    title: "Go Concurrency & Channels",
+    area: "Basic to intermediate",
+    focus: "Practicing goroutines, channels, worker pools, and context cancellation cleanly.",
+    milestone: "Exploring · Practice",
+    stepIndex: 1 as const,
+    details: [
+      "Channel patterns & goroutine lifecycle",
+      "Context timeouts & graceful cancellation",
+      "Checking concurrent paths with go test -race",
+    ],
+  },
+  {
+    id: "langgraph",
+    title: "Agentic AI & Cyclic State Machines",
+    area: "Generative AI",
+    focus: "Exploring LangGraph state graphs, tool calling checkpoints, and retrieval with LangChain.",
+    milestone: "Learning · Building",
+    stepIndex: 2 as const,
+    details: [
+      "State graph node routing",
+      "Human-in-the-loop interruption",
+      "Tool composition & document retrieval",
+    ],
+  },
+  {
+    id: "dist-sys",
+    title: "Distributed Systems Fundamentals",
+    area: "Systems Study",
+    focus: "Studying replication concepts, consensus intuition, clocks, and failure modes.",
+    milestone: "Study · Concepts",
+    stepIndex: 1 as const,
+    details: [
+      "Log replication and leader election concepts",
+      "Timeouts, retries, and idempotency keys",
+      "CAP and consistency trade-offs",
+    ],
+  },
+  {
+    id: "k8s",
+    title: "Containers & Orchestration Basics",
+    area: "Deployment Study",
+    focus: "Learning multi-container manifests, health probes, ingress routing, and declarative deploys.",
+    milestone: "Exploring · Study",
+    stepIndex: 1 as const,
+    details: [
+      "Multi-service compose & pod concepts",
+      "Health checks and readiness probes",
+      "GitHub Actions build & deploy pipelines",
+    ],
+  },
+  {
+    id: "wasm",
+    title: "WebAssembly (Wasm) Fundamentals",
+    area: "Browser & Runtime Study",
+    focus: "Studying how portable Wasm modules interoperate with JavaScript on the web.",
+    milestone: "Study · Early Exploration",
+    stepIndex: 1 as const,
+    details: [
+      "Compilation targets from Go and systems code",
+      "Passing values across JS–Wasm boundaries",
+      "Compact edge runtime sandboxing concepts",
+    ],
+  },
+] as const;
+
+export const craftsmanshipCopy = {
+  eyebrow: "Engineering Depth",
+  heading: "Code Craftsmanship Showcase",
+  subtitle: "Real, production-grade architectural snippets written by Meet across frontend spring physics, normalized relational schemas, and local streaming AI.",
+  collapseLabel: "Collapse Snippet Viewer",
+  expandLabel: "Expand Snippet Viewer",
+  copyLabel: "Copy Snippet",
+  copiedLabel: "Copied",
+  architectureLabel: "Architectural Intent",
+};
+
+export const craftsmanshipSnippets = [
+  {
+    id: "spring-hook",
+    title: "Fluid Spring Velocity Hook",
+    language: "TypeScript / React",
+    filename: "useSpringVelocity.ts",
+    tagline: "Critically damped harmonic oscillator physics with delta-time RAF interpolation and guaranteed frame cleanup.",
+    architectureNote: "Decouples render timing from physical clock intervals. Clamps delta-time to prevent spring explosion on tab resume, and guarantees frame cleanup on unmount.",
+    code: `import { useEffect, useRef, useState } from "react";
+
+interface SpringConfig {
+  stiffness?: number; // Tension coefficient (k)
+  damping?: number;   // Friction drag (c)
+  precision?: number; // Settle threshold epsilon
+}
+
+/**
+ * Fluid spring velocity listener with RAF interpolation & lifecycle cleanup.
+ * Implements second-order differential equation physics without external animation bloat.
+ */
+export function useSpringVelocity(target: number, config: SpringConfig = {}) {
+  const { stiffness = 180, damping = 24, precision = 0.001 } = config;
+  const [current, setCurrent] = useState(target);
+  const state = useRef({ current: target, velocity: 0, target });
+  state.current.target = target;
+
+  useEffect(() => {
+    let frameId: number;
+    let lastTime = performance.now();
+
+    const loop = (time: number) => {
+      // Clamp delta-time (max 64ms) to prevent simulation explosions on tab unfocus
+      const dt = Math.min((time - lastTime) / 1000, 0.064);
+      lastTime = time;
+
+      const { current: x, velocity: v, target: xTarget } = state.current;
+      const displacement = x - xTarget;
+      const springForce = -stiffness * displacement;
+      const dampingForce = -damping * v;
+      const acceleration = springForce + dampingForce;
+
+      const nextVelocity = v + acceleration * dt;
+      const nextPosition = x + nextVelocity * dt;
+
+      if (Math.abs(displacement) < precision && Math.abs(nextVelocity) < precision) {
+        state.current.current = xTarget;
+        state.current.velocity = 0;
+        setCurrent(xTarget);
+        return; // Equilibrated: cancel RAF loop to free CPU cycles
+      }
+
+      state.current.current = nextPosition;
+      state.current.velocity = nextVelocity;
+      setCurrent(nextPosition);
+      frameId = requestAnimationFrame(loop);
+    };
+
+    frameId = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frameId); // Guaranteed subscriber cancellation
+  }, [target, stiffness, damping, precision]);
+
+  return { value: current, velocity: state.current.velocity };
+}`,
+  },
+  {
+    id: "drizzle-schema",
+    title: "PostgreSQL 3NF Drizzle Schema",
+    language: "TypeScript / Drizzle",
+    filename: "schema.ts",
+    tagline: "Normalized third normal form relations for repository audits with cascade deletes and composite indexes.",
+    architectureNote: "Maintains relational integrity between repositories and automated code health audits, employing multi-column index coverage for low-latency score lookups.",
+    code: `import { pgTable, serial, text, integer, timestamp, index, uniqueIndex } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
+
+/**
+ * Normalized 3NF PostgreSQL schema for RepoGrade repository health analytics.
+ * Enforces referential integrity with ON DELETE CASCADE and composite indexes.
+ */
+export const repositories = pgTable(
+  "repositories",
+  {
+    id: serial("id").primaryKey(),
+    owner: text("owner").notNull(),
+    name: text("name").notNull(),
+    primaryLanguage: text("primary_language"),
+    defaultBranch: text("default_branch").default("main").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("repo_owner_name_idx").on(table.owner, table.name),
+    index("repo_language_idx").on(table.primaryLanguage),
+  ]
+);
+
+export const repoAudits = pgTable(
+  "repo_audits",
+  {
+    id: serial("id").primaryKey(),
+    repoId: integer("repo_id")
+      .notNull()
+      .references(() => repositories.id, { onDelete: "cascade" }),
+    healthScore: integer("health_score").notNull(), // 0 to 100
+    codeQualityRating: text("code_quality_rating").notNull(), // "A+", "A", "B", ...
+    readmeFreshness: integer("readme_freshness").notNull(),
+    testCoverageEstimate: integer("test_coverage_estimate"),
+    auditCommitSha: text("audit_commit_sha").notNull(),
+    generatedAt: timestamp("generated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("audit_repo_timestamp_idx").on(table.repoId, table.generatedAt),
+    index("audit_score_idx").on(table.healthScore),
+  ]
+);
+
+export const repositoriesRelations = relations(repositories, ({ many }) => ({
+  audits: many(repoAudits),
+}));`,
+  },
+  {
+    id: "fastapi-stream",
+    title: "FastAPI Local AI SSE Stream",
+    language: "Python / FastAPI",
+    filename: "stream_analysis.py",
+    tagline: "Asynchronous Server-Sent Events (SSE) streaming gateway routing prompts to local Ollama inference runtime.",
+    architectureNote: "Zero-cloud dependencies. Employs connection keep-alive pooling, handles token-by-token backpressure, and streams typed chunks with graceful error recovery.",
+    code: `import json
+import httpx
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+app = FastAPI(title="Hindsight Memory Inference Gateway", version="1.0.0")
+
+class AnalysisRequest(BaseModel):
+    prompt: str = Field(..., min_length=3, max_length=4000)
+    model: str = Field(default="deepseek-r1:8b")
+    temperature: float = Field(default=0.2, ge=0.0, le=1.0)
+
+async def stream_ollama_generator(request: AnalysisRequest):
+    """
+    Asynchronously streams NDJSON token chunks from local Ollama runtime.
+    Implements persistent connection pooling and handles backpressure safely.
+    """
+    ollama_url = "http://127.0.0.1:11434/api/generate"
+    payload = {
+        "model": request.model,
+        "prompt": request.prompt,
+        "stream": True,
+        "options": {"temperature": request.temperature}
+    }
+    
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        try:
+            async with client.stream("POST", ollama_url, json=payload) as response:
+                if response.status_code != 200:
+                    yield f"event: error\\ndata: {json.dumps({'error': 'Local Ollama runtime unreachable'})}\\n\\n"
+                    return
+
+                async for line in response.aiter_lines():
+                    if not line:
+                        continue
+                    chunk = json.loads(line)
+                    token = chunk.get("response", "")
+                    is_done = chunk.get("done", False)
+                    
+                    # Yield Server-Sent Event (SSE) frame
+                    yield f"data: {json.dumps({'token': token, 'done': is_done})}\\n\\n"
+                    if is_done:
+                        break
+        except httpx.RequestError as exc:
+            yield f"event: error\\ndata: {json.dumps({'error': str(exc)})}\\n\\n"
+
+@app.post("/api/analyze/stream")
+async def stream_analysis(request: AnalysisRequest):
+    return StreamingResponse(
+        stream_ollama_generator(request),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+    )`,
+  },
+] as const;

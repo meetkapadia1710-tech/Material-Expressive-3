@@ -20,7 +20,13 @@ export function filterProjects(entries: readonly Project[], filters: ProjectFilt
     const categoryMatches = filters.category === ALL_PROJECTS || (filters.category === WITHOUT_VALUE ? project.category === null : project.category === filters.category);
     const statusMatches = filters.status === ALL_PROJECTS || (filters.status === WITHOUT_VALUE ? project.status === null : project.status === filters.status);
     const query = filters.query?.trim().toLocaleLowerCase() ?? "";
-    const searchable = [project.name, project.tagline, project.category, ...(project.stack ?? [])].filter(Boolean).join(" ").toLocaleLowerCase();
+    const searchable = [
+      project.name,
+      project.tagline,
+      project.category,
+      ...(project.liveLinks?.map((link) => link.label) ?? []),
+      ...(project.stack ?? []),
+    ].filter(Boolean).join(" ").toLocaleLowerCase();
     return categoryMatches && statusMatches && searchable.includes(query);
   }).toSorted((a, b) => a.order - b.order);
 }

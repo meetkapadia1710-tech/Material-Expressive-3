@@ -183,6 +183,10 @@ export function buildAchievementsJsonLd(bundle: CodingStatsBundle | null | undef
       "@type": "Person",
       name: profile.name,
       url: getSiteOrigin(),
+      homeLocation: {
+        "@type": "Place",
+        name: profile.location.label,
+      },
       sameAs,
       affiliation: {
         "@type": "CollegeOrUniversity",

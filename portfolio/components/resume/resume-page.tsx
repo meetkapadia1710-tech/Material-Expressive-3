@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { profile } from "@/content/profile";
+import { aboutCopy, profile } from "@/content/profile";
 import { links } from "@/content/links";
 import { experience, certifications } from "@/content/achievements";
 import { buildResumeCodingLines } from "@/lib/coding-stats-core";
 import type { CodingStatsBundle } from "@/lib/coding-stats";
-import { getPublicProjects, meetOSProject } from "@/content/projects";
+import { getFeaturedProjects } from "@/content/projects";
 import { skillCategories } from "@/content/skills";
 import { Icon } from "@/components/icon";
 import { useToast } from "@/components/interface-controls";
@@ -29,6 +29,14 @@ export function ResumePage({ codingStats = null }: { codingStats?: CodingStatsBu
     return () => window.clearTimeout(timeout);
   }, [copied]);
 
+  const flagshipProjects = getFeaturedProjects();
+  const resumeSkillCategories = skillCategories.filter(
+    (cat) => cat.id !== "learning" && cat.id !== "fundamentals",
+  );
+  const cgpaText = profile.education.cgpa !== null
+    ? `${profile.education.cgpa}${profile.education.cgpaScale !== null ? ` / ${profile.education.cgpaScale}` : ""}`
+    : null;
+
   const handlePrint = () => {
     window.print();
   };
@@ -39,55 +47,65 @@ export function ResumePage({ codingStats = null }: { codingStats?: CodingStatsBu
     playTactileSound("click");
     const { headerLine: lcLine, sectionText: cpLines } = buildResumeCodingLines(codingStats);
 
-    const textResume = `MEET KAPADIA
-${profile.location.label} | meetkapadia1710@gmail.com
-GitHub: https://github.com/meetkapadia1710-tech | LinkedIn: https://www.linkedin.com/in/meet-kapadia17
+    const educationLines = [
+      `${profile.education.institution}`,
+      `${profile.education.degree} in ${profile.education.field} (${profile.education.startYear} – ${profile.education.endYear})`,
+      ...(cgpaText ? [`CGPA: ${cgpaText}`] : []),
+      "",
+      ...aboutCopy.schools.map((school) => `${school.institution} — ${school.classLevel}: ${school.score} (${school.yearLabel})`),
+    ].join("\n");
+
+    const experienceLines = experience.map((item) => {
+      const header = `${item.organization ?? ""} — ${item.title}${item.dateLabel ? ` (${item.dateLabel})` : ""}`.replace(/^ — /, "");
+      return item.description ? `${header}\n• ${item.description}` : header;
+    }).join("\n\n");
+
+    const projectLines = flagshipProjects.slice(0, 4).map((proj) => {
+      const stack = proj.stack?.length ? ` (${proj.stack.slice(0, 8).join(", ")})` : "";
+      const bullets: string[] = [];
+      if (proj.tagline) bullets.push(`• ${proj.tagline}`);
+      for (const feat of proj.features?.slice(0, 2) ?? []) bullets.push(`• ${feat}`);
+      const liveUrls = proj.liveLinks?.map((l) => `${l.label}: ${l.url}`).join(" | ") ?? proj.liveUrl;
+      if (liveUrls) bullets.push(`• Live: ${liveUrls}`);
+      if (proj.repoUrl) bullets.push(`• Repository: ${proj.repoUrl}`);
+      return `${proj.name}${stack}\n${bullets.join("\n")}`;
+    }).join("\n\n");
+
+    const certificationLines = certifications.map((cert) => {
+      const idNote = cert.credentialId ? ` (Credential: ${cert.credentialId})` : "";
+      const dateNote = cert.dateLabel ? `, ${cert.dateLabel}` : "";
+      return `• ${cert.organization ?? ""} — ${cert.title}${dateNote}${idNote}`.replace(/^•  — /, "• ");
+    }).join("\n");
+
+    const skillLines = resumeSkillCategories.map((cat) =>
+      `• ${cat.name}: ${cat.items.map((item) => item.level ? `${item.name} (${item.level})` : item.name).join(", ")}`
+    ).join("\n");
+
+    const textResume = `${profile.name.toUpperCase()}
+${profile.location.label}${links.email.value ? ` | ${links.email.value}` : ""}
+${[
+  links.github.href ? `GitHub: ${links.github.href}` : null,
+  links.linkedin.href ? `LinkedIn: ${links.linkedin.href}` : null,
+].filter(Boolean).join(" | ")}
 ${lcLine}
 
 EDUCATION
-Indian Institute of Information Technology Vadodara (IIIT Vadodara)
-B.Tech in Computer Science and Engineering (2024 – 2028)
-CGPA: 8.31 / 10.0
-
-Cosmos Castle International School — HSC Class XII: 89.8% (2024)
-Sanskar Vidhya Bhavan — SSC Class X: 92.33% (2022)
+${educationLines}
 
 EXPERIENCE
-Bhumi Developers / BD Buildcon LLP — Web Development Intern (May 2026 – July 2026)
-• Built and deployed two production corporate web applications in Bharuch using Next.js, React, TypeScript, Tailwind CSS, and Framer Motion.
-• Designed responsive layouts, optimized asset delivery, and ensured cross-browser reliability.
+${experienceLines}
 
-FLAGSHIP PROJECTS
-RepoGrade (Next.js 15, TypeScript, Go, PostgreSQL, Drizzle, Upstash Redis, Auth.js, Inngest, tree-sitter)
-• GitHub repository scoring engine and automated README generator grounded in actual codebase syntax trees.
-• Monorepo architecture containing web application, browser extension, and GitHub Action.
-
-Hindsight (FastAPI, Python, Supermemory Local, Ollama, pywin32, Pillow, SQLite)
-• Solo build for Supermemory localhost:6767 hackathon (July 2026).
-• 100% local, privacy-first photographic memory tool for Windows with Win32 screen capture, on-device OCR, and offline vector embeddings.
-
-PlayHub / PickleRage (React 19, TypeScript, Capacitor Android, Tailwind CSS, Firebase, Leaflet)
-• Multi-tier sports court booking platform for Cricket and Pickleball supporting customer, owner, and admin roles.
-
-${meetOSProject.name} (${meetOSProject.stack.join(", ")})
-• ${meetOSProject.tagline}
-${meetOSProject.features.slice(0, 2).map((feature) => `• ${feature}`).join("\n")}
-• Live demo: ${meetOSProject.liveUrl}
+FEATURED PROJECTS
+${projectLines}
 
 PROBLEM SOLVING & COMPETITIVE PROGRAMMING
 ${cpLines}
 
 CERTIFICATIONS
-• NVIDIA Deep Learning Institute: Fundamentals of Deep Learning (Credential: iCYD7o4TQD2sk23TRgpwJA)
-• Oracle: OCI 2025 Generative AI Professional
-• Apna College: Delta Full Stack Web Development (MERN)
+${certificationLines}
 
 SKILLS
-• Languages: C, C++, Java, Python, JavaScript, TypeScript, Go, SQL
-• Frontend: React, Next.js, Tailwind CSS, Framer Motion
-• Backend: Node.js, Express, FastAPI, Django, REST APIs, JWT, Socket.IO
-• Databases: PostgreSQL, MySQL, MongoDB, Firebase, Drizzle, Prisma
-• Systems & Tools: Git, GitHub Actions, Vercel, Turborepo, Linux/WSL`;
+${skillLines}`;
 
     const success = await copyToClipboard(textResume);
     setCopyStatus(success ? "copied" : "failed");
@@ -96,10 +114,6 @@ SKILLS
       notify("Plain text resume copied to clipboard!");
     }
   };
-
-  const flagshipProjects = getPublicProjects().filter(
-    (p) => ["repograde", "hindsight", "playhub", meetOSProject.slug].includes(p.slug)
-  );
 
   return (
     <div className={`page-width ${styles.resumeContainer}`}>
@@ -139,25 +153,31 @@ SKILLS
         <header className={styles.resumeHeader}>
           <div className={styles.headerTop}>
             <h1 className={styles.name}>{profile.name}</h1>
-            <span className={styles.headline}>Full-Stack Developer · Systems & Applied AI</span>
+            <span className={styles.headline}>{profile.headline}</span>
           </div>
           <div className={styles.contactBar}>
             <span className={styles.contactItem}>
               <Icon name="spark" />
               <span>{profile.location.label}</span>
             </span>
-            <a href={links.email.href ?? "#"} className={styles.contactItem}>
-              <Icon name="mail" />
-              <span>{links.email.value}</span>
-            </a>
-            <a href={links.github.href ?? "#"} target="_blank" rel="noopener noreferrer" className={styles.contactItem}>
-              <Icon name="github" />
-              <span>github.com/{links.github.value}</span>
-            </a>
-            <a href={links.linkedin.href ?? "#"} target="_blank" rel="noopener noreferrer" className={styles.contactItem}>
-              <Icon name="linkedin" />
-              <span>linkedin.com/in/meet-kapadia17</span>
-            </a>
+            {links.email.value && links.email.href ? (
+              <a href={links.email.href} className={styles.contactItem}>
+                <Icon name="mail" />
+                <span>{links.email.value}</span>
+              </a>
+            ) : null}
+            {links.github.href ? (
+              <a href={links.github.href} target="_blank" rel="noopener noreferrer" className={styles.contactItem}>
+                <Icon name="github" />
+                <span>{links.github.href.replace(/^https?:\/\/(www\.)?/, "")}</span>
+              </a>
+            ) : null}
+            {links.linkedin.href ? (
+              <a href={links.linkedin.href} target="_blank" rel="noopener noreferrer" className={styles.contactItem}>
+                <Icon name="linkedin" />
+                <span>{links.linkedin.href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "")}</span>
+              </a>
+            ) : null}
           </div>
         </header>
 
@@ -170,18 +190,21 @@ SKILLS
               <span className={styles.entryDate}>{profile.education.startYear} – {profile.education.endYear}</span>
             </div>
             <div className={styles.entrySubtitle}>
-              {profile.education.degree} in {profile.education.field} · <strong>CGPA: {profile.education.cgpa} / 10.0</strong>
+              {profile.education.degree} in {profile.education.field}
+              {cgpaText ? <> · <strong>CGPA: {cgpaText}</strong></> : null}
             </div>
           </div>
-          <div className={styles.entry}>
-            <div className={styles.entryHeader}>
-              <span className={styles.entryTitle}>Cosmos Castle International School & Sanskar Vidhya Bhavan</span>
-              <span className={styles.entryDate}>2022 – 2024</span>
+          {aboutCopy.schools.map((school) => (
+            <div key={school.id} className={styles.entry}>
+              <div className={styles.entryHeader}>
+                <span className={styles.entryTitle}>{school.institution}</span>
+                <span className={styles.entryDate}>{school.yearLabel}</span>
+              </div>
+              <div className={styles.entrySubtitle}>
+                {school.qualification} ({school.classLevel}): <strong>{school.score}</strong>
+              </div>
             </div>
-            <div className={styles.entrySubtitle}>
-              Higher Secondary (Class XII HSC): <strong>89.8%</strong> · Secondary (Class X SSC): <strong>92.33%</strong>
-            </div>
-          </div>
+          ))}
         </section>
 
         {/* Experience */}
@@ -191,22 +214,18 @@ SKILLS
             <div key={item.id} className={styles.entry}>
               <div className={styles.entryHeader}>
                 <span className={styles.entryTitle}>{item.title}</span>
-                <span className={styles.entryDate}>{item.dateLabel}</span>
+                {item.dateLabel ? <span className={styles.entryDate}>{item.dateLabel}</span> : null}
               </div>
-              <div className={styles.entrySubtitle}>{item.organization}</div>
-              <ul className={styles.entryList}>
-                <li>Architected and shipped two production corporate web platforms in Bharuch, Gujarat.</li>
-                <li>Engineered responsive, type-safe full-stack user interfaces with Next.js, React, TypeScript, Tailwind CSS, and Framer Motion.</li>
-                <li>Collaborated on real-world industrial infrastructure web deployment and performance optimization.</li>
-              </ul>
+              {item.organization ? <div className={styles.entrySubtitle}>{item.organization}</div> : null}
+              {item.description ? <p className={styles.entryDesc}>{item.description}</p> : null}
             </div>
           ))}
         </section>
 
-        {/* Flagship Projects */}
+        {/* Featured Projects */}
         <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Flagship Engineering Projects</h2>
-          {flagshipProjects.map((proj) => (
+          <h2 className={styles.sectionTitle}>Featured Projects</h2>
+          {flagshipProjects.slice(0, 4).map((proj) => (
             <div key={proj.slug} className={styles.entry}>
               <div className={styles.entryHeader}>
                 <span className={styles.entryTitle}>{proj.name}</span>
@@ -287,16 +306,14 @@ SKILLS
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Technical Skills</h2>
           <div className={styles.skillsTable}>
-            {skillCategories
-              .filter((cat) => cat.id !== "learning" && cat.id !== "fundamentals")
-              .map((cat) => (
-                <div key={cat.id} className={styles.skillRow}>
-                  <span className={styles.skillCategory}>{cat.name}:</span>
-                  <span className={styles.skillValues}>
-                    {cat.items.map((i) => i.name).join(", ")}
-                  </span>
-                </div>
-              ))}
+            {resumeSkillCategories.map((cat) => (
+              <div key={cat.id} className={styles.skillRow}>
+                <span className={styles.skillCategory}>{cat.name}:</span>
+                <span className={styles.skillValues}>
+                  {cat.items.map((i) => i.level ? `${i.name} (${i.level})` : i.name).join(", ")}
+                </span>
+              </div>
+            ))}
           </div>
         </section>
       </article>

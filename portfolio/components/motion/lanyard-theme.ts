@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { profile } from "@/content/profile";
+import { links } from "@/content/links";
 
 export interface ActiveThemeTokens {
   primary: string;
@@ -78,7 +80,11 @@ export function createCardFrontSvg(t: ActiveThemeTokens): string {
   const slotBg = t.isDark ? "#160F24" : "#EDE7F3";
   const namePillBg = t.isDark ? "#2E2147" : "#FFFFFF";
   const namePillBorder = t.isDark ? "#433261" : "#E5DDF0";
-  const haloColor = t.isDark ? t.primaryContainer : t.primary;
+  const headlineText = profile.headline.replace(/\.$/, "");
+  const splitIndex = headlineText.indexOf(",");
+  const rolePrimary = (splitIndex > 0 ? headlineText.slice(0, splitIndex) : headlineText).toUpperCase();
+  const roleSecondary = (splitIndex > 0 ? headlineText.slice(splitIndex + 1).trim() : `${profile.education.degree} ${profile.education.field}`).toUpperCase();
+  const shortEducation = `${profile.education.institution} · ${profile.education.degree} CSE`.toUpperCase();
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="720" viewBox="0 0 512 720">
     <defs>
@@ -111,7 +117,7 @@ export function createCardFrontSvg(t: ActiveThemeTokens): string {
     <text x="120" y="130" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="12" font-weight="600" fill="${t.onPrimary}" opacity="0.85" letter-spacing="1">PORTFOLIO · 2026</text>
 
     <!-- Decorative Orbiting Halo -->
-    <circle cx="256" cy="265" r="110" fill="none" stroke="${haloColor}" stroke-width="2" stroke-dasharray="6 8" opacity="0.4" />
+    <circle cx="256" cy="265" r="110" fill="none" stroke="${t.isDark ? t.primaryContainer : t.primary}" stroke-width="2" stroke-dasharray="6 8" opacity="0.4" />
 
     <!-- Central Monogram Emblem (exact website .brand-mark) -->
     <g transform="translate(256, 265)">
@@ -128,12 +134,13 @@ export function createCardFrontSvg(t: ActiveThemeTokens): string {
     <text x="256" y="419" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="22" font-weight="800" fill="${t.onSurface}" text-anchor="middle" letter-spacing="0.5">MEET KAPADIA</text>
 
     <!-- Role Pill -->
-    <rect x="76" y="450" width="360" height="38" rx="19" fill="${t.primaryContainer}" />
-    <text x="256" y="475" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="13" font-weight="700" fill="${t.onPrimaryContainer}" text-anchor="middle" letter-spacing="0.8">DESIGN ENGINEER · DEVELOPER</text>
+    <rect x="64" y="446" width="384" height="44" rx="22" fill="${t.primaryContainer}" />
+    <text x="256" y="465" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="11" font-weight="700" fill="${t.onPrimaryContainer}" text-anchor="middle" letter-spacing="0.6">${rolePrimary}</text>
+    <text x="256" y="481" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="10" font-weight="650" fill="${t.onPrimaryContainer}" text-anchor="middle" letter-spacing="0.6">${roleSecondary}</text>
 
     <!-- Education Pill -->
     <rect x="96" y="498" width="320" height="34" rx="17" fill="${t.secondary}" />
-    <text x="256" y="521" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="12" font-weight="700" fill="${t.onSecondary}" text-anchor="middle" letter-spacing="0.8">IIIT VADODARA · B.TECH CSE</text>
+    <text x="256" y="521" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="12" font-weight="700" fill="${t.onSecondary}" text-anchor="middle" letter-spacing="0.8">${shortEducation}</text>
 
     <!-- Bottom Strip: Holographic Chip & Barcode -->
     <rect x="52" y="565" width="76" height="54" rx="10" fill="url(#chipGrad)" />
@@ -182,7 +189,7 @@ export function createCardFrontSvg(t: ActiveThemeTokens): string {
       <rect x="289" y="0" width="4" height="42" />
       <rect x="297" y="0" width="3" height="42" />
     </g>
-    <text x="295" y="624" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="11" font-weight="600" fill="${t.outline}" text-anchor="middle" letter-spacing="1">MK-2024-CSE-0831</text>
+    <text x="295" y="624" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="11" font-weight="600" fill="${t.outline}" text-anchor="middle" letter-spacing="1">${profile.location.label.toUpperCase()}</text>
   </svg>`;
 
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
@@ -192,6 +199,7 @@ export function createCardBackSvg(t: ActiveThemeTokens): string {
   const cardBg = t.isDark ? "#221935" : "#FAF7FC";
   const cardBorder = t.isDark ? "#433261" : "#DED6E8";
   const panelBg = t.isDark ? "#2A1D45" : "#F2ECF7";
+  const linkedInHandle = (links.linkedin.href ?? "").replace(/^https?:\/\/(www\.)?linkedin\.com\//, "").replace(/\/+$/, "") || "in/meet-kapadia17";
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="720" viewBox="0 0 512 720">
     <rect x="16" y="16" width="480" height="688" rx="36" fill="${cardBorder}" />
@@ -256,7 +264,7 @@ export function createCardBackSvg(t: ActiveThemeTokens): string {
     </g>
 
     <text x="256" y="626" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="10" font-weight="700" fill="${t.onSurface}" text-anchor="middle" letter-spacing="1">SCAN TO CONNECT</text>
-    <text x="256" y="644" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="10" font-weight="600" fill="${t.primary}" text-anchor="middle" letter-spacing="0.5">in/meet-kapadia17</text>
+    <text x="256" y="644" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="10" font-weight="600" fill="${t.primary}" text-anchor="middle" letter-spacing="0.5">${linkedInHandle}</text>
   </svg>`;
 
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);

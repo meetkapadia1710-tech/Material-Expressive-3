@@ -20,8 +20,8 @@ Closes the open implementation and measurement items from `MOBILE_LOG.md`, `MOTI
 
 ## Still depends on you
 
-1. **`CONTENT_CHECKLIST.md`**: Review flagged copy, metrics, HTTP statuses (`LinkedIn 999`, `LeetCode 403`, `MeetOS` redirect), inconsistencies (Supermemory finalist vs solo build, Go roadmap vs `skills.ts:106`, `resume-page.tsx` CGPA/internship drift), and fill in the **My answer** column before editing `portfolio/content/*`.
-2. **`DEVICE_TEST_SHEET.md`**: Run the 11-row checklist on a real **iPhone (Safari)** and **Android phone (Chrome)** against the live preview to verify physical safe areas, OS keyboards, native share/PWA offline recovery, vibration hardware vs iOS graceful fallback, and real 60/120 Hz touch responsiveness beyond Chromium emulation.
+1. **Remaining content confirmations (`CONTENT_LOG.md` & `CONTENT_CHECKLIST.md`)**: Phase 53 applied all 14 Part A decisions, removed unverified claims, updated confirmed URLs, and captured live/owned-repo screenshots (`CONTENT_LOG.md`). Only `null` placeholders (Oracle `credentialId`/`url`, internship & hackathon certificate links, private repos) and unconfirmed rows in `CONTENT_CHECKLIST.md` wait on your final input.
+2. **`DEVICE_TEST_SHEET.md`**: Run the 11-row checklist on a real **iPhone (Safari)** and **Android phone (Chrome)** against the live preview to verify physical safe areas, OS keyboards, native share/PWA offline recovery, vibration hardware vs iOS graceful fallback, lightbox touch swipe, and real 60/120 Hz touch responsiveness beyond Chromium emulation.
 3. **Open Phase 45 / ops items (`PHASE_45_FIX_LOG.md`, commit `3c4d8b9`)**:
    - Replacing report-only CSP (`F09`) with nonce-based dynamic enforcement before turning CSP blocking on.
    - Running a full git-history secret scan (e.g., `gitleaks`) and removing unused legacy `NEXT_PUBLIC_WEB3FORMS_KEY` from local/deployment env settings if not needed.

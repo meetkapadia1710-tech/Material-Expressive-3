@@ -1,14 +1,15 @@
 import Link from "next/link";
-import Image from "next/image";
 import type { ReactNode } from "react";
 import type { Project } from "@/content/types";
 import { projectDetailCopy } from "@/content/projects";
 import { siteCopy } from "@/content/profile";
 import { getProjectDetailContent } from "@/lib/project-detail";
 import { projectAccentStyle } from "@/lib/project-accent";
+import { getProjectLiveLinks } from "@/lib/project-media";
 import { Icon } from "@/components/icon";
 import { SharedProjectElement } from "@/components/motion/shared-project-element";
 import { MorphingShape } from "@/components/motion/morphing-shape";
+import { ProjectDetailGallery } from "@/components/projects/project-detail-gallery";
 import { ScrollFade } from "@/components/ui/scroll-fade";
 import { TextGenerateEffect } from "@/components/ui/text-generate-effect";
 
@@ -18,6 +19,8 @@ function DetailSection({ id, title, children }: { id: string; title: string; chi
 
 export function ProjectDetail({ project, previous, next, className = "" }: { project: Project; previous: Project | null; next: Project | null; className?: string }) {
   const content = getProjectDetailContent(project);
+  const liveLinks = getProjectLiveLinks(project);
+  const hasMultipleLiveLinks = liveLinks.length > 1;
   const hasSectionIndex = content.sections.length > 1;
   const ideaNote = content.status === "concept" ? projectDetailCopy.conceptNote : content.status === "prototype" ? projectDetailCopy.prototypeNote : null;
   const accentStyle = projectAccentStyle(project.accentSeed);
@@ -52,17 +55,34 @@ export function ProjectDetail({ project, previous, next, className = "" }: { pro
           </dl>
           <p>{content.benchmark.limitations}</p>
         </DetailSection> : null}
-        {content.media.length ? <DetailSection id="project-media" title={projectDetailCopy.media}><div className="detail-media">{content.media.map((item, index) => <figure key={`${item.src}-${index}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {item.kind === "image" ? item.width && item.height ? <Image src={item.src} alt={item.alt} width={item.width} height={item.height} sizes="(width < 600px) calc(100dvw - 32px), (width < 840px) calc(100dvw - 48px), 860px" unoptimized={!item.src.startsWith("https://raw.githubusercontent.com/meetkapadia1710-tech/")} loading="lazy" /> : <img src={item.src} alt={item.alt} loading="lazy" decoding="async" className="detail-media-placeholder" /> : <><video controls preload="metadata" aria-label={item.alt || undefined}><source src={item.src} /><a href={item.src}>{projectDetailCopy.videoFallback}</a></video>{item.alt ? <figcaption>{item.alt}</figcaption> : null}</>}
-        </figure>)}</div></DetailSection> : null}
+        {content.media.length ? (
+          <DetailSection id="project-media" title={projectDetailCopy.media}>
+            <ProjectDetailGallery
+              projectName={project.name}
+              media={content.media}
+              clientProject={project.clientProject}
+            />
+          </DetailSection>
+        ) : null}
         {content.challenges || content.lessons ? <DetailSection id="project-reflection" title={projectDetailCopy.reflection}>
           {content.challenges ? <div className="detail-reflection"><h3>{projectDetailCopy.challenges}</h3><p>{content.challenges}</p></div> : null}
           {content.lessons ? <div className="detail-reflection"><h3>{projectDetailCopy.lessons}</h3><p>{content.lessons}</p></div> : null}
         </DetailSection> : null}
-        {content.repoUrl || content.liveUrl ? <DetailSection id="project-links" title={projectDetailCopy.links}><div className="detail-external-links">
-          {content.repoUrl ? <a className="button button-primary" href={content.repoUrl}><Icon name="github" />{projectDetailCopy.repo}<Icon name="arrow-up-right" /></a> : null}
-          {content.liveUrl ? <a className="button button-secondary" href={content.liveUrl}>{projectDetailCopy.demo}<Icon name="arrow-up-right" /></a> : null}
+        {content.repoUrl || liveLinks.length ? <DetailSection id="project-links" title={projectDetailCopy.links}><div className="detail-external-links">
+          {content.repoUrl ? <a className="button button-primary" href={content.repoUrl} target="_blank" rel="noopener noreferrer"><Icon name="github" />{projectDetailCopy.repo}<Icon name="arrow-up-right" /></a> : null}
+          {liveLinks.map((link) => (
+            <a
+              key={link.url}
+              className="button button-secondary"
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={hasMultipleLiveLinks ? `${projectDetailCopy.demo}: ${link.label} (opens in new tab)` : undefined}
+            >
+              {hasMultipleLiveLinks ? link.label : projectDetailCopy.demo}
+              <Icon name="arrow-up-right" />
+            </a>
+          ))}
         </div></DetailSection> : null}
         {content.status || content.statusDetail ? <DetailSection id="project-status" title={projectDetailCopy.status}><div className="detail-status-panel">
           {content.status ? <p className="detail-status-value">{projectDetailCopy.statusLabels[content.status]}</p> : null}

@@ -22,12 +22,19 @@ test("null, blank strings, empty arrays and blank media do not create empty sect
 
 test("Hindsight renders only its supplied detail sections and repository", () => {
   const project = getProjectBySlug("hindsight")!;
-  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-overview", "project-role", "project-stack", "project-features", "project-links"]);
+  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-overview", "project-role", "project-stack", "project-features", "project-media", "project-links"]);
   const html = render(project);
   assert.ok(html.includes('href="https://github.com/meetkapadia1710-tech/hindsight"'));
-  assert.ok(!html.includes('id="project-problem"') && !html.includes('id="project-media"'));
+  assert.ok(!html.includes('id="project-problem"') && html.includes('id="project-media"'));
   assert.ok(!html.includes('id="project-reflection"') && !html.includes('id="project-status"'));
   assert.ok(!html.includes(projectDetailCopy.demo));
+});
+
+test("LearnFlex omits media and problem sections when absent from verified content", () => {
+  const project = getProjectBySlug("learnflex")!;
+  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-overview", "project-role", "project-stack", "project-features", "project-links"]);
+  const html = render(project);
+  assert.ok(!html.includes('id="project-problem"') && !html.includes('id="project-media"'));
 });
 
 test("optional problem, reflections, media and demo render when content is supplied", () => {

@@ -49,10 +49,12 @@ export function CertificateModal({ certificate, onClose }: CertificateModalProps
               <Icon name="layers" className="cert-badge-icon" />
               {certificate.organization ?? "Credential"}
             </span>
-            <span className="cert-status-badge">
-              <span className="cert-status-dot" />
-              Verified Credential
-            </span>
+            {certificate.credentialId || certificate.url || certificate.documents?.some((doc) => Boolean(doc.url)) ? (
+              <span className="cert-status-badge">
+                <span className="cert-status-dot" />
+                Verified Credential
+              </span>
+            ) : null}
           </div>
 
           <h3 id="cert-modal-title" className="cert-modal-title">
@@ -107,7 +109,9 @@ export function CertificateModal({ certificate, onClose }: CertificateModalProps
                     <Icon name="arrow-up-right" />
                   </a>
                 ) : null}
-                {certificate.documents?.map((doc) =>
+                {certificate.documents
+                  ?.filter((doc) => !doc.url || doc.url !== certificate.url)
+                  .map((doc) =>
                   doc.url ? (
                     <a
                       key={doc.label}

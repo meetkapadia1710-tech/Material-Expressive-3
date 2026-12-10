@@ -5,7 +5,9 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Icon } from "@/components/icon";
 import { MorphingShape } from "@/components/motion/morphing-shape";
+import { ProjectMediaThumb } from "@/components/projects/project-media-thumb";
 import { projectAccentStyle } from "@/lib/project-accent";
+import { getPrimaryDesktopMedia, getProjectLiveLinks } from "@/lib/project-media";
 import { projectCatalogCopy } from "@/content/projects";
 import type { Project } from "@/content/types";
 
@@ -44,6 +46,9 @@ export function ExpandableProjectModal({
   }
 
   const accentStyle = project ? projectAccentStyle(project.accentSeed) : undefined;
+  const primaryMedia = project ? getPrimaryDesktopMedia(project) : null;
+  const liveLinks = project ? getProjectLiveLinks(project) : [];
+  const hasMultipleLiveLinks = liveLinks.length > 1;
   const isExploration =
     project?.status === "concept" || project?.status === "prototype";
 
@@ -134,6 +139,11 @@ export function ExpandableProjectModal({
                   {project.category ? (
                     <span className="expandable-category-pill">
                       {project.category}
+                      {project.clientProject ? ` · ${projectCatalogCopy.clientProjectNote}` : null}
+                    </span>
+                  ) : project.clientProject ? (
+                    <span className="expandable-category-pill">
+                      {projectCatalogCopy.clientProjectNote}
                     </span>
                   ) : null}
                   {project.status ? (
@@ -171,6 +181,16 @@ export function ExpandableProjectModal({
                     <p className="expandable-tagline">{project.tagline}</p>
                   ) : null}
                 </div>
+
+                {primaryMedia ? (
+                  <div className="expandable-media-frame">
+                    <ProjectMediaThumb
+                      media={primaryMedia}
+                      sizes="(max-width: 720px) calc(100vw - 40px), 760px"
+                      className="expandable-media-img"
+                    />
+                  </div>
+                ) : null}
 
                 {project.problem ? (
                   <div className="expandable-section">
@@ -239,7 +259,7 @@ export function ExpandableProjectModal({
                     <a
                       href={project.repoUrl}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="button button-secondary"
                     >
                       <Icon name="github" />
@@ -248,17 +268,23 @@ export function ExpandableProjectModal({
                     </a>
                   ) : null}
 
-                  {project.liveUrl ? (
+                  {liveLinks.map((link) => (
                     <a
-                      href={project.liveUrl}
+                      key={link.url}
+                      href={link.url}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="button button-secondary"
+                      aria-label={
+                        hasMultipleLiveLinks
+                          ? `${projectCatalogCopy.liveLabel}: ${link.label} (opens in new tab)`
+                          : `${projectCatalogCopy.liveLabel} for ${project.name} (opens in new tab)`
+                      }
                     >
-                      <span>{projectCatalogCopy.liveLabel}</span>
+                      <span>{hasMultipleLiveLinks ? link.label : projectCatalogCopy.liveLabel}</span>
                       <Icon name="arrow-up-right" />
                     </a>
-                  ) : null}
+                  ))}
 
                   <button
                     ref={lastActionRef}

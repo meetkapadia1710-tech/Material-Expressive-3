@@ -388,6 +388,11 @@
   }
 }
 
+.page :global(.skill-level-note) {
+  color: var(--color-on-surface-variant);
+  font: var(--type-label-small);
+}
+
 .page :global(.skill-project-indicator) {
   font: var(--type-label-small);
   font-weight: 700;

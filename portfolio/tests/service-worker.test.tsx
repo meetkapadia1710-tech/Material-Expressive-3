@@ -7,7 +7,7 @@ test("service worker activation preserves unrelated same-origin caches", async (
   const handlers = new Map<string, (event: { waitUntil: (promise: Promise<unknown>) => void }) => void>();
   const deleted: string[] = [];
   const caches = {
-    keys: async () => ["other-application", "portfolio-pages-v2", "portfolio-pages-v3", "portfolio-api-v3", "portfolio-assets-v3"],
+    keys: async () => ["other-application", "portfolio-pages-v2", "portfolio-pages-v3", "portfolio-api-v3", "portfolio-assets-v3", "portfolio-media-v3"],
     delete: async (key: string) => { deleted.push(key); return true; },
   };
   const self = { addEventListener: (type: string, handler: (event: { waitUntil: (promise: Promise<unknown>) => void }) => void) => handlers.set(type, handler), clients: { claim: async () => {} } };
@@ -18,7 +18,7 @@ test("service worker activation preserves unrelated same-origin caches", async (
   assert.deepEqual(deleted, ["portfolio-pages-v2"]);
 });
 
-test("installation precaches the offline fallback before activating", async () => {
+test("installation precaches only the offline fallback without eagerly precaching screenshots", async () => {
   const handlers = new Map<string, (event: { waitUntil: (promise: Promise<unknown>) => void }) => void>();
   const added: string[] = [];
   let skipped = false;
@@ -30,4 +30,55 @@ test("installation precaches the offline fallback before activating", async () =
   await pending;
   assert.deepEqual(added, ["/offline.html"]);
   assert.equal(skipped, true);
+});
+
+test("runtime media handler caches bounded project screenshots stale-while-revalidate and skips oversized responses", async () => {
+  const handlers = new Map<string, (event: { request: Request; respondWith: (promise: Promise<Response>) => void }) => void>();
+  const stored = new Map<string, Response>();
+  const mediaCache = {
+    keys: async () => Array.from(stored.keys()),
+    match: async (req: Request) => stored.get(req.url),
+    put: async (req: Request, res: Response) => { stored.set(req.url, res); },
+    delete: async (key: string) => stored.delete(key),
+  };
+  const smallPayload = new Uint8Array(1024);
+  const largePayload = new Uint8Array(260 * 1024);
+  const fetchMock = async (req: Request) => {
+    if (req.url.includes("oversized.webp")) {
+      return new Response(largePayload, { status: 200, headers: { "Content-Length": String(largePayload.byteLength) } });
+    }
+    return new Response(smallPayload, { status: 200, headers: { "Content-Length": String(smallPayload.byteLength) } });
+  };
+
+  const self = {
+    location: { origin: "https://example.test" },
+    addEventListener: (type: string, handler: (event: { request: Request; respondWith: (promise: Promise<Response>) => void }) => void) => handlers.set(type, handler),
+  };
+  runInNewContext(readFileSync("public/sw.js", "utf8"), {
+    self,
+    caches: { open: async () => mediaCache },
+    fetch: fetchMock,
+    URL,
+    Response,
+    Number,
+  });
+
+  const fetchHandler = handlers.get("fetch")!;
+  let smallPromise: Promise<Response> | undefined;
+  fetchHandler({
+    request: new Request("https://example.test/projects/repograde/repograde-desktop-480-2fba7a0c.webp"),
+    respondWith: (p) => { smallPromise = p; },
+  });
+  const smallRes = await smallPromise!;
+  assert.equal(smallRes.status, 200);
+  assert.equal(stored.has("https://example.test/projects/repograde/repograde-desktop-480-2fba7a0c.webp"), true);
+
+  let largePromise: Promise<Response> | undefined;
+  fetchHandler({
+    request: new Request("https://example.test/projects/repograde/oversized.webp"),
+    respondWith: (p) => { largePromise = p; },
+  });
+  const largeRes = await largePromise!;
+  assert.equal(largeRes.status, 200);
+  assert.equal(stored.has("https://example.test/projects/repograde/oversized.webp"), false);
 });

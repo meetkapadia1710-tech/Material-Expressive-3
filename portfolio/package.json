@@ -10,6 +10,7 @@
     "test": "tsx --test tests/*.test.tsx",
     "test:responsive": "tsx tests/responsive.mjs",
     "test:loader": "node tests/shape-browser.mjs",
+    "shots": "node scripts/capture-project-shots.mjs",
     "lint": "eslint ."
   },
   "dependencies": {

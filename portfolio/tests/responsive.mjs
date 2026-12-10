@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 import { interfaceCopy } from '../content/interface.ts';
 import { createDynamicColorRecord } from '../lib/dynamic-colors.ts';
 
-const routes = ['/', '/projects', '/projects/repograde', '/about', '/skills', '/achievements', '/contact', '/resume', '/phase-38-404'];
+const routes = ['/', '/projects', '/projects/repograde', '/projects/bd-buildcon-bhumi-developers', '/about', '/skills', '/achievements', '/contact', '/resume', '/phase-38-404'];
 const base = process.env.MOBILE_URL ?? 'http://127.0.0.1:4382';
 const output = process.env.MOBILE_OUTPUT ?? 'artifacts/mobile/verification';
 const audit = process.argv.includes('--audit');
@@ -300,7 +300,7 @@ async function verifyContainedSkills(page) {
   assert.equal(await tabs.nth(1).getAttribute('aria-selected'), 'true');
   const roadmap = page.locator('.roadmap-container');
   await roadmap.scrollIntoViewIfNeeded();
-  assert(await roadmap.getByRole('heading', { name: 'Active Explorations & Systems Roadmap' }).isVisible());
+  assert(await roadmap.getByRole('heading', { name: 'Active Explorations & Learning Roadmap' }).isVisible());
 }
 
 async function verifyBrowserZoom() {
@@ -400,8 +400,10 @@ async function verifyNavigationRail() {
     await nav.getByRole('link', { name: 'Projects' }).tap();
     await page.waitForURL(base + '/projects');
     await page.setViewportSize({ width: 840, height: 650 });
+    await nav.waitFor({ state: 'hidden' });
     assert.equal(await nav.isVisible(), false);
     await page.setViewportSize({ width: 599, height: 360 });
+    await nav.waitFor({ state: 'visible' });
     const bar = await nav.boundingBox();
     assert(bar && bar.height <= 58 && bar.width > bar.height);
     for (const target of await nav.getByRole('link').all()) assert((await target.boundingBox()).height >= 48);
@@ -891,6 +893,162 @@ async function verifyPhase52Features() {
   console.log('Phase 52 interaction checks (ripple, haptics, ScrollFade, migrated morphs) passed');
 }
 
+async function verifyPhase53MediaAndLightbox() {
+  const consoleErrors = [];
+  const collectErrors = (page) => {
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+    page.on('pageerror', (err) => consoleErrors.push(String(err)));
+  };
+
+  for (const [route, budgetBytes] of [['/', 300 * 1024], ['/projects', 400 * 1024]]) {
+    const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+    try {
+      await ctx.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+      const page = await ctx.newPage();
+      collectErrors(page);
+      let imageBytes = 0;
+      page.on('response', async (response) => {
+        const url = response.url();
+        if (!url.includes('/projects/') && !url.includes('/_next/image')) return;
+        const cl = Number(response.headers()['content-length'] ?? 0);
+        if (cl > 0) imageBytes += cl;
+        else {
+          try { imageBytes += (await response.body()).byteLength; } catch {}
+        }
+      });
+
+      const res = await page.goto(base + route, { waitUntil: 'networkidle' });
+      assert.equal(res.status(), 200, route);
+      await page.evaluate(async () => {
+        if (document.fonts) await document.fonts.ready;
+        const imgs = [...document.querySelectorAll('main img')];
+        for (const img of imgs) {
+          img.scrollIntoView({ behavior: 'instant', block: 'center' });
+          if (!img.complete) {
+            await new Promise((resolve) => {
+              const done = () => resolve();
+              img.addEventListener('load', done, { once: true });
+              img.addEventListener('error', done, { once: true });
+              setTimeout(done, 4000);
+            });
+          }
+        }
+        window.scrollTo(0, 0);
+      });
+      await page.waitForTimeout(200);
+
+      const imgAudit = await page.evaluate(() =>
+        [...document.querySelectorAll('main img')].map((img) => ({
+          alt: img.getAttribute('alt') ?? '',
+          complete: img.complete,
+          naturalWidth: img.naturalWidth,
+          src: img.currentSrc || img.getAttribute('src') || '',
+        })),
+      );
+      assert.ok(imgAudit.length > 0, `${route} expected project images`);
+      for (const img of imgAudit) {
+        assert.ok(img.complete && img.naturalWidth > 0, `${route} broken image: ${img.src}`);
+        assert.ok(img.alt.trim().length > 0, `${route} missing alt text on ${img.src}`);
+      }
+      assert.ok(imageBytes > 0 && imageBytes <= budgetBytes, `${route} transferred ${imageBytes} image bytes (budget ${budgetBytes})`);
+
+      if (route === '/projects') {
+        const featuredCount = await page.locator('#projects-featured article').count();
+        assert.equal(featuredCount, 7, `Expected 7 featured non-prototype catalog cards, got ${featuredCount}`);
+      }
+      console.log(`Media budget OK ${route}: ${imageBytes} B (${imgAudit.length} images)`);
+    } finally {
+      await ctx.close();
+    }
+  }
+
+  // Interactive lightbox test (keyboard navigation, focus trap, Escape return focus, swipe & axe)
+  const lightboxCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'light' });
+  try {
+    await lightboxCtx.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+    const page = await lightboxCtx.newPage();
+    collectErrors(page);
+    await page.goto(base + '/projects/repograde', { waitUntil: 'networkidle' });
+
+    const firstTrigger = page.locator('.detail-media-trigger').first();
+    await firstTrigger.focus();
+    await firstTrigger.click();
+    const lightbox = page.locator('dialog.detail-lightbox[open]');
+    await lightbox.waitFor({ state: 'visible' });
+
+    const initialCounter = await lightbox.locator('.detail-lightbox-counter').innerText();
+    assert.ok(initialCounter.includes('1 of 2'), `Expected '1 of 2', got ${initialCounter}`);
+
+    const lightboxAxe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    assert.equal(lightboxAxe.violations.length, 0, `Lightbox axe violations: ${JSON.stringify(lightboxAxe.violations.map((v) => v.id))}`);
+
+    await page.keyboard.press('ArrowRight');
+    const nextCounter = await lightbox.locator('.detail-lightbox-counter').innerText();
+    assert.ok(nextCounter.includes('2 of 2'), `Expected '2 of 2' after ArrowRight, got ${nextCounter}`);
+
+    await page.keyboard.press('ArrowLeft');
+    const prevCounter = await lightbox.locator('.detail-lightbox-counter').innerText();
+    assert.ok(prevCounter.includes('1 of 2'), `Expected '1 of 2' after ArrowLeft, got ${prevCounter}`);
+
+    // Touch swipe simulation on dialog
+    await lightbox.evaluate((dialog) => {
+      const mkTouch = (x, y) => new Touch({ identifier: 1, target: dialog, clientX: x, clientY: y, pageX: x, pageY: y });
+      dialog.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, changedTouches: [mkTouch(260, 320)] }));
+      dialog.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [mkTouch(110, 325)] }));
+    });
+    const swipedCounter = await lightbox.locator('.detail-lightbox-counter').innerText();
+    assert.ok(swipedCounter.includes('2 of 2'), `Expected '2 of 2' after touch swipe, got ${swipedCounter}`);
+
+    // Focus trap inside lightbox
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    const stillInside = await page.evaluate(() => Boolean(document.activeElement?.closest('dialog.detail-lightbox')));
+    assert.equal(stillInside, true, 'Focus escaped lightbox during Tab trap');
+
+    await page.keyboard.press('Escape');
+    await lightbox.waitFor({ state: 'hidden' });
+    const returnedFocus = await page.evaluate(() => document.activeElement?.classList.contains('detail-media-trigger'));
+    assert.equal(returnedFocus, true, 'Focus did not return to trigger button on Escape');
+  } finally {
+    await lightboxCtx.close();
+  }
+
+  // Verify multi-link project detail & all screenshot-bearing detail routes
+  const detailCtx = await browser.newContext({ viewport: { width: 1024, height: 820 }, colorScheme: 'dark' });
+  try {
+    await detailCtx.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+    const page = await detailCtx.newPage();
+    collectErrors(page);
+    for (const slug of ['repograde', 'hindsight', 'playhub', 'bd-buildcon-bhumi-developers', 'mann-beauty-studio', 'meetos']) {
+      const res = await page.goto(base + `/projects/${slug}`, { waitUntil: 'networkidle' });
+      assert.equal(res.status(), 200, `/projects/${slug}`);
+      const broken = await page.evaluate(() =>
+        [...document.querySelectorAll('main img')].filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.src),
+      );
+      assert.deepEqual(broken, [], `/projects/${slug} broken images`);
+      if (slug === 'bd-buildcon-bhumi-developers') {
+        const bdLinks = await page.evaluate(() =>
+          [...document.querySelectorAll('#project-links a')].map((a) => ({
+            href: a.getAttribute('href'),
+            target: a.getAttribute('target'),
+            rel: a.getAttribute('rel') ?? '',
+          })),
+        );
+        assert.ok(bdLinks.some((l) => l.href === 'https://www.bdbuildcon.com/' && l.target === '_blank' && l.rel.includes('noopener')));
+        assert.ok(bdLinks.some((l) => l.href === 'https://www.bhumidevelopers.co.in/' && l.target === '_blank' && l.rel.includes('noopener')));
+      }
+    }
+  } finally {
+    await detailCtx.close();
+  }
+
+  assert.deepEqual(consoleErrors, [], `Phase 53 console errors: ${consoleErrors.join('; ')}`);
+  console.log('Phase 53 media, budget, dual links, and lightbox checks passed');
+}
+
 async function verifyLandscapeSweep() {
   for (const scheme of ['light', 'dark']) {
     for (const width of landscapeSweepWidths) {
@@ -934,6 +1092,8 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
   if (process.argv.includes('--phase52-only')) {
     await verifyPhase52Features();
+  } else if (process.argv.includes('--phase53-only')) {
+    await verifyPhase53MediaAndLightbox();
   } else {
     for (const seed of seeds) for (const scheme of schemes) for (const width of widths) {
     if (!audit && !landscape && [320, 390, 768, 1440].includes(width)) {
@@ -999,6 +1159,8 @@ try {
       catch (error) { failures.push(`Phase 52 features: ${error.message}`); }
       try { await verifyPlatformContrast(); }
       catch (error) { failures.push(`Platform contrast: ${error.message}`); }
+      try { await verifyPhase53MediaAndLightbox(); }
+      catch (error) { failures.push(`Phase 53 media & lightbox: ${error.message}`); }
     }
   }
   }

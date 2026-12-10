@@ -3,7 +3,7 @@
 [![Live Production](https://img.shields.io/badge/Live%20Demo-meet--material--portfolio.vercel.app-6750A4?style=for-the-badge&logo=vercel&logoColor=white)](https://meet-material-portfolio.vercel.app/)
 [![Next.js](<https://img.shields.io/badge/Next.js-16.4%20(Turbopack)-black?style=for-the-badge&logo=next.js>)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9%20Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tests Passing](https://img.shields.io/badge/Tests-95%2F95%20Passing-22c55e?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
+[![Tests Passing](https://img.shields.io/badge/Tests-102%2F102%20Passing-22c55e?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
 
 > **Live Deployment:** [https://meet-material-portfolio.vercel.app/](https://meet-material-portfolio.vercel.app/)
 
@@ -26,22 +26,23 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```powershell
 npm run lint            # ESLint checks
-npm test                # Run 95 automated unit, integration, and contrast tests
+npm test                # Run 102 automated unit, integration, media, and contrast tests
 npm run typecheck       # Strict TypeScript validation
+npm run shots           # Capture idempotent AVIF/WebP project screenshots from live URLs/repos
 npm run build           # Compile Next.js production build and SSG static pages
-npm run test:responsive # Full viewport, orientation, 200% zoom, axe & platform contrast matrix
+npm run test:responsive # Full viewport, orientation, 200% zoom, axe, media budget & contrast matrix
 npm run test:loader     # Standalone loader & card frame-pacing regression guard
 npm start               # Preview production build locally
 ```
 
 ## 📦 What This Application Includes
 
-- **Home (`/`)**: High-contrast editorial hero typography, lead projects showcase, curated skills overview, and building status chips.
-- **Projects Catalog (`/projects`)**: Catalog of 16 public engineering projects with multi-criteria category and status filter intersection, powered by custom Material 3 floating dropdown surfaces (`MaterialSelect`).
-- **Static Case Studies (`/projects/[slug]`)**: 16 pre-rendered project pages with available case-study details and dynamic OpenGraph image cards.
-- **About (`/about`)**: Verified chronological education at IIIT Vadodara (CGPA 8.31), corporate web development internship, and technical campus leadership.
-- **Skills Matrix (`/skills`)**: Data-driven skills categorization cleanly differentiating production hands-on work from continuous learning and CS theory.
-- **Achievements (`/achievements`)**: Real-time verified metrics across competitive programming (LeetCode 650+, CodeChef 1462, GeeksforGeeks), hackathons, and certifications.
+- **Home (`/`)**: High-contrast editorial hero typography, Top 8 featured projects preview with live screenshots, and curated skills overview (supports an optional `currentlyBuilding` banner when flagged in content).
+- **Projects Catalog (`/projects`)**: Catalog of 16 public engineering projects with multi-criteria category and status filter intersection, real project thumbnails, dual client links where applicable, and custom Material 3 floating dropdown surfaces (`MaterialSelect`).
+- **Static Case Studies (`/projects/[slug]`)**: 16 pre-rendered project pages with paired desktop/mobile device frames, accessible image lightbox, case-study details, and thumbnail-enhanced OpenGraph image cards.
+- **About (`/about`)**: Verified chronological education at IIIT Vadodara (CGPA 8.31), corporate web development internship, and campus club memberships (`Gujarat, India`).
+- **Skills Matrix (`/skills`)**: Data-driven skills categorization cleanly differentiating hands-on tools (including `Go` at basic to intermediate level) from continuous learning and CS fundamentals.
+- **Achievements (`/achievements`)**: Verified competitive programming metrics (LeetCode, CodeChef, GeeksforGeeks), hackathon builds, and certifications.
 - **Digital Resume (`/resume`)**: ATS-compliant digital resume view with instant plain-text clipboard copy (<1ms) and print layout.
 - **Contact (`/contact`)**:
   - 🟢 **Live Local Clock & Availability**: Real-time Indian Standard Time clock (`Asia/Kolkata` • UTC+5:30) with active daytime/nighttime indicators and internship availability beacon.
@@ -76,7 +77,7 @@ components/                  Reusable UI components
   shell/                     Navigation, BottomBar, FilterSheet, MoreSheet, ThemeSelector, Audio/Haptics
 content/                     Single source of truth typed content layer
 lib/                         Pure utilities (sound/haptics, clipboard, project filtering, HCT tokens, spring driver)
-tests/                       95 unit tests + Playwright responsive/contrast and loader pacing suites
+tests/                       102 unit tests + Playwright responsive/contrast/lightbox and loader suites
 ```
 
 ---
@@ -96,8 +97,9 @@ All content is managed through typed TypeScript modules in `content/`:
 ### Ethical Content Policies:
 
 - Unknown values explicitly use `null` and are gracefully omitted from UI cards rather than displaying fabricated claims or dead links.
-- A `provided` verification flag denotes facts verified by Meet; unverified items are kept out of production listings.
+- A `provided` or `confirmed by owner` verification flag denotes supplied facts; unverified items are kept out of production listings.
 - GitHub contribution data and GeeksforGeeks metrics are fetched from public profile HTML; LeetCode and GitHub repository data use APIs, while CodeChef uses a dated manual snapshot.
+- Project screenshots under `public/projects/` are captured with `npm run shots` (`scripts/capture-project-shots.mjs`), skipping login/lock gates and third-party repositories unless captured assets are supplied in `content/projects.ts`.
 
 ---
 

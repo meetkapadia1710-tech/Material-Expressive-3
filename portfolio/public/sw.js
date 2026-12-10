@@ -2,6 +2,9 @@ const CACHE_VERSION = "v3";
 const PAGES_CACHE = `portfolio-pages-${CACHE_VERSION}`;
 const API_CACHE = `portfolio-api-${CACHE_VERSION}`;
 const ASSETS_CACHE = `portfolio-assets-${CACHE_VERSION}`;
+const MEDIA_CACHE = `portfolio-media-${CACHE_VERSION}`;
+const MAX_MEDIA_ENTRIES = 24;
+const MAX_MEDIA_BYTES = 250 * 1024;
 
 const CODING_API_PATHS = [
   "/api/coding-stats",
@@ -19,7 +22,7 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) =>
       Promise.all([
         ...keys
-          .filter((key) => key.startsWith("portfolio-") && ![PAGES_CACHE, API_CACHE, ASSETS_CACHE].includes(key))
+          .filter((key) => key.startsWith("portfolio-") && ![PAGES_CACHE, API_CACHE, ASSETS_CACHE, MEDIA_CACHE].includes(key))
           .map((key) => caches.delete(key)),
         self.clients.claim(),
       ]),
@@ -141,6 +144,65 @@ async function handleAssetRequest(request) {
   }
 }
 
+async function trimMediaCache(cache) {
+  const keys = await cache.keys();
+  while (keys.length > MAX_MEDIA_ENTRIES) {
+    const oldest = keys.shift();
+    if (oldest) await cache.delete(oldest);
+  }
+}
+
+function isCacheableMediaResponse(response) {
+  if (!response || !response.ok) return false;
+  const cacheControl = response.headers.get("cache-control") || "";
+  if (cacheControl.includes("no-store")) return false;
+  const contentLength = Number(response.headers.get("content-length"));
+  if (Number.isFinite(contentLength) && contentLength > MAX_MEDIA_BYTES) return false;
+  return true;
+}
+
+async function putMediaIfUnderLimit(cache, request, response) {
+  if (!isCacheableMediaResponse(response)) return;
+  try {
+    const buffer = await response.clone().arrayBuffer();
+    if (buffer.byteLength > MAX_MEDIA_BYTES) return;
+    await cache.put(request, response);
+    await trimMediaCache(cache);
+  } catch {
+    // Ignore storage quota or stream-read errors cleanly.
+  }
+}
+
+function isProjectMediaRequest(url, request) {
+  const isProjectImage =
+    url.pathname.startsWith("/projects/") &&
+    /\.(avif|webp|png|jpe?g)$/i.test(url.pathname);
+  const isNextImage = url.pathname === "/_next/image" && request.destination === "image";
+  return isProjectImage || isNextImage;
+}
+
+async function handleMediaRequest(request) {
+  const cache = await caches.open(MEDIA_CACHE);
+  const cached = await cache.match(request);
+
+  const networkPromise = fetch(request)
+    .then(async (response) => {
+      if (response.ok) {
+        await putMediaIfUnderLimit(cache, request, response.clone());
+      }
+      return response;
+    })
+    .catch(() => null);
+
+  if (cached) {
+    return cached;
+  }
+
+  const fresh = await networkPromise;
+  if (fresh) return fresh;
+  return new Response("", { status: 504 });
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
@@ -159,6 +221,11 @@ self.addEventListener("fetch", (event) => {
 
   if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(handleAssetRequest(request));
+    return;
+  }
+
+  if (isProjectMediaRequest(url, request)) {
+    event.respondWith(handleMediaRequest(request));
   }
 });
 
