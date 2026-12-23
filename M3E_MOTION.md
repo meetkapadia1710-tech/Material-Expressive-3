@@ -30,13 +30,20 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 | Springs as curves on the web | Official [2] | The same tokens |
 | Small card or button opens into something larger, and closes back into it (container transform) | Official [3][4] | Project card to page: `SharedProjectElement`. Dialog: `<Modal source>` **new** |
 | Sheet slides in from the edge it belongs to | Official [3] | `<Modal variant="sheet">`, and `compact="sheet"` below 600px |
+| The More sheet grows out of its button | Our choice | `<Modal variant="sheet" source>` |
+| A sheet can be swiped away. It follows the finger, keeps its speed and can be caught again | Swiping it away is official [9]. The rest is our choice | `<SheetDragHandle>` |
 | Menu opens away from the edge it hangs on | Official [3] | `<MaterialSelect>` |
-| Pages move 12px in navigation order, with a fade | Our choice. Official is a quick fade with no direction [3][4] | `motion-runtime.tsx` |
-| The selection slides to the new destination and stretches on the way | Our choice, on official springs | `slideNavigationIndicator` |
+| The old page fades out before the new one fades in | Official [4] | `motion-runtime.tsx`, `app/globals.css` |
+| Both move 12px in navigation order: sideways with the bar and the header, up or down beside the rail | Our choice. Official has no direction [3][4] | The same |
+| The selection slides to the new destination and stretches on the way. It leaves 70ms before the page, so both are one movement | Our choice, on official springs | `slideNavigationIndicator`, `INDICATOR_LEAD_MS` |
+| The top bar has the page's color, and a surface of its own once the page scrolls | Official [10] | `styles/shell.css` |
+| A theme spreads from its control. A palette blends all colors at the same time | Our choice | `runColorChange` |
+| Toasts only move upward. A second one lifts the first | Our choice. Official is one at a time [11] | `useToast()` |
 | Pressed: ripple and state layer | Official [7] | `touch-effects.ts`, `m3-state` |
 | Pressed button gets squarer corners | Official [6] | `--press-corner` |
 | In a standard group, the pressed button gets wider and its neighbors narrower | Official [6]. It says 15% wider. Ours is 6px on each side that has a neighbor | `m3-group` **new** |
 | In a connected group, only the pressed button changes its shape | Official [6] | `m3-connected` |
+| The theme options give way to each other all the same | Our choice | `m3-connected m3-group` |
 | A shape changes when it is pressed, selected or hovered | Official [5] | `<MorphingShape>` |
 | Items that stay travel to their new place when a list is filtered | Our choice | `useItemMotion` |
 | A touch that turns into a scroll, or slides off, does nothing | Our choice | `touch-effects.ts` |
@@ -48,12 +55,24 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 ## Where our rules and Material differ
 
 - **Pages in navigation order.** Material uses a plain quick fade between top-level pages and advises against sliding them. Ours is a 12px nudge, not a slide. Do not make it larger.
-- **Neighbors in button groups.** Material does this in standard groups only. In connected groups neighbors stay still, so `m3-connected` does not get it.
+- **Neighbors in button groups.** Material does this in standard groups only. In connected groups neighbors stay still, so `m3-connected` alone does not do it. The theme options do, because they are asked to react to each other.
+- **Toasts.** Material shows one at a time and never stacks them. Ours are two at most, so a message is not lost when the next one comes.
 - **Bouncy transitions.** Material keeps common transitions simple, without a visible bounce. Dialogs use the default spring, which overshoots by about 1%. Do not use the fast spring to open something large: it overshoots by 9%.
+
+## What costs frames
+
+Measured on this site. Each of these was tried and taken out again.
+
+- **A script per frame.** Work out the frames once and give them to `element.animate`. A thrown sheet dropped 21% of its frames with a script and none without.
+- **A page-wide `:has()` with something inside it**, such as `html:has(…) .bar`. Every press then restyles all parts named in any such rule: 85 elements, twice per tap. Let the parent set an inherited value, or put a mark on the part itself. `html:has(…)` alone is fine.
+- **An inherited value that changes on the root**, or reading a size right after changing the root. Either restyles all 700 to 900 elements.
+- **A clip over the whole page.** Every frame draws the page again. The theme circle takes 380ms, not the 500ms of the default spring.
 
 ## The new parts
 
-None of them is used on a page yet.
+### Going to another page from a script
+
+Call `requestRoute(href, router.push)` (`components/motion/request-route.ts`), not `router.push`. Then the indicator leaves first and the page follows, as with a link.
 
 ### A dialog that grows from what was pressed
 
@@ -67,7 +86,8 @@ const opener = useDialogSource(); // lib/grow-from-source.ts
 - To return to another place, such as the next screenshot, call `from` with that before closing.
 - It measures again on closing. If the source is gone or off the screen, the dialog closes the usual way. It also opens the usual way when `from` was not called, such as with the browser's forward button.
 - Closing halfway turns it around from where it is.
-- Below 600px, `compact="sheet"` still slides up from the bottom edge.
+- Below 600px, `compact="sheet"` still slides up from the bottom edge. A `variant="sheet"` with `source` grows around what was pressed at every width.
+- `from(pressed, home)` returns to another place than it came from, such as the search button in the header.
 - Always pass `open`. Without it there is no closing motion.
 - Safari and Firefox take a closed dialog away at once, so other dialogs have no closing motion there. One with `source` stays drawn until it is back. Put its `<Modal>` outside any section that clips its content.
 
@@ -115,7 +135,6 @@ Found while reading the code. Each belongs to a page prompt, because fixing it c
 | Where | Problem |
 | --- | --- |
 | Every page, mouse only | The old reveal also moves the first screen. On Home, About and Resume it moves the largest item. It fades from 65% after the content was already visible |
-| Page changes | Opacity uses the spatial curve, and the old and new page fade over each other. Material: fade out first, then in [4] |
 | Home hero | The words lean with the shape. They need `data-lean-still` |
 | Home, `svg-mask-effect` | A hole in the picture follows the pointer. That is neither of the two allowed cursor effects |
 | Buttons without a size: filter sheets and the badge dialog | They lean toward the pointer, text included. Giving them a size and `m3-state` ends it |
@@ -138,3 +157,6 @@ Found while reading the code. Each belongs to a page prompt, because fixing it c
 6. https://m3.material.io/components/button-groups/specs and https://m3.material.io/components/button-groups/guidelines
 7. https://m3.material.io/foundations/interaction/states/applying-states
 8. https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-timeline
+9. https://m3.material.io/components/bottom-sheets/guidelines
+10. https://m3.material.io/components/app-bars/guidelines
+11. https://m3.material.io/components/snackbar/guidelines

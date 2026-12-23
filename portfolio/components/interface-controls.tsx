@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { interfaceCopy as copy } from "@/content/interface";
 import { Icon, type IconName } from "./icon";
 import { IconButton } from "./ui/icon-button";
@@ -33,13 +33,22 @@ function applyThemeChoice(value: ThemeChoice) {
   window.dispatchEvent(new CustomEvent("portfolio:theme-effective", { detail: root.dataset.theme }));
 }
 
-export function runThemeReveal(update: () => void, origin?: HTMLElement | null) {
+/** Where the theme is set: the control itself, or the button that leads to it on small windows. */
+function themeControl() {
+  const candidates = document.querySelectorAll<HTMLElement>(".theme-control, [data-fixed-ui] [aria-haspopup]");
+  return Array.from(candidates).find((element) => element.offsetWidth > 0) ?? null;
+}
+
+/**
+ * New colors for the whole page. A theme spreads from its control. A palette
+ * blends every color at the same time, because no color is newer than another.
+ */
+export function runColorChange(kind: "theme" | "palette", update: () => void, origin?: HTMLElement | null) {
   const root = document.documentElement;
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const viewTransitionDocument = document as ViewTransitionDocument;
   window.clearTimeout(colorTransitionTimer);
 
-  if (reducedMotion) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     delete root.dataset.colorTransitioning;
     update();
     return;
@@ -50,23 +59,21 @@ export function runThemeReveal(update: () => void, origin?: HTMLElement | null) 
     return;
   }
 
-  const rect = origin?.getBoundingClientRect();
-  const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
-  const y = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
-  const farthestX = Math.max(x, window.innerWidth - x);
-  const farthestY = Math.max(y, window.innerHeight - y);
-  const radius = Math.ceil(Math.hypot(farthestX, farthestY));
-  root.style.setProperty("--theme-reveal-x", `${x}px`);
-  root.style.setProperty("--theme-reveal-y", `${y}px`);
-  root.style.setProperty("--theme-reveal-radius", `${radius}px`);
-
   if (viewTransitionDocument.startViewTransition) {
     delete root.dataset.colorTransitioning;
+    if (kind === "theme") {
+      const rect = (origin ?? themeControl())?.getBoundingClientRect();
+      // From the nearest edge when the control has scrolled away.
+      const x = rect ? Math.min(window.innerWidth, Math.max(0, rect.left + rect.width / 2)) : window.innerWidth / 2;
+      const y = rect ? Math.min(window.innerHeight, Math.max(0, rect.top + rect.height / 2)) : window.innerHeight / 2;
+      const radius = Math.ceil(Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)));
+      root.style.setProperty("--theme-reveal-x", `${x}px`);
+      root.style.setProperty("--theme-reveal-y", `${y}px`);
+      root.style.setProperty("--theme-reveal-radius", `${radius}px`);
+    }
     skipActiveViewTransition();
+    root.dataset.colorChange = kind;
     const transition = viewTransitionDocument.startViewTransition(update);
-    void transition.ready?.catch(() => {});
-    void transition.updateCallbackDone?.catch(() => {});
-    void transition.finished?.catch(() => {});
     registerViewTransition("theme", transition);
     return;
   }
@@ -77,7 +84,7 @@ export function runThemeReveal(update: () => void, origin?: HTMLElement | null) 
 }
 
 export function setThemeChoice(value: ThemeChoice, origin?: HTMLElement | null) {
-  runThemeReveal(() => applyThemeChoice(value), origin);
+  runColorChange("theme", () => applyThemeChoice(value), origin);
 }
 
 export function toggleThemeChoice() {
@@ -85,27 +92,62 @@ export function toggleThemeChoice() {
   setThemeChoice(value);
 }
 const TOAST_MS = 7000;
+/** One that just arrived and the one before it. */
+const TOASTS_SHOWN = 2;
+const TOAST_GAP_PX = 8;
+
+interface ToastItem { id: number; message: string; open: boolean }
+
+/** The oldest makes room, and the same message is never there twice. */
+export function addToast(current: readonly ToastItem[], id: number, message: string): readonly ToastItem[] {
+  const kept = new Set(current.filter((toast) => toast.open && toast.message !== message).slice(1 - TOASTS_SHOWN));
+  return [...current.map((toast) => toast.open && !kept.has(toast) ? { ...toast, open: false } : toast), { id, message, open: true }];
+}
+
+function Toast({ item, onDismiss, onGone }: { item: ToastItem; onDismiss: (id: number) => void; onGone: (id: number) => void }) {
+  const element = useRef<HTMLDivElement>(null);
+  const { id, open } = item;
+  useEffect(() => {
+    if (!open) return element.current ? afterExit(element.current, () => onGone(id)) : undefined;
+    const timer = setTimeout(() => onDismiss(id), TOAST_MS);
+    return () => clearTimeout(timer);
+  }, [id, open, onDismiss, onGone]);
+  return <div ref={element} className="toast" data-open={open || undefined}>
+    <span>{item.message}</span>
+    <IconButton icon="close" onClick={() => onDismiss(id)} aria-label={copy.dismiss} />
+  </div>;
+}
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toast, setToast] = useState<{ message: string; id: number; open: boolean } | null>(null);
-  const element = useRef<HTMLDivElement>(null);
-  const notify = useCallback((message: string) => setToast({ message, id: Date.now(), open: true }), []);
-  const dismiss = useCallback(() => setToast((current) => current && { ...current, open: false }), []);
+  const [toasts, setToasts] = useState<readonly ToastItem[]>([]);
+  const region = useRef<HTMLDivElement>(null);
+  const lastId = useRef(0);
+  const notify = useCallback((message: string) => {
+    const id = ++lastId.current;
+    setToasts((current) => addToast(current, id, message));
+  }, []);
+  const dismiss = useCallback((id: number) => setToasts((current) => current.map((toast) => toast.id === id ? { ...toast, open: false } : toast)), []);
+  const remove = useCallback((id: number) => setToasts((current) => current.filter((toast) => toast.id !== id)), []);
+  const newest = toasts.findLast((toast) => toast.open)?.id;
   useEffect(() => {
-    if (!toast) return;
-    if (!toast.open) return element.current ? afterExit(element.current, () => setToast(null)) : undefined;
-    const timer = setTimeout(dismiss, TOAST_MS);
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") dismiss(); };
+    if (newest === undefined) return;
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") dismiss(newest); };
     window.addEventListener("keydown", onKeyDown);
-    return () => { clearTimeout(timer); window.removeEventListener("keydown", onKeyDown); };
-  }, [toast, dismiss]);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [newest, dismiss]);
+  // Every toast stands on the same spot. The newer ones lift the older ones.
+  useLayoutEffect(() => {
+    let lift = 0;
+    for (const element of Array.from(region.current?.children ?? []).reverse() as HTMLElement[]) {
+      if (!("open" in element.dataset)) continue;
+      element.style.setProperty("--toast-lift", `${-lift}px`);
+      lift += element.offsetHeight + TOAST_GAP_PX;
+    }
+  }, [toasts]);
   return <ToastContext.Provider value={notify}>
     {children}
-    <div className="toast-region" role="status" aria-live="polite" aria-atomic="true">
-      {toast ? <div ref={element} className="toast" key={toast.id} data-open={toast.open || undefined}>
-        <span>{toast.message}</span>
-        <IconButton icon="close" onClick={dismiss} aria-label={copy.dismiss} />
-      </div> : null}
+    <div ref={region} className="toast-region" role="status" aria-live="polite" aria-atomic="false">
+      {toasts.map((toast) => <Toast key={toast.id} item={toast} onDismiss={dismiss} onGone={remove} />)}
     </div>
   </ToastContext.Provider>;
 }
@@ -120,7 +162,7 @@ export function ThemeToggle() {
     const update = () => {
       if ((document.documentElement.dataset.preference || "system") !== "system") return;
       const nextTheme = media.matches ? "dark" : "light";
-      runThemeReveal(() => {
+      runColorChange("theme", () => {
         applyStoredColorScheme(nextTheme);
         document.documentElement.dataset.theme = nextTheme;
         window.dispatchEvent(new CustomEvent("portfolio:theme-effective", { detail: nextTheme }));
@@ -135,7 +177,7 @@ export function ThemeToggle() {
     };
   }, []);
   const options = [{ value: "light", label: copy.light, icon: "sun" }, { value: "dark", label: copy.dark, icon: "moon" }, { value: "system", label: copy.system, icon: "monitor" }] as const;
-  return <fieldset className="theme-control m3-connected">
+  return <fieldset className="theme-control m3-connected m3-group">
     <legend className="sr-only">{copy.theme}</legend>
     {options.map((option) => <label className="theme-option m3-connected-item m3-state" key={option.value} data-tooltip={option.label}>
       <input

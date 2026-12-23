@@ -1,7 +1,7 @@
 "use client";
 
 import { ThemeToggle } from "./interface-controls";
-import { Suspense, lazy, useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { profile, siteCopy } from "@/content/profile";
 import { interfaceCopy } from "@/content/interface";
@@ -11,6 +11,7 @@ import type { CodingSearchEntry } from "@/lib/coding-stats";
 import { DestinationNav } from "@/components/shell/destination-nav";
 import { destinations } from "@/components/shell/destinations";
 import { MorphingShape } from "@/components/motion/morphing-shape";
+import { useDialogSource } from "@/lib/grow-from-source";
 import { afterIntro } from "@/lib/intro-ready";
 
 const loadCommandPalette = () => import("./command-palette");
@@ -19,12 +20,18 @@ const CommandPalette = lazy(loadCommandPalette);
 function CommandPaletteController({ codingEntries = [] }: { codingEntries?: readonly CodingSearchEntry[] }) {
   const [paletteRequested, setPaletteRequested] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const openPalette = useCallback(() => {
-    if (document.documentElement.dataset.introPending === "true") return;
+  const trigger = useRef<HTMLButtonElement>(null);
+  const isOpen = useRef(false);
+  const source = useDialogSource();
+  // It always returns to the search button. Without a press, that is also where it comes from.
+  const openPalette = useCallback((pressed?: Element) => {
+    if (isOpen.current || document.documentElement.dataset.introPending === "true") return;
+    isOpen.current = true;
+    source.from(pressed ?? trigger.current, trigger.current);
     setPaletteRequested(true);
     setPaletteOpen(true);
-  }, []);
-  const closePalette = useCallback(() => setPaletteOpen(false), []);
+  }, [source]);
+  const closePalette = useCallback(() => { isOpen.current = false; setPaletteOpen(false); }, []);
   const preloadPalette = useCallback(() => { void loadCommandPalette().catch(() => {}); }, []);
   useEffect(() => {
     let cancelIdle: (() => void) | undefined;
@@ -43,18 +50,20 @@ function CommandPaletteController({ codingEntries = [] }: { codingEntries?: read
     const onShortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); openPalette(); }
     };
+    const onRequest = (event: Event) => openPalette((event as CustomEvent<HTMLElement>).detail);
     window.addEventListener("keydown", onShortcut);
-    return () => window.removeEventListener("keydown", onShortcut);
+    window.addEventListener("portfolio:open-search", onRequest);
+    return () => { window.removeEventListener("keydown", onShortcut); window.removeEventListener("portfolio:open-search", onRequest); };
   }, [openPalette]);
 
   return <>
-    <button type="button" className="command-trigger m3-state" aria-label={interfaceCopy.command.triggerLabel} aria-keyshortcuts="Control+K Meta+K" aria-haspopup="dialog" onPointerEnter={preloadPalette} onFocus={preloadPalette} onClick={(event) => {
+    <button ref={trigger} type="button" className="command-trigger m3-state" aria-label={interfaceCopy.command.triggerLabel} aria-keyshortcuts="Control+K Meta+K" aria-haspopup="dialog" onPointerEnter={preloadPalette} onFocus={preloadPalette} onClick={(event) => {
       event.currentTarget.focus({ preventScroll: true });
       openPalette();
     }}>
       <Icon name="search" /><span>{interfaceCopy.command.trigger}</span><kbd aria-hidden="true" data-shortcut={interfaceCopy.command.shortcut} />
     </button>
-    {paletteRequested ? <Suspense fallback={null}><CommandPalette open={paletteOpen} onDismiss={closePalette} codingEntries={codingEntries} /></Suspense> : null}
+    {paletteRequested ? <Suspense fallback={null}><CommandPalette open={paletteOpen} source={source} onDismiss={closePalette} codingEntries={codingEntries} /></Suspense> : null}
   </>;
 }
 

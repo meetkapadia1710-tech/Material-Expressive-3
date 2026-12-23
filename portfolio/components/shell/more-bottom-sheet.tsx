@@ -8,6 +8,7 @@ import { ColorSeedPicker } from "@/components/color-seed-picker";
 import { IconButton } from "@/components/ui/icon-button";
 import { closeDialog, Modal } from "@/components/ui/modal";
 import { SheetDragHandle } from "@/components/ui/sheet-drag-handle";
+import type { DialogSource } from "@/lib/grow-from-source";
 import { triggerFeedback } from "@/lib/sound-engine";
 import { isCurrentDestination, moreDestinations } from "./destinations";
 import { FeedbackSwitches, type FeedbackSwitchesProps } from "./feedback-switches";
@@ -15,15 +16,18 @@ import styles from "./more-bottom-sheet.module.css";
 
 export interface MoreBottomSheetProps extends FeedbackSwitchesProps {
   open: boolean;
+  source: DialogSource;
   onClose: () => void;
-  onOpenShortcuts?: () => void;
-  onOpenCommandPalette?: () => void;
+  /** Both open out of the row that was pressed. */
+  onOpenShortcuts?: (row: HTMLElement) => void;
+  onOpenCommandPalette?: (row: HTMLElement) => void;
   installPromptAvailable?: boolean;
   onTriggerInstall?: () => void;
 }
 
 export function MoreBottomSheet({
   open,
+  source,
   onClose,
   onOpenShortcuts,
   onOpenCommandPalette,
@@ -34,7 +38,7 @@ export function MoreBottomSheet({
   const pathname = usePathname();
 
   return (
-    <Modal open={open} variant="sheet" labelledBy="more-sheet-title" onClose={onClose}>
+    <Modal open={open} source={source} variant="sheet" labelledBy="more-sheet-title" onClose={onClose}>
       <SheetDragHandle data-sheet-drag-handle />
 
       <header>
@@ -62,12 +66,12 @@ export function MoreBottomSheet({
           <p className="m3-list-title">Tools & Palette</p>
           <div className="m3-list">
             {onOpenCommandPalette ? (
-              <button type="button" className="m3-list-item m3-state" onClick={(event) => { closeDialog(event); onOpenCommandPalette(); }}>
+              <button type="button" className="m3-list-item m3-state" onClick={(event) => { onOpenCommandPalette(event.currentTarget); closeDialog(event); }}>
                 <Icon name="search" /><span>Command Palette</span><kbd className="m3-key">⌘K</kbd>
               </button>
             ) : null}
             {onOpenShortcuts ? (
-              <button type="button" className="m3-list-item m3-state" onClick={(event) => { closeDialog(event); onOpenShortcuts(); }}>
+              <button type="button" className="m3-list-item m3-state" onClick={(event) => { onOpenShortcuts(event.currentTarget); closeDialog(event); }}>
                 <Icon name="keyboard" /><span>Shortcuts</span><kbd className="m3-key">?</kbd>
               </button>
             ) : null}

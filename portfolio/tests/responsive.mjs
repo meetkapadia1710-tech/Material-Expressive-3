@@ -877,6 +877,8 @@ async function verifyPhase52Features() {
     await more.waitFor();
     const hapticSwitch = more.getByRole('checkbox', { name: 'Toggle haptic feedback' });
     assert.equal(await hapticSwitch.isChecked(), false, 'Haptic feedback must default off');
+    // The sheet grows out of its button. Measure it at rest.
+    await more.evaluate((sheet) => Promise.all(sheet.getAnimations().map((animation) => animation.finished)));
     const switchTarget = await hapticSwitch.locator('xpath=ancestor::label[1]').boundingBox();
     assert.ok(switchTarget && switchTarget.height >= 44, 'Haptic switch label target >= 44px');
     await hapticSwitch.check();

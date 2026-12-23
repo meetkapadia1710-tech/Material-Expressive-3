@@ -3,19 +3,40 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { barDestinations } from "./destinations";
+import { useDialogSource } from "@/lib/grow-from-source";
 import { DestinationNav } from "./destination-nav";
 import { MoreBottomSheet, type MoreBottomSheetProps } from "./more-bottom-sheet";
 
+/** Not a `:has(:focus)` rule on the page: with one, every press restyles a good part of it. */
+function useTyping() {
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const update = (focused: EventTarget | null) => setTyping(focused instanceof Element && focused.matches("main form :is(input, textarea)"));
+    const onFocusIn = (event: FocusEvent) => update(event.target);
+    const onFocusOut = (event: FocusEvent) => update(event.relatedTarget);
+    update(document.activeElement);
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
+    return () => {
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("focusout", onFocusOut);
+    };
+  }, []);
+  return typing;
+}
+
 /** Bottom bar on compact, rail on medium. The header takes over from 840px. */
-export function MobileBottomBar(sheet: Omit<MoreBottomSheetProps, "open" | "onClose">) {
+export function MobileBottomBar(sheet: Omit<MoreBottomSheetProps, "open" | "source" | "onClose">) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
+  const source = useDialogSource();
+  const typing = useTyping();
   useEffect(() => { setMoreOpen(false); }, [pathname]);
 
   return (
     <>
-      <DestinationNav label="Mobile Navigation" placement="edge" destinations={barDestinations} more={{ open: moreOpen, onOpen: () => setMoreOpen(true) }} />
-      <MoreBottomSheet {...sheet} open={moreOpen} onClose={() => setMoreOpen(false)} />
+      <DestinationNav label="Mobile Navigation" placement="edge" destinations={barDestinations} typing={typing} more={{ open: moreOpen, onOpen: (control) => { source.from(control); setMoreOpen(true); } }} />
+      <MoreBottomSheet {...sheet} open={moreOpen} source={source} onClose={() => setMoreOpen(false)} />
     </>
   );
 }

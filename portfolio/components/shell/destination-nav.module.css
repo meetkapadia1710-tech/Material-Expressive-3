@@ -84,9 +84,8 @@
   min-block-size: var(--bottom-bar-height);
   padding-inline: 4px;
 }
-@media (--compact) {
-  :global(html:has(main form :is(input, textarea):focus)) .edge { visibility: hidden; }
-}
+/* The keyboard needs the room. */
+@media (--compact) { .edge[data-typing] { visibility: hidden; } }
 @media (--compact) and (--short-window) { .edge { --nav-item-gap: 0px; } }
 
 /* ---- Medium: rail -------------------------------------------------------- */

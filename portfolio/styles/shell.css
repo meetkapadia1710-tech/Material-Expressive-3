@@ -16,6 +16,14 @@
   margin-inline: auto;
   padding-block: calc(16px + var(--safe-top)) 16px;
 }
+/* A tonal surface from edge to edge once the page scrolls. `low`, because the controls on it
+   are `surface-container` (officially the bar is). The shadow paints past the box without
+   adding width, and the page's own scrolling drives it: no script. */
+@supports (animation-timeline: scroll()) {
+  /* Its own layer now, so it needs a level: the color picker opens over the page. */
+  .site-header { position: relative; z-index: 30; }
+  .site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-surface-container-low); box-shadow: 0 0 0 100vmax var(--color-surface-container-low); clip-path: inset(0 -100vmax); pointer-events: none; animation: appear linear both; animation-timeline: scroll(root); animation-range: 0px 24px; }
+}
 .brand { display: inline-flex; flex: none; align-items: center; gap: 12px; min-height: var(--touch-target); border-radius: var(--shape-large); }
 .brand-mark { display: grid; flex: none; place-items: center; width: 48px; height: 48px; background: var(--color-surface-container); color: var(--color-on-surface); font: var(--type-label-large); font-family: var(--display); font-weight: 800; }
 .brand-name { font: var(--type-title-medium); }
@@ -135,8 +143,11 @@
 }
 
 /* ---- Toasts -------------------------------------------------------------- */
-.toast-region { position: fixed; inset: auto 20px max(24px, var(--safe-bottom)); z-index: 100; display: flex; justify-content: center; pointer-events: none; }
+.toast-region { position: fixed; inset: auto 20px max(24px, var(--safe-bottom)); z-index: 100; display: grid; place-items: end center; pointer-events: none; }
+/* All on one spot. A newer one lifts the others by its height (interface-controls.tsx). */
 .toast {
+  grid-area: 1 / 1;
+  translate: 0 var(--toast-lift, 0px);
   display: flex;
   align-items: center;
   gap: 16px;
@@ -153,8 +164,9 @@
 .toast .m3-icon-button:focus-visible { outline-color: currentColor; outline-offset: -3px; }
 @media (--medium) { .toast-region { inset-inline-start: calc(var(--navigation-rail-width) + 20px); } }
 @media (--compact) { .toast-region { inset-inline: var(--page-inset); bottom: calc(var(--bottom-bar-height) + var(--safe-bottom) + 8px); } }
+/* Always upward: in from below, up for a newer one, and out at the top. */
 @media (prefers-reduced-motion: no-preference) {
-  .toast { opacity: 0; transform: translateY(12px) scale(.95); transition: transform var(--m3-spatial-fast), opacity var(--m3-effects-fast); }
-  .toast[data-open] { opacity: 1; transform: none; transition: transform var(--m3-spatial-default), opacity var(--m3-effects-default); }
-  @starting-style { .toast[data-open] { opacity: 0; transform: translateY(12px) scale(.95); } }
+  .toast { opacity: 0; transform: translateY(-16px); transition: translate var(--m3-spatial-default), transform var(--m3-spatial-fast), opacity var(--m3-effects-fast); }
+  .toast[data-open] { opacity: 1; transform: none; transition: translate var(--m3-spatial-default), transform var(--m3-spatial-default), opacity var(--m3-effects-default); }
+  @starting-style { .toast[data-open] { opacity: 0; transform: translateY(24px); } }
 }

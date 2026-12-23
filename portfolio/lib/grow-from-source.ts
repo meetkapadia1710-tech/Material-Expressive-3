@@ -30,8 +30,9 @@ function measure(source: Element | null, dialog?: HTMLDialogElement) {
 export class DialogSource {
   element: Element | null = null;
   start: Start | null = null;
-  from(element: Element | null) {
-    this.element = element;
+  /** `home` is where it returns to, when that is not what was pressed. */
+  from(element: Element | null, home = element) {
+    this.element = home;
     this.start = measure(element);
   }
 }
@@ -65,7 +66,8 @@ export function openFromSource(dialog: HTMLDialogElement, source: DialogSource) 
 export function returnToSource(dialog: HTMLDialogElement, source: DialogSource) {
   const onToggle = (event: Event) => {
     if ((event as ToggleEvent).newState !== "closed") return;
-    aim(dialog, measure(source.element, dialog));
+    // A sheet stands on the lower edge, so its styles count from the middle of the screen, as when it opened.
+    aim(dialog, measure(source.element, dialog.matches(".adaptive-sheet") ? undefined : dialog));
     // Safari and Firefox take a closed dialog away at once. This keeps it drawn until it is back.
     if (!CSS.supports("overlay: auto") && !matchMedia(REDUCED).matches) dialog.dataset.closing = "";
   };

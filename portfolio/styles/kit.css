@@ -148,14 +148,16 @@
 @property --give-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .m3-group { --group-give: 6px; }
 @media (prefers-reduced-motion: no-preference) {
+  /* In a connected group this is our choice: officially only the pressed one changes there. */
+  .m3-group > .m3-connected-item { min-width: calc(var(--touch-target) + var(--give-start) + var(--give-end)); padding-inline: calc(var(--connected-space, 0px) + var(--give-start)) calc(var(--connected-space, 0px) + var(--give-end)); margin-inline: calc(-1 * var(--give-start)) calc(-1 * var(--give-end)); transition: border-radius var(--m3-spatial-fast), background-color var(--m3-effects-default), color var(--m3-effects-default), --give-start var(--m3-spatial-fast), --give-end var(--m3-spatial-fast); }
   .m3-group > :is(.button, .m3-icon-button) { margin-inline: calc(-1 * var(--give-start)) calc(-1 * var(--give-end)); transition: border-radius var(--m3-spatial-fast), --give-start var(--m3-spatial-fast), --give-end var(--m3-spatial-fast); }
   .m3-group > .button { padding-inline: calc(var(--button-space) + var(--give-start)) calc(var(--button-space) + var(--give-end)); }
   .m3-group > .m3-icon-button { --size: var(--touch-target); width: calc(var(--size) + var(--give-start) + var(--give-end)); }
   .m3-group > .m3-icon-button--medium { --size: 56px; }
-  .m3-group > :is(:active, [data-touch-pressed="true"]):not(:disabled):has(+ :is(.button, .m3-icon-button)) { --give-end: var(--group-give); }
-  .m3-group > :is(.button, .m3-icon-button) + :is(:active, [data-touch-pressed="true"]):not(:disabled) { --give-start: var(--group-give); }
-  .m3-group > :is(.button, .m3-icon-button):has(+ :is(:active, [data-touch-pressed="true"]):not(:disabled)) { --give-end: calc(-1 * var(--group-give)); }
-  .m3-group > :is(:active, [data-touch-pressed="true"]):not(:disabled) + :is(.button, .m3-icon-button) { --give-start: calc(-1 * var(--group-give)); }
+  .m3-group > :is(:active, [data-touch-pressed="true"]):not(:disabled):has(+ :is(.button, .m3-icon-button, .m3-connected-item)) { --give-end: var(--group-give); }
+  .m3-group > :is(.button, .m3-icon-button, .m3-connected-item) + :is(:active, [data-touch-pressed="true"]):not(:disabled) { --give-start: var(--group-give); }
+  .m3-group > :is(.button, .m3-icon-button, .m3-connected-item):has(+ :is(:active, [data-touch-pressed="true"]):not(:disabled)) { --give-end: calc(-1 * var(--group-give)); }
+  .m3-group > :is(:active, [data-touch-pressed="true"]):not(:disabled) + :is(.button, .m3-icon-button, .m3-connected-item) { --give-start: calc(-1 * var(--group-give)); }
   /* It already answers with its width. */
   .m3-group > [data-touch-pressed="true"][data-touch-morph="true"] { scale: none; }
 }
@@ -474,7 +476,8 @@
   overscroll-behavior: contain;
 }
 .m3-dialog:is([open], [data-closing]) { display: flex; }
-.m3-dialog[data-closing] { z-index: 1000; }
+.adaptive-sheet[data-closing]:not([open]) { display: block; }
+:is(.m3-dialog, .adaptive-sheet)[data-closing] { z-index: 1000; }
 /* On its way out a dialog is still painted but no longer takes clicks. */
 :is(.m3-dialog, .adaptive-sheet):not([open]) { pointer-events: none; }
 .m3-dialog > * { flex-shrink: 0; }
@@ -504,7 +507,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.adaptive-sheet[open] { translate: 0 var(--sheet-drag, 0px); }
+/* While it slides, any finger on it catches it (lib/sheet-drag.ts). */
+.adaptive-sheet[data-dragging] { touch-action: none; will-change: translate; }
 .adaptive-sheet > header { display: flex; justify-content: space-between; align-items: center; gap: var(--control-gap); margin-bottom: 16px; }
 .adaptive-sheet h2 { font: var(--type-title-medium); margin: 0; }
 .m3-sheet-handle { display: grid; place-items: center; min-height: var(--touch-target); touch-action: none; cursor: grab; }
@@ -535,6 +539,12 @@
   }
 }
 
+/* Not inherited: measuring again on closing would restyle everything in the dialog. */
+@property --from-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --from-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --from-width { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --from-scale { syntax: "*"; inherits: false; }
+
 /* Every overlay opens on the default springs and closes on the fast ones.
    Transitions, not keyframes: either direction can be interrupted. */
 @media (prefers-reduced-motion: no-preference) {
@@ -543,7 +553,7 @@
   }
   :is(.m3-dialog, .adaptive-sheet)[open] { transition: transform var(--m3-spatial-default), translate var(--m3-spatial-fast), opacity var(--m3-effects-default), display 350ms allow-discrete, overlay 350ms allow-discrete; }
   :is(.m3-dialog, .adaptive-sheet)::backdrop { opacity: 0; transition: opacity var(--m3-effects-slow), display 350ms allow-discrete, overlay 350ms allow-discrete; }
-  :is(.m3-dialog, .adaptive-sheet)[open]::backdrop { opacity: 1; }
+  :is(.m3-dialog, .adaptive-sheet)[open]:not([data-leaving])::backdrop { opacity: 1; }
   .m3-dialog:not([open]) { opacity: 0; transform: translateY(12px) scale(.95); }
   /* `<Modal source>`: from what was pressed and back into it (lib/grow-from-source.ts).
      The tangent is how CSS divides two lengths. On the way back it fades a moment
@@ -551,12 +561,22 @@
   .m3-dialog[data-grow] { --from-scale: min(1, tan(atan2(var(--from-width), min(var(--dialog-width, 560px), 100vw)))); }
   .m3-dialog[data-grow]:not([open]) { opacity: 0; transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale)); transition: transform var(--m3-spatial-fast), opacity var(--m3-effects-fast) 50ms, display 350ms allow-discrete, overlay 350ms allow-discrete; }
   .adaptive-sheet:not([open]) { transform: translateY(100%); }
-  .adaptive-sheet[data-dragging] { transition: none; }
+  /* A sheet stands on the lower edge, so it grows around the middle of what was pressed. */
+  .adaptive-sheet[data-grow] {
+    --sheet-room: calc(100vw - var(--navigation-rail-width, 0px));
+    --from-scale: min(1, tan(atan2(var(--from-width), min(640px, var(--sheet-room)))));
+    transform-origin: calc(50% + var(--from-x) - var(--navigation-rail-width, 0px) / 2) calc(100% - 50dvh + var(--from-y));
+  }
+  .adaptive-sheet[data-grow]:not([open]) { opacity: 0; transform: scale(var(--from-scale)); transition: transform var(--m3-spatial-fast), opacity var(--m3-effects-fast) 50ms, display 350ms allow-discrete, overlay 350ms allow-discrete; }
+  /* The finger moves `translate`. If it catches a sheet that is still opening, that goes on. */
+  .adaptive-sheet[open][data-dragging] { transition: transform var(--m3-spatial-default), opacity var(--m3-effects-default); }
+  .adaptive-sheet[data-gone], .adaptive-sheet[data-gone]::backdrop { transition: none !important; }
   @starting-style {
     .m3-dialog[open] { opacity: 0; transform: translateY(12px) scale(.95); }
     .m3-dialog[data-grow][open] { transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale)); }
     .adaptive-sheet[open] { transform: translateY(100%); }
-    :is(.m3-dialog, .adaptive-sheet)[open]::backdrop { opacity: 0; }
+    .adaptive-sheet[data-grow][open] { opacity: 0; transform: scale(var(--from-scale)); }
+    :is(.m3-dialog, .adaptive-sheet)[open]:not([data-leaving])::backdrop { opacity: 0; }
   }
 }
 @media (--compact) and (prefers-reduced-motion: no-preference) {

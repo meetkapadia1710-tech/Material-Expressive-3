@@ -161,15 +161,18 @@ svg { flex-shrink: 0; }
   :root[data-color-transitioning="true"] *::after { transition-duration: 1ms !important; }
 }
 
-@supports (view-transition-name: root) {
-  ::view-transition-old(root) { animation: theme-reveal-exit 120ms var(--motion-project-effects-easing) both; }
-  ::view-transition-new(root) { animation: theme-reveal-enter 380ms var(--motion-project-spatial-easing) both; }
-}
-@keyframes theme-reveal-exit { to { opacity: 0; } }
-@keyframes theme-reveal-enter {
+/* Theme: the new colors spread over the old ones from the theme control. */
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+/* Not the 500ms of the default spring: every frame draws the whole page, so a longer circle drops more of them. */
+::view-transition-new(root) { animation: theme-spread 380ms var(--motion-project-spatial-easing) both; mix-blend-mode: normal; }
+@keyframes theme-spread {
   from { clip-path: circle(0 at var(--theme-reveal-x, 50vw) var(--theme-reveal-y, 50vh)); }
   to { clip-path: circle(var(--theme-reveal-radius, 150vmax) at var(--theme-reveal-x, 50vw) var(--theme-reveal-y, 50vh)); }
 }
+/* Palette: every color blends into its new one at the same time. */
+:root[data-color-change="palette"]::view-transition-new(root) { animation: appear var(--m3-effects-slow) both; }
+@keyframes appear { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }
@@ -179,23 +182,35 @@ main, #main-content { position: relative; min-width: 0; outline: none; }
 main:focus, main:focus-visible, #main-content:focus, #main-content:focus-visible, [tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none !important; }
 .route-transition-stack { position: relative; display: grid; min-width: 0; }
 .route-transition-surface { grid-area: 1 / 1; width: 100%; min-width: 0; }
-:root[data-route-transition="true"] .route-transition-surface { view-transition-name: route-content; }
-@supports (view-transition-name: route-content) {
-  :root[data-route-transition="true"]::view-transition-old(root),
-  :root[data-route-transition="true"]::view-transition-new(root) { animation: none; }
-  :root[data-route-transition="true"]::view-transition-group(route-content) { animation-duration: var(--motion-duration-card); animation-timing-function: var(--motion-project-spatial-easing); }
-  :root[data-route-transition="true"][data-route-direction="forward"]::view-transition-old(route-content) { animation: route-old-forward var(--motion-duration-card) var(--motion-project-spatial-easing) both; }
-  :root[data-route-transition="true"][data-route-direction="forward"]::view-transition-new(route-content) { animation: route-new-forward var(--motion-duration-card) var(--motion-project-spatial-easing) both; }
-  :root[data-route-transition="true"][data-route-direction="backward"]::view-transition-old(route-content) { animation: route-old-backward var(--motion-duration-card) var(--motion-project-spatial-easing) both; }
-  :root[data-route-transition="true"][data-route-direction="backward"]::view-transition-new(route-content) { animation: route-new-backward var(--motion-duration-card) var(--motion-project-spatial-easing) both; }
+/* A page change follows the navigation indicator: sideways with the bar and the header,
+   up and down beside the rail. The old page fades first, then the new one comes in
+   (official); the 12px and the direction are our choice. */
+/* Not inherited: on the root, or inherited from it, a new direction restyled every element on the page. */
+@property --route-step { syntax: "*"; inherits: false; }
+@property --route-from { syntax: "*"; inherits: false; }
+@property --route-to { syntax: "*"; inherits: false; }
+.route-transition-surface, ::view-transition-old(route-leave), ::view-transition-new(route-enter) { --route-step: 12px; --route-from: var(--route-step) 0px; --route-to: calc(-1 * var(--route-step)) 0px; }
+:root[data-route-direction="backward"] .route-transition-surface, :root[data-route-direction="backward"]::view-transition-old(route-leave), :root[data-route-direction="backward"]::view-transition-new(route-enter) { --route-step: -12px; }
+@media (--medium) {
+  .route-transition-surface, ::view-transition-old(route-leave), ::view-transition-new(route-enter) { --route-from: 0px var(--route-step); --route-to: 0px calc(-1 * var(--route-step)); }
 }
-@keyframes route-old-forward { to { opacity: 0; transform: translate3d(-12px, -5px, 0); } }
-@keyframes route-new-forward { from { opacity: 0; transform: translate3d(12px, 5px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
-@keyframes route-old-backward { to { opacity: 0; transform: translate3d(12px, -5px, 0); } }
-@keyframes route-new-backward { from { opacity: 0; transform: translate3d(-12px, 5px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+:root[data-route-transition="leave"] .route-transition-surface { view-transition-name: route-leave; }
+:root[data-route-transition="enter"] .route-transition-surface { view-transition-name: route-enter; }
+/* What floats above the page stays above it, and keeps moving. */
+:root[data-route-transition] [data-fixed-ui] { view-transition-name: shell-navigation; }
+:root[data-route-transition] .toast-region { view-transition-name: shell-toasts; }
+::view-transition-group(shell-navigation), ::view-transition-group(shell-toasts) { z-index: 1; animation: none; }
+::view-transition-old(shell-navigation), ::view-transition-old(shell-toasts) { display: none; }
+::view-transition-new(shell-navigation), ::view-transition-new(shell-toasts) { animation: none; }
+:root[data-route-transition]::view-transition-old(root), :root[data-route-transition]::view-transition-new(root) { animation: none; }
+::view-transition-old(route-leave) { animation: disappear var(--m3-effects-fast) both, route-leave var(--m3-spatial-fast) both; }
+::view-transition-new(route-enter) { animation: appear var(--m3-effects-default) 90ms both, route-enter var(--m3-spatial-default) 90ms both; }
+@keyframes disappear { to { opacity: 0; } }
+@keyframes route-leave { to { translate: var(--route-to); } }
+@keyframes route-enter { from { translate: var(--route-from); } }
 @media (prefers-reduced-motion: reduce) {
-  .route-transition-surface { view-transition-name: none; }
-  :root::view-transition-old(root), :root::view-transition-new(root), :root::view-transition-old(route-content), :root::view-transition-new(route-content) { animation: none !important; }
+  :root[data-route-transition] .route-transition-surface { view-transition-name: none; }
+  ::view-transition-old(route-leave), ::view-transition-new(route-enter) { animation: none !important; }
 }
 
 .intro-loader { position: fixed; inset: 0; z-index: 1000; display: none; place-items: center; background: var(--color-background); color: var(--color-on-background); overflow: hidden; }
@@ -253,7 +268,7 @@ main:focus, main:focus-visible, #main-content:focus, #main-content:focus-visible
 .intro-loader-meta { contain: layout; }
 /* The Home trace showed hundreds of offscreen layout objects during the intro. */
 .hero ~ section {
-  content-visibility: auto;
+  content-visibility: var(--skipped-sections, auto);
   overflow-clip-margin: var(--interaction-headroom);
   contain-intrinsic-block-size: auto 800px;
 }
@@ -269,8 +284,10 @@ main:focus, main:focus-visible, #main-content:focus, #main-content:focus-visible
   .hero ~ section, .site-footer { content-visibility: visible; }
 }
 /* Skipped sections only have estimated heights, so a jump to an address lands
-   off target. Opened at a section, a page lays every section out for real. */
-#main-content:has(:target) :is(section, article, li) { content-visibility: visible !important; }
+   off target. Opened at a section, a page lays every section out for real.
+   The value is inherited: a rule for what is inside a page-wide `:has()` would
+   restyle all of it on every press. */
+#main-content:has(:target) { --skipped-sections: visible; }
 
 .filter-sheet-fields { display: grid; gap: 16px; padding-bottom: 8px; }
 :root:has(.adaptive-sheet[open]) { overflow: hidden; }

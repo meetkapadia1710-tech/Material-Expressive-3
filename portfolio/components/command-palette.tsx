@@ -13,7 +13,9 @@ import { useToast, toggleThemeChoice } from "@/components/interface-controls";
 import { Icon } from "@/components/icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { closeDialog, Modal } from "@/components/ui/modal";
+import { requestRoute } from "@/components/motion/request-route";
 import { copyToClipboard } from "@/lib/clipboard";
+import type { DialogSource } from "@/lib/grow-from-source";
 import {
   isHapticEnabled,
   isSoundEnabled,
@@ -161,10 +163,12 @@ function getBaseItems(codingEntries: readonly CodingSearchEntry[] = []): Command
 
 export default function CommandPalette({
   open,
+  source,
   onDismiss,
   codingEntries = [],
 }: {
   open: boolean;
+  source: DialogSource;
   onDismiss: () => void;
   codingEntries?: readonly CodingSearchEntry[];
 }) {
@@ -268,7 +272,7 @@ export default function CommandPalette({
       return;
     }
     if (item.href && item.external) { window.open(item.href, "_blank", "noopener,noreferrer"); return; }
-    if (item.href) { triggerFeedback("tab"); window.dispatchEvent(new CustomEvent("portfolio:route-request", { detail: item.href })); }
+    if (item.href) { triggerFeedback("tab"); requestRoute(item.href, router.push); }
   }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
@@ -300,7 +304,7 @@ export default function CommandPalette({
   }, [open, activeItem, router]);
 
   let optionIndex = 0;
-  return <Modal open={open} dialogRef={dialogRef} labelledBy="command-palette-title" compact="fullscreen" className={styles.dialog} onClose={onDismiss}>
+  return <Modal open={open} source={source} dialogRef={dialogRef} labelledBy="command-palette-title" compact="fullscreen" className={styles.dialog} onClose={onDismiss}>
     <h2 id="command-palette-title" className="sr-only">{copy.command.title}</h2>
     <div className={styles.searchRow}><Icon name="search" /><input ref={inputRef} inputMode="search" role="combobox" aria-label={copy.command.placeholder} aria-autocomplete="list" aria-expanded="true" aria-controls="command-palette-list" aria-activedescendant={activeItem ? itemId(activeItem) : undefined} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={onKeyDown} placeholder={copy.command.placeholder} autoComplete="off" /><kbd className="m3-key">ESC</kbd><IconButton icon="close" aria-label="Close command palette" onClick={closeDialog} /></div>
     <p className={styles.resultCount} role="status" aria-live="polite" aria-atomic="true">{copy.command.resultCount(flatItems.length)}</p>

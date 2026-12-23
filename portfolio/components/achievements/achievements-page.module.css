@@ -63,7 +63,7 @@
    they take their measured height, so the page keeps its length. */
 @media (--below-expanded) {
   @supports (content-visibility: auto) and (overflow-clip-margin: 1px) {
-    .later { content-visibility: auto; overflow-clip-margin: var(--interaction-headroom); contain-intrinsic-block-size: auto 354px; }
+    .later { content-visibility: var(--skipped-sections, auto); overflow-clip-margin: var(--interaction-headroom); contain-intrinsic-block-size: auto 354px; }
     .later:global(#achievement-hackathons) { contain-intrinsic-block-size: auto clamp(680px, calc(1290px - 102vw), 1034px); }
     .later:global(#achievement-certifications) { contain-intrinsic-block-size: auto clamp(1515px, calc(2770px - 210vw), 2304px); }
     .later:global(#achievement-github) { contain-intrinsic-block-size: auto clamp(1080px, calc(1270px - 33vw), 1254px); }

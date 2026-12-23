@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback, useTransition } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { MobileBottomBar } from "./mobile-bottom-bar";
 import { ShortcutsModal } from "./shortcuts-modal";
@@ -17,11 +17,13 @@ import {
 } from "@/lib/sound-engine";
 import { toggleThemeChoice } from "@/components/interface-controls";
 import { TooltipLayer } from "@/components/ui/tooltip";
+import { requestRoute } from "@/components/motion/request-route";
+import { useDialogSource } from "@/lib/grow-from-source";
 
 export function AppShellClientControls() {
   const router = useRouter();
-  const [, startTransition] = useTransition();
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const shortcutsSource = useDialogSource();
   const [singleKeyEnabled, setSingleKeyEnabled] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [hapticEnabled, setHapticEnabled] = useState(false);
@@ -70,15 +72,16 @@ export function AppShellClientControls() {
     triggerFeedback("toggle");
   }, []);
 
-  const handleOpenCommandPalette = useCallback(() => {
-    // Dispatch Ctrl+K keyboard event to activate the existing CommandPaletteController
-    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
+  const handleOpenCommandPalette = useCallback((row: HTMLElement) => {
+    // The header owns the search (site-navigation.tsx).
+    window.dispatchEvent(new CustomEvent<HTMLElement>("portfolio:open-search", { detail: row }));
   }, []);
 
-  const handleOpenShortcuts = useCallback(() => {
+  const handleOpenShortcuts = useCallback((row: HTMLElement) => {
+    shortcutsSource.from(row);
     setShortcutsOpen(true);
     playTactileSound("click");
-  }, []);
+  }, [shortcutsSource]);
 
   // Global keyboard shortcuts listener
   useEffect(() => {
@@ -109,32 +112,32 @@ export function AppShellClientControls() {
           case "1":
             event.preventDefault();
             playTactileSound("tick");
-            startTransition(() => router.push("/"));
+            requestRoute("/", router.push);
             break;
           case "2":
             event.preventDefault();
             playTactileSound("tick");
-            startTransition(() => router.push("/projects"));
+            requestRoute("/projects", router.push);
             break;
           case "3":
             event.preventDefault();
             playTactileSound("tick");
-            startTransition(() => router.push("/about"));
+            requestRoute("/about", router.push);
             break;
           case "4":
             event.preventDefault();
             playTactileSound("tick");
-            startTransition(() => router.push("/skills"));
+            requestRoute("/skills", router.push);
             break;
           case "5":
             event.preventDefault();
             playTactileSound("tick");
-            startTransition(() => router.push("/achievements"));
+            requestRoute("/achievements", router.push);
             break;
           case "6":
             event.preventDefault();
             playTactileSound("tick");
-            startTransition(() => router.push("/contact"));
+            requestRoute("/contact", router.push);
             break;
           case "t":
           case "T":
@@ -164,6 +167,7 @@ export function AppShellClientControls() {
       />
       <ShortcutsModal
         open={shortcutsOpen}
+        source={shortcutsSource}
         onClose={() => setShortcutsOpen(false)}
         singleKeyShortcutsEnabled={singleKeyEnabled}
         onToggleSingleKeyShortcuts={handleToggleSingleKey}

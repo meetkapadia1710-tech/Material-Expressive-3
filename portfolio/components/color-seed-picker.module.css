@@ -34,8 +34,9 @@
 @media (prefers-reduced-motion: no-preference) {
   /* Keeps the closing popover painted until its motion ends. */
   .control::details-content { transition: content-visibility 350ms allow-discrete; }
-  .popover { opacity: 0; transform: translateY(-8px) scale(.95); transform-origin: calc(100% - 24px) top; transition: transform var(--m3-spatial-fast), opacity var(--m3-effects-fast); }
+  /* Out of its button and back into it: 48px of 296px, around the button's middle. */
+  .popover { opacity: 0; transform: scale(.16); transform-origin: calc(100% - 24px) -32px; transition: transform var(--m3-spatial-fast), opacity var(--m3-effects-fast) 50ms; }
   .control[open] .popover { opacity: 1; transform: none; transition: transform var(--m3-spatial-default), opacity var(--m3-effects-default); }
-  @starting-style { .control[open] .popover { opacity: 0; transform: translateY(-8px) scale(.95); } }
-  .inline .popover { transform-origin: 24px top; }
+  @starting-style { .control[open] .popover { opacity: 0; transform: scale(.16); } }
+  .inline .popover { transform-origin: 24px -32px; }
 }

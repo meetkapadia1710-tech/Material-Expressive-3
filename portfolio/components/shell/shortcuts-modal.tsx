@@ -5,18 +5,20 @@ import { Icon } from "@/components/icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { closeDialog, Modal } from "@/components/ui/modal";
 import { Switch } from "@/components/ui/switch";
+import type { DialogSource } from "@/lib/grow-from-source";
 import { FeedbackSwitches, type FeedbackSwitchesProps } from "./feedback-switches";
 
 interface ShortcutsModalProps extends FeedbackSwitchesProps {
   open: boolean;
+  source: DialogSource;
   onClose: () => void;
   singleKeyShortcutsEnabled: boolean;
   onToggleSingleKeyShortcuts: (enabled: boolean) => void;
 }
 
-export function ShortcutsModal({ open, onClose, singleKeyShortcutsEnabled, onToggleSingleKeyShortcuts, ...feedback }: ShortcutsModalProps) {
+export function ShortcutsModal({ open, source, onClose, singleKeyShortcutsEnabled, onToggleSingleKeyShortcuts, ...feedback }: ShortcutsModalProps) {
   return (
-    <Modal open={open} labelledBy="shortcuts-dialog-title" onClose={onClose} compact="fullscreen">
+    <Modal open={open} source={source} labelledBy="shortcuts-dialog-title" onClose={onClose} compact="fullscreen">
       <div className="m3-dialog-header">
         <div>
           <h2 id="shortcuts-dialog-title" className="m3-dialog-title">Keyboard Shortcuts</h2>

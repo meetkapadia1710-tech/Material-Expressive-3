@@ -113,7 +113,7 @@
 @media (--compact) {
   @supports (content-visibility: auto) and (overflow-clip-margin: 1px) {
     .results:not([data-catalog-filtered]) :is(.group-featured .card:nth-child(n+2), .group-more, .group-explorations) {
-      content-visibility: auto;
+      content-visibility: var(--skipped-sections, auto);
       contain-intrinsic-block-size: auto var(--catalog-group-estimate);
       overflow-clip-margin: var(--interaction-headroom);
     }

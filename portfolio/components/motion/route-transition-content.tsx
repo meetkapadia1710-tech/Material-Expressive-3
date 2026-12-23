@@ -33,12 +33,14 @@ export function RouteTransitionContent({ children }: { children: ReactNode }) {
   }, []);
 
   const animateFallback = nativeTransitions === false && !reduced;
-  const duration = animateFallback ? readMotionMilliseconds("--motion-duration-card", 400) / 1000 : 0;
-  const ease = animateFallback ? readMotionBezier("--motion-project-spatial-easing", [0.38, 1.21, 0.22, 1]) : undefined;
+  const transition = animateFallback ? {
+    x: { duration: readMotionMilliseconds("--motion-duration-card", 400) / 1000, ease: readMotionBezier("--motion-project-spatial-easing", [0.38, 1.21, 0.22, 1]) },
+    opacity: { duration: readMotionMilliseconds("--motion-duration-fast", 180) / 1000, ease: "easeOut" as const },
+  } : { duration: 0 };
   const variants = {
-    enter: (route: RouteIntent) => reduced || route.shared ? { opacity: 1, x: 0 } : { opacity: 0, x: route.direction * 14 },
-    center: { opacity: 1, x: 0, transition: { duration, ease } },
-    exit: (route: RouteIntent) => reduced || route.shared ? { opacity: 1, x: 0, transition: { duration: 0 } } : { opacity: 0, x: route.direction * -14, transition: { duration, ease } },
+    enter: (route: RouteIntent) => reduced || route.shared ? { opacity: 1, x: 0 } : { opacity: 0, x: route.direction * 12 },
+    center: { opacity: 1, x: 0, transition },
+    exit: (route: RouteIntent) => reduced || route.shared ? { opacity: 1, x: 0, transition: { duration: 0 } } : { opacity: 0, x: route.direction * -12, transition },
   };
 
   return <div className="route-transition-stack" data-route-ready={nativeTransitions !== null}>

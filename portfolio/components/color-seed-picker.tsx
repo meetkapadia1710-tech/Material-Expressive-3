@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { interfaceCopy } from "@/content/interface";
 import { Icon } from "@/components/icon";
-import { runThemeReveal, useToast } from "@/components/interface-controls";
+import { runColorChange, useToast } from "@/components/interface-controls";
 import { readStoredPaletteChoice } from "@/lib/dynamic-color-state";
 import { triggerFeedback } from "@/lib/sound-engine";
 import styles from "./color-seed-picker.module.css";
@@ -65,11 +65,11 @@ export function ColorSeedPicker({ inline = false }: { inline?: boolean } = {}) {
         notify(interfaceCopy.colors.fallback);
         return;
       }
-      runThemeReveal(() => {
+      runColorChange("palette", () => {
         palette.persistDynamicColorRecord(record);
         palette.applyDynamicColorRecord(record, document.documentElement.dataset.theme === "dark" ? "dark" : "light");
         window.dispatchEvent(new CustomEvent("portfolio:global-color-applied", { detail: { seed: record.seed } }));
-      }, rootRef.current?.querySelector("summary"));
+      });
       setSeed(record.seed);
       setPaletteMode("seed");
       triggerFeedback("toggle");
@@ -85,10 +85,10 @@ export function ColorSeedPicker({ inline = false }: { inline?: boolean } = {}) {
     setBusy(true);
     try {
       const palette = await import("@/lib/dynamic-colors");
-      runThemeReveal(() => {
+      runColorChange("palette", () => {
         palette.resetDynamicColorRecord();
         window.dispatchEvent(new CustomEvent("portfolio:global-color-applied", { detail: { mode: "default", seed: defaultSeed } }));
-      }, rootRef.current?.querySelector("summary"));
+      });
       setSeed(defaultSeed);
       setPaletteMode("default");
       triggerFeedback("toggle");

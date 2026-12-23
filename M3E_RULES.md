@@ -30,7 +30,7 @@ Never write a second version of anything in this table. If a part cannot do what
 | Static label | `m3-tag`, plus `--primary`, or `--tertiary` for something to notice such as "Prototype"; `--inset` on a card; `--quiet` near buttons. No outline | `portfolio/styles/kit.css` |
 | Switch | `<Switch>` | `portfolio/components/ui/switch.tsx` |
 | Dialog | `<Modal>`; `compact="sheet"` or `"fullscreen"` below 600px. Pass `open` to get the closing motion too, and `source` from `useDialogSource` to grow from what was pressed | `portfolio/components/ui/modal.tsx`, `portfolio/lib/grow-from-source.ts` |
-| Bottom sheet | `<Modal variant="sheet">` with `<SheetDragHandle>` | `portfolio/components/ui/sheet-drag-handle.tsx` |
+| Bottom sheet | `<Modal variant="sheet">` with `<SheetDragHandle>`. How it follows the finger is in `portfolio/lib/sheet-drag.ts` | `portfolio/components/ui/sheet-drag-handle.tsx` |
 | Main navigation, in any form | `<DestinationNav>`. Labels and icons come from `destinations.ts` | `portfolio/components/shell/destination-nav.tsx`, `destinations.ts` |
 | Navigation indicator that slides and morphs | `slideNavigationIndicator` | `portfolio/lib/shapes/navigation-indicator.ts` |
 | Connected button group | `m3-connected` with `m3-connected-item` around each radio | `portfolio/styles/kit.css` |
@@ -60,7 +60,9 @@ Never write a second version of anything in this table. If a part cannot do what
 | Framer Motion spring | `getFramerSpring("spatial" / "effects" / "micro")` | `portfolio/lib/shapes/spring-driver.ts` |
 | Tabs that switch a panel | `<Tabs>`, with the shared indicator | `portfolio/components/ui/tabs.tsx` |
 | Touch ripple | Automatic for kit parts. Add other selectors to `TOUCH_SURFACE_SELECTOR` | `portfolio/components/motion/touch-effects.ts` |
-| Toast | `useToast()` | `portfolio/components/interface-controls.tsx` |
+| Toast | `useToast()`. Two at most, the newer one below | `portfolio/components/interface-controls.tsx` |
+| New theme or palette | `runColorChange` | `portfolio/components/interface-controls.tsx` |
+| Going to a page from a script | `requestRoute` | `portfolio/components/motion/request-route.ts` |
 | Icon | `<Icon name>`. No inline SVG and no "×" or "✕" text | `portfolio/components/icon.tsx` |
 
 Some pages still set `--chip-*` or `--tag-*` variables. They hold that page's old look. **Delete them in the page's own pass**, so the part falls back to its M3 default.
@@ -172,11 +174,11 @@ A browser can paint before all the HTML is here, so a later part must not move a
 ### Section links and sticky parts
 
 - Every section that has an address needs a `scroll-margin-top` that clears whatever sticks above it. The page itself adds 36px.
-- A page opened at a section lays out all its sections at once (`#main-content:has(:target)`), because skipped sections only have estimated heights and the jump would miss.
+- A page opened at a section lays out all its sections at once, because skipped sections only have estimated heights and the jump would miss. `#main-content:has(:target)` sets `--skipped-sections` for that, so write `content-visibility: var(--skipped-sections, auto)`, never plain `auto`.
 
 ### Long pages on a phone
 
-- Below 600px, cards and groups under the first screen use `content-visibility: auto` with an estimate near their real height. Without it the first paint waits for all of them.
+- Below 600px, cards and groups under the first screen use `content-visibility: var(--skipped-sections, auto)` with an estimate near their real height. Without it the first paint waits for all of them.
 - Drop the estimate as soon as a filter changes what is shown.
 - The browser still lays out everything within about 1.5 screens below the first one. Give parts that are always there the class `next-frame` and a `contain-intrinsic-block-size`: they are laid out one frame after the first paint. No script is needed.
 - Content in such a section can be clipped and positioned by it. Place floating parts with `position: absolute`, not `fixed`.
