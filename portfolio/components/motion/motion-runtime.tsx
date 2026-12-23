@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { sharedProjectMotionQuery } from "./shared-project-element";
 import type Lenis from "lenis";
-import { readMotionMilliseconds, readMotionValue } from "./motion-tokens";
+import { playMotion, readMotionMilliseconds, readMotionValue } from "./motion-tokens";
 import { mountScrollReveals } from "@/lib/scroll-reveal";
 import { registerViewTransition, skipActiveViewTransition } from "./view-transition-coordinator";
 import { interfaceCopy } from "@/content/interface";
@@ -88,7 +88,7 @@ function Reveal({ pathname }: { pathname: string }) {
       }
     }, { threshold: 0.08 });
     const main = document.querySelector("main");
-    if (main?.querySelector("[data-reveal]")) return;
+    if (pathname === "/projects" || main?.querySelector("[data-reveal]")) return;
     const selector = "section, .project-card, [data-project-slug]";
     const watch = (element: Element) => {
       if (seen.has(element) || reduced.matches) return;
@@ -479,12 +479,8 @@ export function MotionRuntime() {
       enterFromHistory.current = false;
       const surface = document.querySelector(".route-transition-surface");
       if (!surface) return;
-      const enter = (frames: PropertyIndexedKeyframes, token: string) => {
-        const [duration, ...curve] = readMotionValue(token, "300ms ease-out").split(" ");
-        surface.animate(frames, { duration: Number.parseFloat(duration), easing: curve.join(" ") });
-      };
-      enter({ opacity: [0, 1] }, "--m3-effects-default");
-      enter({ translate: [getComputedStyle(surface).getPropertyValue("--route-from").trim() || "12px 0px", "0px 0px"] }, "--m3-spatial-default");
+      playMotion(surface, { opacity: [0, 1] }, "--m3-effects-default");
+      playMotion(surface, { translate: [getComputedStyle(surface).getPropertyValue("--route-from").trim() || "12px 0px", "0px 0px"] }, "--m3-spatial-default");
     }
   }, [pathname]);
 

@@ -7,16 +7,18 @@ import type { ShapeName } from "@/lib/shapes/rounded-polygons";
 
 export type { ShapeName };
 
-const shapes: Record<ShapeName, string> = {
+/** 32 straight lines each, so CSS alone can change any of them into any other. */
+const polygons: Record<ShapeName, string> = {
   roundedSquare: "var(--shape-polygon-rounded-square)",
   circle: "var(--shape-polygon-circle)",
   scalloped: "var(--shape-polygon-scalloped)",
-  // The exact curves: these two are also used large, where 32 straight lines would show.
-  cookie: "var(--shape-curve-cookie)",
+  cookie: "var(--shape-polygon-cookie)",
   blob: "var(--shape-polygon-blob)",
-  clover: "var(--shape-curve-clover)",
+  clover: "var(--shape-polygon-clover)",
   diamond: "var(--shape-polygon-diamond)",
 };
+/** The exact curves: these two are also used large, where the straight lines would show. */
+const curves: Record<ShapeName, string> = { ...polygons, cookie: "var(--shape-curve-cookie)", clover: "var(--shape-curve-clover)" };
 
 /** How long a shape that comes back stays in its `viewShape`, and how much later one at the far right starts. */
 const VIEW_MS = 280;
@@ -56,6 +58,8 @@ type MorphingShapeProps = {
   scrollShape?: ShapeName;
   /** Morph into `viewShape` once, when first seen and the page is at rest. With "return" it then comes back to `shape`. */
   morphOnView?: boolean | "return";
+  /** For small shapes in a long list: CSS transitions alone, no script. */
+  plain?: boolean;
   morphed?: boolean;
   interactive?: boolean;
   label?: string;
@@ -72,6 +76,7 @@ export function MorphingShape({
   selectedShape = "blob",
   scrollShape,
   morphOnView = false,
+  plain = false,
   morphed = false,
   interactive = false,
   label = "Change decorative shape",
@@ -80,7 +85,7 @@ export function MorphingShape({
   const elementRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const element = elementRef.current;
-    if (!element) return;
+    if (!element || plain) return;
     let disconnect: (() => void) | undefined;
     let frameId = 0;
     let timerId: ReturnType<typeof setTimeout> | undefined;
@@ -104,7 +109,7 @@ export function MorphingShape({
       if (connected || !element.isConnected) return;
       connected = true;
       observer?.disconnect();
-      const scope = element.closest<HTMLElement>(".brand, .project-card, [data-project-slug], .headerArt, .hero-building-banner") ?? element;
+      const scope = element.closest<HTMLElement>("[data-shape-scope], .brand, .project-card, [data-project-slug], .headerArt, .hero-building-banner") ?? element;
       disconnect = connectShape(element, scope, {
         rest: shape, view: viewShape, hover: hoverShape,
         focus: focusShape, press: pressShape, selected: selectedShape,
@@ -144,7 +149,8 @@ export function MorphingShape({
       observer?.disconnect();
       disconnect?.();
     };
-  }, [shape, viewShape, hoverShape, focusShape, pressShape, selectedShape, scrollShape, morphOnView, interactive]);
+  }, [shape, viewShape, hoverShape, focusShape, pressShape, selectedShape, scrollShape, morphOnView, plain, interactive]);
+  const shapes = plain ? polygons : curves;
   const style = {
     "--morph-rest": shapes[shape],
     "--morph-view": shapes[viewShape],

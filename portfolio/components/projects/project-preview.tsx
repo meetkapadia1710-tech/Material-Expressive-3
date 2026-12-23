@@ -9,11 +9,12 @@ import { IconButton } from "@/components/ui/icon-button";
 import { Modal, closeDialog } from "@/components/ui/modal";
 import { projectCatalogCopy as copy, projectDetailCopy } from "@/content/projects";
 import type { Project } from "@/content/types";
+import type { DialogSource } from "@/lib/grow-from-source";
 import { getPrimaryDesktopMedia, getProjectLiveLinks } from "@/lib/project-media";
 import styles from "./project-preview.module.css";
 
-/** The short version of a project, with its links, without leaving the list. */
-export function ProjectPreview({ project, onClose }: { project: Project | null; onClose: () => void }) {
+/** The short version of a project, with its links, without leaving the list. It grows out of `source`, the card or row. */
+export function ProjectPreview({ project, source, onClose }: { project: Project | null; source: DialogSource; onClose: () => void }) {
   // The last project stays until the closing motion has ended.
   const [shown, setShown] = useState(project);
   if (project && project !== shown) setShown(project);
@@ -23,7 +24,7 @@ export function ProjectPreview({ project, onClose }: { project: Project | null; 
   const note = shown?.status === "concept" ? copy.conceptNote : shown?.status === "prototype" ? copy.prototypeNote : null;
 
   return (
-    <Modal open={Boolean(project)} labelledBy="project-preview-title" onClose={onClose} className={styles.dialog}>
+    <Modal open={Boolean(project)} source={source} labelledBy="project-preview-title" onClose={onClose} className={styles.dialog}>
       {shown ? <>
         <header className="m3-dialog-header">
           <div>

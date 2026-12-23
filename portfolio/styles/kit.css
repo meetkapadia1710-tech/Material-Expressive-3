@@ -208,6 +208,8 @@
 
 /* ---- Filter chip --------------------------------------------------------- */
 .m3-chip {
+  /* Between the corners of a chip and of a selected one, so a press changes both. */
+  --press-corner: var(--shape-medium);
   position: relative;
   display: inline-flex;
   flex: none;
@@ -240,6 +242,7 @@
   color: var(--chip-selected-content, var(--color-primary));
   box-shadow: var(--chip-selected-shadow, none);
 }
+.m3-chip:active:not(:disabled) { border-radius: var(--press-corner); }
 .m3-chip:focus-visible { outline-offset: var(--chip-focus-offset, 2px); }
 .m3-chip:disabled { color: color-mix(in srgb, var(--color-on-surface) var(--m3-disabled-content), transparent); cursor: default; }
 
@@ -256,7 +259,10 @@
   border-radius: 28px;
   background: var(--color-surface-container-high);
   color: var(--color-on-surface);
+  transition: border-radius var(--m3-spatial-fast);
 }
+/* Squarer while it is in use (our choice). */
+.m3-search:has(> input:focus) { border-radius: var(--shape-large); }
 .m3-search > svg { flex: none; width: 24px; height: 24px; color: var(--color-on-surface-variant); }
 .m3-search input[type="search"] { flex: 1; min-width: 0; height: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: var(--type-body-large); outline: none; appearance: none; }
 .m3-search input::placeholder { color: var(--color-on-surface-variant); opacity: 1; }
@@ -312,6 +318,7 @@
 /* ---- Menu that picks one value; it opens from a chip ---------------------- */
 .m3-select { position: relative; display: inline-flex; flex: none; }
 .m3-select > .m3-chip { padding-inline-end: 12px; }
+.m3-select > .m3-chip[aria-expanded="true"] { border-radius: calc(var(--touch-target) / 2); }
 .m3-select > .m3-chip svg { width: 20px; height: 20px; transition: transform var(--m3-spatial-fast); }
 .m3-select > .m3-chip[aria-expanded="true"] svg { transform: rotate(180deg); }
 .m3-select > .m3-menu {
@@ -343,18 +350,29 @@
 /* The keyboard's place in the menu; the pointer moves it too. */
 .m3-menu-item[data-active]::before { opacity: var(--m3-state-focus); }
 @media (prefers-reduced-motion: no-preference) {
-  .m3-menu { opacity: 0; transform: scaleY(.8); transition: transform var(--m3-spatial-fast), opacity var(--m3-effects-fast), display 350ms allow-discrete; }
+  /* Out of the chip's lower corner, and back into it. */
+  .m3-menu { opacity: 0; transform: translateY(-12px) scale(.7); transition: transform var(--m3-spatial-fast), opacity var(--m3-effects-fast), display 350ms allow-discrete; }
   .m3-menu[data-open] { opacity: 1; transform: none; transition: transform var(--m3-spatial-default), opacity var(--m3-effects-default), display 350ms allow-discrete; }
   .m3-menu:not([data-open]) { pointer-events: none; }
-  @starting-style { .m3-menu[data-open] { opacity: 0; transform: scaleY(.8); } }
+  @starting-style { .m3-menu[data-open] { opacity: 0; transform: translateY(-12px) scale(.7); } }
 }
 
 /* ---- Badge: a count on an icon button ------------------------------------- */
 .m3-badged { position: relative; display: inline-grid; flex: none; }
 .m3-badge { position: absolute; inset: 4px 4px auto auto; display: grid; place-items: center; min-width: 20px; height: 20px; padding-inline: 5px; border-radius: 10px; background: var(--color-primary); color: var(--color-on-primary); font: var(--type-label-small); pointer-events: none; }
 
+/* ---- A number that rolls over (rolling-text.tsx) ---------------------------- */
+.m3-roll { position: relative; display: inline-block; }
+.m3-roll > span { display: inline-block; }
+/* The number before, drawn on top while it leaves. It is not read out. */
+.m3-roll[data-before]::after { content: attr(data-before) / ""; position: absolute; inset: 0 auto auto 0; }
+
 /* ---- Items that a filter hides (use-item-motion.ts) ------------------------ */
-[data-motion-item][hidden] { display: none; }
+[data-motion-item][hidden]:not([data-leaving]) { display: none; }
+/* Hidden already, but drawn until it has left. A group that is hidden with it takes no room. */
+:where([data-leaving]) { display: block; }
+[data-leaving-inside][hidden] { display: contents; }
+[data-leaving-inside][hidden] > :not([data-leaving], [data-leaving-inside]) { display: none; }
 
 /* ---- Top of a page: title, one line of text and a shape -------------------- */
 .page-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 32px 28px; }
@@ -372,11 +390,19 @@
 .m3-empty-shape { display: grid; place-items: center; width: clamp(140px, 24vw, 200px); height: clamp(140px, 24vw, 200px); margin-bottom: 28px; background: var(--color-primary-container); color: var(--color-on-primary-container); }
 .m3-empty-shape svg { width: 36%; height: 36%; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .m3-empty .m3-empty-shape:hover { --morph-state: hover; clip-path: var(--morph-hover); }
+  .m3-empty--page .m3-empty-shape:hover { --morph-state: hover; clip-path: var(--morph-hover); }
 }
-/* Shapes do not change on arrival here, so it starts as the one it would end on. */
-@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+/* Where it does not morph on arrival, it starts as the shape it would end on. */
+@media (prefers-reduced-motion: reduce) {
   .m3-empty .m3-empty-shape { --morph-state: view; clip-path: var(--morph-view); }
+}
+@media (pointer: coarse) {
+  .m3-empty--page .m3-empty-shape { --morph-state: view; clip-path: var(--morph-view); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* In a list it waits until what was there has faded. */
+  .m3-empty:not(.m3-empty--page) { transition: opacity var(--m3-effects-default) 100ms; }
+  @starting-style { .m3-empty:not(.m3-empty--page) { opacity: 0; } }
 }
 .m3-empty :is(h1, h2, h3) { margin: 0; font: var(--type-headline-large-emphasized); letter-spacing: -.045em; text-wrap: balance; }
 .m3-empty p { max-width: 44ch; margin: 12px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-large); text-wrap: balance; }
@@ -581,7 +607,11 @@
 }
 @media (--compact) and (prefers-reduced-motion: no-preference) {
   .m3-dialog[data-compact="sheet"]:not([open]) { opacity: 1; transform: translateY(100%); }
+  /* With a source it grows around what was pressed, like the sheet above. */
+  .m3-dialog[data-compact="sheet"][data-grow] { --from-scale: min(1, tan(atan2(var(--from-width), 100vw))); transform-origin: calc(50% + var(--from-x)) calc(100% - 50dvh + var(--from-y)); }
+  .m3-dialog[data-compact="sheet"][data-grow]:not([open]) { opacity: 0; transform: scale(var(--from-scale)); }
   @starting-style {
     .m3-dialog[data-compact="sheet"][open] { opacity: 1; transform: translateY(100%); }
+    .m3-dialog[data-compact="sheet"][data-grow][open] { opacity: 0; transform: scale(var(--from-scale)); }
   }
 }

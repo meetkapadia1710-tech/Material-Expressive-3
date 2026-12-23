@@ -30,7 +30,7 @@ type EntryProps = {
   project: Project;
   /** Filtered out: the card stays mounted, so nothing loads or flashes when it returns. */
   hidden: boolean;
-  onPreview: (project: Project) => void;
+  onPreview: (project: Project, pressed: HTMLElement) => void;
 };
 
 function ProjectName({ project }: { project: Project }) {
@@ -64,7 +64,7 @@ export const CatalogCard = memo(function CatalogCard({ project, size, third = fa
       <div className={`project-media ${styles.media}`}>
         {media ? <ProjectMediaThumb media={media} sizes={third ? thirdMediaSizes : mediaSizes[size]} priority={size === "hero"} className="project-thumb-img" /> : (
           <SharedProjectElement slug={project.slug} scope="catalog" element="shape" className={`project-art ${styles.art}`} ariaHidden>
-            <MorphingShape className="project-art-shape" shape={projectShape(project)} hoverShape="blob" focusShape="circle"><Icon name={projectIcon(project)} /></MorphingShape>
+            <MorphingShape className="project-art-shape" shape={projectShape(project)} hoverShape="blob" focusShape="blob" pressShape="scalloped"><Icon name={projectIcon(project)} /></MorphingShape>
           </SharedProjectElement>
         )}
       </div>
@@ -82,10 +82,11 @@ export const CatalogCard = memo(function CatalogCard({ project, size, third = fa
           {project.stack?.slice(0, STACK_LIMIT).map((item) => <li key={item} className="m3-tag m3-tag--inset">{item}</li>)}
         </ul>
         <div className={styles.action}>
-          <button type="button" className={`button ${size === "hero" ? "button-primary button--medium" : "button-secondary button--small"} m3-state`} aria-haspopup="dialog" aria-label={projectCatalogCopy.previewOf(project.name)} onClick={() => onPreview(project)}>{projectCatalogCopy.previewLabel}</button>
+          <button type="button" className={`button ${size === "hero" ? "button-primary button--medium" : "button-secondary button--small"} m3-state`} aria-haspopup="dialog" aria-label={projectCatalogCopy.previewOf(project.name)} onClick={(event) => onPreview(project, event.currentTarget)}>{projectCatalogCopy.previewLabel}</button>
         </div>
         {size === "hero" ? <span data-whole-end hidden /> : null}
       </div>
+      <span data-light />
     </SharedProjectElement>
   );
 });
@@ -95,7 +96,7 @@ export const ExplorationRow = memo(function ExplorationRow({ project, hidden, on
   const opens = !hasProjectDetails(project) ? null : project.visibility === "public" ? "page" : "preview";
   const content = <>
     <SharedProjectElement as="span" slug={project.slug} scope="catalog" element="shape" className={styles.rowIcon} ariaHidden>
-      {project.status ? <Icon name={statusIcons[project.status]} /> : null}
+      <MorphingShape className={styles.rowShape} plain shape="circle" hoverShape="cookie" focusShape="cookie" pressShape="roundedSquare">{project.status ? <Icon name={statusIcons[project.status]} /> : null}</MorphingShape>
     </SharedProjectElement>
     <span className={`m3-list-text ${styles.rowText}`}>
       <ProjectName project={project} />
@@ -106,9 +107,9 @@ export const ExplorationRow = memo(function ExplorationRow({ project, hidden, on
   return (
     <li hidden={hidden} data-motion-item>
       {opens === "page"
-        ? <Link className="m3-list-item m3-state" href={`/projects/${project.slug}`} data-project-transition scroll={false}>{content}</Link>
+        ? <Link className="m3-list-item m3-state" href={`/projects/${project.slug}`} data-project-transition data-shape-scope scroll={false}>{content}</Link>
         : opens === "preview"
-          ? <button type="button" className="m3-list-item m3-state" aria-haspopup="dialog" onClick={() => onPreview(project)}>{content}</button>
+          ? <button type="button" className="m3-list-item m3-state" aria-haspopup="dialog" data-shape-scope onClick={(event) => onPreview(project, event.currentTarget)}>{content}</button>
           : <div className="m3-list-item">{content}</div>}
     </li>
   );

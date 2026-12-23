@@ -81,7 +81,8 @@ export function MaterialSelect({ id, label, value, onChange, options, controls }
         aria-expanded={open}
         aria-controls={controls ? `${menuId} ${controls}` : menuId}
         aria-activedescendant={open ? `${menuId}-${active}` : undefined}
-        onClick={() => { triggerFeedback("toggle"); if (open) setOpen(false); else show(); }}
+        // Safari does not focus a button that is clicked, and the menu needs its keys.
+        onClick={(event) => { event.currentTarget.focus(); triggerFeedback("toggle"); if (open) setOpen(false); else show(); }}
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
       >

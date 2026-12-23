@@ -42,10 +42,12 @@ export function useDialogSource() {
   return source;
 }
 
+/** Stands on the lower edge. Its styles then count from the middle of the screen, not from its own. */
+const isDocked = (dialog: HTMLDialogElement) => dialog.matches(".adaptive-sheet") || dialog.dataset.compact === "sheet" && matchMedia(COMPACT).matches;
+
 /** Puts the dialog's closed state (`data-grow` in styles/kit.css) on its source, if it can. */
 function aim(dialog: HTMLDialogElement, start: Start | null) {
-  const docked = dialog.dataset.compact === "sheet" && matchMedia(COMPACT).matches;
-  if (!start || docked) { delete dialog.dataset.grow; return; }
+  if (!start) { delete dialog.dataset.grow; return; }
   dialog.style.setProperty("--from-x", `${start.x.toFixed(1)}px`);
   dialog.style.setProperty("--from-y", `${start.y.toFixed(1)}px`);
   dialog.style.setProperty("--from-width", `${start.width.toFixed(1)}px`);
@@ -66,8 +68,7 @@ export function openFromSource(dialog: HTMLDialogElement, source: DialogSource) 
 export function returnToSource(dialog: HTMLDialogElement, source: DialogSource) {
   const onToggle = (event: Event) => {
     if ((event as ToggleEvent).newState !== "closed") return;
-    // A sheet stands on the lower edge, so its styles count from the middle of the screen, as when it opened.
-    aim(dialog, measure(source.element, dialog.matches(".adaptive-sheet") ? undefined : dialog));
+    aim(dialog, measure(source.element, isDocked(dialog) ? undefined : dialog));
     // Safari and Firefox take a closed dialog away at once. This keeps it drawn until it is back.
     if (!CSS.supports("overlay: auto") && !matchMedia(REDUCED).matches) dialog.dataset.closing = "";
   };

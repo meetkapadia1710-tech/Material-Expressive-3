@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { addToast } from "../components/interface-controls";
+import { playMotion } from "../components/motion/motion-tokens";
 import { DialogSource, openFromSource, startFrom } from "../lib/grow-from-source";
 import { mountScrollReveals } from "../lib/scroll-reveal";
 import { SheetDrag, leavesOnRelease, releaseSpeed } from "../lib/sheet-drag";
@@ -9,6 +10,20 @@ import { SheetDrag, leavesOnRelease, releaseSpeed } from "../lib/sheet-drag";
 const css = (file: string) => readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\r\n/g, "\n");
 const screen = { width: 1000, height: 800 };
 const dialog = { left: 220, top: 100, width: 560, height: 600 };
+
+test("a motion takes as long as its token says, also after the build has shortened it", (t) => {
+  const tokens: Record<string, string> = { "--written": "350ms cubic-bezier(.42, 1.67, .21, .9)", "--built": ".35s cubic-bezier(.42,1.67,.21,.9)" };
+  for (const [name, value] of Object.entries({ document: {}, getComputedStyle: () => ({ getPropertyValue: (token: string) => tokens[token] }) })) {
+    const before = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { value, configurable: true });
+    t.after(() => before ? Object.defineProperty(globalThis, name, before) : Reflect.deleteProperty(globalThis, name));
+  }
+  const played: KeyframeAnimationOptions[] = [];
+  const element = { animate: (_: PropertyIndexedKeyframes, options: KeyframeAnimationOptions) => played.push(options) } as unknown as Element;
+  Object.keys(tokens).forEach((token) => playMotion(element, { opacity: [0, 1] }, token));
+  assert.deepEqual(played.map(({ duration }) => duration), [350, 350]);
+  assert.ok(played.every(({ easing }) => easing?.startsWith("cubic-bezier(") && easing.endsWith(")")));
+});
 
 test("a dialog starts in the middle of what was pressed, as wide as that", () => {
   assert.deepEqual(startFrom({ left: 20, top: 40, width: 280, height: 200 }, dialog, screen), { x: -340, y: -260, width: 280 });

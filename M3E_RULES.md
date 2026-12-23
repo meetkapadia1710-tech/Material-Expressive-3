@@ -182,6 +182,11 @@ A browser can paint before all the HTML is here, so a later part must not move a
 - Drop the estimate as soon as a filter changes what is shown.
 - The browser still lays out everything within about 1.5 screens below the first one. Give parts that are always there the class `next-frame` and a `contain-intrinsic-block-size`: they are laid out one frame after the first paint. No script is needed.
 - Content in such a section can be clipped and positioned by it. Place floating parts with `position: absolute`, not `fixed`.
+- A card that can be skipped cannot take its rows from the grid (`grid-template-rows: subgrid`): Chrome then lays its parts on top of each other. Below 600px, give it rows of its own.
+
+### Cards that share their rows
+
+- A picture with an `aspect-ratio` needs `width: 100%` there. Without it, Safari makes its row too low and the picture covers the title.
 
 ## Checklist for each page pass
 

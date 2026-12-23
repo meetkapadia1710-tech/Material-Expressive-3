@@ -16,8 +16,8 @@
 .groupLinks > a { flex: none; white-space: nowrap; }
 
 /* ---- Groups --------------------------------------------------------------- */
-/* What a leaving card is placed against. */
-.results { position: relative; }
+/* What a leaving card is placed against, so no margin of a group may move it. */
+.results { position: relative; display: flow-root; }
 .group { margin-top: 56px; scroll-margin-top: 36px; }
 .group-featured { margin-top: 16px; }
 .groupHeader { margin-bottom: 20px; }
@@ -26,7 +26,9 @@
 
 /* ---- Cards: every part has its own row, shared with the card beside it ----- */
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
-.card { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; margin-bottom: 16px; }
+.card { display: grid; grid-row: span 6; grid-template-rows: var(--card-rows, subgrid); row-gap: 0; margin-bottom: 16px; }
+/* On its way out it has left the grid, so it keeps its rows by itself. */
+.card[data-leaving] { --card-rows: auto auto auto 1fr auto auto; }
 /* Safari takes the height of the picture's row from this width. Without it the row is
    too low and the picture covers the title. */
 .media { width: 100%; }
@@ -74,7 +76,7 @@
   .grid { grid-template-columns: minmax(0, 1fr); }
   /* No neighbor to share rows with. A card that is skipped off screen (below) could not
      share them anyway: its picture would cover the title. */
-  .card { grid-row: auto; grid-template-rows: none; }
+  .card { --card-rows: none; grid-row: auto; }
   .body > * { margin-inline: 16px; }
   .meta { margin-top: 16px; }
   .hero .media { aspect-ratio: 4 / 3; }
@@ -87,8 +89,9 @@
 .explorations section > header { margin-bottom: 12px; }
 .explorations section > header p { margin: 4px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
 .explorations li > * { min-height: 64px; }
-.rowIcon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--m3-selected-container); color: var(--color-primary); }
-.rowIcon svg { width: 20px; height: 20px; }
+.rowIcon { flex: none; width: 40px; height: 40px; }
+.rowShape { display: grid; place-items: center; width: 100%; height: 100%; background: var(--m3-selected-container); color: var(--color-primary); }
+.rowShape svg { width: 20px; height: 20px; }
 .rowText { font: var(--type-label-large); }
 
 @media (--expanded) {

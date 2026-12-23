@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Icon } from "@/components/icon";
 import { useItemMotion } from "@/components/motion/use-item-motion";
 import { FilterSheet } from "@/components/shell/filter-sheet";
@@ -9,10 +9,12 @@ import { FilterChip } from "@/components/ui/filter-chip";
 import { IconButton } from "@/components/ui/icon-button";
 import { MaterialSelect } from "@/components/ui/material-select";
 import { ScrollFade } from "@/components/ui/scroll-fade";
+import { RollingText } from "@/components/ui/rolling-text";
 import { SearchField } from "@/components/ui/search-field";
 import { interfaceCopy } from "@/content/interface";
 import { projectCatalogCopy as copy } from "@/content/projects";
 import type { Project } from "@/content/types";
+import { useDialogSource } from "@/lib/grow-from-source";
 import { ALL_PROJECTS, WITHOUT_VALUE, filterProjects, getProjectCategories, groupProjects, projectGroupOrder, readProjectCategory, type ProjectFilters } from "@/lib/project-catalog";
 import { projectColumns } from "@/lib/project-grid";
 import { statusIcons } from "@/lib/project-identity";
@@ -43,6 +45,7 @@ export function ProjectCatalog({ entries, accentStyles = {} }: { entries: readon
   // Filtering changes the height of every group, so the size estimates stop being true.
   const [touched, setTouched] = useState(false);
   const [preview, setPreview] = useState<Project | null>(null);
+  const previewSource = useDialogSource();
   const filterDialog = useRef<HTMLDialogElement>(null);
   const { root: results, remember: rememberPlaces } = useItemMotion<HTMLDivElement>();
 
@@ -52,7 +55,8 @@ export function ProjectCatalog({ entries, accentStyles = {} }: { entries: readon
     setFilters((current) => ({ ...current, ...next }));
   }, [rememberPlaces]);
 
-  useEffect(() => {
+  // Before the first frame, so the way back to a filtered list ends on the right cards.
+  useLayoutEffect(() => {
     const restore = () => {
       const saved = readFilters(entries);
       setQuery(saved.query ?? "");
@@ -80,6 +84,10 @@ export function ProjectCatalog({ entries, accentStyles = {} }: { entries: readon
   }, [filters, ready]);
 
   const clearAll = () => { setQuery(""); change(initialFilters); };
+  const openPreview = useCallback((project: Project, pressed: HTMLElement) => {
+    previewSource.from(pressed.closest("[data-motion-item]"));
+    setPreview(project);
+  }, [previewSource]);
   const closePreview = useCallback(() => setPreview(null), []);
 
   const groups = useMemo(() => groupProjects(entries), [entries]);
@@ -141,7 +149,7 @@ export function ProjectCatalog({ entries, accentStyles = {} }: { entries: readon
     </FilterSheet>
 
     <div className={styles.summaryRow}>
-      <p role="status" aria-live="polite" aria-atomic="true">{copy.resultsLabel(visible.size, entries.length)}</p>
+      <p role="status" aria-live="polite" aria-atomic="true"><RollingText>{copy.resultsLabel(visible.size, entries.length)}</RollingText></p>
       {filtered ? <button type="button" className="button button-text button--small m3-state" onClick={() => { triggerFeedback("toggle"); clearAll(); }}>{copy.filters.clear}</button> : null}
       {visibleGroups.length ? (
         <ScrollFade as="nav" className={styles.groupLinks} aria-label={copy.groupNavigationLabel} data-whole>
@@ -168,7 +176,7 @@ export function ProjectCatalog({ entries, accentStyles = {} }: { entries: readon
                       <h3 id={`projects-${status}-heading`}><Icon name={statusIcons[status]} />{copy.explorationLabels[status]}</h3>
                       <p>{status === "concept" ? copy.conceptNote : copy.prototypeNote}</p>
                     </header>
-                    <ul className="m3-list">{projects.map((project) => <ExplorationRow key={project.slug} project={project} hidden={!visible.has(project.slug)} onPreview={setPreview} />)}</ul>
+                    <ul className="m3-list">{projects.map((project) => <ExplorationRow key={project.slug} project={project} hidden={!visible.has(project.slug)} onPreview={openPreview} />)}</ul>
                   </section>
                 );
               })}
@@ -176,7 +184,7 @@ export function ProjectCatalog({ entries, accentStyles = {} }: { entries: readon
           ) : (
             <div className={styles.grid}>
               {groups[group].map((project, index) => (
-                <CatalogCard key={project.slug} project={project} size={group === "more" ? "medium" : index === 0 ? "hero" : "large"} third={inThree.has(project.slug)} single={project.slug === single} hidden={!visible.has(project.slug)} accentStyle={accentStyles[project.slug]} onPreview={setPreview} />
+                <CatalogCard key={project.slug} project={project} size={group === "more" ? "medium" : index === 0 ? "hero" : "large"} third={inThree.has(project.slug)} single={project.slug === single} hidden={!visible.has(project.slug)} accentStyle={accentStyles[project.slug]} onPreview={openPreview} />
               ))}
             </div>
           )}
@@ -188,6 +196,6 @@ export function ProjectCatalog({ entries, accentStyles = {} }: { entries: readon
         </EmptyState>
       )}
     </div>
-    <ProjectPreview project={preview} onClose={closePreview} />
+    <ProjectPreview project={preview} source={previewSource} onClose={closePreview} />
   </>;
 }

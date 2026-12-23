@@ -135,11 +135,12 @@ svg { flex-shrink: 0; }
 .shape-morph-button:focus-visible { --morph-state: focus; clip-path: var(--morph-focus); }
 .shape-morph-button[data-selected="true"] { --morph-state: selected; clip-path: var(--morph-selected); }
 .shape-morph-button:is(:active, [data-touch-pressed="true"]) { --morph-state: press; clip-path: var(--morph-press); }
-.brand:focus-visible .shape-morph, .brand:focus-within .shape-morph, .project-card:focus-within .shape-morph, [data-project-slug]:focus-within .shape-morph, .headerArt:focus-within .shape-morph, .hero-building-banner:focus-visible .shape-morph, .hero-building-banner:focus-within .shape-morph { --morph-state: focus; clip-path: var(--morph-focus); }
+/* A shape inside one of these answers for all of it. `data-shape-scope` is the general mark. */
+:is(.brand, .project-card, [data-project-slug], .headerArt, .hero-building-banner, [data-shape-scope]):is(:focus-visible, :has(:focus-visible)) .shape-morph { --morph-state: focus; clip-path: var(--morph-focus); }
 @media (hover: hover) and (pointer: fine) {
-  .brand:hover .shape-morph, .project-card:hover .shape-morph, [data-project-slug]:hover .shape-morph, .headerArt:hover .shape-morph, .hero-building-banner:hover .shape-morph { --morph-state: hover; clip-path: var(--morph-hover); }
+  :is(.brand, .project-card, [data-project-slug], .headerArt, .hero-building-banner, [data-shape-scope]):hover .shape-morph { --morph-state: hover; clip-path: var(--morph-hover); }
 }
-:is(.brand, .project-card, [data-project-slug], .hero-building-banner):is(:active, [data-touch-pressed="true"]) .shape-morph { --morph-state: press; clip-path: var(--morph-press); }
+:is(.brand, .project-card, [data-project-slug], .hero-building-banner, [data-shape-scope]):is(:active, [data-touch-pressed="true"]) .shape-morph { --morph-state: press; clip-path: var(--morph-press); }
 .copy-email input, input[type="search"] { min-height: 48px; padding: 10px 16px; border: 1px solid var(--color-on-surface-variant); border-radius: 16px; color: var(--color-on-surface); background: var(--color-surface); max-width: 100%; font: inherit; }
 .copy-email { display: inline-flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 @media (--compact) {

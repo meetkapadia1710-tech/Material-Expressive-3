@@ -32,7 +32,7 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 | Sheet slides in from the edge it belongs to | Official [3] | `<Modal variant="sheet">`, and `compact="sheet"` below 600px |
 | The More sheet grows out of its button | Our choice | `<Modal variant="sheet" source>` |
 | A sheet can be swiped away. It follows the finger, keeps its speed and can be caught again | Swiping it away is official [9]. The rest is our choice | `<SheetDragHandle>` |
-| Menu opens away from the edge it hangs on | Official [3] | `<MaterialSelect>` |
+| A menu opens away from the edge it hangs on, out of its chip | Official [3] | `<MaterialSelect>` |
 | The old page fades out before the new one fades in | Official [4] | `motion-runtime.tsx`, `app/globals.css` |
 | Both move 12px in navigation order: sideways with the bar and the header, up or down beside the rail | Our choice. Official has no direction [3][4] | The same |
 | The selection slides to the new destination and stretches on the way. It leaves 70ms before the page, so both are one movement | Our choice, on official springs | `slideNavigationIndicator`, `INDICATOR_LEAD_MS` |
@@ -45,7 +45,10 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 | In a connected group, only the pressed button changes its shape | Official [6] | `m3-connected` |
 | The theme options give way to each other all the same | Our choice | `m3-connected m3-group` |
 | A shape changes when it is pressed, selected or hovered | Official [5] | `<MorphingShape>` |
-| Items that stay travel to their new place when a list is filtered | Our choice | `useItemMotion` |
+| Filtering: items that stay travel to their new place, those nearest to the top first. The others grow in, or shrink and fade. All of them set off within 120ms | Our choice | `useItemMotion` |
+| A number that changes rolls over: up when it grows, down when it falls | Our choice | `<RollingText>` **new** |
+| The search bar gets squarer corners while it is in use | Our choice | `.m3-search` |
+| An empty list: once the items have faded, its shape morphs in and rests | Our choice | `<EmptyState>` |
 | A touch that turns into a scroll, or slides off, does nothing | Our choice | `touch-effects.ts` |
 | Items rise 32px into place when they scroll in, once. Those that come in together follow each other, 35ms apart | Our choice | `data-reveal` **new** |
 | A large shape turns a quarter and changes its outline while the page scrolls away from it | Our choice | `<MorphingShape scrollShape>` **new** |
@@ -75,6 +78,8 @@ Measured on this site. Each of these was tried and taken out again.
 - **`var()` in keyframes.** It is read again on every frame. Write the value out.
 - **A position that children take over with `inherit`.** Then any change on the parent restyles the children too. Give the style to the part that moves.
 - **A morph while the page scrolls.** Both draw again on every frame. Wait until the page is at rest. A shape that must follow the scroll gets a still box with `will-change: transform`, so only that box is drawn again.
+- **A script for every small shape in a list.** The icons of the project rows dropped 2% of their frames under a moving mouse. With CSS alone (`<MorphingShape plain>`) they drop none.
+- **Asking the browser once per item**, with `getAnimations()` or by reading a token. Each question makes it work out the styles again. Keep your own list, and read a token once, as `playMotion` does.
 
 ## The new parts
 
@@ -94,7 +99,7 @@ const opener = useDialogSource(); // lib/grow-from-source.ts
 - To return to another place, such as the next screenshot, call `from` with that before closing.
 - It measures again on closing. If the source is gone or off the screen, the dialog closes the usual way. It also opens the usual way when `from` was not called, such as with the browser's forward button.
 - Closing halfway turns it around from where it is.
-- Below 600px, `compact="sheet"` still slides up from the bottom edge. A `variant="sheet"` with `source` grows around what was pressed at every width.
+- With a `source`, a sheet grows around what was pressed too: `variant="sheet"` at every width, `compact="sheet"` below 600px. Without one it slides up from the bottom edge.
 - `from(pressed, home)` returns to another place than it came from, such as the search button in the header.
 - Always pass `open`. Without it there is no closing motion.
 - Safari and Firefox take a closed dialog away at once, so other dialogs have no closing motion there. One with `source` stays drawn until it is back. Put its `<Modal>` outside any section that clips its content.
@@ -119,6 +124,30 @@ const opener = useDialogSource(); // lib/grow-from-source.ts
 - Only the outline turns. Words go next to the shape, not into it.
 - Chrome and Edge 115, Safari 26 and Firefox 159 have scroll timelines [8]. In older browsers, and with reduced motion, the shape just stands there.
 
+### A list that is filtered
+
+```tsx
+const { root, remember } = useItemMotion<HTMLDivElement>();
+const change = (next) => { remember(); setFilters(next); };
+<div ref={root}>{items.map((item) => <article data-motion-item hidden={!shown(item)} …>)}</div>
+```
+
+- All items stay in the page and only switch `hidden`. Call `remember` right before the change.
+- A change halfway starts from what is on the screen, so quick filtering never waits in line.
+- An item keeps its old size at the first moment and grows or shrinks on the way. Items in a hidden group leave with it.
+- The box with `root` is positioned and holds its margins in: a grid, or `display: flow-root`. Otherwise it moves when its first group is hidden.
+- A leaving item is outside the layout. If it takes its rows from the grid (`subgrid`), give it rows of its own for `[data-leaving]`.
+
+### Playing a motion from a script
+
+`playMotion(element, frames, "--m3-spatial-default")` (`components/motion/motion-tokens.ts`). Never read the duration of a token yourself: the build shortens `350ms` to `.35s`, and what reads that as a number plays for a third of a millisecond.
+
+### Small parts
+
+- `<RollingText>` around one line of text. Its numbers roll when they change. It is read aloud as normal text.
+- `data-shape-scope` on a row or card: the shape inside answers to hover, focus and press anywhere on it. Only on something that opens.
+- `<MorphingShape plain>` for small shapes in a long list. They change with CSS alone.
+
 ### Mouse only
 
 - `data-lean` on the still box around a shape: the shape leans up to 6px. Words on it are a second child with `data-lean-still`, and stay where they are.
@@ -132,7 +161,7 @@ A proposal for the page prompts. What is there today, not new effects.
 | Page | Standout | Everything else |
 | --- | --- | --- |
 | Home | The hero shape: leans, morphs when pressed, turns and changes with the scroll | Number shapes once, cards (badge, picture, light), items rise in below the first screen |
-| Projects | A card that opens: into its page, or into its preview and back | Filter travel, press feedback |
+| Projects | Filtering: cards travel, shrink away and grow in as one group | Cards as on Home, row icons, the count, the menu out of its chip, the preview out of its card or row |
 | Project page | A screenshot that grows to full size and returns | Press feedback, section links |
 | About | The timeline shapes | Press feedback |
 | Skills | Items that travel when filtered | Skill dialog from its item |
@@ -146,9 +175,9 @@ Found while reading the code. Each belongs to a page prompt, because fixing it c
 
 | Where | Problem |
 | --- | --- |
-| Every page except Home, mouse only | The old reveal also moves the first screen. On About and Resume it moves the largest item. It fades from 65% after the content was already visible |
+| Every page except Home and Projects, mouse only | The old reveal also moves the first screen. On About and Resume it moves the largest item. It fades from 65% after the content was already visible |
 | The loader's Skip button | It leans toward the pointer, text included. The loader stays as it is |
-| Project preview, skill dialog, screenshots | They open from the middle of the screen, not from what was pressed |
+| Skill dialog, screenshots | They open from the middle of the screen, not from what was pressed |
 
 ## Checks for every prompt
 

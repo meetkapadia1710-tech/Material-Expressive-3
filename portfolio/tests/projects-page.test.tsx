@@ -31,6 +31,7 @@ test("every card has the same parts in the same order, and one action", () => {
     assert.equal((card.match(/<a /g) ?? []).length, 1);
     assert.ok((card.match(/<li/g) ?? []).length <= 4);
     assert.match(card, /<img|<svg/);
+    assert.equal((card.match(/data-light/g) ?? []).length, 1);
   }
 });
 
@@ -55,6 +56,8 @@ test("prototypes and concepts are rows: a page, a preview, or only a name", () =
     const row = rows.find((item) => item.includes(project.name))!;
     const kind = row.includes(`href="/projects/${project.slug}"`) ? "link" : row.includes("<button") ? "button" : "name";
     assert.equal(kind, !hasProjectDetails(project) ? "name" : project.visibility === "public" ? "link" : "button", project.slug);
+    // The icon only answers to a hand where a press opens something.
+    assert.equal(row.includes("data-shape-scope"), kind !== "name", project.slug);
     kinds[kind] += 1;
   }
   assert.deepEqual(kinds, { link: 2, button: 4, name: 6 });
@@ -64,7 +67,9 @@ test("prototypes and concepts are rows: a page, a preview, or only a name", () =
 test("filters use the kit, and only offer a status that a project has", () => {
   assert.doesNotMatch(html, /<select/);
   assert.match(html, /role="combobox"[^>]*aria-label="Category"/);
-  assert.ok(html.includes(projectCatalogCopy.resultsLabel(projects.length, projects.length)));
+  const count = html.slice(html.indexOf('<p role="status"'));
+  assert.equal(count.slice(0, count.indexOf("</p>")).replace(/<[^>]*>/g, ""), projectCatalogCopy.resultsLabel(projects.length, projects.length));
+  assert.match(count, new RegExp(`class="m3-roll"><span>${projects.length}<`));
   assert.equal(projects.some(({ status }) => status === "in-progress"), html.includes(`>${projectCatalogCopy.statusLabels["in-progress"]}<`));
 });
 

@@ -757,6 +757,39 @@ async function verifyPlatformContrast() {
   console.log('Platform contrast checks across all palettes and themes completed');
 }
 
+/** Filters quicker than the cards can travel: what is shown, counted and left in the page must be right. */
+async function verifyProjectFiltering() {
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion });
+    try {
+      await context.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+      const page = await context.newPage();
+      await page.goto(base + '/projects', { waitUntil: 'load' });
+      await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
+      const chips = page.getByRole('search').locator('[role=group]').getByRole('button');
+      const moving = () => page.evaluate(() => document.getAnimations().filter(({ id }) => id === 'item-motion').length);
+      const look = () => page.evaluate(() => ({
+        shown: document.querySelectorAll('#project-results :is(article, li[data-motion-item]):not([hidden])').length,
+        counted: Number(document.querySelector('#project-results').parentElement.querySelector('[role=status]').textContent.match(/\d+/)[0]),
+        leftOver: document.querySelectorAll('#project-results :is([data-leaving], [data-leaving-inside], [inert], [data-motion-item][style*=position])').length,
+      }));
+      const { shown: all } = await look();
+      for (const at of [1, 2, 3, 0, 2, 1, 3]) await chips.nth(at).click();
+      assert.equal(await moving() > 0, reducedMotion === 'no-preference', `Cards travel (${reducedMotion})`);
+      await page.waitForFunction(() => !document.getAnimations().some(({ id }) => id === 'item-motion'));
+      const some = await look();
+      assert(some.shown > 0 && some.shown < all, `Filtered: ${some.shown} of ${all}`);
+      assert.deepEqual(some, { shown: some.shown, counted: some.shown, leftOver: 0 });
+      await chips.first().click();
+      await page.waitForTimeout(700);
+      assert.deepEqual(await look(), { shown: all, counted: all, leftOver: 0 });
+    } finally {
+      await context.close();
+    }
+  }
+  console.log('Project filtering checked');
+}
+
 async function verifyPhase52Features() {
   const pageErrors = [];
   const consoleErrors = [];
@@ -1241,6 +1274,8 @@ try {
       catch (error) { failures.push(`Landscape sweep: ${error.message}`); }
       try { await verifyBrowserZoom(); }
       catch (error) { failures.push(`Browser zoom 200%: ${error.message}`); }
+      try { await verifyProjectFiltering(); }
+      catch (error) { failures.push(`Project filtering: ${error.message}`); }
       try { await verifyPhase52Features(); }
       catch (error) { failures.push(`Phase 52 features: ${error.message}`); }
       try { await verifyPlatformContrast(); }
