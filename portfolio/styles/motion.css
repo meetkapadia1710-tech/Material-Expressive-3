@@ -45,3 +45,11 @@
    its measured height for that one frame. */
 @keyframes next-frame { from { content-visibility: hidden; } }
 @media (--below-expanded) { .next-frame { animation: next-frame 1ms step-end; } }
+
+/* Items with `data-reveal` rise into place as they scroll in, once. lib/scroll-reveal.ts
+   gets them ready while they are still below the screen, so without scripts, or without
+   scroll timelines, they just stand there. Movement only: a fade would cost contrast. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal-ready] { animation: m3-reveal ease-out both; animation-timeline: view(); animation-range: entry 0% entry min(100%, 160px); }
+}
+@keyframes m3-reveal { from { translate: 0 32px; } }

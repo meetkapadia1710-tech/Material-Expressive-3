@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type DOMAttributes, type MouseEvent, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import { afterExit } from "@/lib/after-exit";
+import { openFromSource, returnToSource, type DialogSource } from "@/lib/grow-from-source";
 import { triggerFeedback } from "@/lib/sound-engine";
 
 interface ModalProps {
@@ -13,6 +14,8 @@ interface ModalProps {
    * motion before its content goes. Without it, mounting opens the dialog.
    */
   open?: boolean;
+  /** From `useDialogSource`: the dialog grows out of what was pressed and closes back into it. Needs `open`. */
+  source?: DialogSource;
   /** `sheet` docks to the bottom at every width; `dialog` is centered. */
   variant?: "dialog" | "sheet";
   /** What a dialog becomes below 600px. */
@@ -41,7 +44,7 @@ export function isBackdropClick(event: MouseEvent<HTMLDialogElement>) {
  * inert page and focus return; every way of closing it ends in the `close`
  * event, which runs `onClose`.
  */
-export function Modal({ labelledBy, onClose, open = true, variant = "dialog", compact = "sheet", className = "", dialogRef, events, children }: ModalProps) {
+export function Modal({ labelledBy, onClose, open = true, source, variant = "dialog", compact = "sheet", className = "", dialogRef, events, children }: ModalProps) {
   const ownRef = useRef<HTMLDialogElement>(null);
   const ref = dialogRef ?? ownRef;
   const [present, setPresent] = useState(open);
@@ -51,12 +54,19 @@ export function Modal({ labelledBy, onClose, open = true, variant = "dialog", co
     const dialog = ref.current;
     if (!dialog) return;
     if (open) {
-      if (!dialog.open) dialog.showModal();
+      if (dialog.open) return;
+      if (source) openFromSource(dialog, source);
+      else dialog.showModal();
       return;
     }
     dialog.close();
     return afterExit(dialog, () => setPresent(false));
-  }, [open, present, ref]);
+  }, [open, present, ref, source]);
+
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    if (dialog && source) return returnToSource(dialog, source);
+  }, [present, ref, source]);
 
   useLayoutEffect(() => {
     const dialog = ref.current;

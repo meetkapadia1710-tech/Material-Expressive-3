@@ -20,7 +20,7 @@ Every page prompt in the Material 3 Expressive pass follows this file. If a prom
 
 ## Use the kit
 
-Never write a second version of anything in this table. If a part cannot do what a page needs, extend the part.
+Never write a second version of anything in this table. If a part cannot do what a page needs, extend the part. When and how to use the moving parts is in `M3E_MOTION.md`.
 
 | Need | Use | Where |
 | --- | --- | --- |
@@ -29,11 +29,12 @@ Never write a second version of anything in this table. If a part cannot do what
 | Filter chip | `<FilterChip selected>` | `portfolio/components/ui/filter-chip.tsx` |
 | Static label | `m3-tag`, plus `--primary`, or `--tertiary` for something to notice such as "Prototype"; `--inset` on a card; `--quiet` near buttons. No outline | `portfolio/styles/kit.css` |
 | Switch | `<Switch>` | `portfolio/components/ui/switch.tsx` |
-| Dialog | `<Modal>`; `compact="sheet"` or `"fullscreen"` below 600px. Pass `open` to get the closing motion too | `portfolio/components/ui/modal.tsx` |
+| Dialog | `<Modal>`; `compact="sheet"` or `"fullscreen"` below 600px. Pass `open` to get the closing motion too, and `source` from `useDialogSource` to grow from what was pressed | `portfolio/components/ui/modal.tsx`, `portfolio/lib/grow-from-source.ts` |
 | Bottom sheet | `<Modal variant="sheet">` with `<SheetDragHandle>` | `portfolio/components/ui/sheet-drag-handle.tsx` |
 | Main navigation, in any form | `<DestinationNav>`. Labels and icons come from `destinations.ts` | `portfolio/components/shell/destination-nav.tsx`, `destinations.ts` |
 | Navigation indicator that slides and morphs | `slideNavigationIndicator` | `portfolio/lib/shapes/navigation-indicator.ts` |
 | Connected button group | `m3-connected` with `m3-connected-item` around each radio | `portfolio/styles/kit.css` |
+| Buttons side by side, not connected | `m3-group` on the element that holds them. The neighbors of the pressed one give way | `portfolio/styles/kit.css` |
 | List of rows in a dialog or sheet | `m3-list`, `m3-list-title`, `m3-list-item`, `m3-list-text` | `portfolio/styles/kit.css` |
 | Tooltip on an icon-only control | `data-tooltip="Name"` on the control. `<TooltipLayer>` in the shell shows it on hover, keyboard focus and a long press. It repeats the name the control already has. Never use `title`, and never say something only there | `portfolio/components/ui/tooltip.tsx` |
 | Keyboard key | `m3-key` | `portfolio/styles/kit.css` |
@@ -51,6 +52,8 @@ Never write a second version of anything in this table. If a part cannot do what
 | Project card surface, picture and link | `.project-card`, `.project-media`, `.project-title-link` | `portfolio/styles/project-card.css` |
 | Project status, shape and icon | `<ProjectStatus>`, `projectShape`, `projectIcon`, `statusIcons` | `portfolio/components/projects/project-status.tsx`, `portfolio/lib/project-identity.ts` |
 | Items that travel when a list is filtered | `useItemMotion` with `data-motion-item`, also for items inside a group that moves itself. Hide items, never remove them | `portfolio/components/motion/use-item-motion.ts` |
+| Items that rise in on scroll, once | `data-reveal` on the item, not on its text | `portfolio/lib/scroll-reveal.ts`, `portfolio/styles/motion.css` |
+| Shape that leans toward the mouse, light on a large card | `data-lean` around the shape, `data-highlight` on the card | `portfolio/components/motion/pointer-effects.ts`, `portfolio/styles/pointer.css` |
 | Count on an icon button | `m3-badge` | `portfolio/styles/kit.css` |
 | Horizontal scroller with faded edges | `<ScrollFade>` | `portfolio/components/ui/scroll-fade.tsx` |
 | Morphing shape | `<MorphingShape>` | `portfolio/components/motion/morphing-shape.tsx` |

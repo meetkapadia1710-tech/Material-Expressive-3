@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { sharedProjectMotionQuery } from "./shared-project-element";
 import type Lenis from "lenis";
 import { readMotionMilliseconds, readMotionValue } from "./motion-tokens";
+import { mountScrollReveals } from "@/lib/scroll-reveal";
 import { registerViewTransition, skipActiveViewTransition } from "./view-transition-coordinator";
 import { interfaceCopy } from "@/content/interface";
 import { navigation } from "@/content/profile";
@@ -44,9 +45,14 @@ function routeTitle(path: string) {
   return "Page";
 }
 
-// One observer handles all pages. Content remains visible without JavaScript,
-// and the observer never removes it from the accessibility tree.
+// Content remains visible without JavaScript, and nothing here removes it from the
+// accessibility tree. A page with `data-reveal` items gets those (M3E_MOTION.md);
+// every other page still has the old reveal of its sections and cards.
 function Reveal({ pathname }: { pathname: string }) {
+  useEffect(() => {
+    const main = document.querySelector("main");
+    return main ? mountScrollReveals(main) : undefined;
+  }, [pathname]);
   useEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)");
     if (reduced.matches || !("IntersectionObserver" in window)) return;
@@ -80,7 +86,7 @@ function Reveal({ pathname }: { pathname: string }) {
       }
     }, { threshold: 0.08 });
     const main = document.querySelector("main");
-    const selector = "section, .project-card, [data-project-slug], [data-morph-in-view]";
+    const selector = main?.querySelector("[data-reveal]") ? "[data-morph-in-view]" : "section, .project-card, [data-project-slug], [data-morph-in-view]";
     const watch = (element: Element) => {
       if (seen.has(element) || reduced.matches) return;
       observer.observe(element);

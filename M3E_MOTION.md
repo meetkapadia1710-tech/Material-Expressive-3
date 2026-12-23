@@ -1,0 +1,140 @@
+# M3E motion
+
+How things move on this site. Read it together with `M3E_RULES.md`: that file has the values, this one says when to use them. Official pages were read on 23 December 2026 (links at the end).
+
+**Official** means Material 3 says so. **Our choice** means we decided it, or the web needs it.
+
+## Phone problems to fix first
+
+Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 7 are about motion and touch: do those first, and copy every failed row here.
+
+## The rules
+
+1. **Purpose.** Motion shows what was pressed, what changed or where something went. Otherwise leave it out.
+2. **Standout.** One per page. Everything else is quick feedback.
+3. **Reuse.** Keep the current springs, `MorphingShape`, `useItemMotion`, the navigation indicator, the ripple and the card-to-page transition. No second versions.
+4. **Transitions.** An item that opens grows from its source and returns to it. Pages move in navigation order. Everything can be interrupted and reversed.
+5. **Press.** Shape and size respond within one frame. In button groups, neighbors give way slightly. A cancelled touch does nothing.
+6. **Scroll.** Native scrolling on touch. Reveals run once, and never on the first screen or the largest item. Content is visible without scripts. CSS scroll timelines where supported, with a static fallback.
+7. **Cursor.** Mouse only, and our choice. Allowed: a shape that leans slightly toward the pointer, and a soft highlight that follows it on large cards. No custom cursor, trails or moving text.
+8. **Reduced motion.** Short fades or instant changes.
+9. **Cost.** Animate `transform` and `opacity` where possible. Shape morphs only on small areas or on the page's standout. Nothing runs offscreen or in a hidden tab.
+10. **Limits.** CLS 0, Accessibility 100, no slower LCP, no longer long tasks. The loader, content, colors and layout stay as they are.
+11. **Stop rule.** If an effect drops more frames than the build before it, simplify or remove it, and write down why in `M3E_LOG.md`.
+
+## Patterns
+
+| Pattern | Status | Shared part |
+| --- | --- | --- |
+| Springs: spatial for position, size and shape, effects for color and opacity. Fast for small parts, default for part of the screen, slow for all of it | Official [1][2] | `--m3-spatial-*`, `--m3-effects-*`, `getFramerSpring` |
+| Springs as curves on the web | Official [2] | The same tokens |
+| Small card or button opens into something larger, and closes back into it (container transform) | Official [3][4] | Project card to page: `SharedProjectElement`. Dialog: `<Modal source>` **new** |
+| Sheet slides in from the edge it belongs to | Official [3] | `<Modal variant="sheet">`, and `compact="sheet"` below 600px |
+| Menu opens away from the edge it hangs on | Official [3] | `<MaterialSelect>` |
+| Pages move 12px in navigation order, with a fade | Our choice. Official is a quick fade with no direction [3][4] | `motion-runtime.tsx` |
+| The selection slides to the new destination and stretches on the way | Our choice, on official springs | `slideNavigationIndicator` |
+| Pressed: ripple and state layer | Official [7] | `touch-effects.ts`, `m3-state` |
+| Pressed button gets squarer corners | Official [6] | `--press-corner` |
+| In a standard group, the pressed button gets wider and its neighbors narrower | Official [6]. It says 15% wider. Ours is 6px on each side that has a neighbor | `m3-group` **new** |
+| In a connected group, only the pressed button changes its shape | Official [6] | `m3-connected` |
+| A shape changes when it is pressed, selected or hovered | Official [5] | `<MorphingShape>` |
+| Items that stay travel to their new place when a list is filtered | Our choice | `useItemMotion` |
+| A touch that turns into a scroll, or slides off, does nothing | Our choice | `touch-effects.ts` |
+| Items rise 32px into place while they scroll in, once | Our choice | `data-reveal` **new** |
+| A shape leans up to 6px toward the mouse | Our choice | `data-lean` **new** for any shape; Home had its own |
+| A soft light follows the mouse on a large card | Our choice | `data-highlight` **new**: the code was there, but no card could use it |
+| Reduced motion: fades instead of sliding or scaling, no parallax or shape morph | Official [4] | Built into every part |
+
+## Where our rules and Material differ
+
+- **Pages in navigation order.** Material uses a plain quick fade between top-level pages and advises against sliding them. Ours is a 12px nudge, not a slide. Do not make it larger.
+- **Neighbors in button groups.** Material does this in standard groups only. In connected groups neighbors stay still, so `m3-connected` does not get it.
+- **Bouncy transitions.** Material keeps common transitions simple, without a visible bounce. Dialogs use the default spring, which overshoots by about 1%. Do not use the fast spring to open something large: it overshoots by 9%.
+
+## The new parts
+
+None of them is used on a page yet.
+
+### A dialog that grows from what was pressed
+
+```tsx
+const opener = useDialogSource(); // lib/grow-from-source.ts
+<button onClick={(event) => { opener.from(event.currentTarget.closest(".project-card")); setOpen(true); }}>
+<Modal open={open} source={opener} …>
+```
+
+- Pass `from` the thing that opens: the card, not the small button on it. Call it in the click handler, before the state changes: measuring later dropped frames.
+- To return to another place, such as the next screenshot, call `from` with that before closing.
+- It measures again on closing. If the source is gone or off the screen, the dialog closes the usual way. It also opens the usual way when `from` was not called, such as with the browser's forward button.
+- Closing halfway turns it around from where it is.
+- Below 600px, `compact="sheet"` still slides up from the bottom edge.
+- Always pass `open`. Without it there is no closing motion.
+- Safari and Firefox take a closed dialog away at once, so other dialogs have no closing motion there. One with `source` stays drawn until it is back. Put its `<Modal>` outside any section that clips its content.
+
+### Neighbors that give way
+
+- Add `m3-group` to the element that directly holds the buttons. They need a size (`button--small`, `--medium`, `--large`) or are icon buttons.
+- It adds no layout. The row keeps its size, so nothing outside it moves.
+- Where a page stacks the buttons, set `--group-give: 0px` there. Material: groups do not interact vertically.
+
+### Items that rise in on scroll
+
+- Add `data-reveal` to the items, never to their text or to a whole page. The browser moves them with the scroll position: no timer and no script per frame.
+- An item is in place once it is 160px above the lower edge. On a phone that counts from above the navigation bar.
+- Nothing is prepared until the first scroll. What is on the screen then stays still for good. That covers the first screen and the largest item.
+- Only movement, no fade: text always keeps its contrast.
+- No parent up to `main` may have `overflow: hidden`, `auto` or `scroll`: the item would follow that parent. Use `overflow: clip`.
+- A page with one `data-reveal` no longer gets the old automatic reveal. When every page has moved, delete the old one.
+- Chrome and Edge 115, Safari 26 and Firefox 159 have scroll timelines [8]. In older browsers the items just stand there.
+
+### Mouse only
+
+- `data-lean` on the still box around a shape: its child leans up to 6px. Text inside the shape gets `data-lean-still` and stays where it is.
+- `data-highlight` on a large card with its own background. The light lies under the content.
+- Both stop when the element leaves the screen, on scroll, on Tab, in a hidden tab and with reduced motion.
+
+## One standout per page
+
+A proposal for the page prompts. What is there today, not new effects.
+
+| Page | Standout | Everything else |
+| --- | --- | --- |
+| Home | The hero shape: leans, morphs when pressed | Press feedback, `data-reveal` on the project cards |
+| Projects | A card that opens: into its page, or into its preview and back | Filter travel, press feedback |
+| Project page | A screenshot that grows to full size and returns | Press feedback, section links |
+| About | The timeline shapes | Press feedback |
+| Skills | Items that travel when filtered | Skill dialog from its item |
+| Achievements | The achievement shapes | Press feedback, heatmap stays still |
+| Contact | The shape that confirms a sent message | Press feedback, field labels |
+| Resume, 404, offline | None, or the one shape at the top | Press feedback |
+
+## What does not follow the rules yet
+
+Found while reading the code. Each belongs to a page prompt, because fixing it changes a page.
+
+| Where | Problem |
+| --- | --- |
+| Every page, mouse only | The old reveal also moves the first screen. On Home, About and Resume it moves the largest item. It fades from 65% after the content was already visible |
+| Page changes | Opacity uses the spatial curve, and the old and new page fade over each other. Material: fade out first, then in [4] |
+| Home hero | The words lean with the shape. They need `data-lean-still` |
+| Home, `svg-mask-effect` | A hole in the picture follows the pointer. That is neither of the two allowed cursor effects |
+| Buttons without a size: filter sheets and the badge dialog | They lean toward the pointer, text included. Giving them a size and `m3-state` ends it |
+| Project preview, skill dialog, screenshots | They open from the middle of the screen, not from what was pressed |
+
+## Checks for every prompt
+
+- Mouse, touch, keyboard, reduced motion, rapid input, back and forward, at 390, 768 and 1440px.
+- `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:responsive`.
+- Frames, LCP, CLS and long tasks against the build before, in alternating order on the same computer.
+- Results in `M3E_LOG.md`.
+
+## Sources
+
+1. https://m3.material.io/styles/motion/overview/how-it-works
+2. https://m3.material.io/styles/motion/overview/specs
+3. https://m3.material.io/styles/motion/transitions/transition-patterns
+4. https://m3.material.io/styles/motion/transitions/applying-transitions
+5. https://m3.material.io/styles/shape/overview-principles and https://m3.material.io/styles/shape/shape-morph
+6. https://m3.material.io/components/button-groups/specs and https://m3.material.io/components/button-groups/guidelines
+7. https://m3.material.io/foundations/interaction/states/applying-states
+8. https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-timeline

@@ -1,7 +1,11 @@
 import { frame, cancelFrame } from "framer-motion";
 import { createPointerTracker } from "@/lib/pointer-tracker";
 
-/** DOM subscriptions preserve server-rendered content and do not render React on movement. */
+/**
+ * What may follow the mouse: a shape that leans (`data-lean`, and the hero shape) and a
+ * light on a large card (`data-highlight`). See M3E_MOTION.md.
+ * DOM subscriptions preserve server-rendered content and do not render React on movement.
+ */
 export function mountPointerEffects() {
   const tracker = createPointerTracker({
     view: window, document,
@@ -10,12 +14,12 @@ export function mountPointerEffects() {
     observe: (callback) => { const observer = new IntersectionObserver((entries) => entries.forEach((entry) => callback(entry.target, entry.isIntersecting))); return observer; },
   });
   const registrations = new Map<HTMLElement, () => void>();
-  const selector = "[data-project-slug], .button-primary:not(.m3-state), .button-secondary:not(.m3-state), .button-dark:not(.m3-state), .hero-art";
+  const selector = "[data-highlight], .button-primary:not(.m3-state), .button-secondary:not(.m3-state), .button-dark:not(.m3-state), [data-lean], .hero-art";
   function register(element: HTMLElement) {
     if (registrations.has(element)) return;
-    const kind = element.matches(".hero-art")
-      ? "hero"
-      : element.matches("[data-project-slug]")
+    const kind = element.matches("[data-lean], .hero-art")
+      ? "lean"
+      : element.matches("[data-highlight]")
       ? "card"
       : "magnetic";
     element.dataset.pointerEffect = kind;
@@ -26,8 +30,8 @@ export function mountPointerEffects() {
         if (kind !== "card" || immediate) { element.style.removeProperty("--pointer-x"); element.style.removeProperty("--pointer-y"); }
         return;
       }
-      const x = kind === "card" ? sample.x : (sample.x / sample.width - 0.5) * (kind === "hero" ? 12 : 6);
-      const y = kind === "card" ? sample.y : (sample.y / sample.height - 0.5) * (kind === "hero" ? 12 : 6);
+      const x = kind === "card" ? sample.x : (sample.x / sample.width - 0.5) * (kind === "lean" ? 12 : 6);
+      const y = kind === "card" ? sample.y : (sample.y / sample.height - 0.5) * (kind === "lean" ? 12 : 6);
       element.style.setProperty("--pointer-x", `${x.toFixed(2)}px`);
       element.style.setProperty("--pointer-y", `${y.toFixed(2)}px`);
       element.setAttribute("data-pointer-active", "");

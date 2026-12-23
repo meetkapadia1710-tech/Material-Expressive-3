@@ -140,6 +140,26 @@
 }
 .m3-connected-item:has(> input:focus-visible) { z-index: 1; outline: 3px solid var(--color-primary); outline-offset: 2px; }
 
+/* ---- Standard button group -------------------------------------------------
+   `m3-group` on the element that holds sized buttons or icon buttons. The pressed
+   one gets wider and its neighbors give way. A margin takes back what the button
+   adds, so the row and everything around it stay put. */
+@property --give-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --give-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.m3-group { --group-give: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .m3-group > :is(.button, .m3-icon-button) { margin-inline: calc(-1 * var(--give-start)) calc(-1 * var(--give-end)); transition: border-radius var(--m3-spatial-fast), --give-start var(--m3-spatial-fast), --give-end var(--m3-spatial-fast); }
+  .m3-group > .button { padding-inline: calc(var(--button-space) + var(--give-start)) calc(var(--button-space) + var(--give-end)); }
+  .m3-group > .m3-icon-button { --size: var(--touch-target); width: calc(var(--size) + var(--give-start) + var(--give-end)); }
+  .m3-group > .m3-icon-button--medium { --size: 56px; }
+  .m3-group > :is(:active, [data-touch-pressed="true"]):not(:disabled):has(+ :is(.button, .m3-icon-button)) { --give-end: var(--group-give); }
+  .m3-group > :is(.button, .m3-icon-button) + :is(:active, [data-touch-pressed="true"]):not(:disabled) { --give-start: var(--group-give); }
+  .m3-group > :is(.button, .m3-icon-button):has(+ :is(:active, [data-touch-pressed="true"]):not(:disabled)) { --give-end: calc(-1 * var(--group-give)); }
+  .m3-group > :is(:active, [data-touch-pressed="true"]):not(:disabled) + :is(.button, .m3-icon-button) { --give-start: calc(-1 * var(--group-give)); }
+  /* It already answers with its width. */
+  .m3-group > [data-touch-pressed="true"][data-touch-morph="true"] { scale: none; }
+}
+
 /* ---- List: grouped rows on a dialog, sheet or footer --------------------- */
 .m3-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .m3-list-title { margin: 0 0 8px; padding-inline: 4px; color: var(--color-on-surface-variant); font: var(--type-label-large); }
@@ -453,7 +473,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.m3-dialog[open] { display: flex; }
+.m3-dialog:is([open], [data-closing]) { display: flex; }
+.m3-dialog[data-closing] { z-index: 1000; }
 /* On its way out a dialog is still painted but no longer takes clicks. */
 :is(.m3-dialog, .adaptive-sheet):not([open]) { pointer-events: none; }
 .m3-dialog > * { flex-shrink: 0; }
@@ -524,10 +545,16 @@
   :is(.m3-dialog, .adaptive-sheet)::backdrop { opacity: 0; transition: opacity var(--m3-effects-slow), display 350ms allow-discrete, overlay 350ms allow-discrete; }
   :is(.m3-dialog, .adaptive-sheet)[open]::backdrop { opacity: 1; }
   .m3-dialog:not([open]) { opacity: 0; transform: translateY(12px) scale(.95); }
+  /* `<Modal source>`: from what was pressed and back into it (lib/grow-from-source.ts).
+     The tangent is how CSS divides two lengths. On the way back it fades a moment
+     later, so you see where it goes. */
+  .m3-dialog[data-grow] { --from-scale: min(1, tan(atan2(var(--from-width), min(var(--dialog-width, 560px), 100vw)))); }
+  .m3-dialog[data-grow]:not([open]) { opacity: 0; transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale)); transition: transform var(--m3-spatial-fast), opacity var(--m3-effects-fast) 50ms, display 350ms allow-discrete, overlay 350ms allow-discrete; }
   .adaptive-sheet:not([open]) { transform: translateY(100%); }
   .adaptive-sheet[data-dragging] { transition: none; }
   @starting-style {
     .m3-dialog[open] { opacity: 0; transform: translateY(12px) scale(.95); }
+    .m3-dialog[data-grow][open] { transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale)); }
     .adaptive-sheet[open] { transform: translateY(100%); }
     :is(.m3-dialog, .adaptive-sheet)[open]::backdrop { opacity: 0; }
   }
