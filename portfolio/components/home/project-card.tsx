@@ -25,24 +25,24 @@ export function ProjectCard({ project, lead = false, index, columns = 2 }: { pro
   const hasMultipleLiveLinks = liveLinks.length > 1;
   const wide = columns === 1;
 
-  return <SharedProjectElement as="article" slug={project.slug} scope="home" element="container" className={`project-card project-card--${columns}${primaryMedia ? "" : " project-card--text"}`} style={projectAccentStyle(project.accentSeed)} data-project-accent={project.accentSeed ? "true" : undefined}>
-    {primaryMedia ? (
-      <div className="project-media">
-        <ProjectMediaThumb media={primaryMedia} sizes={mediaSizes[columns]} priority={lead} className="project-thumb-img" />
-      </div>
-    ) : null}
+  return <SharedProjectElement as="article" slug={project.slug} scope="home" element="container" className={`project-card project-card--${columns}`} style={projectAccentStyle(project.accentSeed)} data-project-accent={project.accentSeed ? "true" : undefined}>
+    <div className="project-media">
+      {primaryMedia ? <ProjectMediaThumb media={primaryMedia} sizes={mediaSizes[columns]} priority={lead} className="project-thumb-img" /> : (
+        <SharedProjectElement slug={project.slug} scope="home" element="shape" className="project-art" ariaHidden>
+          <MorphingShape className="project-art-shape" shape={projectShape(project)} hoverShape="blob" focusShape="circle"><Icon name={projectIcon(project)} /></MorphingShape>
+        </SharedProjectElement>
+      )}
+    </div>
     <div className="project-information">
       <div className="project-meta">
-        <SharedProjectElement slug={project.slug} scope="home" element="shape" className="project-badge" ariaHidden>
+        {primaryMedia ? <SharedProjectElement slug={project.slug} scope="home" element="shape" className="project-badge" ariaHidden>
           <MorphingShape className={`project-badge-shape project-badge-shape--${index % 3}`} shape={projectShape(project)} hoverShape="blob" focusShape="circle" pressShape="scalloped">
             <Icon name={projectIcon(project)} />
           </MorphingShape>
-        </SharedProjectElement>
-        {project.category || project.clientProject ? (
-          <span className="project-category">
-            {[project.category, project.clientProject ? projectCatalogCopy.clientProjectNote : null].filter(Boolean).join(" · ")}
-          </span>
-        ) : null}
+        </SharedProjectElement> : null}
+        <span className="project-category">
+          {[project.category, project.clientProject ? projectCatalogCopy.clientProjectNote : null].filter(Boolean).join(" · ")}
+        </span>
         {lead || project.status ? (
           <span className="project-tags">
             {lead ? <span className="m3-tag m3-tag--primary">{homeCopy.projects.featuredLabel}</span> : null}

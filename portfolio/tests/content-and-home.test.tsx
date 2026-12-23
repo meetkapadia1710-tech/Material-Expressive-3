@@ -45,7 +45,7 @@ test("unknown and unverified fields remain explicit", () => {
   assert.equal(links.geeksforgeeks.verification, "provided");
   assert.equal(links.linkedin.verification, "confirmed by owner");
   assert.equal(links.leetcode.verification, "confirmed by owner");
-  assert.equal(links.resume.verification, "unverified");
+  assert.equal(homeCopy.resumeCta.href, "/resume", "there is one resume");
   assert.equal(projects.filter((p) => p.repoUrl !== null).length, 6);
   assert.equal(projects.filter((p) => p.liveUrl !== null).length, 5);
   assert.equal(getProjectBySlug("bd-buildcon-bhumi-developers")?.liveLinks?.length, 2);
@@ -125,7 +125,7 @@ test("Currently building banner handles static projects and empty states gracefu
 });
 
 test("a card with unknown optional fields renders only its known identity and detail link", () => {
-  const project = { ...projects[0], tagline: null, category: null, status: null, statusDetail: null, stack: null, features: null, repoUrl: null, liveUrl: null, media: null, challenges: null };
+  const project = { ...projects[0], tagline: null, kind: null, status: null, statusDetail: null, stack: null, features: null, repoUrl: null, liveUrl: null, media: null, challenges: null };
   const html = renderToStaticMarkup(<ProjectCard project={project} index={0} />);
   assert.ok(html.includes(project.name));
   assert.ok(html.includes(`href="/projects/${project.slug}"`));

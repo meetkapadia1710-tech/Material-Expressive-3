@@ -3,7 +3,7 @@
 [![Live Production](https://img.shields.io/badge/Live%20Demo-meet--material--portfolio.vercel.app-6750A4?style=for-the-badge&logo=vercel&logoColor=white)](https://meet-material-portfolio.vercel.app/)
 [![Next.js](<https://img.shields.io/badge/Next.js-16.4%20(Turbopack)-black?style=for-the-badge&logo=next.js>)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9%20Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tests Passing](https://img.shields.io/badge/Tests-102%2F102%20Passing-22c55e?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
+[![Tests Passing](https://img.shields.io/badge/Tests-151%2F151%20Passing-22c55e?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
 
 > **Live Deployment:** [https://meet-material-portfolio.vercel.app/](https://meet-material-portfolio.vercel.app/)
 
@@ -26,7 +26,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```powershell
 npm run lint            # ESLint checks
-npm test                # Run 102 automated unit, integration, media, and contrast tests
+npm test                # Run 151 automated unit, integration, media, and contrast tests
 npm run typecheck       # Strict TypeScript validation
 npm run shots           # Capture idempotent AVIF/WebP project screenshots from live URLs/repos
 npm run build           # Compile Next.js production build and SSG static pages
@@ -38,8 +38,8 @@ npm start               # Preview production build locally
 ## 📦 What This Application Includes
 
 - **Home (`/`)**: High-contrast editorial hero typography, Top 8 featured projects preview with live screenshots, and curated skills overview (supports an optional `currentlyBuilding` banner when flagged in content).
-- **Projects Catalog (`/projects`)**: Catalog of 16 public engineering projects with multi-criteria category and status filter intersection, real project thumbnails, dual client links where applicable, and custom Material 3 floating dropdown surfaces (`MaterialSelect`).
-- **Static Case Studies (`/projects/[slug]`)**: 16 pre-rendered project pages with paired desktop/mobile device frames, accessible image lightbox, case-study details, and thumbnail-enhanced OpenGraph image cards.
+- **Projects Catalog (`/projects`)**: Catalog of 21 projects in five categories; ideas with only a name are listed without a page, with multi-criteria category and status filter intersection, real project thumbnails, dual client links where applicable, and custom Material 3 floating dropdown surfaces (`MaterialSelect`).
+- **Static Case Studies (`/projects/[slug]`)**: 11 pre-rendered project pages with paired desktop/mobile device frames, accessible image lightbox, case-study details, and thumbnail-enhanced OpenGraph image cards.
 - **About (`/about`)**: Verified chronological education at IIIT Vadodara (CGPA 8.31), corporate web development internship, and campus club memberships (`Gujarat, India`).
 - **Skills Matrix (`/skills`)**: Data-driven skills categorization cleanly differentiating hands-on tools (including `Go` at basic to intermediate level) from continuous learning and CS fundamentals.
 - **Achievements (`/achievements`)**: Verified competitive programming metrics (LeetCode, CodeChef, GeeksforGeeks), hackathon builds, and certifications.
@@ -76,7 +76,7 @@ components/                  Reusable UI components
   shell/                     Navigation, BottomBar, FilterSheet, MoreSheet, ThemeSelector, Audio/Haptics
 content/                     Single source of truth typed content layer
 lib/                         Pure utilities (sound/haptics, clipboard, project filtering, HCT tokens, spring driver)
-tests/                       102 unit tests + Playwright responsive/contrast/lightbox and loader suites
+tests/                       151 unit tests + Playwright responsive/contrast/lightbox and loader suites
 ```
 
 ---

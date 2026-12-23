@@ -118,7 +118,6 @@ svg { flex-shrink: 0; }
 .text-link { text-decoration: underline; text-underline-offset: .2em; }
 .eyebrow { margin: 0 0 20px; display: flex; align-items: center; gap: 10px; font-size: var(--type-label-medium-size); font-weight: 650; letter-spacing: .09em; text-transform: uppercase; }
 .section-description { color: var(--color-on-surface-variant); font-size: var(--type-body-large-size); line-height: 1.7; max-width: 58ch; }
-.verification-label { font-size: var(--type-label-small-size); background: var(--color-tertiary-container); color: var(--color-on-tertiary-container); padding: 3px 7px; border-radius: 8px; }
 
 @media (--compact) and (--short-window) {
   html:root { --bottom-bar-height: 52px; }

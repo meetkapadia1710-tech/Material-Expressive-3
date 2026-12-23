@@ -2,7 +2,7 @@ import { projects } from "@/content/projects";
 import type { Project } from "@/content/types";
 import type { LeetCodeStats } from "@/lib/leetcode";
 
-export type SkillProjectLink = Pick<Project, "slug" | "name" | "category" | "tagline" | "status" | "liveUrl" | "repoUrl" | "visibility">;
+export type SkillProjectLink = Pick<Project, "slug" | "name" | "category" | "kind" | "tagline" | "status" | "liveUrl" | "repoUrl" | "visibility">;
 
 function linkProject(slug: string): SkillProjectLink {
   const project = projects.find((entry) => entry.slug === slug);

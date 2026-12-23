@@ -102,7 +102,8 @@ async function handleApiRequest(request) {
 async function handleNavigationRequest(request) {
   const cache = await caches.open(PAGES_CACHE);
   try {
-    const response = await fetch(request);
+    // Ask the server each time: project pages were once sent with a one-year lifetime.
+    const response = await fetch(request, { cache: "no-cache" });
     const cacheControl = response.headers.get("cache-control") || "";
     if (response.ok && !cacheControl.includes("no-store")) {
       await cache.put(request, response.clone());

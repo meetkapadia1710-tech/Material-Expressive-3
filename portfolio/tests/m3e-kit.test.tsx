@@ -32,6 +32,12 @@ test("spatial curves never drive color or opacity in the kit", () => {
   assert.doesNotMatch(kit, /(?:transform|translate|scale|radius) var\(--m3-effects/);
 });
 
+test("no control leans on the browser's own title tooltip", () => {
+  const files = readdirSync("components", { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".tsx"));
+  assert.ok(files.length > 50);
+  for (const file of files) assert.doesNotMatch(readFileSync(`components/${file}`, "utf8"), /<(?:a|abbr|button|div|img|input|label|li|Link|p|span|summary|time)\b(?:[^>]|=>)*?\stitle=/, file);
+});
+
 test("kit controls expose their name and state", () => {
   const icon = renderToStaticMarkup(<IconButton icon="close" aria-label="Close" />);
   assert.match(icon, /type="button"/);

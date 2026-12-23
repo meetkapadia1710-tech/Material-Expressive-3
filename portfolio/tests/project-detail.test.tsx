@@ -5,7 +5,9 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ProjectDetail } from "../components/projects/project-detail";
 import { getProjectDetailContent, getAdjacentProjects } from "../lib/project-detail";
-import { getProjectBySlug, getPublicProjects, projects, projectDetailCopy } from "../content/projects";
+import nextConfig from "../next.config";
+import sitemap from "../app/sitemap";
+import { getProjectBySlug, getProjectPages, getPublicProjects, hasProjectDetails, projects, projectDetailCopy } from "../content/projects";
 import type { Project } from "../content/types";
 import { featureIcons } from "../lib/project-feature-icons";
 import { sectionAt } from "../components/ui/section-nav";
@@ -13,7 +15,7 @@ import { sectionAt } from "../components/ui/section-nav";
 const render = (project: Project) => renderToStaticMarkup(<ProjectDetail project={project} previous={null} next={null} />);
 
 test("null, blank strings, empty arrays and blank media do not create empty sections", () => {
-  const project: Project = { ...projects[0], category: " ", tagline: "\n ", problem: null, role: " ", stack: ["", " "], features: [], media: [{ kind: "image", src: " ", alt: "" }], challenges: "\n", lessons: null, repoUrl: " ", liveUrl: null, status: null, statusDetail: " " };
+  const project: Project = { ...projects[0], tagline: "\n ", problem: null, role: " ", stack: ["", " "], features: [], media: [{ kind: "image", src: " ", alt: "" }], challenges: "\n", lessons: null, repoUrl: " ", liveUrl: null, status: null, statusDetail: " " };
   const content = getProjectDetailContent(project);
   assert.deepEqual(content.sections, []);
   const html = render(project);
@@ -75,7 +77,7 @@ test("the optimizer shows measured results with their test conditions and trade-
 });
 
 test("concepts and prototypes explicitly remain unfinished on detail pages", () => {
-  const concept = render(getProjectBySlug("peer-skill-swap")!);
+  const concept = render(getProjectBySlug("hydrogen-ecosystem-map")!);
   assert.ok(concept.includes(projectDetailCopy.conceptNote) && concept.includes('id="project-status"'));
   assert.ok(!concept.includes('id="project-overview"'));
   const prototype = render({ ...projects[0], status: "prototype", statusDetail: null });
@@ -87,12 +89,13 @@ test("previous and next follow public order, do not wrap, and exclude review-onl
   assert.equal(getAdjacentProjects("repograde").next?.slug, "hindsight");
   assert.equal(getAdjacentProjects("hindsight").previous?.slug, "repograde");
   assert.equal(getAdjacentProjects("hindsight").next?.slug, "playhub");
-  assert.equal(getAdjacentProjects("receipt-scanner").next?.slug, "meetos");
+  assert.equal(getAdjacentProjects("robustvision-privacy-lens").next?.slug, "meetos");
+  assert.deepEqual(getAdjacentProjects("receipt-scanner"), { previous: null, next: null });
   assert.equal(getAdjacentProjects("meetos").next, null);
   assert.deepEqual(getAdjacentProjects("missing"), { previous: null, next: null });
   assert.deepEqual(getAdjacentProjects("agrisetu", projects), { previous: null, next: null });
-  const publicSlugs = new Set(getPublicProjects().map((p) => p.slug));
-  for (const project of getPublicProjects()) {
+  const publicSlugs = new Set(getProjectPages().map((p) => p.slug));
+  for (const project of getProjectPages()) {
     const adjacent = getAdjacentProjects(project.slug, [...projects].reverse());
     for (const neighbor of [adjacent.previous, adjacent.next]) if (neighbor) assert.ok(publicSlugs.has(neighbor.slug));
   }
@@ -108,11 +111,23 @@ test("the opening shows only actions with an address, and names each of several 
   assert.deepEqual(links("bd-buildcon-bhumi-developers"), ["BD Buildcon LLP: https://www.bdbuildcon.com/", "Bhumi Developers: https://www.bhumidevelopers.co.in/", "View code: https://github.com/meetkapadia1710-tech/BD_Buildcon"]);
   assert.deepEqual(links("repograde"), ["Visit live site: https://repo-grade-web.vercel.app"]);
   assert.deepEqual(links("hindsight"), ["View code: https://github.com/meetkapadia1710-tech/hindsight"]);
-  for (const slug of ["wanderstay", "receipt-scanner"]) assert.deepEqual(links(slug), []);
+  for (const slug of ["wanderstay", "hydrogen-ecosystem-map"]) assert.deepEqual(links(slug), []);
+});
+
+test("an idea with nothing but a name has no page, and its old address goes to the list", async () => {
+  const names = getPublicProjects().filter((project) => !hasProjectDetails(project));
+  assert.deepEqual(names.map(({ slug }) => slug), ["coastal-blue-carbon", "green-hydrogen-credits", "peer-skill-swap", "pocket-noticeboard", "receipt-scanner"]);
+  assert.deepEqual(await nextConfig.redirects?.(), names.map(({ slug }) => ({ source: `/projects/${slug}`, destination: "/projects", permanent: false })));
+  const addresses = sitemap().map(({ url }) => new URL(url).pathname);
+  for (const { slug } of names) {
+    assert.equal(getProjectBySlug(slug), null);
+    assert.ok(!addresses.includes(`/projects/${slug}`), slug);
+  }
+  for (const { slug } of getProjectPages()) assert.ok(addresses.includes(`/projects/${slug}`), slug);
 });
 
 test("every project page has a hero: its main screenshot, or its shape", () => {
-  for (const project of getPublicProjects()) {
+  for (const project of getProjectPages()) {
     const html = render(project);
     const hasPicture = Boolean(project.media?.length);
     assert.equal(html.includes("heroPicture"), hasPicture, project.slug);

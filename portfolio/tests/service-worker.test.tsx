@@ -32,6 +32,24 @@ test("installation precaches only the offline fallback without eagerly precachin
   assert.equal(skipped, true);
 });
 
+test("opening a page always asks the server for a newer one", async () => {
+  const handlers = new Map<string, (event: { request: Request; respondWith: (promise: Promise<Response>) => void }) => void>();
+  const asked: (RequestInit | undefined)[] = [];
+  const self = { location: { origin: "https://example.test" }, addEventListener: (type: string, handler: (event: { request: Request; respondWith: (promise: Promise<Response>) => void }) => void) => handlers.set(type, handler) };
+  runInNewContext(readFileSync("public/sw.js", "utf8"), {
+    self,
+    caches: { open: async () => ({ put: async () => {}, match: async () => undefined }) },
+    fetch: async (_request: Request, init?: RequestInit) => { asked.push(init); return new Response("page"); },
+    URL,
+    Response,
+  });
+  let answer: Promise<Response> | undefined;
+  const request = { url: "https://example.test/projects/repograde", method: "GET", mode: "navigate", destination: "document", headers: new Headers() } as Request;
+  handlers.get("fetch")!({ request, respondWith: (promise) => { answer = promise; } });
+  assert.equal(await (await answer!).text(), "page");
+  assert.equal(asked[0]?.cache, "no-cache");
+});
+
 test("runtime media handler caches bounded project screenshots stale-while-revalidate and skips oversized responses", async () => {
   const handlers = new Map<string, (event: { request: Request; respondWith: (promise: Promise<Response>) => void }) => void>();
   const stored = new Map<string, Response>();

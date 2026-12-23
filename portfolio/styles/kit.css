@@ -74,6 +74,9 @@
 .button-secondary.m3-state:hover { background: transparent; }
 .button-tonal.m3-state:hover { background: var(--color-secondary-container); }
 .button-dark.m3-state:is(:hover, :focus-visible) { background: var(--color-inverse-surface); color: var(--color-inverse-on-surface); }
+.button:disabled { color: color-mix(in srgb, var(--color-on-surface) var(--m3-disabled-content), transparent); cursor: default; }
+.button:is(.button-primary, .button-tonal, .button-dark):disabled { background: color-mix(in srgb, var(--color-on-surface) 10%, transparent); }
+.button.button-secondary:disabled { border-color: color-mix(in srgb, var(--color-on-surface) 10%, transparent); }
 /* Small is 40px to look at and 48px to touch: the 4px above and below are a
    transparent border, so corners and the focus ring count from the outside. */
 .button.button--small { --press-corner: calc(var(--shape-small) + 4px); min-height: var(--touch-target); border: solid transparent; border-width: 4px 0; border-radius: calc(var(--touch-target) / 2); background-clip: padding-box; }
@@ -384,6 +387,17 @@
 .m3-tag--quiet { --tag-container: var(--color-surface-container); --tag-radius: var(--shape-extra-small); }
 /* On a card: a faint tint of the text color, so it never reads as a gray button. */
 .m3-tag--inset { --tag-container: color-mix(in srgb, var(--color-on-surface) 7%, transparent); --tag-content: var(--color-on-surface); --tag-radius: var(--shape-extra-small); }
+/* Something to notice, such as "Prototype" among finished work. */
+.m3-tag--tertiary { --tag-container: var(--color-tertiary-container); --tag-content: var(--color-on-tertiary-container); }
+
+/* ---- Tooltip: `data-tooltip` on the control, see components/ui/tooltip.tsx -- */
+.m3-tooltip { max-width: 200px; margin: 0; padding: 4px 8px; border: 0; border-radius: var(--shape-extra-small); background: var(--color-inverse-surface); color: var(--color-inverse-on-surface); font: var(--type-body-small); }
+.m3-tooltip[popover] { position: fixed; inset: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .m3-tooltip:popover-open { transition: opacity var(--m3-effects-fast); }
+  @starting-style { .m3-tooltip:popover-open { opacity: 0; } }
+}
+@media (forced-colors: active) { .m3-tooltip { border: 1px solid; } }
 
 /* ---- Switch -------------------------------------------------------------- */
 .m3-switch { position: relative; display: inline-block; flex: none; width: 52px; height: var(--touch-target); cursor: pointer; }

@@ -14,7 +14,6 @@ function FooterLink({ id }: { id: FooterLinkId }) {
     <a href={link.href} className="footer-link m3-state" target="_blank" rel="noopener noreferrer">
       <Icon name={icons[id]} />
       <span>{link.label}</span>
-      {link.verification === "unverified" ? <span className="verification-label">{siteCopy.unverified}</span> : null}
       <Icon name="arrow-up-right" />
     </a>
   </li>;

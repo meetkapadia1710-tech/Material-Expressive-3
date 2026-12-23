@@ -15,7 +15,7 @@ export function AvailabilityCard() {
           <span className="sr-only">{availability.regionLabel}: </span>
           <span className="availability-digits">{snapshot?.timeStr ?? "--:-- --"}</span>
         </time>{" "}
-        <abbr title={availability.timeZoneOffset}>{snapshot?.abbr ?? availability.timeZoneAbbr}</abbr>
+        <span className="availability-zone">{snapshot?.abbr ?? availability.timeZoneAbbr} ({availability.timeZoneOffset})</span>
       </p>
       {availability.responseCommitment ? <p className="availability-support">{availability.responseCommitment}</p> : null}
     </section>

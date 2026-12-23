@@ -1,13 +1,17 @@
 // cspell:words Neev Mendpara Dishant Marchant asyncio HTTPX Uvicorn bursty Inngest playhub Pickleball learnflex BCNF wanderstay robustvision agrisetu Agrisetu nexshell gobooking pywin32 SheetJS
-import type { Project } from "./types";
+import type { Project, ProjectCategory } from "./types";
+
+/** In the order the filters show them. */
+export const projectCategories: readonly ProjectCategory[] = ["Web & mobile apps", "Websites", "Developer tools", "AI", "Climate & energy"];
 
 // null means unknown. An empty array would mean confirmed to have no entries.
-const unknowns = { status: null, statusDetail: null, problem: null, role: null, stack: null, features: null, repoUrl: null, liveUrl: null, liveLinks: null, media: null, challenges: null, lessons: null, reviewNote: null } as const;
+const unknowns = { kind: null, status: null, statusDetail: null, problem: null, role: null, stack: null, features: null, repoUrl: null, liveUrl: null, liveLinks: null, media: null, challenges: null, lessons: null } as const;
 const provided = { ...unknowns, verification: "provided", visibility: "public" } as const;
+// Earlier work, listed without a page. Look it over before it gets one.
 const review = { ...unknowns, verification: "unverified", visibility: "review", status: "prototype", featured: false } as const;
 
 export const meetOSProject = {
-  ...provided, slug: "meetos", name: "MeetOS", category: "Interactive portfolio",
+  ...provided, slug: "meetos", name: "MeetOS", category: "Websites", kind: "Interactive portfolio",
   tagline: "A macOS Sequoia-inspired portfolio that turns projects, skills, and experience into apps on an interactive web desktop.",
   status: "shipped", statusDetail: "Live on Vercel.",
   problem: "Explore a developer’s work through a desktop interface while keeping the same content easy to reach on a phone.",
@@ -41,7 +45,7 @@ export const meetOSProject = {
 
 export const projects: readonly Project[] = [
   {
-    ...provided, slug: "repograde", name: "RepoGrade", category: "Developer tooling",
+    ...provided, slug: "repograde", name: "RepoGrade", category: "Developer tools", kind: "Developer tooling",
     tagline: "Grades GitHub repository health and generates READMEs from the code it analyzes.",
     status: "shipped", statusDetail: "Live on Vercel.",
     stack: ["Next.js 15", "TypeScript", "Go", "PostgreSQL", "Drizzle", "Upstash Redis", "Auth.js", "Inngest", "Gemini API", "tree-sitter", "Turborepo", "Plasmo"],
@@ -77,7 +81,7 @@ export const projects: readonly Project[] = [
     liveUrl: "https://repo-grade-web.vercel.app", featured: true, order: 1,
   },
   {
-    ...provided, slug: "hindsight", name: "Hindsight", category: "Local AI",
+    ...provided, slug: "hindsight", name: "Hindsight", category: "AI", kind: "Local AI",
     tagline: "An offline memory tool for Windows that answers questions about your past activity and shows the evidence behind each answer.",
     role: "Solo project for the Supermemory localhost:6767 hackathon in July 2026.",
     stack: ["Python", "FastAPI", "Uvicorn", "JavaScript", "Supermemory Local", "Ollama", "WSL2", "pywin32", "Pillow"],
@@ -100,7 +104,7 @@ export const projects: readonly Project[] = [
     repoUrl: "https://github.com/meetkapadia1710-tech/hindsight", featured: true, order: 2,
   },
   {
-    ...provided, slug: "playhub", name: "PlayHub (PickleRage)", category: "Sports booking",
+    ...provided, slug: "playhub", name: "PlayHub (PickleRage)", category: "Web & mobile apps", kind: "Sports booking",
     tagline: "A mobile-first court booking app for pickleball and box cricket, built for Android and the web.",
     stack: ["React 19", "TypeScript", "Capacitor", "Tailwind CSS", "Leaflet", "Firebase", "Razorpay", "Framer Motion", "Vite", "Vitest"],
     features: ["Live court availability and reservations", "Google sign-in and Razorpay checkout", "Interactive venue map and Android push notifications", "Admin tools for managing venues, courts, bookings, and users"],
@@ -135,7 +139,7 @@ export const projects: readonly Project[] = [
     repoUrl: "https://github.com/meetkapadia1710-tech/PickleRage_Booking", featured: true, order: 3,
   },
   {
-    ...provided, slug: "bd-buildcon-bhumi-developers", name: "BD Buildcon LLP & Bhumi Developers", category: "Corporate websites",
+    ...provided, slug: "bd-buildcon-bhumi-developers", name: "BD Buildcon LLP & Bhumi Developers", category: "Websites", kind: "Corporate websites",
     tagline: "Two internship-built corporate sites showcasing BD Buildcon’s industrial contracting work and Bhumi Developers’ real estate projects.",
     status: "shipped", role: "Web Development Intern",
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion", "Lenis", "Lucide React"],
@@ -205,7 +209,7 @@ export const projects: readonly Project[] = [
     order: 4,
   },
   {
-    ...provided, slug: "api-traffic-optimizer", name: "API Traffic Optimizer", category: "Backend optimization",
+    ...provided, slug: "api-traffic-optimizer", name: "API Traffic Optimizer", category: "Developer tools", kind: "Backend optimization",
     tagline: "An asynchronous FastAPI proxy that cuts duplicate upstream calls for public JSON GET requests.",
     status: "prototype", statusDetail: "Validated locally with a mock upstream API.",
     problem: "Repeated polling wastes upstream work. When a popular cache entry expires, simultaneous misses can also overwhelm the origin before the first response returns.",
@@ -230,7 +234,7 @@ export const projects: readonly Project[] = [
     repoUrl: "https://github.com/DISHANT4714Y/API_TRAFFIC_OPTIMIZER", featured: true, order: 5,
   },
   {
-    ...provided, slug: "learnflex", name: "LearnFlex", category: "DBMS project",
+    ...provided, slug: "learnflex", name: "LearnFlex", category: "Web & mobile apps", kind: "DBMS project",
     tagline: "A team-built exam prep platform with topic practice, mock tests, daily challenges, and live quiz battles.",
     role: "Practice Mode on a five-person team.",
     stack: ["React 19", "Vite", "Tailwind CSS", "Node.js", "Express", "PostgreSQL", "Neon", "Socket.IO"],
@@ -238,65 +242,39 @@ export const projects: readonly Project[] = [
     repoUrl: "https://github.com/DhirGoplani/Learn_Flex", liveUrl: "https://learn-flex-yw72.vercel.app/HomePage", featured: true, order: 6,
   },
   {
-    ...provided, slug: "mann-beauty-studio", name: "Mann Beauty Studio", category: "Progressive web app",
+    ...provided, slug: "mann-beauty-studio", name: "Mann Beauty Studio", category: "Web & mobile apps", kind: "Progressive web app",
     tagline: "Two tools for Mann Beauty Studio, covering customer loyalty and daily staff attendance.",
     stack: ["React 19", "TypeScript", "Vite PWA", "Firebase", "Zustand", "Tailwind CSS", "Framer Motion", "SheetJS"],
     features: ["Visit tracking and redeemable rewards for customers", "Staff tools for managing loyalty offers and redeeming rewards", "Real-time attendance grid with monthly staff-hour summaries", "CSV attendance exports for payroll"],
-    media: [
-      {
-        kind: "image",
-        src: "/projects/mann-beauty-studio/mann-beauty-studio-desktop.webp",
-        alt: "Mann Beauty Studio desktop web app showing the Your rewards, all in one place loyalty landing page with Google sign-in",
-        viewport: "desktop",
-        label: "Mann Beauty Studio",
-        sourceUrl: "https://mann-beauty-parlour.vercel.app",
-        capturedAt: "2026-12-10T06:26:32.641Z",
-        width: 1280,
-        height: 800,
-        sizeBytes: 22334,
-        blurDataURL: "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAABQAQCdASoQAAoAAwBSJQBOgCgAAP7x0mmBHfCGzmpLHayp7khErxN2dcAAAA==",
-      },
-      {
-        kind: "image",
-        src: "/projects/mann-beauty-studio/mann-beauty-studio-mobile.webp",
-        alt: "Mann Beauty Studio mobile web app showing the stacked loyalty hero card and Google sign-in button",
-        viewport: "mobile",
-        label: "Mann Beauty Studio",
-        sourceUrl: "https://mann-beauty-parlour.vercel.app",
-        capturedAt: "2026-12-10T06:26:46.559Z",
-        width: 640,
-        height: 1385,
-        sizeBytes: 19146,
-        blurDataURL: "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAACQAwCdASoQACMAPt1cqEyopSQiKqwBEBuJZQAATxXheX8VFFMAAP7wFt4xFGPz6B+rQXorXzhftm129XYq86mafSRUcoGTdqQGmBsP167mm2hGH6AAAA==",
-      },
-    ],
+    // Its public page is only a sign-in panel, so the project keeps its shape until there is a real picture.
     repoUrl: "https://github.com/meetkapadia1710-tech/Attendance-Manager", liveUrl: "https://mann-beauty-parlour.vercel.app", featured: true, order: 7,
   },
   {
-    ...provided, slug: "wanderstay", name: "WanderStay", category: "Learning project",
+    ...provided, slug: "wanderstay", name: "WanderStay", category: "Web & mobile apps", kind: "Learning project",
     tagline: "An Airbnb-inspired learning project for browsing, listing, reviewing, and booking stays.",
     stack: ["Node.js", "Express", "EJS", "MongoDB", "Mongoose", "Passport", "Socket.IO", "Stripe", "Cloudinary"],
     features: ["Property listings with photo uploads", "User accounts, ratings, and reviews", "Real-time messaging between users", "Booking flow with Stripe integration"],
     featured: false, order: 8,
   },
-  { ...provided, slug: "coastal-blue-carbon", name: "Coastal Blue Carbon Early Warning Platform", tagline: null, category: null, status: "concept", featured: false, order: 9 },
-  { ...provided, slug: "hydrogen-ecosystem-map", name: "Hydrogen Ecosystem Map", tagline: null, category: null, status: "concept", stack: ["Leaflet", "PostGIS"], featured: false, order: 10 },
-  { ...provided, slug: "green-hydrogen-credits", name: "Blockchain-based Green Hydrogen Credits", tagline: null, category: null, status: "concept", featured: false, order: 11 },
-  { ...provided, slug: "robustvision-privacy-lens", name: "RobustVision / Privacy Lens", tagline: "Privacy-preserving ML exploration.", category: null, status: "concept", featured: false, order: 12 },
-  { ...provided, slug: "peer-skill-swap", name: "Peer Skill Swap", tagline: null, category: null, status: "concept", featured: false, order: 13 },
-  { ...provided, slug: "pocket-noticeboard", name: "Pocket NoticeBoard", tagline: null, category: null, status: "concept", featured: false, order: 14 },
-  { ...provided, slug: "receipt-scanner", name: "Receipt Scanner Android app", tagline: null, category: null, status: "concept", featured: false, order: 15 },
-  { ...review, slug: "agrisetu", name: "Agrisetu", tagline: "Agriculture information portal.", category: null, reviewNote: "Earlier work; review before publishing.", order: 16 },
+  { ...provided, slug: "coastal-blue-carbon", name: "Coastal Blue Carbon Early Warning Platform", tagline: null, category: "Climate & energy", status: "concept", featured: false, order: 9 },
+  { ...provided, slug: "hydrogen-ecosystem-map", name: "Hydrogen Ecosystem Map", tagline: null, category: "Climate & energy", status: "concept", stack: ["Leaflet", "PostGIS"], featured: false, order: 10 },
+  { ...provided, slug: "green-hydrogen-credits", name: "Blockchain-based Green Hydrogen Credits", tagline: null, category: "Climate & energy", status: "concept", featured: false, order: 11 },
+  { ...provided, slug: "robustvision-privacy-lens", name: "RobustVision / Privacy Lens", tagline: "Privacy-preserving ML exploration.", category: "AI", status: "concept", featured: false, order: 12 },
+  { ...provided, slug: "peer-skill-swap", name: "Peer Skill Swap", tagline: null, category: "Web & mobile apps", status: "concept", featured: false, order: 13 },
+  { ...provided, slug: "pocket-noticeboard", name: "Pocket NoticeBoard", tagline: null, category: "Web & mobile apps", status: "concept", featured: false, order: 14 },
+  { ...provided, slug: "receipt-scanner", name: "Receipt Scanner Android app", tagline: null, category: "Web & mobile apps", status: "concept", featured: false, order: 15 },
+  { ...review, slug: "agrisetu", name: "Agrisetu", tagline: "Agriculture information portal.", category: "Websites", order: 16 },
   {
     ...review, slug: "nexshell", name: "NexShell",
     tagline: "A team-built, PowerShell-inspired shell written in Go.",
-    category: null, role: "Five-person team.", stack: ["Go"],
+    category: "Developer tools", role: "Five-person team.", stack: ["Go"],
     features: ["Interactive command execution with pipelines and file redirection", "Built-in commands, aliases, and history", "Sequential tasks configured in YAML"],
-    reviewNote: "Earlier work; review before publishing.", order: 17,
+    order: 17,
   },
-  { ...review, slug: "academic-ai-optimizer", name: "AI Optimizer", tagline: "Academic design project.", category: null, reviewNote: "Earlier work; review before publishing. May overlap with API Traffic Optimizer; relationship unconfirmed.", order: 18 },
-  { ...review, slug: "flight-booking-frontend", name: "Flight booking frontend", tagline: null, category: null, reviewNote: "Earlier work; review before publishing.", order: 19 },
-  { ...review, slug: "gobooking", name: "GoBooking", tagline: "Booking-site frontend.", category: null, reviewNote: "Earlier work; review before publishing.", order: 20 },
+  // May overlap with API Traffic Optimizer; the relationship is unconfirmed.
+  { ...review, slug: "academic-ai-optimizer", name: "AI Optimizer", tagline: "Academic design project.", category: "AI", order: 18 },
+  { ...review, slug: "flight-booking-frontend", name: "Flight booking frontend", tagline: null, category: "Web & mobile apps", order: 19 },
+  { ...review, slug: "gobooking", name: "GoBooking", tagline: "Booking-site frontend.", category: "Web & mobile apps", order: 20 },
   meetOSProject,
 ];
 
@@ -304,12 +282,22 @@ export function getPublicProjects(): Project[] {
   return projects.filter((project) => project.visibility === "public").toSorted((a, b) => a.order - b.order);
 }
 
+/** False when nothing but a name is known, so there is nothing to open. */
+export function hasProjectDetails(project: Project): boolean {
+  return Boolean(project.tagline || project.problem || project.role || project.stack?.length || project.features?.length || project.media?.length || project.repoUrl || project.liveUrl);
+}
+
+/** The projects with a page of their own. */
+export function getProjectPages(): Project[] {
+  return getPublicProjects().filter(hasProjectDetails);
+}
+
 export function getFeaturedProjects(): Project[] {
   return getPublicProjects().filter((project) => project.featured);
 }
 
 export function getProjectBySlug(slug: string): Project | null {
-  return getPublicProjects().find((project) => project.slug === slug) ?? null;
+  return getProjectPages().find((project) => project.slug === slug) ?? null;
 }
 
 export function getCurrentlyBuildingProject(): Project | null {
@@ -325,7 +313,6 @@ export const projectCatalogCopy = {
     status: "Status",
     allCategories: "All categories",
     allStatuses: "All statuses",
-    noCategory: "Without a category",
     noStatus: "Without a status",
     clear: "Clear filters",
   },
@@ -333,7 +320,7 @@ export const projectCatalogCopy = {
   groups: {
     featured: { title: "Featured", description: "Selected builds across interfaces, systems, and applied AI." },
     more: { title: "More Projects", description: "More of the work, from team projects to learning by building." },
-    explorations: { title: "Explorations & Ideas", description: "Concepts and prototypes — not finished products. Earlier work awaiting review is marked explicitly." },
+    explorations: { title: "Explorations & Ideas", description: "Concepts and early prototypes, not finished products." },
   },
   explorationLabels: { prototype: "Prototypes", concept: "Concepts" },
   groupNavigationLabel: "Project groups",
@@ -346,7 +333,6 @@ export const projectCatalogCopy = {
   liveLabel: "Visit live site",
   clientProjectNote: "Client project",
   detailLabel: "Project details",
-  reviewLabel: "Unverified · Needs review",
   conceptNote: "An idea to explore; not a finished product.",
   prototypeNote: "Prototype; not a finished product.",
   empty: { title: "No projects in this combination.", description: "Try another category or status, or clear the filters to see the full collection." },
@@ -386,7 +372,6 @@ export const projectDetailCopy = {
   next: "Next project",
   conceptNote: "This is a concept, not a finished product.",
   prototypeNote: "This is a prototype, not a finished product.",
-  unverified: "Unverified · Needs review",
   videoFallback: "Open video",
   statusLabels: projectCatalogCopy.statusLabels,
 };

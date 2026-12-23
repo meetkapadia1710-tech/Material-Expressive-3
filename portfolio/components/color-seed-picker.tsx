@@ -111,9 +111,10 @@ export function ColorSeedPicker({ inline = false }: { inline?: boolean } = {}) {
   const checkedIndex = paletteMode === "default" ? 0 : presetSeeds.findIndex((preset) => preset.seed === seed) + 1;
   const firstRadioIndex = checkedIndex > 0 ? checkedIndex : 0;
   const selectDefault = () => void reset();
+  const triggerLabel = `${interfaceCopy.colors.label}: ${paletteMode === "default" ? interfaceCopy.colors.default : seed}`;
 
   return <details ref={rootRef} className={inline ? `${styles.control} ${styles.inline}` : styles.control}>
-    <summary className={`m3-icon-button m3-icon-button--tonal ${styles.trigger}`} aria-label={`${interfaceCopy.colors.label}: ${paletteMode === "default" ? interfaceCopy.colors.default : seed}`} title={`${interfaceCopy.colors.label}: ${paletteMode === "default" ? interfaceCopy.colors.default : seed}`}>
+    <summary className={`m3-icon-button m3-icon-button--tonal ${styles.trigger}`} aria-label={triggerLabel} data-tooltip={triggerLabel}>
       <Icon name="palette" />
     </summary>
     <div className={styles.popover} aria-busy={busy}>
@@ -150,7 +151,7 @@ export function ColorSeedPicker({ inline = false }: { inline?: boolean } = {}) {
         <span>{interfaceCopy.colors.custom}</span>
         <input type="color" value={seed} disabled={busy} onChange={(event) => void chooseSeed(event.currentTarget.value.toUpperCase())} />
       </label>
-      <button className={`button button-tonal ${styles.reset}`} type="button" onClick={() => void reset()} disabled={busy || paletteMode === "default"}>{interfaceCopy.colors.reset}</button>
+      <button className={`button button-tonal button--small m3-state ${styles.reset}`} type="button" onClick={() => void reset()} disabled={busy || paletteMode === "default"}>{interfaceCopy.colors.reset}</button>
       <p className={styles.status} aria-live="polite" aria-atomic="true">{busy ? interfaceCopy.colors.generating : ""}</p>
     </div>
   </details>;

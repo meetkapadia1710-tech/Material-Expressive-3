@@ -35,8 +35,8 @@ export function ProjectDetail({ project, previous, next }: { project: Project; p
   const content = getProjectDetailContent(project);
   const { hero, gallery, sections } = content;
   const note = content.status === "concept" ? copy.conceptNote : content.status === "prototype" ? copy.prototypeNote : null;
-  const statusText = [content.statusDetail, note, project.verification === "unverified" ? copy.unverified : null].filter(Boolean).join(" ");
-  const category = [project.category?.trim(), content.clientProject ? copy.clientProjectNote : null].filter(Boolean).join(" · ");
+  const statusText = [content.statusDetail, note].filter(Boolean).join(" ");
+  const category = [project.category, content.clientProject ? copy.clientProjectNote : null].filter(Boolean).join(" · ");
   const accentStyle = projectAccentStyle(project.accentSeed);
   const hasActions = Boolean(content.liveLinks.length || content.repoUrl);
   const hasFacts = Boolean(content.status || statusText || hasActions || content.role || content.stack.length);
@@ -48,7 +48,7 @@ export function ProjectDetail({ project, previous, next }: { project: Project; p
       <Link className="button button-text button--small m3-state" href="/projects" prefetch><Icon name="arrow-right" className={styles.backArrow} />{siteCopy.backToProjects}</Link>
       <ProjectPictures projectName={project.name} images={content.media.filter((item) => item.kind === "image")}>
         <header className={styles.header}>
-          {category ? <p>{category}</p> : null}
+          <p>{category}</p>
           <h1><SharedProjectElement as="span" slug={project.slug} scope="detail" element="title">{project.name}</SharedProjectElement></h1>
         </header>
 

@@ -9,7 +9,6 @@ export const links: Record<LinkId, ContentLink> = {
   codechef: { id: "codechef", label: "CodeChef", value: "neat_otters_97", href: "https://www.codechef.com/users/neat_otters_97", verification: "provided" },
   geeksforgeeks: { id: "geeksforgeeks", label: "GeeksforGeeks", value: "meetkapa9w1y", href: "https://www.geeksforgeeks.org/profile/meetkapa9w1y", verification: "provided" },
   codolio: { id: "codolio", label: "Codolio", value: "Lucifer_17", href: "https://codolio.com/profile/Lucifer_17", verification: "unverified" },
-  resume: { id: "resume", label: "Resume", value: null, href: "https://miniresumemeet.vercel.app", verification: "unverified" },
 };
 
 export const footerLinkIds = ["github", "linkedin", "email"] as const satisfies readonly LinkId[];

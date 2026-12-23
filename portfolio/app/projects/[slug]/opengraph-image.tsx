@@ -2,14 +2,14 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { renderOgImage } from "@/components/shell/og-image-template";
-import { getProjectBySlug, getPublicProjects } from "@/content/projects";
+import { getProjectBySlug, getProjectPages } from "@/content/projects";
 import { getPrimaryDesktopMedia } from "@/lib/project-media";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export function generateStaticParams() {
-  return getPublicProjects().map(({ slug }) => ({ slug }));
+  return getProjectPages().map(({ slug }) => ({ slug }));
 }
 
 async function resolveProjectOgThumbnail(src: string | undefined): Promise<string | null> {

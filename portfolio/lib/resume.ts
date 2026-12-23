@@ -85,7 +85,7 @@ export function buildResume(stats: ResumeCodingStatsLike | null = null): Resume 
         entries: getFeaturedProjects().slice(0, RESUME_PROJECTS).map((project) => ({
           id: project.slug,
           title: project.name,
-          detail: project.category,
+          detail: project.kind,
           text: project.tagline,
           points: project.features ?? [],
           tools: project.stack?.slice(0, TOOLS_PER_PROJECT) ?? [],

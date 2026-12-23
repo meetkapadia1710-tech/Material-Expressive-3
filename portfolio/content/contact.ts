@@ -66,7 +66,7 @@ export const contactCopy = {
   sentText: "Thank you for reaching out. Your message has been routed to Meet's inbox and you'll receive a response shortly.",
   sendAnother: "Send Another Message",
   linksTitle: "Find me online",
-  resume: "View Digital Resume",
+  resume: "View Resume",
   errors: {
     nameRequired: "Enter your name.",
     nameTooLong: "Keep your name under 100 characters.",

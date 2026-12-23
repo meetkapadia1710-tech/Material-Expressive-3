@@ -1,7 +1,8 @@
 export type Verification = "provided" | "unverified" | "confirmed by owner";
 export type Visibility = "public" | "review";
+export type ProjectCategory = "Web & mobile apps" | "Websites" | "Developer tools" | "AI" | "Climate & energy";
 export type ProjectStatus = "shipped" | "in-progress" | "prototype" | "concept";
-export type LinkId = "email" | "github" | "linkedin" | "leetcode" | "codechef" | "codolio" | "geeksforgeeks" | "resume";
+export type LinkId = "email" | "github" | "linkedin" | "leetcode" | "codechef" | "codolio" | "geeksforgeeks";
 
 export interface ContentLink {
   id: LinkId;
@@ -36,7 +37,9 @@ export interface Project {
   accentSeed?: string | null;
   name: string;
   tagline: string | null;
-  category: string | null;
+  category: ProjectCategory;
+  /** More exact than the category: for search, the resume and the icon. */
+  kind: string | null;
   status: ProjectStatus | null;
   statusDetail: string | null;
   problem: string | null;
@@ -60,7 +63,6 @@ export interface Project {
   order: number;
   verification: Verification;
   visibility: Visibility;
-  reviewNote: string | null;
 }
 
 export interface SkillGroup {
@@ -94,7 +96,6 @@ export interface Achievement {
   url: string | null;
   verification: Verification;
   visibility: Visibility;
-  reviewNote: string | null;
   documents: readonly { label: string; url: string | null }[] | null;
   timeConstraint?: string | null;
   technologies?: readonly string[] | null;

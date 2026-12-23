@@ -17,7 +17,7 @@ test("report-only CSP authorizes both exact bootstrap scripts without unsafe inl
   }
   assert.ok(!scriptDirective.includes("'unsafe-inline'"));
 
-  const projectMediaHeaders = headers.find((entry) => entry.source === "/projects/:slug/:file*");
+  const projectMediaHeaders = headers.find((entry) => entry.source === "/projects/:slug/:file+");
   const cacheControl = projectMediaHeaders?.headers.find((header) => header.key === "Cache-Control")?.value;
   assert.equal(cacheControl, "public, max-age=31536000, immutable");
 });

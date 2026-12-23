@@ -1,14 +1,14 @@
 import { notFound } from "next/navigation";
 import { profile } from "@/content/profile";
-import { getProjectBySlug, getPublicProjects } from "@/content/projects";
+import { getProjectBySlug, getProjectPages } from "@/content/projects";
 import { getAdjacentProjects, getProjectDetailContent } from "@/lib/project-detail";
 import { getSiteOrigin } from "@/lib/site-url";
 import { ProjectDetail } from "@/components/projects/project-detail";
 
-// Generate only known public slugs; unknown and review-only slugs are 404s.
+// Only projects with something to show. next.config.ts sends the others to /projects; an unknown address is a 404.
 export const dynamicParams = false;
 
-export function generateStaticParams() { return getPublicProjects().map(({ slug }) => ({ slug })); }
+export function generateStaticParams() { return getProjectPages().map(({ slug }) => ({ slug })); }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

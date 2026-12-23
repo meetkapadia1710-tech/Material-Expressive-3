@@ -30,8 +30,7 @@ export function ProjectPreview({ project, onClose }: { project: Project | null; 
             <h2 id="project-preview-title" className="m3-dialog-title">{shown.name}</h2>
             <p className={styles.meta}>
               {shown.status ? <ProjectStatus status={shown.status} /> : null}
-              {shown.visibility === "review" ? <span className="m3-tag m3-tag--inset">{copy.reviewLabel}</span> : null}
-              {shown.category || shown.clientProject ? <span>{[shown.category, shown.clientProject ? copy.clientProjectNote : null].filter(Boolean).join(" · ")}</span> : null}
+              <span>{[shown.category, shown.clientProject ? copy.clientProjectNote : null].filter(Boolean).join(" · ")}</span>
             </p>
           </div>
           <IconButton icon="close" variant="tonal" aria-label={copy.previewClose} onClick={closeDialog} />

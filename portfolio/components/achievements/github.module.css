@@ -29,7 +29,7 @@
 .legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-block: 8px; color: var(--color-on-surface-variant); font: var(--type-label-medium); }
 .legend i { width: 14px; height: 14px; border: 1px solid var(--line); border-radius: 3px; background: var(--fill); }
 .legend :is(span:first-child, i:last-of-type) { margin-inline-end: 4px; }
-.tooltip { position: absolute; z-index: 40; translate: -50% -100%; margin: 0; padding: 6px 12px; border-radius: var(--shape-extra-small); background: var(--color-inverse-surface); color: var(--color-inverse-on-surface); font: var(--type-body-small); white-space: nowrap; pointer-events: none; }
+.tooltip { position: absolute; z-index: 40; translate: -50% -100%; white-space: nowrap; pointer-events: none; }
 
 .lists { display: grid; gap: 32px; margin: 32px 0 16px; color: var(--color-on-surface); }
 .lists ul { display: grid; margin: 0; padding: 0; list-style: none; }

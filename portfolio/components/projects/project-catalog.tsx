@@ -13,7 +13,8 @@ import { SearchField } from "@/components/ui/search-field";
 import { interfaceCopy } from "@/content/interface";
 import { projectCatalogCopy as copy } from "@/content/projects";
 import type { Project } from "@/content/types";
-import { ALL_PROJECTS, WITHOUT_VALUE, filterProjects, getProjectCategories, groupProjects, projectGroupOrder, type ProjectFilters } from "@/lib/project-catalog";
+import { ALL_PROJECTS, WITHOUT_VALUE, filterProjects, getProjectCategories, groupProjects, projectGroupOrder, readProjectCategory, type ProjectFilters } from "@/lib/project-catalog";
+import { projectColumns } from "@/lib/project-grid";
 import { statusIcons } from "@/lib/project-identity";
 import { triggerFeedback } from "@/lib/sound-engine";
 import { CatalogCard, ExplorationRow } from "./catalog-card";
@@ -25,11 +26,11 @@ const statusValues: readonly string[] = [...Object.keys(copy.statusLabels), WITH
 const explorationStatuses = ["prototype", "concept"] as const;
 const SEARCH_DELAY_MS = 180;
 
-function readFilters(): ProjectFilters {
+function readFilters(entries: readonly Project[]): ProjectFilters {
   const params = new URLSearchParams(location.search);
   const status = params.get("status") ?? "";
   return {
-    category: params.get("category") || ALL_PROJECTS,
+    category: readProjectCategory(params.get("category"), entries),
     status: statusValues.includes(status) ? status as ProjectFilters["status"] : ALL_PROJECTS,
     query: params.get("q") ?? "",
   };
@@ -53,7 +54,7 @@ export function ProjectCatalog({ entries, accentStyles = {} }: { entries: readon
 
   useEffect(() => {
     const restore = () => {
-      const saved = readFilters();
+      const saved = readFilters(entries);
       setQuery(saved.query ?? "");
       setFilters(saved);
       setTouched((before) => before || Boolean(location.search));
@@ -62,7 +63,7 @@ export function ProjectCatalog({ entries, accentStyles = {} }: { entries: readon
     restore();
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
-  }, []);
+  }, [entries]);
   useEffect(() => {
     if (!ready || query === filters.query) return;
     const timer = setTimeout(() => change({ query }), SEARCH_DELAY_MS);
@@ -85,7 +86,6 @@ export function ProjectCatalog({ entries, accentStyles = {} }: { entries: readon
   const categoryOptions = useMemo(() => [
     { value: ALL_PROJECTS, label: copy.filters.allCategories },
     ...getProjectCategories(entries).map((category) => ({ value: category, label: category })),
-    ...(entries.some((project) => project.category === null) ? [{ value: WITHOUT_VALUE, label: copy.filters.noCategory }] : []),
   ], [entries]);
   // A status that no project has is not offered, unless the address asks for it.
   const statusOptions = [
@@ -97,6 +97,10 @@ export function ProjectCatalog({ entries, accentStyles = {} }: { entries: readon
   const visible = new Set(filterProjects(entries, filters).map((project) => project.slug));
   const shown = (projects: readonly Project[]) => projects.some((project) => visible.has(project.slug));
   const visibleGroups = projectGroupOrder.filter((group) => shown(groups[group]));
+  // After the hero, large cards go in pairs. An odd number has one row of three.
+  const largeCards = groups.featured.slice(1).filter((project) => visible.has(project.slug));
+  const inThree = new Set(largeCards.filter((_, index) => projectColumns(largeCards.length + 1)[index + 1] === 3).map((project) => project.slug));
+  const single = largeCards.length % 2 ? largeCards.at(-1)?.slug : undefined;
   const applied = [
     { key: "category", value: filters.category, options: categoryOptions },
     { key: "status", value: filters.status, options: statusOptions },
@@ -172,7 +176,7 @@ export function ProjectCatalog({ entries, accentStyles = {} }: { entries: readon
           ) : (
             <div className={styles.grid}>
               {groups[group].map((project, index) => (
-                <CatalogCard key={project.slug} project={project} size={group === "more" ? "medium" : index === 0 ? "hero" : "large"} hidden={!visible.has(project.slug)} accentStyle={accentStyles[project.slug]} onPreview={setPreview} />
+                <CatalogCard key={project.slug} project={project} size={group === "more" ? "medium" : index === 0 ? "hero" : "large"} third={inThree.has(project.slug)} single={project.slug === single} hidden={!visible.has(project.slug)} accentStyle={accentStyles[project.slug]} onPreview={setPreview} />
               ))}
             </div>
           )}

@@ -1,4 +1,5 @@
-import type { Project, ProjectStatus } from "@/content/types";
+import { projectCategories } from "@/content/projects";
+import type { Project, ProjectCategory, ProjectStatus } from "@/content/types";
 
 export const ALL_PROJECTS = "__all__";
 export const WITHOUT_VALUE = "__none__";
@@ -11,19 +12,22 @@ export interface ProjectFilters {
 }
 
 export function getProjectGroup(project: Project): ProjectGroup {
-  if (project.status === "concept" || project.status === "prototype" || project.visibility === "review") return "explorations";
-  return project.featured ? "featured" : "more";
+  if (project.status === "concept" || project.visibility === "review") return "explorations";
+  // Featured work is the same here and on Home. A prototype in it says so on its label.
+  if (project.featured) return "featured";
+  return project.status === "prototype" ? "explorations" : "more";
 }
 
 export function filterProjects(entries: readonly Project[], filters: ProjectFilters): Project[] {
   return entries.filter((project) => {
-    const categoryMatches = filters.category === ALL_PROJECTS || (filters.category === WITHOUT_VALUE ? project.category === null : project.category === filters.category);
+    const categoryMatches = filters.category === ALL_PROJECTS || project.category === filters.category;
     const statusMatches = filters.status === ALL_PROJECTS || (filters.status === WITHOUT_VALUE ? project.status === null : project.status === filters.status);
     const query = filters.query?.trim().toLocaleLowerCase() ?? "";
     const searchable = [
       project.name,
       project.tagline,
       project.category,
+      project.kind,
       ...(project.liveLinks?.map((link) => link.label) ?? []),
       ...(project.stack ?? []),
     ].filter(Boolean).join(" ").toLocaleLowerCase();
@@ -37,6 +41,11 @@ export function groupProjects(entries: readonly Project[]): Record<ProjectGroup,
   return groups;
 }
 
-export function getProjectCategories(entries: readonly Project[]): string[] {
-  return [...new Set(entries.flatMap(({ category }) => category === null ? [] : [category]))].toSorted((a, b) => a.localeCompare(b));
+export function getProjectCategories(entries: readonly Project[]): ProjectCategory[] {
+  return projectCategories.filter((category) => entries.some((project) => project.category === category));
+}
+
+/** The category in an address. Older links carry the finer names the site used before. */
+export function readProjectCategory(value: string | null, entries: readonly Project[]): string {
+  return entries.find(({ category, kind }) => category === value || kind === value && value !== null)?.category ?? ALL_PROJECTS;
 }

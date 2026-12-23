@@ -1,6 +1,6 @@
 import type { Achievement, LinkId, Verification, Visibility } from "./types";
 
-const unknowns = { organization: null, description: null, startDate: null, endDate: null, dateLabel: null, url: null, reviewNote: null, documents: null, timeConstraint: null, technologies: null, credentialId: null, skills: null } as const;
+const unknowns = { organization: null, description: null, startDate: null, endDate: null, dateLabel: null, url: null, documents: null, timeConstraint: null, technologies: null, credentialId: null, skills: null } as const;
 const provided = { ...unknowns, verification: "provided", visibility: "public" } as const;
 
 export const experience: readonly Achievement[] = [{
@@ -36,7 +36,8 @@ export const hackathons: readonly Achievement[] = [
     technologies: ["Python", "Geospatial Analytics", "Satellite Telemetry"],
     documents: [{ label: "Certificate of participation", url: null }],
   },
-  { ...provided, id: "adobe", title: "Adobe hackathon", description: "Round 2", verification: "unverified", visibility: "review", reviewNote: "Verify Round 2 before showing publicly." },
+  // Verify Round 2 before showing this publicly.
+  { ...provided, id: "adobe", title: "Adobe hackathon", description: "Round 2", verification: "unverified", visibility: "review" },
 ];
 
 export const certifications: readonly Achievement[] = [

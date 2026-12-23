@@ -25,7 +25,6 @@ export const interfaceCopy = {
     toggleTheme: "Toggle light and dark theme",
     toggleSound: "Toggle tactile sound effects",
     toggleHaptics: "Toggle haptic feedback",
-    unverified: "Unverified link",
   },
   feedback: {
     soundTitle: "Tactile Sound FX",

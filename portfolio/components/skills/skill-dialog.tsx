@@ -12,7 +12,7 @@ import styles from "./skill-dialog.module.css";
 
 function ProjectRow({ project }: { project: SkillProjectLink }) {
   const isPublic = project.visibility === "public";
-  const status = isPublic ? project.status && projectCatalogCopy.statusLabels[project.status] : copy.underReview;
+  const status = project.status && projectCatalogCopy.statusLabels[project.status];
   const content = <>
     <span className={styles.icon} aria-hidden="true"><Icon name={projectIcon(project)} /></span>
     <span className="m3-list-text"><span className={styles.name}>{project.name}</span><small>{[project.category, status].filter(Boolean).join(" · ") || project.tagline}</small></span>

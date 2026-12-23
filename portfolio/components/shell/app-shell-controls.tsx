@@ -16,6 +16,7 @@ import {
   triggerFeedback,
 } from "@/lib/sound-engine";
 import { toggleThemeChoice } from "@/components/interface-controls";
+import { TooltipLayer } from "@/components/ui/tooltip";
 
 export function AppShellClientControls() {
   const router = useRouter();
@@ -152,6 +153,7 @@ export function AppShellClientControls() {
   return (
     <>
       <SwRegistrar />
+      <TooltipLayer />
       <MobileBottomBar
         onOpenShortcuts={handleOpenShortcuts}
         onOpenCommandPalette={handleOpenCommandPalette}

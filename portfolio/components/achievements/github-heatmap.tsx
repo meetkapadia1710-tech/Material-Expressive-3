@@ -119,7 +119,7 @@ export function GitHubHeatmap({ initialData }: { initialData: Calendar | null })
         <tbody>{months(data.weeks).map(({ month, name, count }) => <tr key={month}><th scope="row">{name}</th><td>{count}</td></tr>)}</tbody>
       </table>
       <SyncLabel subject={copy.count} source={data.source} time={data.fetchedAt} />
-      {day ? <p className={styles.tooltip} style={{ left: day.x, top: day.y - 8 }} aria-hidden="true"><strong>{copy.contributionCount(day.count)}</strong> {formatAsOfDate(day.date)}</p> : null}
+      {day ? <p className={`m3-tooltip ${styles.tooltip}`} style={{ left: day.x, top: day.y - 8 }} aria-hidden="true"><strong>{copy.contributionCount(day.count)}</strong> {formatAsOfDate(day.date)}</p> : null}
     </div>
   </>;
 }

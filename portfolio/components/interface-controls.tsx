@@ -137,7 +137,7 @@ export function ThemeToggle() {
   const options = [{ value: "light", label: copy.light, icon: "sun" }, { value: "dark", label: copy.dark, icon: "moon" }, { value: "system", label: copy.system, icon: "monitor" }] as const;
   return <fieldset className="theme-control m3-connected">
     <legend className="sr-only">{copy.theme}</legend>
-    {options.map((option) => <label className="theme-option m3-connected-item m3-state" key={option.value} title={option.label}>
+    {options.map((option) => <label className="theme-option m3-connected-item m3-state" key={option.value} data-tooltip={option.label}>
       <input
         className="sr-only"
         type="radio"

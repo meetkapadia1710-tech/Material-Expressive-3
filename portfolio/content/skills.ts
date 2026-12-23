@@ -125,7 +125,6 @@ export const skillsPageCopy = {
   projectsLabel: (count: number) => `${count} ${count === 1 ? "project" : "projects"}`,
   projectsTitle: (skill: string) => `Projects using ${skill}`,
   applicationsTitle: "Core engineering applications",
-  underReview: "Under review",
   closeSkill: "Close skill details",
   emptyTitle: "No matching skills.",
 };

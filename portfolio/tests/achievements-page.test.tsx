@@ -68,7 +68,7 @@ test("unverified profile records and profiles with unverified associated links a
   const html = render({ ...empty, links, codingProfiles: [
     { ...codingProfiles[0], verification: "unverified" },
     { ...codingProfiles[1], visibility: "review" },
-    { ...codingProfiles[2], linkId: "resume" },
+    { ...codingProfiles[2], linkId: "codolio" },
   ] });
   assert.ok(html.includes(copy.empty.title));
   for (const label of ["LeetCode", "CodeChef", "GeeksforGeeks", "768", "1462"]) assert.ok(!html.includes(label));

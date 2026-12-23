@@ -107,10 +107,11 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
 .availability-card p { margin: 0; }
 .availability-status { display: flex; align-items: center; gap: 10px; font: var(--type-label-large); }
 .availability-status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary); }
-.availability-time { font: var(--type-stat-large); letter-spacing: -.04em; white-space: nowrap; }
+.availability-time { font: var(--type-stat-large); letter-spacing: -.04em; }
+.availability-time > * { white-space: nowrap; }
 /* Wide enough for any time, so nothing moves when it arrives. */
 .availability-digits { display: inline-block; min-inline-size: 6.4ch; font-variant-numeric: tabular-nums; }
-.availability-time abbr { font: var(--type-label-large); letter-spacing: 0; color: var(--color-on-surface-variant); text-decoration: none; }
+.availability-zone { font: var(--type-label-large); letter-spacing: 0; color: var(--color-on-surface-variant); }
 .availability-support { font: var(--type-body-medium); color: var(--color-on-surface-variant); }
 
 /* One group: 2px gaps, round on the outside, square on the inside. */
@@ -169,16 +170,8 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
 /* Above the link that covers the card. The text buttons line up with the text. */
 .project-card-actions { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-self: flex-start; gap: 8px; margin: auto 0 0 -16px; padding-top: 16px; }
 
-/* No screenshot yet: the words take the space, pinned to the bottom of the card. */
-.project-card--text .project-meta { margin-bottom: auto; }
-.project-card--text h3 { padding-top: 24px; font: var(--type-headline-medium); letter-spacing: -.035em; }
-.project-card--text .project-title-link svg { margin-top: 10px; }
-.project-card--text .project-badge { width: 56px; height: 56px; }
-.project-card--text .project-badge svg { width: 28px; height: 28px; }
-.project-card--text .project-card-actions { margin-top: 0; }
-
 @media (--expanded) {
-  .project-grid > .project-card--1:not(.project-card--text) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); min-height: 440px; }
+  .project-grid > .project-card--1 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); min-height: 440px; }
   .project-card--1 .project-media { order: 1; aspect-ratio: auto; }
   .project-card--1 .project-information { padding: 32px 32px 24px; }
   .project-card--1 h3 { margin-top: 30px; font: var(--type-headline-large); letter-spacing: -.04em; }

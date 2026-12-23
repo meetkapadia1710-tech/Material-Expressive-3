@@ -3,7 +3,7 @@ import test from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import "./css-modules";
 import Page from "../app/projects/page";
-import { projectCatalogCopy, projects } from "../content/projects";
+import { getFeaturedProjects, hasProjectDetails, projectCatalogCopy, projects } from "../content/projects";
 import { projectIcon, projectShape, statusIcons } from "../lib/project-identity";
 
 const html = renderToStaticMarkup(<Page />);
@@ -12,7 +12,8 @@ const cards = (part: string) => part.match(/<article[\s\S]*?<\/article>/g) ?? []
 
 test("the first featured project is the one hero card", () => {
   const featured = cards(group("featured"));
-  assert.equal(featured.length, 7);
+  assert.equal(featured.length, 8);
+  getFeaturedProjects().forEach(({ slug }, index) => assert.ok(featured[index].includes(`href="/projects/${slug}"`), slug));
   assert.match(featured[0], /href="\/projects\/repograde"/);
   assert.match(featured[0], /class="project-card [^"]*hero/);
   assert.match(featured[0], /fetchPriority="high"/i);
@@ -22,7 +23,7 @@ test("the first featured project is the one hero card", () => {
 
 test("every card has the same parts in the same order, and one action", () => {
   const all = [...cards(group("featured")), ...cards(group("more"))];
-  assert.equal(all.length, 8);
+  assert.equal(all.length, 9);
   for (const card of all) {
     const order = ["project-media", "<h3", "<p class", "<ul", "<button"].map((part) => card.indexOf(part));
     assert.ok(order.every((at, index) => at > (order[index - 1] ?? -1)), card.slice(0, 120));
@@ -33,17 +34,30 @@ test("every card has the same parts in the same order, and one action", () => {
   }
 });
 
-test("prototypes and concepts are rows, and a row without a page opens its preview", () => {
+test("eight featured cards leave no gap: a hero, two pairs and a row of three", () => {
+  const large = cards(group("featured")).slice(1);
+  assert.deepEqual(large.map((card) => /class="[^"]*third/.test(card)), [false, false, true, true, true, false, false]);
+  assert.deepEqual(large.map((card) => /class="[^"]*single/.test(card)), [false, false, false, false, false, false, true]);
+});
+
+test("a featured prototype is labelled as one", () => {
+  const card = cards(group("featured")).find((item) => item.includes("/projects/api-traffic-optimizer"))!;
+  assert.match(card, /m3-tag--tertiary[^>]*><svg[\s\S]*?<\/svg>Prototype</);
+});
+
+test("prototypes and concepts are rows: a page, a preview, or only a name", () => {
   const explorations = group("explorations");
   assert.equal(cards(explorations).length, 0);
-  const rows = explorations.match(/<li[\s\S]*?<\/li>/g) ?? [];
-  assert.equal(rows.length, 13);
-  for (const project of projects.filter(({ visibility }) => visibility === "review")) {
+  const rows: string[] = explorations.match(/<li[\s\S]*?<\/li>/g) ?? [];
+  assert.equal(rows.length, 12);
+  const kinds = { link: 0, button: 0, name: 0 };
+  for (const project of projects.filter(({ status, featured }) => !featured && (status === "concept" || status === "prototype"))) {
     const row = rows.find((item) => item.includes(project.name))!;
-    assert.match(row, /<button/);
-    assert.ok(row.includes(projectCatalogCopy.reviewLabel));
-    assert.ok(!html.includes(`href="/projects/${project.slug}"`));
+    const kind = row.includes(`href="/projects/${project.slug}"`) ? "link" : row.includes("<button") ? "button" : "name";
+    assert.equal(kind, !hasProjectDetails(project) ? "name" : project.visibility === "public" ? "link" : "button", project.slug);
+    kinds[kind] += 1;
   }
+  assert.deepEqual(kinds, { link: 2, button: 4, name: 6 });
   assert.ok(explorations.includes(projectCatalogCopy.conceptNote) && explorations.includes(projectCatalogCopy.prototypeNote));
 });
 

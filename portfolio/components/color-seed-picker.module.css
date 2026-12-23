@@ -24,8 +24,8 @@
 .custom { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; margin-top: 8px; font: var(--type-body-medium); }
 .custom input { width: 56px; height: var(--touch-target); padding: 4px; border: 0; border-radius: var(--shape-medium); background: var(--color-surface-container-lowest); cursor: pointer; }
 .custom input:focus-visible { outline-offset: 2px; }
-.reset { width: 100%; min-height: var(--touch-target); }
-.reset:disabled, .swatch:disabled, .custom input:disabled { opacity: var(--m3-disabled-content); cursor: default; }
+.reset { width: 100%; }
+.swatch:disabled, .custom input:disabled { opacity: var(--m3-disabled-content); cursor: default; }
 .status { min-height: 1.5em; margin: 4px 0 -8px; color: var(--color-on-surface-variant); font: var(--type-label-small); }
 
 .inline { display: block; flex: 1 1 100%; }

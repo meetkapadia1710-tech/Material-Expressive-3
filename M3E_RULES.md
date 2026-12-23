@@ -24,10 +24,10 @@ Never write a second version of anything in this table. If a part cannot do what
 
 | Need | Use | Where |
 | --- | --- | --- |
-| Button | `.button` with `button-primary`, `button-tonal`, `button-secondary` (outlined), `button-text` or `button-dark`. Add `m3-state` and an official size: `button--small`, `--medium` or `--large` | `portfolio/app/globals.css`, `portfolio/styles/kit.css` |
+| Button | `.button` with `button-primary`, `button-tonal`, `button-secondary` (outlined), `button-text` or `button-dark`. Add `m3-state` and an official size: `button--small`, `--medium` or `--large`. `disabled` has its own look | `portfolio/app/globals.css`, `portfolio/styles/kit.css` |
 | Icon button, including every close and clear button | `<IconButton>`, `standard` or `tonal`; `size="medium"` beside medium buttons. `<IconLink>` when it is a link | `portfolio/components/ui/icon-button.tsx` |
 | Filter chip | `<FilterChip selected>` | `portfolio/components/ui/filter-chip.tsx` |
-| Static label | `m3-tag`, plus `--primary`; `--inset` on a card; `--quiet` near buttons. No outline | `portfolio/styles/kit.css` |
+| Static label | `m3-tag`, plus `--primary`, or `--tertiary` for something to notice such as "Prototype"; `--inset` on a card; `--quiet` near buttons. No outline | `portfolio/styles/kit.css` |
 | Switch | `<Switch>` | `portfolio/components/ui/switch.tsx` |
 | Dialog | `<Modal>`; `compact="sheet"` or `"fullscreen"` below 600px. Pass `open` to get the closing motion too | `portfolio/components/ui/modal.tsx` |
 | Bottom sheet | `<Modal variant="sheet">` with `<SheetDragHandle>` | `portfolio/components/ui/sheet-drag-handle.tsx` |
@@ -35,6 +35,7 @@ Never write a second version of anything in this table. If a part cannot do what
 | Navigation indicator that slides and morphs | `slideNavigationIndicator` | `portfolio/lib/shapes/navigation-indicator.ts` |
 | Connected button group | `m3-connected` with `m3-connected-item` around each radio | `portfolio/styles/kit.css` |
 | List of rows in a dialog or sheet | `m3-list`, `m3-list-title`, `m3-list-item`, `m3-list-text` | `portfolio/styles/kit.css` |
+| Tooltip on an icon-only control | `data-tooltip="Name"` on the control. `<TooltipLayer>` in the shell shows it on hover, keyboard focus and a long press. It repeats the name the control already has. Never use `title`, and never say something only there | `portfolio/components/ui/tooltip.tsx` |
 | Keyboard key | `m3-key` | `portfolio/styles/kit.css` |
 | State layer on any other control | `m3-state` | `portfolio/styles/kit.css` |
 | Something that must finish closing before it goes away | `afterExit` | `portfolio/lib/after-exit.ts` |

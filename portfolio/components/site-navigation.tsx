@@ -65,7 +65,7 @@ export function SiteNavigation({ codingEntries = [] }: { codingEntries?: readonl
       <Link
         className="brand"
         href="/"
-        title={siteCopy.homeLinkLabel}
+        data-tooltip={siteCopy.homeLinkLabel}
         onMouseEnter={() => setBrandHovered(true)}
         onMouseLeave={() => setBrandHovered(false)}
       >

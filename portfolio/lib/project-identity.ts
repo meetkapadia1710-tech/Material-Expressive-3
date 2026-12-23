@@ -16,7 +16,7 @@ export const statusIcons: Record<ProjectStatus, IconName> = {
   concept: "lightbulb",
 };
 
-const categoryIcons: Record<string, IconName> = {
+const kindIcons: Record<string, IconName> = {
   "Developer tooling": "code",
   "Local AI": "brain",
   "Sports booking": "calendar",
@@ -28,7 +28,7 @@ const categoryIcons: Record<string, IconName> = {
   "Interactive portfolio": "monitor",
 };
 
-/** What the project is about, or how far along it is when it has no category. */
-export function projectIcon(project: Pick<Project, "category" | "status">): IconName {
-  return (project.category && categoryIcons[project.category]) || (project.status ? statusIcons[project.status] : "layers");
+/** What the project is, or how far along it is when that is not known. */
+export function projectIcon(project: Pick<Project, "kind" | "status">): IconName {
+  return (project.kind && kindIcons[project.kind]) || (project.status ? statusIcons[project.status] : "layers");
 }

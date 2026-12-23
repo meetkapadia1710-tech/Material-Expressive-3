@@ -7,7 +7,7 @@ import { MorphingShape } from "@/components/motion/morphing-shape";
 import { SharedProjectElement } from "@/components/motion/shared-project-element";
 import { ProjectMediaThumb } from "@/components/projects/project-media-thumb";
 import { ProjectStatus } from "@/components/projects/project-status";
-import { projectCatalogCopy } from "@/content/projects";
+import { hasProjectDetails, projectCatalogCopy } from "@/content/projects";
 import type { Project } from "@/content/types";
 import { projectIcon, projectShape, statusIcons } from "@/lib/project-identity";
 import { getPrimaryDesktopMedia } from "@/lib/project-media";
@@ -24,6 +24,7 @@ const mediaSizes: Record<CardSize, string> = {
   large: "(width < 600px) calc(100vw - 32px), (width < 840px) 46vw, 600px",
   medium: "(width < 600px) calc(100vw - 32px), 340px",
 };
+const thirdMediaSizes = "(width < 600px) calc(100vw - 32px), (width < 840px) 46vw, 400px";
 
 type EntryProps = {
   project: Project;
@@ -37,7 +38,14 @@ function ProjectName({ project }: { project: Project }) {
 }
 
 /** Picture, status, title, summary, stack and one action, always in this order. */
-export const CatalogCard = memo(function CatalogCard({ project, size, hidden, accentStyle, onPreview }: EntryProps & { size: CardSize; accentStyle?: CSSProperties }) {
+export const CatalogCard = memo(function CatalogCard({ project, size, third = false, single = false, hidden, accentStyle, onPreview }: EntryProps & {
+  size: CardSize;
+  /** In a row of three, from 840px. */
+  third?: boolean;
+  /** Has no neighbor where the cards go in pairs, from 600 to 839px. */
+  single?: boolean;
+  accentStyle?: CSSProperties;
+}) {
   const media = getPrimaryDesktopMedia(project);
   const category = [project.category, project.clientProject ? projectCatalogCopy.clientProjectNote : null].filter(Boolean).join(" · ");
 
@@ -47,16 +55,16 @@ export const CatalogCard = memo(function CatalogCard({ project, size, hidden, ac
       slug={project.slug}
       scope="catalog"
       element="container"
-      className={`project-card ${styles.card} ${styles[size]}`}
+      className={["project-card", styles.card, styles[size], third && styles.third, single && styles.single].filter(Boolean).join(" ")}
       style={accentStyle}
       hidden={hidden}
       data-motion-item
       data-project-accent={accentStyle ? "true" : undefined}
     >
       <div className={`project-media ${styles.media}`}>
-        {media ? <ProjectMediaThumb media={media} sizes={mediaSizes[size]} priority={size === "hero"} className="project-thumb-img" /> : (
-          <SharedProjectElement slug={project.slug} scope="catalog" element="shape" className={styles.art} ariaHidden>
-            <MorphingShape className={styles.artShape} shape={projectShape(project)} hoverShape="blob" focusShape="circle"><Icon name={projectIcon(project)} /></MorphingShape>
+        {media ? <ProjectMediaThumb media={media} sizes={third ? thirdMediaSizes : mediaSizes[size]} priority={size === "hero"} className="project-thumb-img" /> : (
+          <SharedProjectElement slug={project.slug} scope="catalog" element="shape" className={`project-art ${styles.art}`} ariaHidden>
+            <MorphingShape className="project-art-shape" shape={projectShape(project)} hoverShape="blob" focusShape="circle"><Icon name={projectIcon(project)} /></MorphingShape>
           </SharedProjectElement>
         )}
       </div>
@@ -82,9 +90,9 @@ export const CatalogCard = memo(function CatalogCard({ project, size, hidden, ac
   );
 });
 
-/** A prototype or concept: one row that opens its page, or its preview when it has no page yet. */
+/** A prototype or concept: one row that opens its page, or its preview when it has no page. With nothing but a name it only lists it. */
 export const ExplorationRow = memo(function ExplorationRow({ project, hidden, onPreview }: EntryProps) {
-  const isPublic = project.visibility === "public";
+  const opens = !hasProjectDetails(project) ? null : project.visibility === "public" ? "page" : "preview";
   const content = <>
     <SharedProjectElement as="span" slug={project.slug} scope="catalog" element="shape" className={styles.rowIcon} ariaHidden>
       {project.status ? <Icon name={statusIcons[project.status]} /> : null}
@@ -92,15 +100,16 @@ export const ExplorationRow = memo(function ExplorationRow({ project, hidden, on
     <span className={`m3-list-text ${styles.rowText}`}>
       <ProjectName project={project} />
       {project.tagline ? <small>{project.tagline}</small> : null}
-      {isPublic ? null : <small className={styles.review}>{projectCatalogCopy.reviewLabel}</small>}
     </span>
-    {isPublic ? <Icon name="arrow-up-right" /> : null}
+    {opens === "page" ? <Icon name="arrow-up-right" /> : null}
   </>;
   return (
     <li hidden={hidden} data-motion-item>
-      {isPublic
+      {opens === "page"
         ? <Link className="m3-list-item m3-state" href={`/projects/${project.slug}`} data-project-transition scroll={false}>{content}</Link>
-        : <button type="button" className="m3-list-item m3-state" aria-haspopup="dialog" onClick={() => onPreview(project)}>{content}</button>}
+        : opens === "preview"
+          ? <button type="button" className="m3-list-item m3-state" aria-haspopup="dialog" onClick={() => onPreview(project)}>{content}</button>
+          : <div className="m3-list-item">{content}</div>}
     </li>
   );
 });

@@ -1,4 +1,4 @@
-import { getPublicProjects, projectDetailCopy } from "@/content/projects";
+import { getProjectPages, hasProjectDetails, projectDetailCopy } from "@/content/projects";
 import type { Project } from "@/content/types";
 import { getPrimaryDesktopMedia } from "@/lib/project-media";
 
@@ -50,8 +50,8 @@ export function getProjectDetailContent(project: Project) {
   return { ...content, hero, gallery, reflectionTitle, sections };
 }
 
-export function getAdjacentProjects(slug: string, entries: readonly Project[] = getPublicProjects()) {
-  const ordered = entries.filter((project) => project.visibility === "public").toSorted((a, b) => a.order - b.order);
+export function getAdjacentProjects(slug: string, entries: readonly Project[] = getProjectPages()) {
+  const ordered = entries.filter((project) => project.visibility === "public" && hasProjectDetails(project)).toSorted((a, b) => a.order - b.order);
   const index = ordered.findIndex((project) => project.slug === slug);
   if (index < 0) return { previous: null, next: null };
   return { previous: ordered[index - 1] ?? null, next: ordered[index + 1] ?? null };

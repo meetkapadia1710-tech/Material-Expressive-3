@@ -37,12 +37,9 @@
     {
       "slug": "mann-beauty-studio",
       "url": "https://mann-beauty-parlour.vercel.app",
-      "outcome": "fallback-existing",
-      "reason": "Existing landing-page images include a sign-in panel; approved public product media is pending.",
-      "screenshots": [
-        "/projects/mann-beauty-studio/mann-beauty-studio-desktop.webp",
-        "/projects/mann-beauty-studio/mann-beauty-studio-mobile.webp"
-      ]
+      "outcome": "skipped-gate",
+      "reason": "The public page is only a sign-in panel; an approved picture is needed.",
+      "screenshots": []
     },
     {
       "slug": "meetos",

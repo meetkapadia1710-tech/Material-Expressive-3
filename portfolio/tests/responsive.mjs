@@ -167,7 +167,7 @@ async function verifyOverlayStates(page) {
   const filters = page.getByRole('dialog', { name: 'Filters' });
   await filters.waitFor();
   await capture(page, '/projects-filter-sheet', 390, 'light', null, false);
-  await filters.getByRole('button', { name: 'Developer tooling' }).click();
+  await filters.getByRole('button', { name: 'Developer tools' }).click();
   await filters.getByRole('button', { name: /show [1-9]\d* results/i }).click();
   await page.getByRole('button', { name: /filters.*1/i }).waitFor();
   await page.getByRole('button', { name: /filters.*1/i }).click();
@@ -371,7 +371,7 @@ async function verifyOfflineFallback() {
     await context.setOffline(true);
     const cached = await page.goto(base + '/');
     assert.equal(cached.status(), 200);
-    await page.goto(base + '/projects/receipt-scanner');
+    await page.goto(base + '/projects/wanderstay');
     await page.getByRole('heading', { name: 'You’re offline' }).waitFor();
     assert.equal(await page.getByRole('link', { name: 'Try again' }).count(), 1);
     assert.equal(await page.getByRole('link', { name: 'Home' }).getAttribute('href'), '/');
@@ -821,7 +821,7 @@ async function verifyPhase52Features() {
     await page.getByRole('button', { name: /^Filters/ }).first().click();
     const filterDialog = page.getByRole('dialog', { name: 'Filters' });
     await filterDialog.waitFor();
-    await filterDialog.getByRole('button', { name: 'Developer tooling' }).click();
+    await filterDialog.getByRole('button', { name: 'Developer tools' }).click();
     await filterDialog.getByRole('button', { name: /show \d+ results/i }).click();
     await page.locator('[class*="appliedFilters"][data-scroll-fade="true"]').waitFor({ state: 'visible' });
 
@@ -997,7 +997,7 @@ async function verifyPhase53MediaAndLightbox() {
 
       if (route === '/projects') {
         const featuredCount = await page.locator('#projects-featured article').count();
-        assert.equal(featuredCount, 7, `Expected 7 featured non-prototype catalog cards, got ${featuredCount}`);
+        assert.equal(featuredCount, 8, `Expected the 8 featured projects, as on Home, got ${featuredCount}`);
       }
       console.log(`Media budget OK ${route}: ${imageBytes} B (${imgAudit.length} images)`);
     } finally {
@@ -1063,7 +1063,7 @@ async function verifyPhase53MediaAndLightbox() {
     await detailCtx.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
     const page = await detailCtx.newPage();
     collectErrors(page);
-    for (const slug of ['repograde', 'hindsight', 'playhub', 'bd-buildcon-bhumi-developers', 'mann-beauty-studio', 'meetos']) {
+    for (const slug of ['repograde', 'hindsight', 'playhub', 'bd-buildcon-bhumi-developers', 'meetos']) {
       const res = await page.goto(base + `/projects/${slug}`, { waitUntil: 'networkidle' });
       assert.equal(res.status(), 200, `/projects/${slug}`);
       const broken = await page.locator('main img').evaluateAll(async (images) => {

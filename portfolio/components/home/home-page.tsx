@@ -3,7 +3,7 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { links } from "@/content/links";
-import { homeCopy, profile, siteCopy } from "@/content/profile";
+import { homeCopy, profile } from "@/content/profile";
 import { getCurrentlyBuildingProject, getFeaturedProjects, getProjectBySlug } from "@/content/projects";
 import { skills } from "@/content/skills";
 import type { LeetCodeStats } from "@/lib/leetcode";
@@ -22,6 +22,7 @@ import { IconButton, IconLink } from "@/components/ui/icon-button";
 import { closeDialog, Modal } from "@/components/ui/modal";
 import { ScrollFade } from "@/components/ui/scroll-fade";
 import { getHomeStats } from "@/lib/home-stats";
+import { getProjectCategories } from "@/lib/project-catalog";
 import { projectColumns } from "@/lib/project-grid";
 import { AvailabilityCard } from "./availability-card";
 import { ProjectCard } from "./project-card";
@@ -59,13 +60,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [inspectBadge, setInspectBadge] = useState<boolean>(false);
 
-  const categories = useMemo(() => {
-    const cats = new Set<string>();
-    for (const p of featured) {
-      if (p.category) cats.add(p.category);
-    }
-    return ["all", ...Array.from(cats)];
-  }, [featured]);
+  const categories = useMemo(() => ["all", ...getProjectCategories(featured)], [featured]);
 
   const visibleProjects = useMemo(() => {
     if (activeCategory === "all") return featured;
@@ -190,7 +185,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
           </a>
           <Link
             className="button button-secondary button--medium m3-state"
-            href="/resume"
+            href={homeCopy.resumeCta.href}
             aria-label={`${homeCopy.resumeCta.label}, Meet Kapadia's resume and credentials`}
           >
             <Icon name="file" />
@@ -208,7 +203,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
               href={links.github.href}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${homeCopy.githubCta.label}${links.github.verification === "unverified" ? `, ${siteCopy.unverified}` : ""} (opens in new tab)`}
+              aria-label={`${homeCopy.githubCta.label} (opens in new tab)`}
             />
           ) : null}
           {links.linkedin.href ? (

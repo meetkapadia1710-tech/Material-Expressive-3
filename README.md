@@ -3,7 +3,7 @@
 [![Live Production](https://img.shields.io/badge/Live%20Demo-meet--material--portfolio.vercel.app-6750A4?style=for-the-badge&logo=vercel&logoColor=white)](https://meet-material-portfolio.vercel.app/)
 [![Next.js](<https://img.shields.io/badge/Next.js-16.4%20(Turbopack)-black?style=for-the-badge&logo=next.js>)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8%20Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tests Passing](https://img.shields.io/badge/Tests-102%2F102%20Passing-22c55e?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
+[![Tests Passing](https://img.shields.io/badge/Tests-151%2F151%20Passing-22c55e?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
 [![Accessibility](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-blueviolet?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
 
 > **Live Deployment:** [https://meet-material-portfolio.vercel.app/](https://meet-material-portfolio.vercel.app/)
@@ -21,7 +21,7 @@ The project goes beyond typical static portfolios by treating the developer port
 - **Zero CSS framework bloat**: 100% vanilla CSS Modules coupled with semantic Material 3 custom properties and design tokens.
 - **HCT Algorithmic Theming**: Real-time color generation using `@material/material-color-utilities` ensuring perceptually uniform contrast in both Light and Dark modes.
 - **Strict Ethical Content Layer**: A single source of truth (`portfolio/content/`) with verification flags (`provided` vs `unverified`), ensuring no exaggerated metrics or fabricated achievements.
-- **Production Reliability**: 102 automated unit/integration tests (`node --test` / `tsx`), idempotent single-WebP screenshot capture (`npm run shots`), plus Playwright responsive/contrast/lightbox/zoom verification (`test:responsive`) and loader frame-pacing checks (`test:loader`).
+- **Production Reliability**: 151 automated unit/integration tests (`node --test` / `tsx`), idempotent single-WebP screenshot capture (`npm run shots`), plus Playwright responsive/contrast/lightbox/zoom verification (`test:responsive`) and loader frame-pacing checks (`test:loader`).
 
 ---
 
@@ -35,9 +35,9 @@ The project goes beyond typical static portfolios by treating the developer port
 
 ### 2. Projects Catalog & Case Studies (`/projects` & `/projects/[slug]`)
 
-- **Catalog Exploration**: Complete directory of 21 engineering projects grouped into _Featured_, _More Projects_, and _Explorations & Ideas_.
+- **Catalog Exploration**: Complete directory of 21 engineering projects grouped into _Featured_ (the same eight as on Home), _More Projects_, and _Explorations & Ideas_.
 - **Custom M3 Select Controls**: Custom floating surface dropdowns with 20px corner radii, spring-rotating chevrons, and full WAI-ARIA 1.2 listbox keyboard accessibility.
-- **Multi-Filter Intersection**: Simultaneous filtering across technical categories and development statuses (_Shipped_, _In Progress_, _Concept_, _Prototype_).
+- **Multi-Filter Intersection**: Simultaneous filtering across five categories and development statuses (_Shipped_, _In Progress_, _Concept_, _Prototype_).
 - **Static Case Studies (SSG)**: 16 statically generated detail routes (`/projects/[slug]`) featuring responsive desktop/mobile screenshot frames, an accessible keyboard/swipe lightbox, multi-link support, and case-study breakdowns.
 - **Dynamic OpenGraph Cards**: Automated social sharing image generation with embedded project thumbnails via `next/og` and `sharp` for every project slug.
 
@@ -90,7 +90,7 @@ The project goes beyond typical static portfolios by treating the developer port
 | **Typography**    | Fontsource Manrope & DM Sans                      | Self-hosted variable typography (zero external CDN network requests)                                                  |
 | **Forms & Email** | [Web3Forms](https://web3forms.com/)               | Direct browser web forms with server-side proxy fallback                                                              |
 | **Audio**         | HTML5 Web Audio API                               | Synthesized tactile micro-interaction sounds (no heavy audio assets)                                                  |
-| **Testing**       | Node.js Test Runner + `tsx` + Playwright          | 102 automated unit/integration tests, screenshot capture, full viewport/axe/contrast/lightbox suite, and loader guard |
+| **Testing**       | Node.js Test Runner + `tsx` + Playwright          | 151 automated unit/integration tests, screenshot capture, full viewport/axe/contrast/lightbox suite, and loader guard |
 | **Deployment**    | [Vercel](https://vercel.com/)                     | Edge network hosting, continuous integration, and global CDN caching                                                  |
 
 ---
@@ -122,7 +122,7 @@ The project goes beyond typical static portfolios by treating the developer port
 │   │   ├── shapes/                  # Polygon shape generators and shared spring driver
 │   │   ├── project-catalog.ts       # Multi-criteria project filtering logic
 │   │   └── theme-tokens.ts          # HCT color palette mathematics
-│   └── tests/                       # 102 unit tests + Playwright responsive/lightbox/loader suites
+│   └── tests/                       # 151 unit tests + Playwright responsive/lightbox/loader suites
 ├── knowledge-base/                  # Material 3 Expressive research documentation
 └── README.md                        # Root repository guide
 ```
@@ -178,7 +178,7 @@ The codebase includes an extensive automated test harness to ensure strict adher
 npm run lint --prefix portfolio
 npm run typecheck --prefix portfolio
 
-# Run all 102 unit and integration tests
+# Run all 151 unit and integration tests
 npm test --prefix portfolio
 
 # Capture single-WebP desktop/mobile project screenshots from live URLs/repos

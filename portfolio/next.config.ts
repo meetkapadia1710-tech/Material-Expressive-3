@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { getPublicProjects, hasProjectDetails } from "./content/projects";
 import { historyScript, introGateScript, themeBootstrapScript } from "./lib/bootstrap-scripts";
 import { lateFontsScript } from "./lib/late-fonts";
 
@@ -26,6 +27,10 @@ const reportOnlyCsp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Ideas with nothing but a name have no page. Not permanent: one gets its page as soon as there is more to say.
+  async redirects() {
+    return getPublicProjects().filter((project) => !hasProjectDetails(project)).map(({ slug }) => ({ source: `/projects/${slug}`, destination: "/projects", permanent: false }));
+  },
   async headers() {
     return [
       {
@@ -39,7 +44,8 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/projects/:slug/:file*",
+        // The pictures only. With `*` it matched the page above them too.
+        source: "/projects/:slug/:file+",
         headers: [
           { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
         ],

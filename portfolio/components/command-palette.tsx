@@ -3,8 +3,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { interfaceCopy as copy } from "@/content/interface";
-import { navigation } from "@/content/profile";
-import { getPublicProjects, projectCatalogCopy } from "@/content/projects";
+import { homeCopy, navigation } from "@/content/profile";
+import { getPublicProjects, hasProjectDetails, projectCatalogCopy } from "@/content/projects";
 import { links } from "@/content/links";
 import { skillCategories } from "@/content/skills";
 import { getPrimaryDesktopMedia } from "@/lib/project-media";
@@ -132,16 +132,16 @@ function getBaseItems(codingEntries: readonly CodingSearchEntry[] = []): Command
   const projectItems: CommandItem[] = getPublicProjects().map((project) => ({
     id: `project:${project.slug}`,
     label: project.name,
-    detail: project.verification === "unverified" ? projectCatalogCopy.reviewLabel : project.category ?? project.status ?? "",
+    detail: [project.category, project.status === "prototype" || project.status === "concept" ? projectCatalogCopy.statusLabels[project.status] : null].filter(Boolean).join(" · "),
     group: "Projects",
     thumbnail: getPrimaryDesktopMedia(project)?.src,
-    href: `/projects/${project.slug}`,
+    href: hasProjectDetails(project) ? `/projects/${project.slug}` : `/projects?q=${encodeURIComponent(project.name)}`,
     searchText: [
       project.name,
       project.tagline,
       project.category,
+      project.kind,
       project.status,
-      project.reviewNote,
       project.clientProject ? "Client project" : null,
       ...(project.liveLinks?.flatMap((link) => [link.label, link.url]) ?? []),
       ...(project.stack ?? []),
@@ -151,7 +151,7 @@ function getBaseItems(codingEntries: readonly CodingSearchEntry[] = []): Command
     { id: "action:copy-email", label: copy.command.copyEmail, detail: links.email.value ?? "", group: "Actions", action: "copy-email" },
     ...(links.github.href ? [{ id: "action:github", label: copy.command.openGithub, detail: links.github.value ?? "", group: "Actions" as const, href: links.github.href, external: true }] : []),
     ...(links.linkedin.href ? [{ id: "action:linkedin", label: copy.command.openLinkedIn, detail: links.linkedin.value ?? "", group: "Actions" as const, href: links.linkedin.href, external: true }] : []),
-    ...(links.resume.href ? [{ id: "action:resume", label: copy.command.openResume, detail: links.resume.verification === "unverified" ? copy.command.unverified : links.resume.value ?? "", group: "Actions" as const, href: links.resume.href, external: true }] : []),
+    { id: "action:resume", label: copy.command.openResume, detail: "", group: "Actions", href: homeCopy.resumeCta.href },
     { id: "action:theme", label: copy.command.toggleTheme, detail: "", group: "Actions", action: "toggle-theme" },
     { id: "action:sound", label: copy.command.toggleSound, detail: copy.feedback.soundTitle, group: "Actions", action: "toggle-sound" },
     { id: "action:haptics", label: copy.command.toggleHaptics, detail: copy.feedback.hapticTitle, group: "Actions", action: "toggle-haptics" },
