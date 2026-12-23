@@ -25,9 +25,9 @@ Never write a second version of anything in this table. If a part cannot do what
 | Need | Use | Where |
 | --- | --- | --- |
 | Button | `.button` with `button-primary`, `button-tonal`, `button-secondary` (outlined), `button-text` or `button-dark`. Add `m3-state` and an official size: `button--small`, `--medium` or `--large` | `portfolio/app/globals.css`, `portfolio/styles/kit.css` |
-| Icon button, including every close and clear button | `<IconButton>`, `standard`, `tonal` or `outlined`; `size="medium"` beside medium buttons. `<IconLink>` when it is a link | `portfolio/components/ui/icon-button.tsx` |
+| Icon button, including every close and clear button | `<IconButton>`, `standard` or `tonal`; `size="medium"` beside medium buttons. `<IconLink>` when it is a link | `portfolio/components/ui/icon-button.tsx` |
 | Filter chip | `<FilterChip selected>` | `portfolio/components/ui/filter-chip.tsx` |
-| Static label | `m3-tag`, plus `--primary`; `--outline` on a card; `--inset` for a group of them on a card; `--quiet` near buttons | `portfolio/styles/kit.css` |
+| Static label | `m3-tag`, plus `--primary`; `--inset` on a card; `--quiet` near buttons. No outline | `portfolio/styles/kit.css` |
 | Switch | `<Switch>` | `portfolio/components/ui/switch.tsx` |
 | Dialog | `<Modal>`; `compact="sheet"` or `"fullscreen"` below 600px. Pass `open` to get the closing motion too | `portfolio/components/ui/modal.tsx` |
 | Bottom sheet | `<Modal variant="sheet">` with `<SheetDragHandle>` | `portfolio/components/ui/sheet-drag-handle.tsx` |
@@ -119,7 +119,7 @@ Use the pairs in CSS as `transition: transform var(--m3-spatial-fast), opacity v
 - Navigation indicator: `primary` with `on-primary` (our choice). It is the shell's one accent, and in Default light `secondary-container` is only 1.06:1 against the bar.
 - Quiet selection, for a choice that must not compete: `--m3-selected-container`, a 16% `primary` tint of `surface-container` (our choice). The theme control, color swatches, search results and filter chips use it. In the seed palettes every container role stands out about 5:1, so do not use one for something that should stay calm.
 - Lists on a dialog or sheet: `surface-container-lowest` (our choice).
-- **Known limit:** in the Default palette the containers from `surface-container-low` to `surface-container-highest` are one color per theme. Tonal grouping does not show there until those steps exist. See "Decisions to make first" in `M3E_LOG.md`.
+- **Default palette steps** (our colors, Material's spacing of about 2 tones in light): low `#F5F2EC`, container `#F0EDE6`, high `#EBE6DD`, highest `#E6E0D5`; dark `#26232D`, `#2D2935`, `#36313F`, `#3F3A4A`. Show nesting with the next step, not with an outline. Outlines stay on filter chips and secondary buttons (official).
 
 ### Type
 

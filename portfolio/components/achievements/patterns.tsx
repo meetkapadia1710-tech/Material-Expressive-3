@@ -9,7 +9,7 @@ export function Patterns({ patterns }: { patterns: readonly LeetCodePatternItem[
         {patterns.map((pattern) => (
           <li key={pattern.title} className="m3-list-item">
             <span className="m3-list-text"><span className={styles.itemTitle}>{pattern.title}</span><small>{pattern.subtitle}</small></span>
-            <span className="m3-tag m3-tag--outline">{pattern.tag}</span>
+            <span className="m3-tag m3-tag--inset">{pattern.tag}</span>
           </li>
         ))}
       </ul>

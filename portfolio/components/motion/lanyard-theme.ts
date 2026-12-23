@@ -38,7 +38,7 @@ export function getThemeTokens(): ActiveThemeTokens {
       surface: "#FFFDF9",
       onSurface: "#292431",
       surfaceContainer: "#F0EDE6",
-      surfaceContainerHigh: "#F0EDE6",
+      surfaceContainerHigh: "#EBE6DD",
       outline: "#8F8498",
       outlineVariant: "#DED9D2",
       isDark: false

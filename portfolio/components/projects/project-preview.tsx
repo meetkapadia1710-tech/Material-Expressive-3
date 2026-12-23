@@ -30,7 +30,7 @@ export function ProjectPreview({ project, onClose }: { project: Project | null; 
             <h2 id="project-preview-title" className="m3-dialog-title">{shown.name}</h2>
             <p className={styles.meta}>
               {shown.status ? <ProjectStatus status={shown.status} /> : null}
-              {shown.visibility === "review" ? <span className="m3-tag m3-tag--outline">{copy.reviewLabel}</span> : null}
+              {shown.visibility === "review" ? <span className="m3-tag m3-tag--inset">{copy.reviewLabel}</span> : null}
               {shown.category || shown.clientProject ? <span>{[shown.category, shown.clientProject ? copy.clientProjectNote : null].filter(Boolean).join(" · ")}</span> : null}
             </p>
           </div>
@@ -41,7 +41,7 @@ export function ProjectPreview({ project, onClose }: { project: Project | null; 
         {shown.problem ? <section><h3>{projectDetailCopy.problem}</h3><p>{shown.problem}</p></section> : null}
         {/* With a page of its own, the features are listed there. */}
         {shown.visibility === "review" && shown.features?.length ? <section><h3>{projectDetailCopy.features}</h3><ul className={styles.features}>{shown.features.map((feature) => <li key={feature}>{feature}</li>)}</ul></section> : null}
-        {shown.stack?.length ? <section><h3>{projectDetailCopy.stack}</h3><ul className={styles.stack} aria-label={copy.stackLabel}>{shown.stack.map((item) => <li key={item} className="m3-tag m3-tag--outline">{item}</li>)}</ul></section> : null}
+        {shown.stack?.length ? <section><h3>{projectDetailCopy.stack}</h3><ul className={styles.stack} aria-label={copy.stackLabel}>{shown.stack.map((item) => <li key={item} className="m3-tag m3-tag--inset">{item}</li>)}</ul></section> : null}
         {shown.statusDetail || note ? <p className={styles.note}>{[shown.statusDetail, note].filter(Boolean).join(" ")}</p> : null}
         <footer className={styles.actions}>
           {shown.visibility === "public" ? <Link className="button button-primary button--medium m3-state" href={`/projects/${shown.slug}`} onClick={closeDialog}><Icon name="arrow-right" />{copy.openLabel}</Link> : null}

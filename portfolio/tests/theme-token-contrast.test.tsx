@@ -16,6 +16,11 @@ function contrast(first: string, second: string) {
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
 
+function mix(base: string, layer: string, share: number) {
+  const channel = (hex: string, at: number) => parseInt(hex.slice(at, at + 2), 16);
+  return `#${[1, 3, 5].map((at) => Math.round(channel(base, at) * (1 - share) + channel(layer, at) * share).toString(16).padStart(2, "0")).join("")}`;
+}
+
 function parseRoles(block: string) {
   return Object.fromEntries(Array.from(block.matchAll(/--color-([\da-z-]+):\s*(#[\da-f]{6})/gi), (match) => [match[1], match[2]]));
 }
@@ -40,9 +45,17 @@ test("hand-designed Default light and dark themes keep accessible text and icon 
       assert.ok(contrast(roles[surface], roles["on-surface-variant"]) >= 4.5, `${mode} ${surface}/on-surface-variant`);
       assert.ok(contrast(roles[surface], roles.outline) >= 3, `${mode} ${surface}/outline`);
     }
+    // A pointer adds 8% of the text color. The highest step holds labels only, never a control.
+    for (const surface of surfaces.slice(0, -1)) assert.ok(contrast(mix(roles[surface], roles["on-surface"], 0.08), roles["on-surface-variant"]) >= 4.5, `${mode} ${surface} with a pointer`);
   }
   const light = parseRoles(lightBlock);
   const dark = parseRoles(darkBlock);
+  const tone = (hex: string) => 116 * Math.cbrt(luminance(hex)) - 16;
+  const steps = ["surface-container-low", "surface-container", "surface-container-high", "surface-container-highest"];
+  steps.slice(1).forEach((step, index) => {
+    assert.ok(tone(light[steps[index]]) - tone(light[step]) >= 1.7, `light ${step} is a visible step darker`);
+    assert.ok(tone(dark[step]) - tone(dark[steps[index]]) >= 2.5, `dark ${step} is a visible step lighter`);
+  });
   assert.ok(contrast(light.secondary, "#292431") >= 4.5, "light lime logo foreground");
   assert.ok(contrast(light.secondary, "#46551A") >= 4.5, "light lime hero icon");
   assert.ok(contrast(light.secondary, "#5F702A") >= 4.5, "adjusted light lime About icon");
@@ -65,7 +78,8 @@ test("Default restores the historical hand-designed roles while generated seeds 
   assert.equal(staticThemes.dark.secondary, "#CBE78D");
   assert.equal(staticThemes.dark.background, "#141318");
   assert.equal(staticThemes.dark.surface, "#211F27");
-  assert.equal(staticThemes.dark["surface-container-highest"], "#2D2935");
+  assert.equal(staticThemes.light["surface-container"], "#F0EDE6");
+  assert.equal(staticThemes.dark["surface-container"], "#2D2935");
   const projectMapping = css.slice(css.indexOf("/* A scoped project seed"));
   for (const theme of ["light", "dark"] as const) {
     for (const role of Object.keys(generated[theme])) {

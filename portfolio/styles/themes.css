@@ -23,15 +23,16 @@
   --color-surface: #FFFDF9;
   --color-on-surface: #292431;
   --color-surface-variant: #F0EDE6;
-  --color-on-surface-variant: #69616E;
+  --color-on-surface-variant: #625A67;
   --color-surface-container-lowest: #FFFDF9;
-  --color-surface-container-low: #F0EDE6;
+  /* The card color is the anchor. The others are about 2 tones apart, as in Material. */
+  --color-surface-container-low: #F5F2EC;
   --color-surface-container: #F0EDE6;
-  --color-surface-container-high: #F0EDE6;
-  --color-surface-container-highest: #F0EDE6;
-  --color-surface-dim: #F0EDE6;
+  --color-surface-container-high: #EBE6DD;
+  --color-surface-container-highest: #E6E0D5;
+  --color-surface-dim: #E6E0D5;
   --color-surface-bright: #FFFDF9;
-  --color-outline: #8F8498;
+  --color-outline: #867B8F;
   --color-outline-variant: #DED9D2;
   --color-inverse-surface: #292431;
   --color-inverse-on-surface: #FAF8F3;
@@ -67,11 +68,11 @@
   --color-on-surface: #F4EFF8;
   --color-surface-variant: #2D2935;
   --color-on-surface-variant: #C6BDCF;
-  --color-surface-container-lowest: #211F27;
-  --color-surface-container-low: #2D2935;
+  --color-surface-container-lowest: #1B1920;
+  --color-surface-container-low: #26232D;
   --color-surface-container: #2D2935;
-  --color-surface-container-high: #2D2935;
-  --color-surface-container-highest: #2D2935;
+  --color-surface-container-high: #36313F;
+  --color-surface-container-highest: #3F3A4A;
   --color-surface-dim: #141318;
   --color-surface-bright: #211F27;
   --color-outline: #9687AB;

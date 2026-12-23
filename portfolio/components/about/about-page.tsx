@@ -132,7 +132,7 @@ export function AboutPage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSt
             ))}
           </ul>
           <h3 id="about-tools-heading">{copy.dailyEnvironmentLabel}</h3>
-          <ul className={styles.tags} aria-labelledby="about-tools-heading">{copy.dailyEnvironment.map((tool) => <li key={tool} className="m3-tag m3-tag--outline">{tool}</li>)}</ul>
+          <ul className={styles.tags} aria-labelledby="about-tools-heading">{copy.dailyEnvironment.map((tool) => <li key={tool} className="m3-tag m3-tag--inset">{tool}</li>)}</ul>
         </section>
       </div>
 

@@ -77,7 +77,7 @@ export function ProjectDetail({ project, previous, next }: { project: Project; p
               <span data-whole-end hidden />
             </div> : null}
             {content.role ? <section id="project-role" aria-labelledby="project-role-heading"><h2 id="project-role-heading">{copy.role}</h2><p>{content.role}</p></section> : null}
-            {content.stack.length ? <section id="project-stack" aria-labelledby="project-stack-heading"><h2 id="project-stack-heading">{copy.stack}</h2><ul className={styles.stack}>{content.stack.map((tool) => <li key={tool} className="m3-tag m3-tag--outline">{tool}</li>)}</ul></section> : null}
+            {content.stack.length ? <section id="project-stack" aria-labelledby="project-stack-heading"><h2 id="project-stack-heading">{copy.stack}</h2><ul className={styles.stack}>{content.stack.map((tool) => <li key={tool} className="m3-tag m3-tag--inset">{tool}</li>)}</ul></section> : null}
           </div> : null}
         </div>
 

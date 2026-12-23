@@ -5,7 +5,7 @@ type IconButtonLook = {
   icon: IconName;
   /** An icon alone has no name, so every icon button needs one. */
   "aria-label": string;
-  variant?: "standard" | "tonal" | "outlined";
+  variant?: "standard" | "tonal";
   /** `medium` is 56px, to sit beside medium buttons. */
   size?: "small" | "medium";
 };

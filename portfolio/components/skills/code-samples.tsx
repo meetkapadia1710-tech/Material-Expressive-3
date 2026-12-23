@@ -56,7 +56,7 @@ export function CodeSamples() {
       <header>
         <h2 id="samples-heading">{copy.heading}</h2>
         <p>{copy.subtitle}</p>
-        <p className={styles.illustrative}><span className="m3-tag m3-tag--outline"><Icon name="flask" />{copy.sampleLabel}</span>{copy.sampleNote}</p>
+        <p className={styles.illustrative}><span className="m3-tag m3-tag--inset"><Icon name="flask" />{copy.sampleLabel}</span>{copy.sampleNote}</p>
       </header>
       <Tabs className={styles.tabs} label={copy.tabsLabel} tabs={samples.map(({ id, filename }) => ({ id, label: filename }))} value={active} onChange={setActive} />
       {samples.map((sample) => (

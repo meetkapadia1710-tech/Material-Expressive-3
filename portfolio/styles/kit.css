@@ -103,7 +103,6 @@
 .m3-icon-button svg { width: 24px; height: 24px; }
 .m3-icon-button--medium { --press-corner: var(--shape-medium); width: 56px; height: 56px; border-radius: 28px; }
 .m3-icon-button--tonal { background: var(--color-surface-container); }
-.m3-icon-button--outlined { border-color: var(--color-outline-variant); }
 .m3-icon-button:focus-visible { outline-offset: 2px; }
 .m3-icon-button:disabled { color: color-mix(in srgb, var(--color-on-surface) var(--m3-disabled-content), transparent); cursor: default; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -150,7 +149,7 @@
   padding: 8px 16px;
   border: 0;
   border-radius: var(--shape-extra-small);
-  /* Lowest, because the Default palette gives the other containers one tone. */
+  /* Lowest, so a list stands out on a dialog or sheet. */
   background: var(--list-container, var(--color-surface-container-lowest));
   color: var(--color-on-surface);
   font: var(--type-body-medium);
@@ -371,8 +370,8 @@
   gap: 6px;
   max-width: 100%;
   padding: var(--tag-padding, 4px 10px);
-  /* Outlined, because the Default palette gives every container the same tone. */
-  border: 1px solid var(--tag-outline, var(--color-outline-variant));
+  /* Seen only in high-contrast mode, which removes the fills. */
+  border: 1px solid transparent;
   border-radius: var(--tag-radius, var(--shape-small));
   background: var(--tag-container, var(--color-surface-container-highest));
   color: var(--tag-content, var(--color-on-surface-variant));
@@ -380,13 +379,11 @@
   overflow-wrap: anywhere;
 }
 .m3-tag svg { width: 14px; height: 14px; }
-.m3-tag--primary { --tag-outline: transparent; --tag-container: var(--color-primary-container); --tag-content: var(--color-on-primary-container); }
-/* On a card: the seed palettes give this fill a tone that reads as a gray button. */
-.m3-tag--outline { --tag-container: transparent; }
+.m3-tag--primary { --tag-container: var(--color-primary-container); --tag-content: var(--color-on-primary-container); }
 /* Next to buttons: filled and small, so it cannot pass for a control. */
-.m3-tag--quiet { --tag-outline: transparent; --tag-container: var(--color-surface-container); --tag-radius: var(--shape-extra-small); }
-/* On a card, for a group of them: a faint tint of the text color, no outline. */
-.m3-tag--inset { --tag-outline: transparent; --tag-container: color-mix(in srgb, var(--color-on-surface) 7%, transparent); --tag-content: var(--color-on-surface); --tag-radius: var(--shape-extra-small); }
+.m3-tag--quiet { --tag-container: var(--color-surface-container); --tag-radius: var(--shape-extra-small); }
+/* On a card: a faint tint of the text color, so it never reads as a gray button. */
+.m3-tag--inset { --tag-container: color-mix(in srgb, var(--color-on-surface) 7%, transparent); --tag-content: var(--color-on-surface); --tag-radius: var(--shape-extra-small); }
 
 /* ---- Switch -------------------------------------------------------------- */
 .m3-switch { position: relative; display: inline-block; flex: none; width: 52px; height: var(--touch-target); cursor: pointer; }

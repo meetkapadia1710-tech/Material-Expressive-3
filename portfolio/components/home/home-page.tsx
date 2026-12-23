@@ -356,7 +356,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
               <h2 id="lanyard-modal-title" className="m3-dialog-title">Meet Kapadia · M3 Interactive Pass</h2>
               <p className="m3-dialog-supporting">Physics-simulated 3D badge · Drag to swing or grab edge to flip</p>
             </div>
-            <IconButton icon="close" variant="outlined" aria-label="Close 3D badge viewer" onClick={closeDialog} />
+            <IconButton icon="close" aria-label="Close 3D badge viewer" onClick={closeDialog} />
           </header>
           <div className="lanyard-inspect-canvas-wrapper">
             <InspectLanyard />
