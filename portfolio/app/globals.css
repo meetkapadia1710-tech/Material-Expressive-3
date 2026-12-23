@@ -88,7 +88,13 @@ html { min-height: 100%; background: var(--color-background); scroll-behavior: s
 body { min-height: 100%; margin: 0; background: var(--color-background); color: var(--color-on-background); font-family: var(--body); -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
 button, input, textarea { font: inherit; }
-::selection { background: var(--color-primary-container); color: var(--color-on-primary-container); }
+/* Browsers that know `::search-text` let this color inherit, so the body is enough. For them a
+   rule for every element costs a style for each, and one that also matches the root restyles
+   the whole page at both ends of every view transition. */
+body::selection { background: var(--color-primary-container); color: var(--color-on-primary-container); }
+@supports not selector(::search-text) {
+  :not(html)::selection { background: var(--color-primary-container); color: var(--color-on-primary-container); }
+}
 :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 5px; }
 svg:focus, svg:focus-visible, circle:focus, circle:focus-visible { outline: none !important; }
 svg { flex-shrink: 0; }
@@ -136,11 +142,11 @@ svg { flex-shrink: 0; }
 .shape-morph-button[data-selected="true"] { --morph-state: selected; clip-path: var(--morph-selected); }
 .shape-morph-button:is(:active, [data-touch-pressed="true"]) { --morph-state: press; clip-path: var(--morph-press); }
 /* A shape inside one of these answers for all of it. `data-shape-scope` is the general mark. */
-:is(.brand, .project-card, [data-project-slug], .headerArt, .hero-building-banner, [data-shape-scope]):is(:focus-visible, :has(:focus-visible)) .shape-morph { --morph-state: focus; clip-path: var(--morph-focus); }
+:is(.brand, .project-card, .headerArt, .hero-building-banner, [data-shape-scope]):is(:focus-visible, :has(:focus-visible)) .shape-morph { --morph-state: focus; clip-path: var(--morph-focus); }
 @media (hover: hover) and (pointer: fine) {
-  :is(.brand, .project-card, [data-project-slug], .headerArt, .hero-building-banner, [data-shape-scope]):hover .shape-morph { --morph-state: hover; clip-path: var(--morph-hover); }
+  :is(.brand, .project-card, .headerArt, .hero-building-banner, [data-shape-scope]):hover .shape-morph { --morph-state: hover; clip-path: var(--morph-hover); }
 }
-:is(.brand, .project-card, [data-project-slug], .hero-building-banner, [data-shape-scope]):is(:active, [data-touch-pressed="true"]) .shape-morph { --morph-state: press; clip-path: var(--morph-press); }
+:is(.brand, .project-card, .hero-building-banner, [data-shape-scope]):is(:active, [data-touch-pressed="true"]) .shape-morph { --morph-state: press; clip-path: var(--morph-press); }
 .copy-email input, input[type="search"] { min-height: 48px; padding: 10px 16px; border: 1px solid var(--color-on-surface-variant); border-radius: 16px; color: var(--color-on-surface); background: var(--color-surface); max-width: 100%; font: inherit; }
 .copy-email { display: inline-flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 @media (--compact) {
@@ -186,29 +192,61 @@ main:focus, main:focus-visible, #main-content:focus, #main-content:focus-visible
 /* A page change follows the navigation indicator: sideways with the bar and the header,
    up and down beside the rail. The old page fades first, then the new one comes in
    (official); the 12px and the direction are our choice. */
-/* Not inherited: on the root, or inherited from it, a new direction restyled every element on the page. */
-@property --route-step { syntax: "*"; inherits: false; }
-@property --route-from { syntax: "*"; inherits: false; }
-@property --route-to { syntax: "*"; inherits: false; }
-.route-transition-surface, ::view-transition-old(route-leave), ::view-transition-new(route-enter) { --route-step: 12px; --route-from: var(--route-step) 0px; --route-to: calc(-1 * var(--route-step)) 0px; }
-:root[data-route-direction="backward"] .route-transition-surface, :root[data-route-direction="backward"]::view-transition-old(route-leave), :root[data-route-direction="backward"]::view-transition-new(route-enter) { --route-step: -12px; }
+::view-transition-old(route-leave), ::view-transition-new(route-enter) { --route-step: 12px; --route-from: var(--route-step) 0px; --route-to: calc(-1 * var(--route-step)) 0px; }
+:root[data-route-direction="backward"]::view-transition-old(route-leave),
+:root[data-route-direction="backward"]::view-transition-new(route-enter) { --route-step: -12px; }
 @media (--medium) {
-  .route-transition-surface, ::view-transition-old(route-leave), ::view-transition-new(route-enter) { --route-from: 0px var(--route-step); --route-to: 0px calc(-1 * var(--route-step)); }
+  :root:not([data-route-direction="previous"], [data-route-direction="next"])::view-transition-old(route-leave),
+  :root:not([data-route-direction="previous"], [data-route-direction="next"])::view-transition-new(route-enter) { --route-from: 0px var(--route-step); --route-to: 0px calc(-1 * var(--route-step)); }
 }
+/* Projects lie beside each other, so the next one comes further in from its side. */
+:root[data-route-direction="next"]::view-transition-old(route-leave),
+:root[data-route-direction="next"]::view-transition-new(route-enter) { --route-step: 32px; }
+:root[data-route-direction="previous"]::view-transition-old(route-leave),
+:root[data-route-direction="previous"]::view-transition-new(route-enter) { --route-step: -32px; }
+/* A project's card carries the eye to its page, so the pages themselves only fade. */
+:root:is([data-route-direction="open"], [data-route-direction="close"])::view-transition-old(route-leave),
+:root:is([data-route-direction="open"], [data-route-direction="close"])::view-transition-new(route-enter) { --route-step: 0px; }
 :root[data-route-transition="leave"] .route-transition-surface { view-transition-name: route-leave; }
 :root[data-route-transition="enter"] .route-transition-surface { view-transition-name: route-enter; }
 /* What floats above the page stays above it, and keeps moving. */
 :root[data-route-transition] [data-fixed-ui] { view-transition-name: shell-navigation; }
 :root[data-route-transition] .toast-region { view-transition-name: shell-toasts; }
-::view-transition-group(shell-navigation), ::view-transition-group(shell-toasts) { z-index: 1; animation: none; }
+::view-transition-group(shell-navigation), ::view-transition-group(shell-toasts) { z-index: 5; animation: none; }
 ::view-transition-old(shell-navigation), ::view-transition-old(shell-toasts) { display: none; }
 ::view-transition-new(shell-navigation), ::view-transition-new(shell-toasts) { animation: none; }
 :root[data-route-transition]::view-transition-old(root), :root[data-route-transition]::view-transition-new(root) { animation: none; }
 ::view-transition-old(route-leave) { animation: disappear var(--m3-effects-fast) both, route-leave var(--m3-spatial-fast) both; }
 ::view-transition-new(route-enter) { animation: appear var(--m3-effects-default) 90ms both, route-enter var(--m3-spatial-default) 90ms both; }
+/* Behind an open dialog everything is dimmed, so there the whole screen fades as one. */
+:root[data-route-dimmed][data-route-transition="leave"] :is(.route-transition-surface, [data-fixed-ui]) { view-transition-name: none; }
+:root[data-route-dimmed]::view-transition-old(root) { z-index: 1; animation: disappear var(--m3-effects-default) both; }
+:root[data-route-dimmed]::view-transition-new(shell-navigation) { animation: appear var(--m3-effects-default) both; }
 @keyframes disappear { to { opacity: 0; } }
 @keyframes route-leave { to { translate: var(--route-to); } }
 @keyframes route-enter { from { translate: var(--route-from); } }
+
+/* A project's card and the panel on its page are one thing (lib/shared-project.ts). The
+   browser moves the four parts to their new place; lib/shared-project.ts does the panel's
+   color and the corners. */
+[data-part="title"] { display: inline-block; justify-self: start; }
+::view-transition-group(project-panel) { z-index: 1; }
+::view-transition-group(project-shape) { z-index: 2; }
+::view-transition-group(project-picture) { z-index: 3; }
+::view-transition-group(project-title) { z-index: 4; }
+/* --m3-spatial-default in two halves, because the frames are the browser's own. */
+::view-transition-group(project-panel), ::view-transition-group(project-shape),
+::view-transition-group(project-picture), ::view-transition-group(project-title) { animation-duration: 500ms; animation-timing-function: var(--motion-project-spatial-easing); }
+::view-transition-image-pair(project-panel), ::view-transition-image-pair(project-picture) { overflow: clip; }
+::view-transition-old(project-panel), ::view-transition-old(project-shape), ::view-transition-old(project-title), ::view-transition-old(project-picture):only-child { animation: disappear var(--m3-effects-fast) both; }
+::view-transition-new(project-shape), ::view-transition-new(project-title), ::view-transition-new(project-picture) { animation: appear var(--m3-effects-fast) both; }
+::view-transition-new(project-panel) { animation: appear var(--m3-effects-default) 90ms both; }
+/* The same screenshot twice, cut differently: the card shows the top of what the page shows
+   whole. Both stay in line, and the old one stays under the new one while that comes in. */
+::view-transition-old(project-picture), ::view-transition-new(project-picture) { height: 100%; object-fit: cover; object-position: top; mix-blend-mode: normal; }
+::view-transition-old(project-picture):not(:only-child) { animation: none; }
+:root[data-route-direction="open"]::view-transition-old(project-picture), :root[data-route-direction="close"]::view-transition-new(project-picture) { object-fit: contain; }
+
 @media (prefers-reduced-motion: reduce) {
   :root[data-route-transition] .route-transition-surface { view-transition-name: none; }
   ::view-transition-old(route-leave), ::view-transition-new(route-enter) { animation: none !important; }

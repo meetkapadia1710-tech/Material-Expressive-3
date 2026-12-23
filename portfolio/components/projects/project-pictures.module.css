@@ -38,18 +38,36 @@
 .viewer.viewer { gap: 16px; width: min(96vw, 1280px); max-width: none; height: calc(100dvh - 32px); max-height: none; }
 .viewer.viewer::backdrop { background: color-mix(in srgb, var(--color-scrim) 76%, transparent); }
 .counter { margin: 4px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
+.frame { position: relative; flex: 1 1 0; min-height: 0; }
+.frame::before { content: ""; position: absolute; inset: 0; border-radius: var(--shape-medium); background: var(--color-surface-container-lowest); }
+/* The pictures lie side by side, one on the stage at a time. */
 .stage {
-  display: grid;
-  flex: 1 1 0;
-  place-items: center;
-  min-height: 0;
-  overflow: auto;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 16px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
   border-radius: var(--shape-medium);
-  background: var(--color-surface-container-lowest);
   container-type: size;
 }
+.stage::-webkit-scrollbar { display: none; }
 .stage:focus-visible { outline-offset: -3px; }
-.picture { width: min(100cqw, 100cqh * var(--ratio)); height: auto; aspect-ratio: var(--ratio); }
+.slide { display: grid; flex: 0 0 100%; place-items: center; scroll-snap-align: start; scroll-snap-stop: always; }
+.picture { width: min(100cqw, 100cqh * var(--ratio)); height: auto; aspect-ratio: var(--ratio); background-size: 100% 100%; }
+/* It is the picture from the page itself, so it never fades. Only what is around it does. */
+@media (prefers-reduced-motion: no-preference) {
+  .viewer.viewer[data-grow="frame"] { transition: transform var(--m3-spatial-default), background-color var(--m3-effects-default), box-shadow var(--m3-effects-default), display 350ms allow-discrete, overlay 350ms allow-discrete; }
+  .viewer[data-grow="frame"] :is(header, footer), .viewer[data-grow="frame"] .frame::before { transition: opacity var(--m3-effects-default); }
+  .viewer.viewer[data-grow="frame"]:not([open]) { background-color: transparent; box-shadow: none; transition: transform var(--m3-spatial-fast), background-color var(--m3-effects-fast), box-shadow var(--m3-effects-fast), opacity var(--m3-effects-fast) 200ms, display 350ms allow-discrete, overlay 350ms allow-discrete; }
+  .viewer[data-grow="frame"]:not([open]) :is(header, footer), .viewer[data-grow="frame"]:not([open]) .frame::before { opacity: 0; }
+  @starting-style {
+    .viewer.viewer[data-grow="frame"][open] { opacity: 1; background-color: transparent; box-shadow: none; }
+    .viewer[data-grow="frame"][open] :is(header, footer), .viewer[data-grow="frame"][open] .frame::before { opacity: 0; }
+  }
+}
 .footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; }
 .footer p { margin: 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
 .footer > div { display: flex; flex: none; gap: 8px; }

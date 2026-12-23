@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Icon, type IconName } from "@/components/icon";
 import { useScrollFadeRef } from "@/components/ui/scroll-fade";
+import { drawReadingLine } from "@/lib/reading-line";
 import { slideNavigationIndicator } from "@/lib/shapes/navigation-indicator";
 import { triggerFeedback } from "@/lib/sound-engine";
 import styles from "./section-nav.module.css";
@@ -14,60 +15,63 @@ const LANDING_TOLERANCE_PX = 48;
 const SCROLL_KEYS = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "]);
 
 /**
- * The section being read. A section counts from where a jump to it lands. The last
- * ones may never get that far, because the page ends first: they share the scroll
- * distance that is left, so each still has its turn.
+ * How far the page is scrolled when the turn of each section begins: when a jump to it
+ * lands. The last ones may never get that far, because the page ends first. They and the
+ * one before them share the distance that is left, so each still has its turn.
  */
-export function sectionAt(landings: readonly number[], scrollY: number, maxScroll: number) {
-  if (maxScroll <= 0) return 0;
+export function sectionStarts(landings: readonly number[], maxScroll: number) {
   const reachable = landings.filter((landing) => landing <= maxScroll).length;
-  const start = Math.max(0, landings[reachable - 1] ?? 0);
-  const step = (maxScroll - start) / (landings.length - reachable || 1);
-  let current = 0;
-  landings.forEach((landing, index) => {
-    const from = index < reachable ? landing - LANDING_TOLERANCE_PX : start + step * (index - reachable + 1) - 1;
-    if (scrollY >= from) current = index;
-  });
-  return current;
+  const last = Math.max(0, landings[reachable - 1] ?? 0);
+  const share = (maxScroll - last) / (landings.length - reachable + 1);
+  return landings.map((landing, index) => index < reachable ? Math.max(0, landing - LANDING_TOLERANCE_PX) : last + share * (index - reachable + 1));
 }
 
-function useSectionSpy(sections: readonly PageSection[]) {
+export const sectionAt = (starts: readonly number[], scrollY: number) => Math.max(0, starts.findLastIndex((start) => scrollY >= start));
+
+/** Where a jump to each section lands. */
+function measureLandings(sections: readonly PageSection[]) {
+  const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  return sections.map(({ id }) => {
+    const section = document.getElementById(id);
+    return section ? section.getBoundingClientRect().top + scrollY - padding - (parseFloat(getComputedStyle(section).scrollMarginTop) || 0) : Infinity;
+  });
+}
+
+function useSectionSpy(sections: readonly PageSection[], list: RefObject<HTMLUListElement | null>) {
   const [active, setActive] = useState(sections[0]?.id);
   // Set by a click: it stays selected until the reader scrolls.
   const chosen = useRef(false);
 
   useEffect(() => {
-    let frame = 0;
-    const read = () => {
-      frame = 0;
-      if (chosen.current) return;
-      const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      const landings = sections.map(({ id }) => {
-        const section = document.getElementById(id);
-        return section ? section.getBoundingClientRect().top + scrollY - padding - (parseFloat(getComputedStyle(section).scrollMarginTop) || 0) : Infinity;
-      });
-      setActive(sections[sectionAt(landings, scrollY, document.documentElement.scrollHeight - innerHeight)]?.id);
+    let starts: number[] = [];
+    const read = () => { if (!chosen.current) setActive(sections[sectionAt(starts, scrollY)]?.id); };
+    // The sections keep their places until the page changes its height, so scrolling measures nothing.
+    const measure = () => {
+      const maxScroll = document.documentElement.scrollHeight - innerHeight;
+      starts = maxScroll > 0 ? sectionStarts(measureLandings(sections), maxScroll) : [];
+      if (list.current) drawReadingLine(list.current, starts, maxScroll);
+      read();
     };
-    const request = () => { if (!frame) frame = requestAnimationFrame(read); };
     const release = () => { chosen.current = false; };
     const onKey = (event: KeyboardEvent) => { if (!event.defaultPrevented && SCROLL_KEYS.has(event.key)) release(); };
-    const onHash = () => { release(); request(); };
+    const onHash = () => { release(); read(); };
 
-    if (location.hash || scrollY) request();
-    addEventListener("scroll", request, { passive: true });
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    addEventListener("scroll", read, { passive: true });
     addEventListener("wheel", release, { passive: true });
     addEventListener("touchmove", release, { passive: true });
     addEventListener("keydown", onKey);
     addEventListener("hashchange", onHash);
     return () => {
-      cancelAnimationFrame(frame);
-      removeEventListener("scroll", request);
+      observer.disconnect();
+      removeEventListener("scroll", read);
       removeEventListener("wheel", release);
       removeEventListener("touchmove", release);
       removeEventListener("keydown", onKey);
       removeEventListener("hashchange", onHash);
     };
-  }, [sections]);
+  }, [sections, list]);
 
   return { active, choose: (id: string) => { chosen.current = true; setActive(id); } };
 }
@@ -75,18 +79,20 @@ function useSectionSpy(sections: readonly PageSection[]) {
 /**
  * Links to the sections of a page, with the site's navigation indicator on the one
  * being read. `row` scrolls sideways; `side` is a column from 840px and a row below.
+ * `progress` adds a line beside them that shows how far the reader is.
  * The links are ordinary anchors: the page itself does the scrolling.
  */
-export function SectionNav({ sections, label, variant = "row", className = "" }: {
+export function SectionNav({ sections, label, variant = "row", progress = false, className = "" }: {
   sections: readonly PageSection[];
   label: string;
   variant?: "row" | "side";
+  progress?: boolean;
   className?: string;
 }) {
-  const { active, choose } = useSectionSpy(sections);
   const row = useRef<HTMLDivElement>(null);
   const setRow = useScrollFadeRef(row);
   const list = useRef<HTMLUListElement>(null);
+  const { active, choose } = useSectionSpy(sections, list);
   const shown = useRef(active);
 
   useLayoutEffect(() => {
@@ -105,6 +111,7 @@ export function SectionNav({ sections, label, variant = "row", className = "" }:
       <div ref={setRow} className={styles.scroller} data-scroll-region data-scroll-fade="true" data-hide-scrollbar="true">
         <ul ref={list} className={styles.list}>
           <li className={styles.indicator} data-nav-indicator aria-hidden="true" />
+          {progress ? <li className={styles.line} data-reading-line aria-hidden="true"><span className={styles.track} /><svg><path pathLength="1" /></svg></li> : null}
           {sections.map(({ id, title, icon }) => (
             <li key={id}>
               <a

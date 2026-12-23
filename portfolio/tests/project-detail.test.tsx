@@ -10,7 +10,8 @@ import sitemap from "../app/sitemap";
 import { getProjectBySlug, getProjectPages, getPublicProjects, hasProjectDetails, projects, projectDetailCopy } from "../content/projects";
 import type { Project } from "../content/types";
 import { featureIcons } from "../lib/project-feature-icons";
-import { sectionAt } from "../components/ui/section-nav";
+import { sectionAt, sectionStarts } from "../components/ui/section-nav";
+import { readingEasing, wavePath } from "../lib/reading-line";
 
 const render = (project: Project) => renderToStaticMarkup(<ProjectDetail project={project} previous={null} next={null} />);
 
@@ -145,10 +146,20 @@ test("every feature has its own icon", () => {
 });
 
 test("the section being read follows the page, also for sections that end below the last scroll position", () => {
-  const landings = [500, 1000, 1500, 1800, 1900];
-  const at = (y: number) => sectionAt(landings, y, 1200);
-  assert.deepEqual([0, 460, 940, 960].map(at), [0, 0, 0, 1]);
-  assert.deepEqual([1066, 1133, 1200].map(at), [2, 3, 4]);
-  assert.equal(sectionAt([100, 200], 0, 0), 0);
-  assert.equal(sectionAt([100, 900], 890, 2000), 1);
+  const at = (landings: number[], maxScroll: number) => (y: number) => sectionAt(sectionStarts(landings, maxScroll), y);
+  const read = at([500, 1000, 1500, 1800, 1900], 1200);
+  assert.deepEqual([0, 460, 940, 960].map(read), [0, 0, 0, 1]);
+  // The last three share what is left of the page, and the last one is reached before its very end.
+  assert.deepEqual([1049, 1050, 1100, 1149, 1150, 1200].map(read), [1, 2, 3, 3, 4, 4]);
+  assert.equal(at([100, 900], 2000)(890), 1);
+  assert.equal(sectionAt([], 0), 0);
+});
+
+test("the reading line passes a link when the turn of its section begins", () => {
+  assert.equal(readingEasing([0, 300, 900], [0, .25, .75], 1200), "linear(0, 0.0000 0.00%, 0.2500 25.00%, 0.7500 75.00%, 1)");
+  // A row's line starts a little after its first link.
+  assert.equal(readingEasing([100], [-.1], 1000), "linear(0, 0.0000 10.00%, 1)");
+  // A whole number of half waves, so it ends in the middle.
+  assert.equal(wavePath(50, 5, 3, false), "M0 5q8.33 6 16.67 0t16.67 0t16.67 0");
+  assert.equal(wavePath(40, 5, 3, true), "M5 0q6 10 0 20t0 20");
 });

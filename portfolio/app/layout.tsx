@@ -9,8 +9,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { siteCopy } from "@/content/profile";
 import { ToastProvider } from "@/components/interface-controls";
 import { DeferredMotionRuntime } from "@/components/motion/intro-loader";
-import { ProjectTransitionGroup } from "@/components/motion/shared-project-element";
-import { RouteTransitionContent } from "@/components/motion/route-transition-content";
+import { PerPage, RouteTransitionContent } from "@/components/motion/route-transition-content";
 import { IntroArt } from "@/components/motion/intro-art";
 import { AppShellClientControls } from "@/components/shell/app-shell-controls";
 import { extractCommandCodingItems, getCodingStats } from "@/lib/coding-stats";
@@ -47,6 +46,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <script dangerouslySetInnerHTML={{ __html: introGateScript }} />
       <script dangerouslySetInnerHTML={{ __html: lateFontsScript }} />
     </head>
-    <body suppressHydrationWarning><ProjectTransitionGroup><ToastProvider><DeferredMotionRuntime /><IntroArt /><div id="portfolio-app" suppressHydrationWarning><a href="#main-content" className="skip-link">{siteCopy.skipLink}</a><div className="site-shell"><SiteNavigation codingEntries={codingEntries} /><main id="main-content" tabIndex={-1} suppressHydrationWarning><RouteTransitionContent>{children}</RouteTransitionContent></main><SiteFooter /></div><AppShellClientControls /></div></ToastProvider></ProjectTransitionGroup></body>
+    <body suppressHydrationWarning><ToastProvider><DeferredMotionRuntime /><IntroArt /><div id="portfolio-app" suppressHydrationWarning><a href="#main-content" className="skip-link">{siteCopy.skipLink}</a><div className="site-shell"><SiteNavigation codingEntries={codingEntries} /><main id="main-content" tabIndex={-1} suppressHydrationWarning><RouteTransitionContent>{children}</RouteTransitionContent></main><PerPage><SiteFooter /></PerPage></div><AppShellClientControls /></div></ToastProvider></body>
   </html>;
 }

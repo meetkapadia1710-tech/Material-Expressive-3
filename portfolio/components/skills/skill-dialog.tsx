@@ -18,7 +18,7 @@ function ProjectRow({ project }: { project: SkillProjectLink }) {
     <span className="m3-list-text"><span className={styles.name}>{project.name}</span><small>{[project.category, status].filter(Boolean).join(" · ") || project.tagline}</small></span>
   </>;
   return <li>{isPublic
-    ? <Link className="m3-list-item m3-state" href={`/projects/${project.slug}`} onClick={closeDialog}>{content}<Icon name="arrow-right" /></Link>
+    ? <Link className="m3-list-item m3-state" href={`/projects/${project.slug}`}>{content}<Icon name="arrow-right" /></Link>
     : <div className="m3-list-item">{content}</div>}</li>;
 }
 

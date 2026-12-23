@@ -23,7 +23,14 @@
 /* Behind the screenshot, so that its outline shows above and beside it. */
 .heroShape { position: absolute; inset: 14px 6px auto auto; z-index: -1; width: 40%; aspect-ratio: 1; }
 .heroShape svg { display: none; }
-.heroPicture { --picture-corner: 12px; }
+.heroPicture { --picture-corner: 12px; min-width: 0; border-radius: var(--picture-corner); }
+/* A little slower than the page: it sinks behind the screenshot as that scrolls away. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .heroShape { will-change: transform; animation: sink linear both; animation-timeline: scroll(root); animation-range: 0px 800px; }
+  }
+}
+@keyframes sink { to { transform: translateY(96px); } }
 .heroOnlyShape { justify-self: center; width: min(58%, 320px); aspect-ratio: 1; margin-block: 12px 40px; }
 .shape { display: grid; place-items: center; width: 100%; height: 100%; background: var(--color-primary); color: var(--color-on-primary); }
 .shape svg { width: 36%; height: 36%; }
@@ -48,7 +55,7 @@
 
 .features { --list-container: var(--color-surface-container); }
 .features > li { min-height: 72px; font: var(--type-body-large); }
-.featureIcon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--m3-selected-container); color: var(--color-primary); }
+.featureIcon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; background: var(--m3-selected-container); color: var(--color-primary); }
 .featureIcon svg { width: 20px; height: 20px; }
 
 .findings { --list-container: var(--color-surface-container); margin-block: 20px; }
@@ -76,15 +83,23 @@
 }
 .neighbor:focus-visible { outline-offset: 2px; }
 .direction { display: flex; align-items: center; gap: 8px; font: var(--type-label-large); }
-.direction svg { width: 20px; height: 20px; transition: translate var(--m3-spatial-fast); }
+.direction svg { width: 20px; height: 20px; }
 .neighbor[rel="prev"] .direction svg { rotate: 180deg; }
 .neighbor[rel="next"] .direction { flex-direction: row-reverse; justify-content: flex-end; }
 .neighborName { align-self: end; font: var(--type-headline-small); letter-spacing: -.03em; overflow-wrap: anywhere; }
 .neighborShape { display: grid; grid-area: 1 / 2 / 3; align-self: center; place-items: center; width: 72px; height: 72px; background: var(--color-primary); color: var(--color-on-primary); }
 .neighborShape svg { width: 28px; height: 28px; }
-@media (hover: hover) and (pointer: fine) {
-  .neighbor[rel="next"]:hover .direction svg { translate: 4px 0; }
-  .neighbor[rel="prev"]:hover .direction svg { translate: -4px 0; }
+/* The arrow sets off to its side, and a press goes further. */
+@media (prefers-reduced-motion: no-preference) {
+  .direction svg { transition: translate var(--m3-spatial-fast); }
+  .neighbor[rel="prev"]:focus-visible .direction svg { translate: -4px 0; }
+  .neighbor[rel="next"]:focus-visible .direction svg { translate: 4px 0; }
+  @media (hover: hover) and (pointer: fine) {
+    .neighbor[rel="prev"]:hover .direction svg { translate: -4px 0; }
+    .neighbor[rel="next"]:hover .direction svg { translate: 4px 0; }
+  }
+  .neighbor[rel="prev"]:is(:active, [data-touch-pressed="true"]) .direction svg { translate: -10px 0; }
+  .neighbor[rel="next"]:is(:active, [data-touch-pressed="true"]) .direction svg { translate: 10px 0; }
 }
 
 @media (width >= 600px) {

@@ -14,16 +14,12 @@
   [data-pointer-effect="magnetic"].button { transition: translate var(--motion-duration-fast) var(--motion-project-effects-easing), transform var(--motion-duration-navigation) var(--spring); }
   /* The box stays still and is what gets measured; the shape in it leans. Words that
      must not move are a sibling of the shape, marked `data-lean-still`. */
-  [data-pointer-effect="lean"] > :not([data-lean-still]) { transition: translate var(--motion-duration-pointer) var(--motion-project-effects-easing); }
+  [data-lean] > [data-pointer-effect="lean"] { transition: translate var(--motion-duration-pointer) var(--motion-project-effects-easing); }
   [data-pointer-reset] { transition: none !important; }
 }
 /* Keyboard focus communicates the same affordance, without pointer-dependent motion. */
 .button-primary:focus-visible { background: var(--color-primary-container); color: var(--color-on-primary-container); }
 .button-dark:focus-visible { background: var(--color-surface-container-highest); color: var(--color-on-surface); }
-[data-project-slug]:focus-visible,
-[data-project-slug]:has(:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-[data-project-slug]:focus:not(:focus-visible),
-[data-project-slug]:focus-within:not(:has(:focus-visible)) { outline: none; }
 .project-card:focus-visible .project-title-link svg,
 .project-card:has(:focus-visible) .project-title-link svg { transform: translate(3px, -3px); }
 
@@ -47,9 +43,7 @@
     [data-nav-item],
     .m3-chip,
     .project-title-link,
-    [data-project-slug] [data-project-transition],
     .project-card,
-    article[data-project-slug],
     .hero-building-banner,
     .m3-state,
     .theme-option,
@@ -64,7 +58,6 @@
     button[role="tab"],
     [data-mobile-destination],
     .project-title-link,
-    [data-project-slug] [data-project-transition],
     .m3-chip
   ):not(.button) {
     transition: scale var(--motion-duration-fast) var(--motion-project-spatial-easing);
@@ -76,7 +69,6 @@
       button[role="tab"],
       [data-mobile-destination],
       .project-title-link,
-      [data-project-slug] [data-project-transition],
       .m3-chip
     ):not(.button):not([data-touch-morph="true"]):active {
       scale: .97;
@@ -107,15 +99,13 @@
     [data-nav-item],
     .m3-chip,
     .project-title-link,
-    [data-project-slug] [data-project-transition],
     .project-card,
-    article[data-project-slug],
     .hero-building-banner,
     .m3-state,
     .theme-option,
     .m3-list-item,
     .footer-link
-  ):where(:active, [data-touch-pressed="true"]):not([data-touch-ripple-active="true"]) {
+  ):where(:active, [data-touch-pressed="true"]):not([data-touch-ripple-active="true"], [data-touch-ripple-active="true"] *) {
     box-shadow: inset 0 0 0 999px color-mix(in srgb, currentColor 10%, transparent);
   }
 

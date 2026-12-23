@@ -2,50 +2,71 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { sharedProjectMotionQuery } from "./shared-project-element";
 import type Lenis from "lenis";
-import { playMotion, readMotionMilliseconds, readMotionValue } from "./motion-tokens";
+import { holdNoPage, holdPage } from "./held-page";
+import { readMotionMilliseconds, readMotionValue } from "./motion-tokens";
 import { mountScrollReveals } from "@/lib/scroll-reveal";
-import { registerViewTransition, skipActiveViewTransition } from "./view-transition-coordinator";
+import { placeOfProject, ProjectHandover, projectBetween, returnToProject, type ProjectPlace } from "@/lib/shared-project";
+import { registerViewTransition, skipActiveViewTransition, type ViewTransitionHandle } from "./view-transition-coordinator";
 import { interfaceCopy } from "@/content/interface";
 import { navigation } from "@/content/profile";
 import { projects } from "@/content/projects";
 
-type RouteViewTransition = {
-  skipTransition: () => void;
-  finished: Promise<void>;
-  ready?: Promise<void>;
-  updateCallbackDone?: Promise<void>;
-};
-type RouteTransitionDocument = Document & { startViewTransition?: (update: () => void | Promise<void>) => RouteViewTransition };
-type RouteIntent = { direction: 1 | -1; shared: boolean; to: string };
+/** Where a page was left. */
+type PagePlace = { top: number; project?: ProjectPlace | null };
+type RouteTransitionDocument = Document & { startViewTransition?: (update: () => void | Promise<void>) => ViewTransitionHandle };
+export type RouteIntent = { direction: 1 | -1; to: string };
+/** A page that was asked for and is not here yet. `enters`: React may put it in the document at any moment. */
+type Change = { href: string; path: string; since: number; enters?: boolean; arrived: Promise<void>; arrive: () => void; stop: () => void };
+/** What is used here of the Navigation API (Chrome 102, Safari 26.2, Firefox 147). */
+type NavigateEvent = Event & { navigationType: string; destination: { url: string; sameDocument: boolean } };
 
 /** The navigation indicator leaves first. In the navigation it starts on the press, so a normal click has used this up already. */
 const INDICATOR_LEAD_MS = 70;
+/** The new page is drawn by then, so it only has to be put in its place. */
+const LONGEST_FREEZE_MS = 1500;
+/** A second press on the same link within this time is a double click. */
+const DOUBLE_CLICK_MS = 500;
 
+const PLACES_KEY = "meet-portfolio-places";
+/** Kept for a reload too: phones reload a tab that was asleep. */
+function storedPlaces() {
+  try { return new Map<string, PagePlace>(JSON.parse(sessionStorage.getItem(PLACES_KEY) ?? "[]")); } catch { return new Map<string, PagePlace>(); }
+}
+
+function returnTo({ top, project }: PagePlace) {
+  window.scrollTo({ top, behavior: "instant" });
+  // More exact: sections above it that nobody has seen yet only have a guessed height.
+  if (project) returnToProject(project);
+}
+
+/**
+ * On "back" a browser scrolls first, while the old page is still there. That page would jump
+ * before it can be photographed. So the page that is left goes to "motion-runtime", which
+ * scrolls when the visitor comes back to it. The one that is here belongs to the browser, for
+ * a reload and for links within the page. Each entry in the history has its own setting.
+ */
+const leaveScrollTo = (whom: "motion-runtime" | "browser") => { window.history.scrollRestoration = whom === "browser" ? "auto" : "manual"; };
+const scrollsHere = () => window.history.scrollRestoration === "manual";
+
+/** A dialog on its way out lies above both pages, so the change waits until it cannot be seen any more. */
+function untilDialogsLeft() {
+  const fades = Array.from(document.querySelectorAll("dialog:not([open])"), (dialog) => dialog.getAnimations()).flat()
+    .filter((animation) => (animation as CSSTransition).transitionProperty === "opacity");
+  return Math.max(0, ...fades.map(({ effect, currentTime }) => Number(effect?.getComputedTiming().endTime ?? 0) - Number(currentTime ?? 0)));
+}
+
+const isProject = (path: string) => /^\/projects\/[^/]+\/?$/.test(path);
+const projectAt = (path: string) => isProject(path) ? projects.find(({ slug }) => slug === path.split("/")[2]) : undefined;
+
+/** In navigation order. The projects come right after their list, in their own order. */
 function routePosition(path: string) {
-  const detail = path.match(/^\/projects\/[^/]+\/?$/);
-  if (detail) return (navigation.findIndex((item) => item.href === "/projects") + 0.5);
-  const index = navigation.findIndex((item) => item.href === path);
-  return index < 0 ? 0 : index;
-}
-
-function isProjectCollectionDetailPair(from: string, to: string) {
-  const isCollection = (path: string) => path === "/" || path === "/projects";
-  const isDetail = (path: string) => /^\/projects\/[^/]+\/?$/.test(path);
-  return (isDetail(from) && isCollection(to)) || (isCollection(from) && isDetail(to));
-}
-
-function projectCollectionOrigin(path: string) {
-  return path === "/" ? "home" : path === "/projects" ? "catalog" : null;
+  const index = navigation.findIndex((item) => item.href === (isProject(path) ? "/projects" : path));
+  return Math.max(0, index) + (isProject(path) ? 0.5 + (projectAt(path)?.order ?? 0) / 1000 : 0);
 }
 
 function routeTitle(path: string) {
-  const navItem = navigation.find((item) => item.href === path);
-  if (navItem) return navItem.label;
-  const match = path.match(/^\/projects\/([^/]+)\/?$/);
-  if (match) return projects.find((project) => project.slug === match[1])?.name ?? "Project";
-  return "Page";
+  return navigation.find((item) => item.href === path)?.label ?? (isProject(path) ? projectAt(path)?.name ?? "Project" : "Page");
 }
 
 // Content remains visible without JavaScript, and nothing here removes it from the
@@ -88,8 +109,8 @@ function Reveal({ pathname }: { pathname: string }) {
       }
     }, { threshold: 0.08 });
     const main = document.querySelector("main");
-    if (pathname === "/projects" || main?.querySelector("[data-reveal]")) return;
-    const selector = "section, .project-card, [data-project-slug]";
+    if (pathname.startsWith("/projects") || main?.querySelector("[data-reveal]")) return;
+    const selector = "section, .project-card";
     const watch = (element: Element) => {
       if (seen.has(element) || reduced.matches) return;
       observer.observe(element);
@@ -134,10 +155,8 @@ export function MotionRuntime() {
   const initialPath = useRef(pathname);
   const activePath = useRef(pathname);
   const historyNavigation = useRef(false);
-  const enterFromHistory = useRef(false);
-  const pendingPath = useRef<{ pathname: string; resolve: () => void } | null>(null);
-  const activeRouteTransition = useRef<RouteViewTransition | null>(null);
-  const routeScrollPositions = useRef(new Map<string, number>());
+  const onItsWay = useRef<Change | null>(null);
+  const places = useRef(new Map<string, PagePlace>());
   const announcement = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
@@ -182,91 +201,111 @@ export function MotionRuntime() {
   }, []);
 
   useEffect(() => {
-    const viewTransitionDocument = document as RouteTransitionDocument;
     const routeRoot = document.documentElement;
-    const supportsViewTransitions = () => typeof viewTransitionDocument.startViewTransition === "function";
-
-    const waitForPath = (targetPath: string) => {
-      pendingPath.current?.resolve();
-      let finish = () => {};
-      const arrived = new Promise<void>((resolve) => {
-        // Signal-based resolution: Resolves immediately upon pathname commit in useEffect([pathname]).
-        // 1500ms safety timeout acts strictly as a fallback in case React aborts navigation.
-        const timeout = window.setTimeout(() => finish(), 1500);
-        finish = () => {
-          window.clearTimeout(timeout);
-          if (pendingPath.current?.resolve === finish) pendingPath.current = null;
-          resolve();
-        };
-      });
-      pendingPath.current = { pathname: targetPath, resolve: finish };
-      return { arrived, isWanted: () => pendingPath.current?.resolve === finish };
-    };
+    const page = document as RouteTransitionDocument;
+    const canPlay = () => Boolean(page.startViewTransition) && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const currentUrl = () => `${window.location.pathname}${window.location.search}${window.location.hash}`;
 
     let pressedAt = 0;
-    let lead = 0;
-    const cancelLead = () => { const waiting = lead !== 0; window.clearTimeout(lead); lead = 0; return waiting; };
     const onPress = (event: PointerEvent) => {
       pressedAt = (event.target as Element | null)?.closest("[data-nav-item]") ? performance.now() : 0;
     };
 
-    const sendIntent = (from: string, to: string, shared: boolean) => {
-      const fromPosition = routePosition(from);
-      const toPosition = routePosition(to);
-      const direction: 1 | -1 = fromPosition === toPosition ? 1 : toPosition > fromPosition ? 1 : -1;
-      const intent: RouteIntent = { direction, shared, to };
-      routeRoot.dataset.routeDirection = direction === 1 ? "forward" : "backward";
-      window.dispatchEvent(new CustomEvent<RouteIntent>("portfolio:route-intent", { detail: intent }));
-      return intent;
+    const directionOf = (from: string, to: string) => routePosition(to) < routePosition(from) ? -1 : 1;
+    const remember = (from: string, to: string) => {
+      places.current.set(from, { top: window.scrollY, project: placeOfProject(from, to) });
+      try { sessionStorage.setItem(PLACES_KEY, JSON.stringify([...places.current])); } catch { /* No storage: only a reload forgets them. */ }
+    };
+    const leave = (from: string, to: string) => {
+      remember(from, to);
+      // What opened in the shell returns to its control. What opened on the page goes with the page.
+      document.querySelectorAll<HTMLDialogElement>("dialog[open]").forEach((dialog) => { if (!dialog.closest("main")) dialog.close(); });
+      window.dispatchEvent(new CustomEvent<RouteIntent>("portfolio:route-intent", { detail: { direction: directionOf(from, to), to } }));
     };
 
-    const runNativeTransition = (update: () => void | Promise<void>) => {
-      if (!supportsViewTransitions()) return false;
+    /** A newer press takes over from the page that is on its way. */
+    const expect = (change: Change | null) => {
+      const last = onItsWay.current;
+      onItsWay.current = change;
+      if (last) { last.stop(); skipActiveViewTransition(); }
+      return last;
+    };
+
+    let playing: ViewTransitionHandle | null = null;
+    /** Photographs the old page, lets the new one in and plays the change. */
+    const play = (change: Change, letIn: () => void) => {
+      if (onItsWay.current !== change) return;
+      const from = activePath.current;
+      const to = change.path;
       skipActiveViewTransition();
+      remember(from, to);
+      const handover = ProjectHandover.between(from, to);
+      // Projects lie beside each other, like the links between them.
+      const [back, on] = isProject(from) && isProject(to) ? ["previous", "next"] : ["backward", "forward"];
+      routeRoot.dataset.routeDirection = directionOf(from, to) === 1 ? on : back;
+      // An open dialog dims the page and goes with it.
+      routeRoot.toggleAttribute("data-route-dimmed", Boolean(document.querySelector("dialog[open]")));
       // The old and the new page get different names, so neither takes the other's place or size.
       routeRoot.dataset.routeTransition = "leave";
-      try {
-        const transition = viewTransitionDocument.startViewTransition(async () => {
-          try {
-            await update();
-          } catch {
-            // Callback execution interrupted or skipped
-          }
-          if (activeRouteTransition.current === transition) routeRoot.dataset.routeTransition = "enter";
-        });
-        if (transition.ready) void transition.ready.catch(() => {});
-        if (transition.updateCallbackDone) void transition.updateCallbackDone.catch(() => {});
-        activeRouteTransition.current = transition;
-        registerViewTransition("route", transition, () => { delete routeRoot.dataset.routeTransition; });
-        void transition.finished.catch(() => {}).finally(() => {
-          if (activeRouteTransition.current === transition) {
-            activeRouteTransition.current = null;
-            delete routeRoot.dataset.routeTransition;
-          }
-        });
-        return true;
-      } catch {
+      const transition = page.startViewTransition!(async () => {
+        // The browser runs this even when a newer press has skipped the transition.
+        if (onItsWay.current !== change) return;
+        change.enters = true;
+        letIn();
+        const limit = window.setTimeout(change.arrive, LONGEST_FREEZE_MS);
+        await change.arrived;
+        window.clearTimeout(limit);
+        if (playing !== transition) return;
+        routeRoot.dataset.routeTransition = "enter";
+        if (handover?.arrive()) routeRoot.dataset.routeDirection = isProject(to) ? "open" : "close";
+      });
+      const end = () => {
+        handover?.finish();
+        if (playing !== transition) return;
+        playing = null;
         delete routeRoot.dataset.routeTransition;
-        return false;
-      }
+        delete routeRoot.dataset.routeDimmed;
+      };
+      playing = transition;
+      registerViewTransition("route", transition, end);
+      void transition.ready?.then(() => handover?.play()).catch(() => {});
+      void transition.finished.catch(() => {}).finally(end);
     };
 
-    const currentUrl = () => `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    /** Takes the visitor to another page. `draw` gives it to the router, `wait` is the head start of the indicator. */
+    const changePage = (href: string, draw: () => void, { wait = 0, later = false } = {}) => {
+      const { pathname: path } = new URL(href, window.location.href);
+      const since = performance.now();
+      const start = since + wait;
+      let arrive = () => {};
+      let timer = 0;
+      const arrived = new Promise<void>((resolve) => { arrive = resolve; });
+      const change: Change = { href, path, since, arrived, arrive, stop: () => { window.clearTimeout(timer); arrive(); } };
+      expect(change);
+      const plays = canPlay();
+      const go = () => {
+        if (plays) {
+          const letIn = holdPage(path, () => { timer = window.setTimeout(() => play(change, letIn), Math.max(start - performance.now(), untilDialogsLeft())); });
+        } else holdNoPage();
+        draw();
+      };
+      if (later) timer = window.setTimeout(go);
+      else if (!plays && wait) timer = window.setTimeout(go, wait);
+      else go();
+    };
 
     /** Going to the page that is still here drops the one on its way. */
     const stayHere = () => {
-      const loading = pendingPath.current;
-      if (!cancelLead() && !loading) return;
-      if (loading) {
-        loading.resolve();
-        skipActiveViewTransition();
-        // The newest navigation wins, so this replaces the one that is still loading.
-        router.replace(currentUrl(), { scroll: false });
-      }
-      sendIntent(activePath.current, activePath.current, false);
+      if (!expect(null)) return;
+      holdNoPage();
+      leaveScrollTo("browser");
+      // The newest navigation wins, so this replaces the one that is still loading.
+      router.replace(currentUrl(), { scroll: false });
+      leave(activePath.current, activePath.current);
     };
 
-    const pushRoute = (href: string, shared = false, mobileDestination = false) => {
+    /** `returns`: the page opens where it was left, as with the browser's back button. */
+    const pushRoute = (href: string, returns = false) => {
       const target = new URL(href, window.location.href);
       if (target.origin !== window.location.origin) return;
       const currentPath = activePath.current;
@@ -276,32 +315,15 @@ export function MotionRuntime() {
         if (destination !== currentUrl()) router.push(destination, { scroll: false });
         return;
       }
-      cancelLead();
-      routeScrollPositions.current.set(currentPath, window.scrollY);
-      if (mobileDestination && !routeScrollPositions.current.has(target.pathname)) routeScrollPositions.current.set(target.pathname, 0);
-      historyNavigation.current = mobileDestination;
-      sendIntent(currentPath, target.pathname, shared);
-      if (shared) routeRoot.dataset.projectOrigin = projectCollectionOrigin(currentPath) ?? "";
-
-      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const go = () => {
-        lead = 0;
-        if (!shared && !reduced && supportsViewTransitions()) {
-          const pathChange = waitForPath(target.pathname);
-          const started = runNativeTransition(async () => {
-            // The browser runs this even when a newer press has skipped the transition.
-            if (!pathChange.isWanted()) return;
-            router.push(destination, { scroll: false });
-            await pathChange.arrived;
-          });
-          if (started) return;
-        }
-        router.push(destination, { scroll: false });
-      };
-      const wait = reduced ? 0 : INDICATOR_LEAD_MS - (pressedAt ? performance.now() - pressedAt : 0);
+      if (onItsWay.current?.href === destination && performance.now() - onItsWay.current.since < DOUBLE_CLICK_MS) return;
+      if (returns && !places.current.has(target.pathname)) places.current.set(target.pathname, { top: 0 });
+      historyNavigation.current = returns;
+      leave(currentPath, target.pathname);
+      // A card answers at once: it is what was pressed.
+      const atOnce = projectBetween(currentPath, target.pathname) || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const wait = atOnce ? 0 : Math.max(0, INDICATOR_LEAD_MS - (pressedAt ? performance.now() - pressedAt : 0));
       pressedAt = 0;
-      if (wait > 8) lead = window.setTimeout(go, wait);
-      else go();
+      changePage(destination, () => { leaveScrollTo("motion-runtime"); router.push(destination, { scroll: false }); }, { wait });
     };
 
     const onNavigation = (event: MouseEvent) => {
@@ -311,26 +333,9 @@ export function MotionRuntime() {
       const target = new URL(link.href);
       if (target.origin !== window.location.origin) return;
       if (target.pathname === activePath.current) { stayHere(); return; }
-      cancelLead();
-
-      const canShare = matchMedia(sharedProjectMotionQuery).matches;
-      const shared = link.hasAttribute("data-project-transition") && canShare && /^\/projects\/[^/]+\/?$/.test(target.pathname);
-      routeScrollPositions.current.set(activePath.current, window.scrollY);
-      historyNavigation.current = false;
-      if (shared) {
-        routeRoot.dataset.projectOrigin = projectCollectionOrigin(activePath.current) ?? "";
-        sendIntent(activePath.current, target.pathname, true);
-        link.closest(".project-card, [data-project-slug]")?.getAnimations().forEach((animation) => animation.cancel());
-        return;
-      }
       event.preventDefault();
-      event.stopPropagation();
-      skipActiveViewTransition();
-      try {
-        activeRouteTransition.current?.skipTransition();
-      } catch {}
       router.prefetch(target.pathname);
-      pushRoute(`${target.pathname}${target.search}${target.hash}`, false, link.hasAttribute("data-mobile-destination"));
+      pushRoute(`${target.pathname}${target.search}${target.hash}`, link.matches("[data-mobile-destination], [data-returns]"));
     };
 
     const onRouteRequest = (event: Event) => {
@@ -340,22 +345,32 @@ export function MotionRuntime() {
       pushRoute(href);
     };
 
-    const onHistory = () => {
-      cancelLead();
-      pendingPath.current?.resolve();
+    // Leaving with the browser's own buttons: "forward" comes back here. Without this event it is a plain change.
+    const onNavigate = (event: Event) => {
+      const { navigationType, destination } = event as NavigateEvent;
+      if (navigationType === "traverse" && destination.sameDocument && new URL(destination.url).pathname !== activePath.current) leaveScrollTo("motion-runtime");
+    };
+
+    let replaying = false;
+    const onHistory = (event: Event) => {
+      if (replaying) return;
       const from = activePath.current;
       const to = window.location.pathname;
-      routeScrollPositions.current.set(from, window.scrollY);
+      const enters = expect(null)?.enters;
       historyNavigation.current = true;
-      const canShare = matchMedia(sharedProjectMotionQuery).matches;
-      const pair = isProjectCollectionDetailPair(from, to);
-      const enteringDetail = pair && projectCollectionOrigin(from) !== null;
-      if (canShare && enteringDetail) routeRoot.dataset.projectOrigin = projectCollectionOrigin(from) ?? "";
-      const sharedProjectNavigation = canShare && pair && (enteringDetail || routeRoot.dataset.projectOrigin === projectCollectionOrigin(to));
-      sendIntent(from, to, sharedProjectNavigation);
-      // The new page is drawn as soon as this returns, too early for a view
-      // transition to keep a picture of the old one: only the new page moves.
-      enterFromHistory.current = from !== to && !sharedProjectNavigation && !matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches;
+      leave(from, to);
+      // A swipe back already is a transition, the browser's own. And a page that is just coming
+      // in would take the address the browser went back to, so Next.js gets the event at once.
+      const swiped = (event as CustomEvent<boolean | undefined>).detail;
+      if (!scrollsHere() || from === to || swiped || enters || !canPlay()) { holdNoPage(); return; }
+      // Next.js draws the new page when the event comes a second time. That has to be
+      // later: inside the first one React draws a page in one piece, and twice if it is held.
+      event.preventDefault();
+      changePage(currentUrl(), () => {
+        replaying = true;
+        window.dispatchEvent(new PopStateEvent("popstate", { state: window.history.state }));
+        replaying = false;
+      }, { later: true });
     };
 
     const onUnhandledRejection = (event: PromiseRejectionEvent) => {
@@ -369,23 +384,32 @@ export function MotionRuntime() {
       }
     };
 
+    places.current = storedPlaces();
+    // Someone was quicker than this file: they came back to a page that nobody has scrolled.
+    if (scrollsHere()) {
+      const place = places.current.get(activePath.current);
+      if (place) returnTo(place);
+      leaveScrollTo("browser");
+    }
+
     window.addEventListener("unhandledrejection", onUnhandledRejection, true);
     document.addEventListener("pointerdown", onPress, true);
     document.addEventListener("click", onNavigation, true);
     window.addEventListener("portfolio:route-request", onRouteRequest);
     window.addEventListener("portfolio:history", onHistory);
+    const { navigation: browserNavigation } = window as Window & { navigation?: EventTarget };
+    browserNavigation?.addEventListener("navigate", onNavigate);
     return () => {
-      cancelLead();
       window.removeEventListener("unhandledrejection", onUnhandledRejection, true);
       document.removeEventListener("pointerdown", onPress, true);
       document.removeEventListener("click", onNavigation, true);
       window.removeEventListener("portfolio:route-request", onRouteRequest);
       window.removeEventListener("portfolio:history", onHistory);
-      pendingPath.current?.resolve();
-      try {
-        activeRouteTransition.current?.skipTransition();
-      } catch {}
-      delete routeRoot.dataset.routeTransition;
+      browserNavigation?.removeEventListener("navigate", onNavigate);
+      onItsWay.current?.stop();
+      onItsWay.current = null;
+      holdNoPage();
+      skipActiveViewTransition();
     };
   }, [router]);
 
@@ -398,12 +422,13 @@ export function MotionRuntime() {
       const current = ++generation;
       cleanup?.(); cleanup = undefined;
       if (reduced.matches || touch.matches) return;
-      const [{ default: Lenis }, { frame, cancelFrame }] = await Promise.all([import("lenis"), import("framer-motion")]);
+      const { default: Lenis } = await import("lenis");
       if (current !== generation) return;
       const instance = new Lenis({ autoRaf: false, smoothWheel: true, stopInertiaOnNavigate: true });
       lenis.current = instance;
-      const tick = ({ timestamp }: { timestamp: number }) => instance.raf(timestamp);
-      frame.update(tick, true);
+      let frame = 0;
+      const tick = (time: number) => { instance.raf(time); frame = requestAnimationFrame(tick); };
+      frame = requestAnimationFrame(tick);
       const onAnchor = (event: MouseEvent) => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const link = (event.target as Element | null)?.closest("a[href^='#']") as HTMLAnchorElement | null;
@@ -421,7 +446,7 @@ export function MotionRuntime() {
         target.focus({ preventScroll: true });
       };
       document.addEventListener("click", onAnchor);
-      cleanup = () => { document.removeEventListener("click", onAnchor); cancelFrame(tick); instance.destroy(); if (lenis.current === instance) lenis.current = null; };
+      cleanup = () => { document.removeEventListener("click", onAnchor); cancelAnimationFrame(frame); instance.destroy(); if (lenis.current === instance) lenis.current = null; };
     };
     void setup();
     reduced.addEventListener("change", setup); touch.addEventListener("change", setup);
@@ -433,15 +458,15 @@ export function MotionRuntime() {
     initialPath.current = pathname;
     activePath.current = pathname;
 
-    // Signal-based resolution: The new route has committed to the DOM.
-    // Immediately release the view transition lock without waiting on any rAF.
-    if (pendingPath.current) {
-      pendingPath.current.resolve();
-      pendingPath.current = null;
+    // The new page is in the document: the picture may move again.
+    if (onItsWay.current?.path === pathname) {
+      onItsWay.current.arrive();
+      onItsWay.current = null;
     }
 
     const restoringHistory = historyNavigation.current;
     historyNavigation.current = false;
+    leaveScrollTo("browser");
     const hash = window.location.hash;
     const main = document.getElementById("main-content");
     const heading = main?.querySelector<HTMLElement>("h1") ?? main;
@@ -449,8 +474,13 @@ export function MotionRuntime() {
     heading?.focus({ preventScroll: true });
     if (announcement.current) announcement.current.textContent = interfaceCopy.routeChanged(routeTitle(pathname));
 
+    const place = restoringHistory && places.current.get(pathname);
     const finish = () => {
-      if (hash) {
+      if (place) {
+        lenis.current?.resize();
+        returnTo(place);
+        lenis.current?.scrollTo(window.scrollY, { immediate: true, force: true });
+      } else if (hash) {
         let target: HTMLElement | null = null;
         try { target = document.getElementById(decodeURIComponent(hash.slice(1))); } catch { target = null; }
         if (target) {
@@ -459,12 +489,7 @@ export function MotionRuntime() {
           else target.scrollIntoView();
           target.focus({ preventScroll: true });
         }
-      } else if (restoringHistory) {
-        lenis.current?.resize();
-        const remembered = routeScrollPositions.current.get(pathname);
-        if (remembered !== undefined) window.scrollTo({ top: remembered, behavior: "instant" });
-        lenis.current?.scrollTo(window.scrollY, { immediate: true, force: true });
-      } else {
+      } else if (!restoringHistory) {
         window.scrollTo({ top: 0, behavior: "instant" });
         lenis.current?.scrollTo(0, { immediate: true, force: true });
       }
@@ -474,14 +499,6 @@ export function MotionRuntime() {
     // were skipped have their real height.
     finish();
     requestAnimationFrame(() => requestAnimationFrame(finish));
-
-    if (enterFromHistory.current) {
-      enterFromHistory.current = false;
-      const surface = document.querySelector(".route-transition-surface");
-      if (!surface) return;
-      playMotion(surface, { opacity: [0, 1] }, "--m3-effects-default");
-      playMotion(surface, { translate: [getComputedStyle(surface).getPropertyValue("--route-from").trim() || "12px 0px", "0px 0px"] }, "--m3-spatial-default");
-    }
   }, [pathname]);
 
   // Idle prefetcher for main routes: respects Save-Data and 2G connections

@@ -258,10 +258,10 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
         {stats.length ? (
           <section className="stat-section" aria-label="Key numbers">
             <dl className="stat-group" style={{ "--stat-count": stats.length } as CSSProperties}>
-              {stats.map((stat) => (
+              {stats.map((stat, index) => (
                 <div key={stat.id} className={`stat-tile stat-tile--${stat.id}`} data-reveal>
                   <dt>{stat.label}</dt>
-                  <dd className="stat-value"><MorphingShape className="stat-shape" {...statShapes[stat.id]} morphOnView="return" />{stat.value}</dd>
+                  <dd className="stat-value"><MorphingShape className="stat-shape" {...statShapes[stat.id]} morphOnView="return" order={index} />{stat.value}</dd>
                   <dd className="stat-detail">{stat.detail}</dd>
                 </div>
               ))}

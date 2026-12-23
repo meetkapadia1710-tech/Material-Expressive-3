@@ -20,18 +20,18 @@ const polygons: Record<ShapeName, string> = {
 /** The exact curves: these two are also used large, where the straight lines would show. */
 const curves: Record<ShapeName, string> = { ...polygons, cookie: "var(--shape-curve-cookie)", clover: "var(--shape-curve-clover)" };
 
-/** How long a shape that comes back stays in its `viewShape`, and how much later one at the far right starts. */
+/** How long a shape that comes back stays in its `viewShape`, and how much later the next one of a list starts. */
 const VIEW_MS = 280;
-const VIEW_STAGGER_MS = 200;
+const VIEW_STEP_MS = 45;
 /** Without a scroll event for this long, the page is at rest. */
 const REST_MS = 120;
 
 /** Runs once, when most of the element is on the screen and the page is at rest: a morph redraws on every frame, and so does scrolling. */
-function whenSeen(element: Element, run: (left: number) => void) {
+function whenSeen(element: Element, run: () => void) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const wait = () => {
     clearTimeout(timer);
-    timer = setTimeout(() => { stop(); run(element.getBoundingClientRect().left); }, REST_MS);
+    timer = setTimeout(() => { stop(); run(); }, REST_MS);
   };
   const pause = () => { clearTimeout(timer); removeEventListener("scroll", wait); };
   const observer = new IntersectionObserver(([{ isIntersecting }]) => {
@@ -58,7 +58,9 @@ type MorphingShapeProps = {
   scrollShape?: ShapeName;
   /** Morph into `viewShape` once, when first seen and the page is at rest. With "return" it then comes back to `shape`. */
   morphOnView?: boolean | "return";
-  /** For small shapes in a long list: CSS transitions alone, no script. */
+  /** Its place in a list. Shapes that morph when first seen follow each other in this order. */
+  order?: number;
+  /** For small shapes in a list: they change with CSS transitions alone. */
   plain?: boolean;
   morphed?: boolean;
   interactive?: boolean;
@@ -76,6 +78,7 @@ export function MorphingShape({
   selectedShape = "blob",
   scrollShape,
   morphOnView = false,
+  order = 0,
   plain = false,
   morphed = false,
   interactive = false,
@@ -85,7 +88,7 @@ export function MorphingShape({
   const elementRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const element = elementRef.current;
-    if (!element || plain) return;
+    if (!element || plain && !morphOnView) return;
     let disconnect: (() => void) | undefined;
     let frameId = 0;
     let timerId: ReturnType<typeof setTimeout> | undefined;
@@ -94,14 +97,13 @@ export function MorphingShape({
     let viewTimer: ReturnType<typeof setTimeout> | undefined;
     let connected = false;
 
-    // Items in one row follow each other from left to right.
     const watchView = () => {
       if (!morphOnView || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      stopWaiting = whenSeen(element, (left) => {
+      stopWaiting = whenSeen(element, () => {
         viewTimer = setTimeout(() => {
           element.dataset.morphed = "true";
           if (morphOnView === "return") viewTimer = setTimeout(() => { delete element.dataset.morphed; }, VIEW_MS);
-        }, Math.max(0, left / innerWidth) * VIEW_STAGGER_MS);
+        }, order * VIEW_STEP_MS);
       });
     };
 
@@ -109,13 +111,14 @@ export function MorphingShape({
       if (connected || !element.isConnected) return;
       connected = true;
       observer?.disconnect();
-      const scope = element.closest<HTMLElement>("[data-shape-scope], .brand, .project-card, [data-project-slug], .headerArt, .hero-building-banner") ?? element;
+      watchView();
+      if (plain) return;
+      const scope = element.closest<HTMLElement>("[data-shape-scope], .brand, .project-card, .headerArt, .hero-building-banner") ?? element;
       disconnect = connectShape(element, scope, {
         rest: shape, view: viewShape, hover: hoverShape,
         focus: focusShape, press: pressShape, selected: selectedShape,
         ...(scrollShape && { scroll: scrollShape }),
       });
-      watchView();
     };
 
     const scheduleConnect = () => {
@@ -149,7 +152,7 @@ export function MorphingShape({
       observer?.disconnect();
       disconnect?.();
     };
-  }, [shape, viewShape, hoverShape, focusShape, pressShape, selectedShape, scrollShape, morphOnView, plain, interactive]);
+  }, [shape, viewShape, hoverShape, focusShape, pressShape, selectedShape, scrollShape, morphOnView, order, plain, interactive]);
   const shapes = plain ? polygons : curves;
   const style = {
     "--morph-rest": shapes[shape],

@@ -4,9 +4,19 @@ export const themeBootstrapScript = `(function(){if(typeof window!=="undefined")
 /**
  * On "back" and "forward" Next.js draws the new page inside its own `popstate`
  * listener, and listeners on the window run in the order they were added. This one
- * is first, so the motion runtime hears about it while the old page is still there.
+ * is first, so the motion runtime hears about it while the old page is still there. It
+ * may stop the event and send it again a moment later (motion-runtime.tsx). It passes on
+ * whether the browser has already moved the page itself, as after a swipe.
+ *
+ * A link within the page makes an entry that Next.js does not know. "Back" to it from
+ * another page would change the address, but not the page. So it gets what the entry
+ * before it had: that is the same page.
  */
-export const historyScript = `addEventListener("popstate",function(){dispatchEvent(new Event("portfolio:history"))});`;
+export const historyScript = `(function(){var known,page;
+addEventListener("popstate",function(e){if(!dispatchEvent(new CustomEvent("portfolio:history",{cancelable:true,detail:e.hasUAVisualTransition})))e.stopImmediatePropagation()});
+addEventListener("click",function(){known=history.state;page=location.pathname},true);
+addEventListener("hashchange",function(){if(known&&!history.state&&page===location.pathname)history.replaceState(known,"")});
+})();`;
 export const introGateScript = `(function(){try{
 if(location.pathname!=="/"||/bot|crawler|spider|slurp|facebookexternalhit|twitterbot/i.test(navigator.userAgent||""))return;
 var navigation=performance.getEntriesByType("navigation")[0];

@@ -44,8 +44,9 @@ Never write a second version of anything in this table. If a part cannot do what
 | Menu to pick one value | `<MaterialSelect>`: a chip that opens an M3 menu, with arrow keys and type-ahead | `portfolio/components/ui/material-select.tsx` |
 | Search bar | `<SearchField>` | `portfolio/components/ui/search-field.tsx` |
 | Page title, one line and a shape | `<PageHeader>` | `portfolio/components/ui/page-header.tsx` |
-| Contents of a long page | `<SectionNav variant="row" / "side">`. Ordinary `#` links, scroll-spy and the shared indicator. The page adds the stickiness | `portfolio/components/ui/section-nav.tsx` |
+| Contents of a long page | `<SectionNav variant="row" / "side">`. Ordinary `#` links, scroll-spy and the shared indicator. `progress` adds the line that shows how far the reader is. The page adds the stickiness | `portfolio/components/ui/section-nav.tsx` |
 | Screenshot that opens large | `<ProjectPicture>` inside `<ProjectPictures>`. Always give the picture's width and height | `portfolio/components/projects/project-pictures.tsx` |
+| Project card that becomes its page | `projectPart(slug, part)` on the panel, shape, picture and title | `portfolio/lib/shared-project.ts` |
 | Text field | `<TextField>`, with label, supporting text, error and count | `portfolio/components/ui/text-field.tsx` |
 | Waiting, up to about five seconds | `<LoadingIndicator>` | `portfolio/components/ui/loading-indicator.tsx` |
 | Nothing to show | `<EmptyState>`, with the way out as buttons. `page` when it is the whole page | `portfolio/components/ui/empty-state.tsx` |
@@ -53,7 +54,7 @@ Never write a second version of anything in this table. If a part cannot do what
 | Project status, shape and icon | `<ProjectStatus>`, `projectShape`, `projectIcon`, `statusIcons` | `portfolio/components/projects/project-status.tsx`, `portfolio/lib/project-identity.ts` |
 | Items that travel when a list is filtered | `useItemMotion` with `data-motion-item`, also for items inside a group that moves itself. Hide items, never remove them | `portfolio/components/motion/use-item-motion.ts` |
 | Items that rise in on scroll, once | `data-reveal` on the item, not on its text | `portfolio/lib/scroll-reveal.ts`, `portfolio/styles/motion.css` |
-| Shape that leans toward the mouse, light on a large card | `data-lean` around the shape, `data-highlight` on the card | `portfolio/components/motion/pointer-effects.ts`, `portfolio/styles/pointer.css` |
+| Shape that leans toward the mouse, light on a large card | `data-lean` around the shape, `<span data-light />` as the last child of the card | `portfolio/components/motion/pointer-effects.ts`, `portfolio/styles/pointer.css` |
 | Count on an icon button | `m3-badge` | `portfolio/styles/kit.css` |
 | Horizontal scroller with faded edges | `<ScrollFade>` | `portfolio/components/ui/scroll-fade.tsx` |
 | Morphing shape | `<MorphingShape>` | `portfolio/components/motion/morphing-shape.tsx` |

@@ -22,8 +22,8 @@ interface ModalProps {
   compact?: "sheet" | "fullscreen";
   className?: string;
   dialogRef?: RefObject<HTMLDialogElement | null>;
-  /** For keys and swipes that work anywhere on the dialog. */
-  events?: Pick<DOMAttributes<HTMLDialogElement>, "onKeyDown" | "onTouchStart" | "onTouchEnd">;
+  /** For keys that work anywhere on the dialog. */
+  events?: Pick<DOMAttributes<HTMLDialogElement>, "onKeyDown">;
   children: ReactNode;
 }
 

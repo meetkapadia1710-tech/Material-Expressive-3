@@ -141,14 +141,14 @@ try {
     // Card press latency (5 samples on /projects cards)
     for (let i = 0; i < 5; i += 1) {
       await page.goto(base + "/projects", { waitUntil: "load" });
-      const card = page.locator("article[data-project-slug]").nth(i % 2);
+      const card = page.locator("article.project-card").nth(i % 2);
       await card.waitFor({ state: "visible" });
       summary.latency.cardPressMs.push(await measureTouchFeedbackLatency(page, card));
     }
 
     // Card press with ripple frame strip
     await page.goto(base + "/projects", { waitUntil: "load" });
-    const firstCard = page.locator("article[data-project-slug]").first();
+    const firstCard = page.locator("article.project-card").first();
     await firstCard.scrollIntoViewIfNeeded();
     const cardBox = await firstCard.boundingBox();
     const cardPt = { x: cardBox.x + cardBox.width / 2, y: cardBox.y + cardBox.height * 0.68 };

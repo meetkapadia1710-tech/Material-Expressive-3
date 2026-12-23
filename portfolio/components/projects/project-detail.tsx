@@ -7,8 +7,8 @@ import { getProjectDetailContent } from "@/lib/project-detail";
 import { projectAccentStyle } from "@/lib/project-accent";
 import { featureIcon } from "@/lib/project-feature-icons";
 import { projectIcon, projectShape } from "@/lib/project-identity";
+import { projectPart } from "@/lib/shared-project";
 import { Icon } from "@/components/icon";
-import { SharedProjectElement } from "@/components/motion/shared-project-element";
 import { MorphingShape } from "@/components/motion/morphing-shape";
 import { ProjectGallery } from "@/components/projects/project-gallery";
 import { ProjectPicture, ProjectPictures } from "@/components/projects/project-pictures";
@@ -22,10 +22,10 @@ function DetailSection({ id, title, className = "", children }: { id: string; ti
 
 function Neighbor({ project, rel }: { project: Project; rel: "prev" | "next" }) {
   return (
-    <Link className={`${styles.neighbor} m3-state headerArt`} href={`/projects/${project.slug}`} rel={rel} prefetch data-whole>
+    <Link className={`${styles.neighbor} m3-state`} href={`/projects/${project.slug}`} rel={rel} prefetch data-whole data-shape-scope>
       <span className={styles.direction}><Icon name="arrow-right" />{rel === "prev" ? copy.previous : copy.next}</span>
       <span className={styles.neighborName}>{project.name}</span>
-      <MorphingShape className={styles.neighborShape} shape={projectShape(project)} hoverShape="blob" focusShape="circle"><Icon name={projectIcon(project)} /></MorphingShape>
+      <MorphingShape className={styles.neighborShape} shape={projectShape(project)} hoverShape="blob" focusShape="blob" pressShape="scalloped"><Icon name={projectIcon(project)} /></MorphingShape>
       <span data-whole-end hidden />
     </Link>
   );
@@ -45,22 +45,22 @@ export function ProjectDetail({ project, previous, next }: { project: Project; p
 
   return (
     <article className={`page-width ${styles.page}`} style={accentStyle} data-project-accent={accentStyle ? "true" : undefined}>
-      <Link className="button button-text button--small m3-state" href="/projects" prefetch><Icon name="arrow-right" className={styles.backArrow} />{siteCopy.backToProjects}</Link>
+      <Link className="button button-text button--small m3-state" href="/projects" prefetch data-returns><Icon name="arrow-right" className={styles.backArrow} />{siteCopy.backToProjects}</Link>
       <ProjectPictures projectName={project.name} images={content.media.filter((item) => item.kind === "image")}>
         <header className={styles.header}>
           <p>{category}</p>
-          <h1><SharedProjectElement as="span" slug={project.slug} scope="detail" element="title">{project.name}</SharedProjectElement></h1>
+          <h1><span {...projectPart(project.slug, "title")}>{project.name}</span></h1>
         </header>
 
         <div className={styles.opening}>
-          <SharedProjectElement slug={project.slug} scope="detail" element="container" className={`${styles.hero} headerArt`}>
-            {hero ? <>
-              <span className={styles.heroShape} aria-hidden="true">{shape}</span>
-              <ProjectPicture className={styles.heroPicture} media={hero} label={`${project.name}, ${(hero.viewport === "mobile" ? copy.mobile : copy.desktop).toLowerCase()}`} sizes="(width < 840px) calc(100vw - 64px), 720px" priority />
-            </> : (
-              <SharedProjectElement slug={project.slug} scope="detail" element="shape" className={styles.heroOnlyShape} ariaHidden>{shape}</SharedProjectElement>
-            )}
-          </SharedProjectElement>
+          <div className={`${styles.hero} headerArt`} {...projectPart(project.slug, "panel")}>
+            <span className={hero ? styles.heroShape : styles.heroOnlyShape} aria-hidden="true" {...projectPart(project.slug, "shape")}>{shape}</span>
+            {hero ? (
+              <div className={styles.heroPicture} data-lean="6" {...projectPart(project.slug, "picture")}>
+                <ProjectPicture media={hero} label={`${project.name}, ${(hero.viewport === "mobile" ? copy.mobile : copy.desktop).toLowerCase()}`} sizes="(width < 840px) calc(100vw - 64px), 720px" priority />
+              </div>
+            ) : null}
+          </div>
 
           {hasFacts ? <div className={styles.facts}>
             {content.status || statusText ? <div id="project-status" className={styles.status}>
@@ -82,13 +82,13 @@ export function ProjectDetail({ project, previous, next }: { project: Project; p
         </div>
 
         {sections.length ? <div className={styles.layout}>
-          {sections.length > 1 ? <aside className={`detail-aside ${styles.aside}`}><SectionNav variant="side" sections={sections} label={copy.sectionNavigation} /></aside> : null}
+          {sections.length > 1 ? <aside className={`detail-aside ${styles.aside}`}><SectionNav variant="side" progress sections={sections} label={copy.sectionNavigation} /></aside> : null}
           <div className={styles.content}>
             {content.overview ? <DetailSection id="project-overview" title={copy.overview} className={styles.overview}><p>{content.overview}</p></DetailSection> : null}
             {content.problem ? <DetailSection id="project-problem" title={copy.problem} className={styles.panel}><p>{content.problem}</p></DetailSection> : null}
             {content.features.length ? <DetailSection id="project-features" title={copy.features}>
               <ul className={`m3-list ${styles.features}`}>
-                {content.features.map((feature, index) => <li key={feature} className="m3-list-item"><span className={styles.featureIcon} aria-hidden="true"><Icon name={featureIcon(project, index)} /></span><span className="m3-list-text">{feature}</span></li>)}
+                {content.features.map((feature, index) => <li key={feature} className="m3-list-item"><MorphingShape className={styles.featureIcon} plain shape="circle" viewShape="cookie" morphOnView="return" order={index}><Icon name={featureIcon(project, index)} /></MorphingShape><span className="m3-list-text">{feature}</span></li>)}
               </ul>
             </DetailSection> : null}
             {content.benchmark ? <DetailSection id="project-benchmark" title={copy.benchmark}>

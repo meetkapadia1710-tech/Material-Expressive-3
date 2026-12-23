@@ -1,31 +1,77 @@
 "use client";
 
 import Image from "next/image";
-import { createContext, useCallback, useContext, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type TouchEvent } from "react";
+import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { Icon } from "@/components/icon";
 import { ProjectMediaThumb } from "@/components/projects/project-media-thumb";
 import { IconButton } from "@/components/ui/icon-button";
 import { Modal, closeDialog } from "@/components/ui/modal";
 import { projectDetailCopy as copy } from "@/content/projects";
 import type { ProjectMedia } from "@/content/types";
+import { useDialogSource } from "@/lib/grow-from-source";
 import styles from "./project-pictures.module.css";
 
-const SWIPE_PX = 48;
-const OpenPicture = createContext<(src: string) => void>(() => {});
+const OpenPicture = createContext<(src: string, trigger: HTMLElement) => void>(() => {});
+
+/** The buttons that show a picture. The main screenshot can stand on the page twice. */
+const triggersOf = (src: string) => Array.from(document.querySelectorAll<HTMLElement>(`[data-picture="${CSS.escape(src)}"]`));
+const isOnScreen = (element: HTMLElement) => { const { top, bottom } = element.getBoundingClientRect(); return bottom > 0 && top < innerHeight; };
 
 /** The screenshots of one project. Any `<ProjectPicture>` inside opens them full size, all in one viewer. */
 export function ProjectPictures({ projectName, images, children }: { projectName: string; images: readonly ProjectMedia[]; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
-  const touch = useRef<{ x: number; y: number } | null>(null);
+  /** The small pictures the page has already loaded. They stand in until the large ones arrive. */
+  const [previews, setPreviews] = useState<(string | undefined)[]>([]);
+  const frame = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const opener = useDialogSource(frame);
+  const pressed = useRef<HTMLElement | null>(null);
+  /** Where a button or a key is taking the stage. A finger that takes over clears it. */
+  const target = useRef<number | null>(null);
+  const rest = useRef(0);
   const many = images.length > 1;
-  const step = (by: number) => { if (many) setIndex((current) => (current + by + images.length) % images.length); };
-  const openPicture = useCallback((src: string) => {
-    setIndex(Math.max(0, images.findIndex((image) => image.src === src)));
-    setOpen(true);
-  }, [images]);
-
   const image = images[index];
+
+  const openPicture = useCallback((src: string, trigger: HTMLElement) => {
+    pressed.current = trigger;
+    opener.from(trigger);
+    setPreviews(images.map((item) => triggersOf(item.src)[0]?.querySelector("img")?.currentSrc));
+    setIndex(Math.max(0, images.findIndex((item) => item.src === src)));
+    setOpen(true);
+  }, [images, opener]);
+
+  const leftOf = (place: number) => (stage.current?.children[place] as HTMLElement | undefined)?.offsetLeft ?? 0;
+  const goTo = (to: number, behavior: ScrollBehavior) => stage.current?.scrollTo({ left: leftOf(to), behavior });
+  const step = (by: number) => {
+    if (!many) return;
+    // Several quick steps count from where the last one is going.
+    const next = ((target.current ?? index) + by + images.length) % images.length;
+    target.current = next;
+    setIndex(next);
+    goTo(next, matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth");
+  };
+  const release = () => { target.current = null; };
+  const onScroll = () => {
+    const { scrollLeft } = stage.current!;
+    window.clearTimeout(rest.current);
+    if (target.current === null) setIndex(Math.round(scrollLeft / (leftOf(1) || 1)));
+    else if (Math.abs(scrollLeft - leftOf(target.current)) < 1) release();
+    // Of two quick steps Chromium can stop the first and forget the second. Then it goes on from there.
+    else rest.current = window.setTimeout(() => { if (target.current !== null) goTo(target.current, "smooth"); }, 120);
+  };
+
+  // The dialog has opened by now, but nothing has been drawn yet.
+  useLayoutEffect(() => {
+    if (open && index) goTo(index, "instant");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- later on the stage moves by itself
+  }, [open]);
+  // It closes into the picture that is shown, wherever that stands on the page.
+  useLayoutEffect(() => {
+    if (!open || !image) return;
+    const triggers = triggersOf(image.src);
+    opener.returnTo(triggers.find((trigger) => trigger === pressed.current) ?? triggers.find(isOnScreen) ?? null);
+  }, [open, image, opener]);
 
   return (
     <OpenPicture.Provider value={openPicture}>
@@ -33,6 +79,7 @@ export function ProjectPictures({ projectName, images, children }: { projectName
       {image ? (
         <Modal
           open={open}
+          source={opener}
           labelledBy="project-picture-title"
           compact="fullscreen"
           className={`detail-lightbox ${styles.viewer}`}
@@ -43,15 +90,6 @@ export function ProjectPictures({ projectName, images, children }: { projectName
               event.preventDefault();
               step(event.key === "ArrowLeft" ? -1 : 1);
             },
-            onTouchStart: (event: TouchEvent) => { touch.current = { x: event.changedTouches[0].clientX, y: event.changedTouches[0].clientY }; },
-            onTouchEnd: (event: TouchEvent) => {
-              const start = touch.current;
-              touch.current = null;
-              if (!start) return;
-              const x = event.changedTouches[0].clientX - start.x;
-              const y = event.changedTouches[0].clientY - start.y;
-              if (Math.abs(x) > SWIPE_PX && Math.abs(x) > Math.abs(y) * 1.2) step(x < 0 ? 1 : -1);
-            },
           }}
         >
           <header className="m3-dialog-header">
@@ -61,17 +99,29 @@ export function ProjectPictures({ projectName, images, children }: { projectName
             </div>
             <IconButton icon="close" variant="tonal" aria-label={copy.closePicture} onClick={closeDialog} />
           </header>
-          <div className={styles.stage} tabIndex={0} role="region" aria-label="Screenshot">
-            <Image
-              key={image.src}
-              src={image.src}
-              alt={image.alt}
-              width={image.width ?? 1440}
-              height={image.height ?? 900}
-              unoptimized
-              className={styles.picture}
-              style={{ "--ratio": (image.width ?? 1440) / (image.height ?? 900) } as CSSProperties}
-            />
+          {/* The browser's own scrolling: a picture follows the finger, keeps its speed and comes to rest in its place. */}
+          <div ref={frame} className={styles.frame}>
+            <div ref={stage} className={styles.stage} tabIndex={0} role="region" aria-label="Screenshot" onScroll={onScroll} onPointerDown={release} onWheel={release}>
+              {images.map((item, place) => {
+                const width = item.width ?? 1440;
+                const height = item.height ?? 900;
+                const preview = previews[place];
+                return (
+                  <div key={item.src} className={styles.slide} aria-hidden={place !== index}>
+                    <Image
+                      src={item.src}
+                      alt={item.alt}
+                      width={width}
+                      height={height}
+                      unoptimized
+                      loading={place === index ? "eager" : "lazy"}
+                      className={styles.picture}
+                      style={{ "--ratio": width / height, backgroundImage: preview && `url("${preview}")` } as CSSProperties}
+                    />
+                  </div>
+                );
+              })}
+            </div>
           </div>
           <footer className={styles.footer}>
             <p>{image.caption ? `${image.caption} — ${image.alt}` : image.alt}</p>
@@ -87,17 +137,16 @@ export function ProjectPictures({ projectName, images, children }: { projectName
 }
 
 /** A screenshot that opens full size. */
-export function ProjectPicture({ media, label, sizes, priority, className = "" }: {
+export function ProjectPicture({ media, label, sizes, priority }: {
   media: ProjectMedia;
   /** What the button says it opens, such as "Desktop". */
   label: string;
   sizes: string;
   priority?: boolean;
-  className?: string;
 }) {
   const open = useContext(OpenPicture);
   return (
-    <button type="button" className={`detail-media-trigger ${styles.trigger} ${className} m3-state`} aria-haspopup="dialog" aria-label={`${label}, ${copy.openPicture}`} onClick={() => open(media.src)}>
+    <button type="button" className={`detail-media-trigger ${styles.trigger} m3-state`} data-picture={media.src} aria-haspopup="dialog" aria-label={`${label}, ${copy.openPicture}`} onClick={(event) => open(media.src, event.currentTarget)}>
       <ProjectMediaThumb media={media} sizes={sizes} priority={priority} className={styles.thumb} />
       <span className={styles.expand} aria-hidden="true"><Icon name="expand" /></span>
     </button>

@@ -450,6 +450,20 @@ async function verifyNavigationRail() {
     await more.waitFor();
     await page.keyboard.press('Escape');
     await more.waitFor({ state: 'hidden' });
+    // A page chosen there gives the vibration that is switched on, and gets the focus once the sheet is gone.
+    await page.evaluate(() => {
+      localStorage.setItem('portfolio-haptic-enabled', 'true');
+      window.vibrations = 0;
+      Object.defineProperty(navigator, 'vibrate', { value: () => { window.vibrations += 1; return true; }, configurable: true });
+    });
+    await nav.getByRole('button', { name: 'More navigation and settings' }).tap();
+    await more.waitFor();
+    await motionEnds(more);
+    const pressed = await page.evaluate(() => window.vibrations);
+    await more.getByRole('link', { name: 'Skills' }).tap();
+    await page.waitForURL(base + '/skills');
+    await page.waitForFunction(() => document.activeElement?.matches('main h1') && !document.querySelector('dialog[open]'));
+    assert.equal(await page.evaluate(() => window.vibrations) - pressed, 1, 'A chosen page vibrates once');
     await nav.getByRole('link', { name: 'Projects' }).tap();
     await page.waitForURL(base + '/projects');
     await page.setViewportSize({ width: 840, height: 650 });
@@ -975,6 +989,90 @@ async function verifyPhase52Features() {
   console.log('Phase 52 interaction checks (ripple, haptics, ScrollFade, migrated morphs) passed');
 }
 
+/** Text that is still fading in has too little contrast for axe. */
+const motionEnds = (dialog) => dialog.evaluate((element) => Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished)));
+
+/** A card opens into its page, and every way back leads to the same card, however quick the visitor is. */
+async function verifyProjectPages() {
+  for (const touch of [true, false]) {
+    const context = await browser.newContext({ viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: touch, hasTouch: touch });
+    try {
+      await context.addInitScript((key) => {
+        sessionStorage.setItem(key, 'true');
+        window.shifts = [];
+        new PerformanceObserver((list) => list.getEntries().forEach((entry) => { if (!entry.hadRecentInput) window.shifts.push(entry.value); })).observe({ type: 'layout-shift' });
+      }, introKey);
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(String(error)));
+      const open = async (path) => {
+        await page.goto(base + path);
+        await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
+        // The motion runtime loads after the page. It answers for the page that is already here.
+        await page.waitForFunction(() => !dispatchEvent(new CustomEvent('portfolio:route-request', { detail: location.pathname, cancelable: true })));
+      };
+      const press = (locator) => touch ? locator.tap() : locator.click();
+      const settled = async (path, title) => {
+        // The address changes first, the page a moment later.
+        await page.waitForFunction(([path, title]) => location.pathname === path && !document.documentElement.dataset.routeTransition && document.activeElement?.matches('main h1') && document.activeElement.textContent === title, [path, title]);
+        assert.equal(await page.locator('main h1').count(), 1, `${path} is there once`);
+        assert.equal(await page.locator('main [style*="view-transition-name"]').count(), 0, `${path} keeps the marks of the last change`);
+      };
+
+      await open('/projects');
+      const card = page.locator('main .project-card', { has: page.locator('a[href="/projects/learnflex"]') }).first();
+      await card.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+      const topOf = () => card.evaluate((element) => Math.round(element.getBoundingClientRect().top));
+      const top = await topOf();
+      for (const back of ['browser', 'link']) {
+        await press(card.locator('a.project-title-link'));
+        await settled('/projects/learnflex', 'LearnFlex');
+        assert.equal(await page.evaluate(() => scrollY), 0, 'A project page opens at its top');
+        if (back === 'browser') await page.goBack();
+        else await press(page.locator('main a[data-returns]').first());
+        await settled('/projects', 'Projects.');
+        const after = await topOf();
+        assert.ok(Math.abs(after - top) <= 2, `The card was at ${top}px and is at ${after}px after the ${back} brought the visitor back`);
+      }
+      // The quick preview grows into the same page, and is not there when the visitor comes back.
+      await press(card.getByRole('button'));
+      const preview = page.locator('main dialog[open]');
+      await preview.waitFor();
+      await motionEnds(preview);
+      await press(preview.locator('a[href="/projects/learnflex"]'));
+      await settled('/projects/learnflex', 'LearnFlex');
+      await page.goBack();
+      await settled('/projects', 'Projects.');
+      assert.equal(await page.locator('dialog[open]').count(), 0);
+      assert.ok(Math.abs(await topOf() - top) <= 2, 'The card is in its place after the quick preview');
+      // "Back" while the card is still growing.
+      await card.locator('a.project-title-link').evaluate((link) => { link.click(); setTimeout(() => history.back(), 120); });
+      await page.waitForTimeout(300);
+      await settled('/projects', 'Projects.');
+
+      // A link to a section is an entry in the history too, and it belongs to its page.
+      await open('/projects/hindsight');
+      await press(page.locator('main a[href="#project-features"]'));
+      await page.locator('main a[href="#project-features"][aria-current]').waitFor();
+      const next = page.locator('main a[rel=next]');
+      const nextPath = await next.getAttribute('href');
+      await next.scrollIntoViewIfNeeded();
+      await press(next);
+      await page.waitForFunction((path) => location.pathname === path, nextPath);
+      await page.waitForFunction(() => !document.documentElement.dataset.routeTransition);
+      await page.goBack();
+      await settled('/projects/hindsight', 'Hindsight');
+
+      assert.deepEqual(errors, []);
+      assert.deepEqual(await page.evaluate(() => window.shifts), [], 'layout shifts');
+    } finally {
+      await context.close();
+    }
+  }
+  console.log('Project pages and the ways back checked');
+}
+
 async function verifyPhase53MediaAndLightbox() {
   const consoleErrors = [];
   const collectErrors = (page) => {
@@ -1063,6 +1161,7 @@ async function verifyPhase53MediaAndLightbox() {
     const initialCounter = await lightbox.locator('.detail-lightbox-counter').innerText();
     assert.ok(initialCounter.includes('1 of 2'), `Expected '1 of 2', got ${initialCounter}`);
 
+    await motionEnds(lightbox);
     const lightboxAxe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     assert.equal(lightboxAxe.violations.length, 0, `Lightbox axe violations: ${JSON.stringify(lightboxAxe.violations.map((v) => v.id))}`);
 
@@ -1074,14 +1173,19 @@ async function verifyPhase53MediaAndLightbox() {
     const prevCounter = await lightbox.locator('.detail-lightbox-counter').innerText();
     assert.ok(prevCounter.includes('1 of 2'), `Expected '1 of 2' after ArrowLeft, got ${prevCounter}`);
 
-    // Touch swipe simulation on dialog
-    await lightbox.evaluate((dialog) => {
-      const mkTouch = (x, y) => new Touch({ identifier: 1, target: dialog, clientX: x, clientY: y, pageX: x, pageY: y });
-      dialog.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, changedTouches: [mkTouch(260, 320)] }));
-      dialog.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [mkTouch(110, 325)] }));
-    });
-    const swipedCounter = await lightbox.locator('.detail-lightbox-counter').innerText();
-    assert.ok(swipedCounter.includes('2 of 2'), `Expected '2 of 2' after touch swipe, got ${swipedCounter}`);
+    // A finger pulls the picture past its middle and lets go: the browser's own scrolling does the rest.
+    await page.waitForFunction(() => document.querySelector('.detail-lightbox [role=region]').scrollLeft === 0);
+    const touch = await lightboxCtx.newCDPSession(page);
+    const finger = (type, x) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y: 420 }] : [] });
+    await finger('touchStart', 330);
+    for (let x = 320; x >= 80; x -= 10) { await finger('touchMove', x); await page.waitForTimeout(16); }
+    // It rests before it lifts: headless Chromium does not play what a thrown picture does.
+    await page.waitForTimeout(200);
+    await finger('touchEnd');
+    await page.waitForFunction(() => {
+      const stage = document.querySelector('.detail-lightbox [role=region]');
+      return stage.scrollLeft === stage.children[1].offsetLeft && document.querySelector('.detail-lightbox-counter').textContent.includes('2 of 2');
+    }, null, { timeout: 5000 }).catch(() => assert.fail('The second picture did not follow the finger'));
 
     // Focus trap inside lightbox
     await page.keyboard.press('Tab');
@@ -1123,6 +1227,7 @@ async function verifyPhase53MediaAndLightbox() {
         assert.equal(await stage.getAttribute('tabindex'), '0');
         await stage.focus();
         assert.equal(await stage.evaluate((element) => element === document.activeElement), true);
+        await motionEnds(dialog);
         const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         assert.deepEqual(result.violations.map((violation) => violation.id), [], 'Desktop lightbox axe');
         await page.keyboard.press('Escape');
@@ -1280,6 +1385,8 @@ try {
       catch (error) { failures.push(`Phase 52 features: ${error.message}`); }
       try { await verifyPlatformContrast(); }
       catch (error) { failures.push(`Platform contrast: ${error.message}`); }
+      try { await verifyProjectPages(); }
+      catch (error) { failures.push(`Project pages: ${error.message}`); }
       try { await verifyPhase53MediaAndLightbox(); }
       catch (error) { failures.push(`Phase 53 media & lightbox: ${error.message}`); }
     }

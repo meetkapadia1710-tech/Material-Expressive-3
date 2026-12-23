@@ -30,6 +30,17 @@ test("a dialog starts in the middle of what was pressed, as wide as that", () =>
   assert.deepEqual(startFrom({ left: 480, top: 380, width: 40, height: 40 }, dialog, screen), { x: 0, y: 0, width: 40 });
 });
 
+test("a dialog that shows the pressed picture itself starts exactly on it", () => {
+  // The frame is wider than the picture, so the picture fills its height: 640 × 400 in 700 × 400, 20px above the middle.
+  const frame = { left: 150, top: 180, width: 700, height: 400 };
+  const place = { left: 100, top: 100, width: 800, height: 600 };
+  const start = startFrom({ left: 40, top: 500, width: 160, height: 100 }, place, screen, frame)!;
+  assert.deepEqual(start, { x: -380, y: 155, width: 160, scale: 0.25 });
+  // Scaled around the middle of the dialog, the middle of the frame comes to lie on the middle of the picture.
+  assert.equal(500 + start.x + start.scale! * 0, 40 + 160 / 2);
+  assert.equal(400 + start.y + start.scale! * -20, 500 + 100 / 2);
+});
+
 test("a dialog grows from nothing that is hidden or off the screen", () => {
   for (const source of [
     { left: 0, top: 0, width: 0, height: 0 },
@@ -161,7 +172,7 @@ test("the moving parts are off with reduced motion and never fade text", () => {
 test("only a mouse can lean a shape or light a card, and the light stays under the text", () => {
   const pointer = css("styles/pointer.css");
   const mouse = pointer.slice(pointer.indexOf("@media (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)"), pointer.indexOf("\n}\n"));
-  for (const part of ['[data-pointer-effect="lean"] > :not([data-lean-still])', '[data-pointer-effect="card"] > [data-light]']) assert.ok(mouse.includes(part), part);
+  for (const part of ['[data-lean] > [data-pointer-effect="lean"]', '[data-pointer-effect="card"] > [data-light]']) assert.ok(mouse.includes(part), part);
   assert.match(mouse, /> \[data-light\] \{[^}]*z-index: -1/);
   assert.match(pointer, /^\s*\[data-light\] \{ display: none; \}/);
 });

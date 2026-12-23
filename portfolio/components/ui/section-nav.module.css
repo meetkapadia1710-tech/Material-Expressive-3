@@ -36,10 +36,35 @@
 .list[data-moving] .indicator { display: block; }
 .list[data-moving] .link:is([aria-current], [aria-selected="true"]) { background: transparent; }
 
+/* How far the reader is: Material's wavy progress indicator. Its end is always beside the link
+   of the section being read (lib/reading-line.ts). It takes no room: in a row it runs along the
+   lower edge of the pill, in a column through the gap beside it. The browser moves it with the
+   scroll. Where it cannot, or with reduced motion, there is no line. */
+.line { --line: 2px; display: none; position: absolute; inset: auto 24px -7px; height: 5px; pointer-events: none; }
+.line svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.line path { fill: none; stroke: var(--color-primary); stroke-width: var(--line); stroke-linecap: round; stroke-dasharray: 1 2; }
+.track { position: absolute; inset: calc(50% - var(--line) / 2) 0; overflow: clip; border-radius: var(--line); }
+.track::before, .track::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--m3-selected-container); }
+.track::after { inset: auto 0 0 auto; width: var(--line); height: var(--line); background: var(--color-primary); }
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .line { display: block; }
+    .line path, .track::before { animation: reading linear both; animation-timeline: scroll(root); animation-timing-function: var(--reading, linear); }
+    .track::before { animation-name: reading-across; }
+  }
+}
+@keyframes reading { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* What is left starts a little after the round end of the wave. */
+@keyframes reading-across { from { transform: translateX(6px); } to { transform: translateX(calc(100% + 6px)); } }
+@keyframes reading-down { from { transform: translateY(6px); } to { transform: translateY(calc(100% + 6px)); } }
+
 @media (--expanded) {
   .nav[data-variant="side"] { border-radius: var(--shape-extra-large); }
   .nav[data-variant="side"] .scroller { overflow: visible; mask-image: none; }
   .nav[data-variant="side"] .list { display: grid; gap: 2px; width: auto; }
+  .nav[data-variant="side"] .line { --line: 3px; inset: 0 auto 0 -33px; width: 9px; height: auto; }
+  .nav[data-variant="side"] .track { inset: 0 calc(50% - var(--line) / 2); }
+  .nav[data-variant="side"] .track::before { animation-name: reading-down; }
 }
 
 @media (forced-colors: active) {

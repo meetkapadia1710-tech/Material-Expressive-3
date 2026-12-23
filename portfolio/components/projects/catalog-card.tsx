@@ -4,13 +4,13 @@ import Link from "next/link";
 import { memo, type CSSProperties } from "react";
 import { Icon } from "@/components/icon";
 import { MorphingShape } from "@/components/motion/morphing-shape";
-import { SharedProjectElement } from "@/components/motion/shared-project-element";
 import { ProjectMediaThumb } from "@/components/projects/project-media-thumb";
 import { ProjectStatus } from "@/components/projects/project-status";
 import { hasProjectDetails, projectCatalogCopy } from "@/content/projects";
 import type { Project } from "@/content/types";
 import { projectIcon, projectShape, statusIcons } from "@/lib/project-identity";
 import { getPrimaryDesktopMedia } from "@/lib/project-media";
+import { projectPart } from "@/lib/shared-project";
 import styles from "./project-catalog.module.css";
 
 /** Chips on a card; the project's page has the full stack. */
@@ -34,7 +34,7 @@ type EntryProps = {
 };
 
 function ProjectName({ project }: { project: Project }) {
-  return <SharedProjectElement as="span" slug={project.slug} scope="catalog" element="title">{project.name}</SharedProjectElement>;
+  return <span {...projectPart(project.slug, "title")}>{project.name}</span>;
 }
 
 /** Picture, status, title, summary, stack and one action, always in this order. */
@@ -50,24 +50,25 @@ export const CatalogCard = memo(function CatalogCard({ project, size, third = fa
   const category = [project.category, project.clientProject ? projectCatalogCopy.clientProjectNote : null].filter(Boolean).join(" · ");
 
   return (
-    <SharedProjectElement
-      as="article"
-      slug={project.slug}
-      scope="catalog"
-      element="container"
+    <article
       className={["project-card", styles.card, styles[size], third && styles.third, single && styles.single].filter(Boolean).join(" ")}
       style={accentStyle}
       hidden={hidden}
       data-motion-item
       data-project-accent={accentStyle ? "true" : undefined}
+      {...projectPart(project.slug, "panel")}
     >
-      <div className={`project-media ${styles.media}`}>
-        {media ? <ProjectMediaThumb media={media} sizes={third ? thirdMediaSizes : mediaSizes[size]} priority={size === "hero"} className="project-thumb-img" /> : (
-          <SharedProjectElement slug={project.slug} scope="catalog" element="shape" className={`project-art ${styles.art}`} ariaHidden>
+      {media ? (
+        <div className={`project-media ${styles.media}`} {...projectPart(project.slug, "picture")}>
+          <ProjectMediaThumb media={media} sizes={third ? thirdMediaSizes : mediaSizes[size]} priority={size === "hero"} className="project-thumb-img" />
+        </div>
+      ) : (
+        <div className={`project-media ${styles.media}`}>
+          <div className={`project-art ${styles.art}`} aria-hidden="true" {...projectPart(project.slug, "shape")}>
             <MorphingShape className="project-art-shape" shape={projectShape(project)} hoverShape="blob" focusShape="blob" pressShape="scalloped"><Icon name={projectIcon(project)} /></MorphingShape>
-          </SharedProjectElement>
-        )}
-      </div>
+          </div>
+        </div>
+      )}
       {/* Centered beside the picture, so it waits for its last line on a slow connection. */}
       <div className={styles.body} data-whole={size === "hero" || undefined}>
         <div className={styles.meta}>
@@ -75,7 +76,7 @@ export const CatalogCard = memo(function CatalogCard({ project, size, third = fa
           {project.status ? <ProjectStatus status={project.status} /> : null}
         </div>
         <h3 className={styles.title}>
-          <Link className="project-title-link" href={`/projects/${project.slug}`} data-project-transition scroll={false}><ProjectName project={project} /><Icon name="arrow-up-right" /></Link>
+          <Link className="project-title-link" href={`/projects/${project.slug}`} scroll={false}><ProjectName project={project} /><Icon name="arrow-up-right" /></Link>
         </h3>
         <p className={styles.summary}>{project.tagline}</p>
         <ul className={styles.stack} aria-label={projectCatalogCopy.stackLabel}>
@@ -87,7 +88,7 @@ export const CatalogCard = memo(function CatalogCard({ project, size, third = fa
         {size === "hero" ? <span data-whole-end hidden /> : null}
       </div>
       <span data-light />
-    </SharedProjectElement>
+    </article>
   );
 });
 
@@ -95,9 +96,9 @@ export const CatalogCard = memo(function CatalogCard({ project, size, third = fa
 export const ExplorationRow = memo(function ExplorationRow({ project, hidden, onPreview }: EntryProps) {
   const opens = !hasProjectDetails(project) ? null : project.visibility === "public" ? "page" : "preview";
   const content = <>
-    <SharedProjectElement as="span" slug={project.slug} scope="catalog" element="shape" className={styles.rowIcon} ariaHidden>
+    <span className={styles.rowIcon} aria-hidden="true" {...projectPart(project.slug, "shape")}>
       <MorphingShape className={styles.rowShape} plain shape="circle" hoverShape="cookie" focusShape="cookie" pressShape="roundedSquare">{project.status ? <Icon name={statusIcons[project.status]} /> : null}</MorphingShape>
-    </SharedProjectElement>
+    </span>
     <span className={`m3-list-text ${styles.rowText}`}>
       <ProjectName project={project} />
       {project.tagline ? <small>{project.tagline}</small> : null}
@@ -107,7 +108,7 @@ export const ExplorationRow = memo(function ExplorationRow({ project, hidden, on
   return (
     <li hidden={hidden} data-motion-item>
       {opens === "page"
-        ? <Link className="m3-list-item m3-state" href={`/projects/${project.slug}`} data-project-transition data-shape-scope scroll={false}>{content}</Link>
+        ? <Link className="m3-list-item m3-state" href={`/projects/${project.slug}`} data-shape-scope scroll={false} {...projectPart(project.slug, "panel")}>{content}</Link>
         : opens === "preview"
           ? <button type="button" className="m3-list-item m3-state" aria-haspopup="dialog" data-shape-scope onClick={(event) => onPreview(project, event.currentTarget)}>{content}</button>
           : <div className="m3-list-item">{content}</div>}

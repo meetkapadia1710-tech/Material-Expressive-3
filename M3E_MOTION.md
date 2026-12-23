@@ -28,13 +28,16 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 | --- | --- | --- |
 | Springs: spatial for position, size and shape, effects for color and opacity. Fast for small parts, default for part of the screen, slow for all of it | Official [1][2] | `--m3-spatial-*`, `--m3-effects-*`, `getFramerSpring` |
 | Springs as curves on the web | Official [2] | The same tokens |
-| Small card or button opens into something larger, and closes back into it (container transform) | Official [3][4] | Project card to page: `SharedProjectElement`. Dialog: `<Modal source>` **new** |
+| Small card or button opens into something larger, and closes back into it (container transform) | Official [3][4] | Project card, or its quick preview, to page: `lib/shared-project.ts`. Dialog: `<Modal source>` **new** |
+| A picture opens as itself: the viewer starts exactly on it, and returns to it | Official: this suits image galleries [3] | `<Modal source>` with a `frame` **new** |
 | Sheet slides in from the edge it belongs to | Official [3] | `<Modal variant="sheet">`, and `compact="sheet"` below 600px |
 | The More sheet grows out of its button | Our choice | `<Modal variant="sheet" source>` |
 | A sheet can be swiped away. It follows the finger, keeps its speed and can be caught again | Swiping it away is official [9]. The rest is our choice | `<SheetDragHandle>` |
 | A menu opens away from the edge it hangs on, out of its chip | Official [3] | `<MaterialSelect>` |
-| The old page fades out before the new one fades in | Official [4] | `motion-runtime.tsx`, `app/globals.css` |
+| The old page fades out before the new one fades in | Official [4] | `motion-runtime.tsx`, `held-page.tsx`, `app/globals.css` |
 | Both move 12px in navigation order: sideways with the bar and the header, up or down beside the rail | Our choice. Official has no direction [3][4] | The same |
+| From project to project, the page comes in 32px from the side of the link | Our choice. Official: pages that lie side by side slide without a fade [3] | The same |
+| A dialog of the shell returns to its control before the page changes. One that belongs to the page fades away with it | Our choice | The same |
 | The selection slides to the new destination and stretches on the way. It leaves 70ms before the page, so both are one movement | Our choice, on official springs | `slideNavigationIndicator`, `INDICATOR_LEAD_MS` |
 | The top bar has the page's color, and a surface of its own once the page scrolls | Official [10] | `styles/shell.css` |
 | A theme spreads from its control. A palette blends all colors at the same time | Our choice | `runColorChange` |
@@ -53,6 +56,11 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 | Items rise 32px into place when they scroll in, once. Those that come in together follow each other, 35ms apart | Our choice | `data-reveal` **new** |
 | A large shape turns a quarter and changes its outline while the page scrolls away from it | Our choice | `<MorphingShape scrollShape>` **new** |
 | A small shape morphs once when it is first seen, as soon as the page is at rest | Our choice | `<MorphingShape morphOnView>` **new** |
+| Shapes in a list do that one after the other, 45ms apart | Our choice | The same, with `order` **new** |
+| The shape behind a screenshot moves slower than the page: 96px over the first 800px | Our choice | `project-detail.module.css` |
+| A wavy line beside the contents shows how far the reader is | The wavy progress indicator is official [12]. Moving it with the scroll is our choice | `<SectionNav progress>` **new** |
+| Swiping between pictures is the browser's own scrolling | Our choice | `project-pictures.tsx` |
+| The arrow of a next or previous card moves 4px in its direction | Our choice | `project-detail.module.css` |
 | A shape leans up to 6px toward the mouse | Our choice | `data-lean` **new** for any shape; Home had its own |
 | A soft light follows the mouse on a large card | Our choice | `data-light` **new**: the code was there, but no card could use it |
 | On Home, a circle under the mouse shows a second layer of the statement | Exception to rule 7, asked for. Touch shows the finished words | `svg-mask-effect.tsx` |
@@ -60,7 +68,7 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 
 ## Where our rules and Material differ
 
-- **Pages in navigation order.** Material uses a plain quick fade between top-level pages and advises against sliding them. Ours is a 12px nudge, not a slide. Do not make it larger.
+- **Pages in navigation order.** Material uses a plain quick fade between top-level pages and advises against sliding them. Ours is a 12px nudge, not a slide. Do not make it larger. Only between two projects it is 32px, because they lie side by side.
 - **Neighbors in button groups.** Material does this in standard groups only. In connected groups neighbors stay still, so `m3-connected` alone does not do it. The theme options do, because they are asked to react to each other.
 - **Toasts.** Material shows one at a time and never stacks them. Ours are two at most, so a message is not lost when the next one comes.
 - **Bouncy transitions.** Material keeps common transitions simple, without a visible bounce. Dialogs use the default spring, which overshoots by about 1%. Do not use the fast spring to open something large: it overshoots by 9%.
@@ -77,15 +85,41 @@ Measured on this site. Each of these was tried and taken out again.
 - **Turning an element that has a `clip-path`.** It needs a layer and a mask of its own, and all that is painted after it gets more layers: 22 instead of 5 on Home. Turn the points of the outline.
 - **`var()` in keyframes.** It is read again on every frame. Write the value out.
 - **A position that children take over with `inherit`.** Then any change on the parent restyles the children too. Give the style to the part that moves.
+- **A mark on a box, with a rule for what is inside it**, such as `[data-x] > :not(…)`. Setting the mark restyles all of the box: 468 elements in the middle of a page change. Mark the part that moves.
+- **A `::selection` rule for every element.** It restyles the whole page at both ends of a page change. Give it to `body`, which hands it down.
+- **Work while the browser swaps two pages.** The screen stands still until it is done. So the new page is drawn before, and only the swap waits (`held-page.tsx`).
 - **A morph while the page scrolls.** Both draw again on every frame. Wait until the page is at rest. A shape that must follow the scroll gets a still box with `will-change: transform`, so only that box is drawn again.
 - **A script for every small shape in a list.** The icons of the project rows dropped 2% of their frames under a moving mouse. With CSS alone (`<MorphingShape plain>`) they drop none.
 - **Asking the browser once per item**, with `getAnimations()` or by reading a token. Each question makes it work out the styles again. Keep your own list, and read a token once, as `playMotion` does.
 
 ## The new parts
 
-### Going to another page from a script
+### Going to another page
 
-Call `requestRoute(href, router.push)` (`components/motion/request-route.ts`), not `router.push`. Then the indicator leaves first and the page follows, as with a link.
+From a script, call `requestRoute(href, router.push)` (`components/motion/request-route.ts`), not `router.push`. Then it is the same as with a link:
+
+1. The indicator leaves. React draws the new page out of sight, while the old one still works.
+2. The browser photographs the old page and the new one is let in. Only this moment freezes the screen.
+3. The two pictures move. Address, title and focus already belong to the new page.
+
+- Without view transitions (before Chrome 111, Safari 18 and Firefox 144 [13]) only the new page is seen coming in.
+- "Back" opens a page where it was left. In Safari before 26.2 and Firefox before 147, "forward" is a plain change.
+- What stays in the layout on every page and is not fixed, such as the footer, goes into `<PerPage>`. Otherwise it counts as something that jumped (CLS).
+
+Before you change `motion-runtime.tsx`:
+
+- On "back", a browser scrolls the old page first. So the scroll of an entry that is left belongs to the script, and that of the page that is here to the browser (`history.scrollRestoration`, one setting per entry).
+- React draws a "back" in one piece, and throws the page away if it has to wait. So the event is stopped and sent again a moment later. If the new page is just coming in, Next.js needs it at once.
+- A link within the page makes an entry that Next.js does not know. "Back" to it changed the address but not the page, so `bootstrap-scripts.ts` gives it the state of the entry before.
+- Firefox forgets a `history.back()` in the same millisecond as a new entry. A page cannot prevent that.
+
+### A card that becomes a page
+
+`{...projectPart(slug, "panel")}`, and the same for `"shape"`, `"picture"` and `"title"`: on the card, in its quick preview and on the page. `lib/shared-project.ts` and `app/globals.css` do the rest, in both directions.
+
+- The browser cannot photograph what lies in a section it still skips (`content-visibility`). That section is opened first.
+- Measure first, then name the parts: every look at the page after that costs a layout.
+- Give each part a `z-index`. Cancel what plays on `::view-transition-*` at the end, or it paints over the next change.
 
 ### A dialog that grows from what was pressed
 
@@ -96,7 +130,8 @@ const opener = useDialogSource(); // lib/grow-from-source.ts
 ```
 
 - Pass `from` the thing that opens: the card, not the small button on it. Call it in the click handler, before the state changes: measuring later dropped frames.
-- To return to another place, such as the next screenshot, call `from` with that before closing.
+- To return to another place, such as the next screenshot, call `returnTo` with that while the dialog is open.
+- When the dialog shows the source itself, such as a picture in a viewer: `useDialogSource(frame)`, with a ref to the box that the picture fills. Give a white picture its ground as a layer of its own, and fade only what is around it.
 - It measures again on closing. If the source is gone or off the screen, the dialog closes the usual way. It also opens the usual way when `from` was not called, such as with the browser's forward button.
 - Closing halfway turns it around from where it is.
 - With a `source`, a sheet grows around what was pressed too: `variant="sheet"` at every width, `compact="sheet"` below 600px. Without one it slides up from the bottom edge.
@@ -146,11 +181,12 @@ const change = (next) => { remember(); setFilters(next); };
 
 - `<RollingText>` around one line of text. Its numbers roll when they change. It is read aloud as normal text.
 - `data-shape-scope` on a row or card: the shape inside answers to hover, focus and press anywhere on it. Only on something that opens.
-- `<MorphingShape plain>` for small shapes in a long list. They change with CSS alone.
+- `<MorphingShape plain>` for small shapes in a long list. They change with CSS alone. With `morphOnView="return"` and `order={index}` they morph once, one after the other.
+- `<SectionNav progress>`: the line ends beside the link of the section that is being read. The browser moves it. Without scroll timelines, or with reduced motion, there is no line.
 
 ### Mouse only
 
-- `data-lean` on the still box around a shape: the shape leans up to 6px. Words on it are a second child with `data-lean-still`, and stay where they are.
+- `data-lean` on the still box around a shape: the shape leans up to 6px. Words on it are a second child with `data-lean-still`, and stay where they are. For something large, such as a screenshot, `data-lean="6"`: 6px from one side to the other, so up to 3px.
 - `<span data-light />` as the last child of a large card with its own background. The light lies under the content and takes the place of the even hover tint: both together left small text with too little contrast.
 - Both stop when the element leaves the screen, on scroll, on Tab, in a hidden tab and with reduced motion.
 
@@ -162,7 +198,7 @@ A proposal for the page prompts. What is there today, not new effects.
 | --- | --- | --- |
 | Home | The hero shape: leans, morphs when pressed, turns and changes with the scroll | Number shapes once, cards (badge, picture, light), items rise in below the first screen |
 | Projects | Filtering: cards travel, shrink away and grow in as one group | Cards as on Home, row icons, the count, the menu out of its chip, the preview out of its card or row |
-| Project page | A screenshot that grows to full size and returns | Press feedback, section links |
+| Project page | The card becomes the panel at the top, and returns | The shape behind the screenshot, the contents and their line, feature icons once, pictures out of their place, next and previous |
 | About | The timeline shapes | Press feedback |
 | Skills | Items that travel when filtered | Skill dialog from its item |
 | Achievements | The achievement shapes | Press feedback, heatmap stays still |
@@ -175,15 +211,16 @@ Found while reading the code. Each belongs to a page prompt, because fixing it c
 
 | Where | Problem |
 | --- | --- |
-| Every page except Home and Projects, mouse only | The old reveal also moves the first screen. On About and Resume it moves the largest item. It fades from 65% after the content was already visible |
+| About, Skills, Achievements, Contact and Resume, mouse only | The old reveal also moves the first screen. On About and Resume it moves the largest item. It fades from 65% after the content was already visible |
 | The loader's Skip button | It leans toward the pointer, text included. The loader stays as it is |
-| Skill dialog, screenshots | They open from the middle of the screen, not from what was pressed |
+| Skill dialog | It opens from the middle of the screen, not from what was pressed |
 
 ## Checks for every prompt
 
 - Mouse, touch, keyboard, reduced motion, rapid input, back and forward, at 390, 768 and 1440px.
 - `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:responsive`.
 - Frames, LCP, CLS and long tasks against the build before, in alternating order on the same computer.
+- Safari's engine in Playwright draws without the graphics card on Windows, and then crashes in page changes. Safari does not. Start it with `ignoreDefaultArgs: ["--disable-accelerated-compositing"]`.
 - Results in `M3E_LOG.md`.
 
 ## Sources
@@ -199,3 +236,5 @@ Found while reading the code. Each belongs to a page prompt, because fixing it c
 9. https://m3.material.io/components/bottom-sheets/guidelines
 10. https://m3.material.io/components/app-bars/guidelines
 11. https://m3.material.io/components/snackbar/guidelines
+12. https://m3.material.io/components/progress-indicators/specs
+13. https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API

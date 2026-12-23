@@ -4,13 +4,13 @@ import { projectCatalogCopy } from "@/content/projects";
 import type { Project } from "@/content/types";
 import { Icon } from "../icon";
 import { MorphingShape } from "../motion/morphing-shape";
-import { SharedProjectElement } from "../motion/shared-project-element";
 import { ProjectMediaThumb } from "../projects/project-media-thumb";
 import { ProjectStatus } from "../projects/project-status";
 import { projectAccentStyle } from "@/lib/project-accent";
 import type { ProjectColumns } from "@/lib/project-grid";
 import { projectIcon, projectShape } from "@/lib/project-identity";
 import { getPrimaryDesktopMedia, getProjectLiveLinks } from "@/lib/project-media";
+import { projectPart } from "@/lib/shared-project";
 
 // The width the picture is shown at, per number of cards in the row.
 const mediaSizes: Record<ProjectColumns, string> = {
@@ -25,21 +25,25 @@ export function ProjectCard({ project, lead = false, index, columns = 2 }: { pro
   const hasMultipleLiveLinks = liveLinks.length > 1;
   const wide = columns === 1;
 
-  return <SharedProjectElement as="article" slug={project.slug} scope="home" element="container" className={`project-card project-card--${columns}`} style={projectAccentStyle(project.accentSeed)} data-project-accent={project.accentSeed ? "true" : undefined} data-reveal>
-    <div className="project-media">
-      {primaryMedia ? <ProjectMediaThumb media={primaryMedia} sizes={mediaSizes[columns]} priority={lead} className="project-thumb-img" /> : (
-        <SharedProjectElement slug={project.slug} scope="home" element="shape" className="project-art" ariaHidden>
+  return <article className={`project-card project-card--${columns}`} style={projectAccentStyle(project.accentSeed)} data-project-accent={project.accentSeed ? "true" : undefined} data-reveal {...projectPart(project.slug, "panel")}>
+    {primaryMedia ? (
+      <div className="project-media" {...projectPart(project.slug, "picture")}>
+        <ProjectMediaThumb media={primaryMedia} sizes={mediaSizes[columns]} priority={lead} className="project-thumb-img" />
+      </div>
+    ) : (
+      <div className="project-media">
+        <div className="project-art" aria-hidden="true" {...projectPart(project.slug, "shape")}>
           <MorphingShape className="project-art-shape" shape={projectShape(project)} hoverShape="blob" focusShape="blob"><Icon name={projectIcon(project)} /></MorphingShape>
-        </SharedProjectElement>
-      )}
-    </div>
+        </div>
+      </div>
+    )}
     <div className="project-information">
       <div className="project-meta">
-        {primaryMedia ? <SharedProjectElement slug={project.slug} scope="home" element="shape" className="project-badge" ariaHidden>
+        {primaryMedia ? <div className="project-badge" aria-hidden="true" {...projectPart(project.slug, "shape")}>
           <MorphingShape className={`project-badge-shape project-badge-shape--${index % 3}`} shape={projectShape(project)} hoverShape="blob" focusShape="blob" pressShape="scalloped">
             <Icon name={projectIcon(project)} />
           </MorphingShape>
-        </SharedProjectElement> : null}
+        </div> : null}
         <span className="project-category">
           {[project.category, project.clientProject ? projectCatalogCopy.clientProjectNote : null].filter(Boolean).join(" · ")}
         </span>
@@ -50,7 +54,7 @@ export function ProjectCard({ project, lead = false, index, columns = 2 }: { pro
           </span>
         ) : null}
       </div>
-      <h3><Link className="project-title-link" href={`/projects/${project.slug}`} data-project-transition scroll={false}><SharedProjectElement as="span" slug={project.slug} scope="home" element="title">{project.name}</SharedProjectElement><Icon name="arrow-up-right" /></Link></h3>
+      <h3><Link className="project-title-link" href={`/projects/${project.slug}`} scroll={false}><span {...projectPart(project.slug, "title")}>{project.name}</span><Icon name="arrow-up-right" /></Link></h3>
       {project.tagline ? <p className="project-description">{project.tagline}</p> : null}
       {project.statusDetail ? <p className="project-status-detail">{project.statusDetail}</p> : null}
       {project.stack?.length ? <ul className="stack-list" aria-label={homeCopy.projects.stackLabel}>{project.stack.slice(0, wide ? 6 : 4).map((tool) => <li key={tool}>{tool}</li>)}</ul> : null}
@@ -89,5 +93,5 @@ export function ProjectCard({ project, lead = false, index, columns = 2 }: { pro
       ) : null}
     </div>
     <span data-light />
-  </SharedProjectElement>;
+  </article>;
 }
