@@ -32,7 +32,7 @@ function inspectLayout() {
   const controlsSelector = 'a[href], button, input:not([type=hidden]), textarea, select, summary, [role=button], [role=option], [role=tab], [role=radio]';
   const selector = (element) => `${element.localName}${element.id ? `#${element.id}` : ''}${[...element.classList].map((part) => `.${part}`).join('')}${element.getAttribute('aria-label') ? ` [${element.getAttribute('aria-label')}]` : ''}`;
   const bounds = ({ left, top, width, height }) => [left, top, width, height].map(Math.round);
-  const flags = { overflow: [], overlaps: [], small: [], clipped: [], overlays: [] };
+  const flags = { overflow: [], overlaps: [], small: [], clipped: [], covered: [], overlays: [] };
   const controls = [];
   const managedBounds = (element) => {
     const parent = element.parentElement?.closest('[data-scroll-region], [data-decoration]');
@@ -79,6 +79,11 @@ function inspectLayout() {
       }
     }
   }
+  for (const card of root.querySelectorAll('.project-card')) {
+    const picture = card.querySelector('.project-media')?.getBoundingClientRect();
+    const title = card.querySelector('h3')?.getBoundingClientRect();
+    if (picture?.width && title && Math.min(picture.right, title.right) - Math.max(picture.left, title.left) > 1 && Math.min(picture.bottom, title.bottom) - Math.max(picture.top, title.top) > 1) flags.covered.push(card.querySelector('h3').textContent);
+  }
   return { viewport, scrollWidth: document.scrollingElement.scrollWidth, ...flags };
 }
 
@@ -90,6 +95,7 @@ function record(result) {
     ...result.overlaps.map((item) => `overlap ${item.first} / ${item.second}`),
     ...result.small.map((item) => `target ${item.element} (${item.bounds.slice(2).join('×')})`),
     ...result.clipped.map((item) => `clipped ${item.element}`),
+    ...result.covered.map((title) => `title under its picture: ${title}`),
   ].filter(Boolean);
   if (issues.length) failures.push(`${result.route} ${result.width}px ${result.scheme} ${result.seed ?? 'Default'}: ${issues.join(', ')}`);
 }

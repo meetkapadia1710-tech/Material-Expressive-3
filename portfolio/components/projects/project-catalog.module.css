@@ -27,6 +27,9 @@
 /* ---- Cards: every part has its own row, shared with the card beside it ----- */
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
 .card { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; margin-bottom: 16px; }
+/* Safari takes the height of the picture's row from this width. Without it the row is
+   too low and the picture covers the title. */
+.media { width: 100%; }
 .body { display: contents; }
 .body > * { margin-inline: 24px; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 28px; margin-top: 20px; color: var(--color-on-surface-variant); font: var(--type-label-medium); }
@@ -69,6 +72,9 @@
 }
 @media (--compact) {
   .grid { grid-template-columns: minmax(0, 1fr); }
+  /* No neighbor to share rows with. A card that is skipped off screen (below) could not
+     share them anyway: its picture would cover the title. */
+  .card { grid-row: auto; grid-template-rows: none; }
   .body > * { margin-inline: 16px; }
   .meta { margin-top: 16px; }
   .hero .media { aspect-ratio: 4 / 3; }
