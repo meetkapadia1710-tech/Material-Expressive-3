@@ -298,7 +298,9 @@ export function mountTouchEffects(): () => void {
     if (!event.isPrimary || event.pointerType !== "touch") return;
     suppressedClick = null;
 
-    const surface = resolveTouchSurface(event.target);
+    const control = resolveTouchSurface(event.target);
+    // What is no control only lets its shape answer: no ripple, nothing that looks clickable.
+    const surface = control ?? (event.target instanceof Element ? event.target.closest<HTMLElement>("[data-shape-scope]") : null);
     if (!surface) return;
 
     // Enforce at most one active ripple per surface.
@@ -328,7 +330,7 @@ export function mountTouchEffects(): () => void {
     activeBySurface.set(surface, press);
     activeByPointer.set(event.pointerId, press);
 
-    if (reducedMotion.matches) {
+    if (!control || reducedMotion.matches) {
       // Reduced motion: static state layer only, zero ripple or corner morph.
       surface.dataset.touchPressed = "true";
       return;

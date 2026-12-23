@@ -4,6 +4,7 @@ import { aboutCopy as copy, pageCopy, profile } from "@/content/profile";
 import { skills } from "@/content/skills";
 import { Icon, type IconName } from "@/components/icon";
 import { MorphingShape } from "@/components/motion/morphing-shape";
+import { Timeline } from "./timeline";
 import styles from "./about-page.module.css";
 
 /** The first sentence opens the page in large type. The words stay one paragraph. */
@@ -28,7 +29,7 @@ function TopicPanel({ id, title, caption, items, note, className }: {
       <p className={styles.caption}>{caption}</p>
       <ul className="m3-list">
         {items.map((item) => (
-          <li key={item.id} className="m3-list-item">
+          <li key={item.id} className="m3-list-item" data-reveal>
             <span className={styles.icon} aria-hidden="true"><Icon name={item.icon} /></span>
             <span className="m3-list-text"><span className={styles.itemTitle}>{item.name}</span><small>{item.supportingText}</small></span>
             {item.status ? <span className="m3-tag m3-tag--inset">{item.status}</span> : null}
@@ -52,8 +53,8 @@ export function AboutPage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSt
       </header>
 
       <section className={`${styles.hero} headerArt`} id="about-bio" aria-labelledby="about-bio-heading" data-whole>
-        <span className={styles.heroArt} aria-hidden="true">
-          <MorphingShape className={styles.heroShape} shape="clover" hoverShape="cookie"><Icon name="user" /></MorphingShape>
+        <span className={styles.heroArt} data-lean aria-hidden="true">
+          <MorphingShape className={styles.heroShape} shape="clover" hoverShape="cookie" scrollShape="clover"><Icon name="user" /></MorphingShape>
         </span>
         <h2 id="about-bio-heading">{copy.bioTitle}</h2>
         <p><span className={styles.opening}>{opening}</span>{restOfBio}</p>
@@ -64,15 +65,15 @@ export function AboutPage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSt
         <section className={styles.education} id="about-education" aria-labelledby="about-education-heading">
           <h2 id="about-education-heading">{copy.educationTitle}</h2>
           <ol className={styles.schools}>
-            <li className={styles.degree}>
-              <MorphingShape className={styles.degreeShape} shape="roundedSquare" hoverShape="circle"><Icon name="school" /></MorphingShape>
+            <li className={styles.degree} data-reveal>
+              <MorphingShape plain className={styles.degreeShape}><Icon name="school" /></MorphingShape>
               <p className={styles.period}>{education.startYear}–{education.endYear}</p>
               <h3>{education.institution}</h3>
               <p>{education.degree}<span aria-hidden="true"> · </span>{education.field}</p>
               {education.cgpa !== null ? <Score label={copy.cgpaLabel} value={education.cgpa} scale={education.cgpaScale} /> : null}
             </li>
             {copy.schools.map((school) => (
-              <li key={school.id} className={styles.school}>
+              <li key={school.id} className={styles.school} data-reveal>
                 <div>
                   <h3>{school.institution}</h3>
                   <p>{school.qualification}<span aria-hidden="true"> · </span>{school.classLevel}</p>
@@ -87,11 +88,11 @@ export function AboutPage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSt
 
         <section className={styles.experience} id="about-experience" aria-labelledby="about-experience-heading">
           <h2 id="about-experience-heading">{copy.experienceTitle}</h2>
-          <ol className={styles.timeline}>
+          <Timeline>
             {copy.milestones.map((entry) => (
               <li key={entry.id} className={styles.milestone} data-current={entry.current || undefined} aria-current={entry.current ? "step" : undefined}>
-                <span className={styles.node} aria-hidden="true">
-                  <MorphingShape className={styles.nodeShape} shape={entry.shape} hoverShape={entry.current ? "clover" : "roundedSquare"}><Icon name={entry.icon} /></MorphingShape>
+                <span className={styles.node} data-ahead="" aria-hidden="true">
+                  <MorphingShape plain className={styles.nodeShape} shape={entry.shape} viewShape="circle"><Icon name={entry.icon} /></MorphingShape>
                 </span>
                 <div className={styles.card}>
                   <p className={styles.meta}><span>{entry.category}</span><span>{entry.dateLabel}</span>{entry.current ? <span className="m3-tag"><Icon name="clock" />{copy.currentLabel}</span> : null}</p>
@@ -113,7 +114,7 @@ export function AboutPage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSt
                 </div>
               </li>
             ))}
-          </ol>
+          </Timeline>
         </section>
 
         <section className={styles.principles} id="about-principles" aria-labelledby="about-principles-heading">
@@ -140,8 +141,8 @@ export function AboutPage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSt
         <h2 id="about-campus-heading">{copy.campusTitle}</h2>
         <ul>
           {copy.campusCommunities.map((community) => (
-            <li key={community.id}>
-              <MorphingShape className={styles.campusShape} shape={community.shape} hoverShape="circle"><Icon name={community.icon} /></MorphingShape>
+            <li key={community.id} data-shape-scope>
+              <MorphingShape plain className={styles.campusShape} shape={community.shape} pressShape="diamond"><Icon name={community.icon} /></MorphingShape>
               <h3>{community.name}</h3>
               <p className={styles.period}>{community.period}</p>
               <p>{community.description}</p>

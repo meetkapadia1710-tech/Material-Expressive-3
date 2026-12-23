@@ -100,6 +100,17 @@ test("skills and contact each offer a single action", () => {
   assert.equal(actions(section("contact-section")), 1);
 });
 
+test("every outline in CSS has 32 points and starts at the top, so one grows straight into the other", () => {
+  const css = readFileSync("styles/shapes.css", "utf8");
+  const outlines = [...css.matchAll(/--shape-polygon-([a-z-]+): polygon\(([^)]*)\)/g)];
+  assert.equal(outlines.length, 7);
+  for (const [, name, points] of outlines) {
+    const [first, ...rest] = points.split(",");
+    assert.equal(rest.length, 31, name);
+    assert.match(first, /^50\.00% [01]\.\d\d%$/, name);
+  }
+});
+
 test("the resting curves in CSS are the ones the script draws", () => {
   const css = readFileSync("styles/shapes.css", "utf8");
   const numbers = (text: string) => text.match(/-?[\d.]+(?=%)/g)!.map(Number);

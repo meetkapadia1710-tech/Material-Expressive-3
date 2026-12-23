@@ -28,6 +28,8 @@
 .heroArt { position: absolute; inset: 20px 20px auto auto; z-index: -1; width: 104px; aspect-ratio: 1; }
 .heroShape { display: grid; place-items: center; width: 100%; height: 100%; background: var(--color-primary); color: var(--color-on-primary); }
 .heroShape svg { width: 36%; height: 36%; }
+/* The scroll turns it, so it draws again on every frame. On a layer of its own, only it does. */
+@media (prefers-reduced-motion: no-preference) { .heroArt { will-change: transform; } }
 
 /* ---- Education, experience and how I build ---------------------------------- */
 .background { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; margin-top: 48px; }
@@ -50,16 +52,40 @@
 .school .period { font: var(--type-label-medium); }
 .schoolScore { font: var(--type-title-medium); font-variant-numeric: tabular-nums; }
 
-/* One line runs from the first shape to the last. */
-.timeline { --node: 48px; display: grid; gap: 8px; }
+/* One line runs from the first shape to the last, below them. */
+.timeline { --node: 48px; isolation: isolate; display: grid; gap: 8px; }
 .milestone { position: relative; display: grid; grid-template-columns: var(--node) minmax(0, 1fr); gap: 16px; }
-.milestone:not(:last-child)::before { content: ""; position: absolute; inset: 40px auto -48px calc(var(--node) / 2 - 1px); width: 2px; background: var(--color-outline-variant); }
+.milestone:not(:last-child)::before, .milestone:not(:last-child)::after { content: ""; position: absolute; z-index: -1; inset: 40px auto -48px calc(var(--node) / 2 - 1px); width: 2px; background: var(--color-outline-variant); }
+.milestone:not(:last-child)::after { background: var(--color-primary); }
 .node { position: relative; display: grid; justify-items: center; align-content: start; padding-top: 20px; }
 .nodeShape { display: grid; place-items: center; width: 36px; height: 36px; background: var(--m3-selected-container); color: var(--color-on-surface); }
 .nodeShape svg { width: 18px; height: 18px; }
 .milestone[data-current] .node { padding-top: 14px; }
 .milestone[data-current] .nodeShape { width: 48px; height: 48px; background: var(--color-primary); color: var(--color-on-primary); }
 .milestone[data-current] .nodeShape svg { width: 22px; height: 22px; }
+
+/* What stands above is the finished timeline: for a browser without scroll timelines, for
+   reduced motion and on paper. Everywhere else the line fills down to 60% of the screen
+   while the page scrolls, and each shape is a small ring until the line gets there. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .milestone::after { transform-origin: top; animation: fill linear both; animation-timeline: view(60% 40%); }
+  }
+}
+@keyframes fill { from { transform: scaleY(0); } }
+/* `data-ahead` goes when the line gets there (timeline.tsx), so without scripts there are no rings. */
+@media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  @supports (animation-timeline: view()) {
+    .milestone { --ring: .8; --node-spring: var(--m3-spatial-fast); }
+    .milestone[data-current] { --ring: .6; --node-spring: var(--m3-spatial-default); }
+    .nodeShape { position: relative; isolation: isolate; }
+    .nodeShape::before { content: ""; position: absolute; z-index: -1; inset: calc(2px / var(--ring)); background: var(--color-background); clip-path: var(--morph-view); transform: scale(.5); opacity: 0; }
+    .node:not([data-still]) .nodeShape { transition: clip-path var(--node-spring), transform var(--node-spring), background-color var(--m3-effects-default), color var(--m3-effects-default); }
+    .node:not([data-still]) .nodeShape::before { transition: transform var(--m3-spatial-default), opacity var(--m3-effects-fast); }
+    .node[data-ahead] .nodeShape { clip-path: var(--morph-view); transform: scale(var(--ring)); background: var(--color-outline-variant); color: var(--color-on-surface-variant); }
+    .node[data-ahead] .nodeShape::before { transform: none; opacity: 1; }
+  }
+}
 .card { padding: 24px; }
 .card h3 { font: var(--type-title-medium); letter-spacing: -.02em; }
 .card > p { margin: 8px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }

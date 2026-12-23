@@ -59,6 +59,7 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 | Shapes in a list do that one after the other, 45ms apart | Our choice | The same, with `order` **new** |
 | The shape behind a screenshot moves slower than the page: 96px over the first 800px | Our choice | `project-detail.module.css` |
 | A wavy line beside the contents shows how far the reader is | The wavy progress indicator is official [12]. Moving it with the scroll is our choice | `<SectionNav progress>` **new** |
+| A timeline: the line fills down to 60% of the screen. Each shape is a small ring until the line gets there, then it grows into its full form. The current entry grows most. Scrolling up turns it around | Our choice | `components/about/timeline.tsx` |
 | Swiping between pictures is the browser's own scrolling | Our choice | `project-pictures.tsx` |
 | The arrow of a next or previous card moves 4px in its direction | Our choice | `project-detail.module.css` |
 | A shape leans up to 6px toward the mouse | Our choice | `data-lean` **new** for any shape; Home had its own |
@@ -159,6 +160,13 @@ const opener = useDialogSource(); // lib/grow-from-source.ts
 - Only the outline turns. Words go next to the shape, not into it.
 - Chrome and Edge 115, Safari 26 and Firefox 159 have scroll timelines [8]. In older browsers, and with reduced motion, the shape just stands there.
 
+### A line that fills with the scroll
+
+- The line is CSS alone: a `view()` timeline. The shapes beside it have `data-ahead` until an `IntersectionObserver` sees them above the same place on the screen.
+- Why not all in CSS: a scroll timeline sets values, but it starts no spring. In Safari and Firefox a transition does not begin when a keyframe changes its value.
+- The finished timeline is the normal look. The rings exist only where scroll timelines and scripts work and motion is wanted. So there is nothing to undo without them, on paper or with reduced motion.
+- `data-ahead` is there from the first paint. The first look at the page sets everything without a spring (`data-still`), so "back" opens it as it was left.
+
 ### A list that is filtered
 
 ```tsx
@@ -180,7 +188,8 @@ const change = (next) => { remember(); setFilters(next); };
 ### Small parts
 
 - `<RollingText>` around one line of text. Its numbers roll when they change. It is read aloud as normal text.
-- `data-shape-scope` on a row or card: the shape inside answers to hover, focus and press anywhere on it. Only on something that opens.
+- `data-shape-scope` on a row or card: the shape inside answers to hover, focus and press anywhere on it. When the card opens nothing, that is all it does: no lift, no ripple, no hand cursor.
+- Every `--shape-polygon-*` in `styles/shapes.css` starts at the top. If one starts elsewhere, it turns and shrinks to half its size on the way to the others. A test checks it.
 - `<MorphingShape plain>` for small shapes in a long list. They change with CSS alone. With `morphOnView="return"` and `order={index}` they morph once, one after the other.
 - `<SectionNav progress>`: the line ends beside the link of the section that is being read. The browser moves it. Without scroll timelines, or with reduced motion, there is no line.
 
@@ -199,7 +208,7 @@ A proposal for the page prompts. What is there today, not new effects.
 | Home | The hero shape: leans, morphs when pressed, turns and changes with the scroll | Number shapes once, cards (badge, picture, light), items rise in below the first screen |
 | Projects | Filtering: cards travel, shrink away and grow in as one group | Cards as on Home, row icons, the count, the menu out of its chip, the preview out of its card or row |
 | Project page | The card becomes the panel at the top, and returns | The shape behind the screenshot, the contents and their line, feature icons once, pictures out of their place, next and previous |
-| About | The timeline shapes | Press feedback |
+| About | The timeline: its line fills with the scroll, and each shape grows from a ring into its full form when the line gets there | The clover turns and leans, schools and learning rows rise in, the icons of the community cards |
 | Skills | Items that travel when filtered | Skill dialog from its item |
 | Achievements | The achievement shapes | Press feedback, heatmap stays still |
 | Contact | The shape that confirms a sent message | Press feedback, field labels |
@@ -211,7 +220,7 @@ Found while reading the code. Each belongs to a page prompt, because fixing it c
 
 | Where | Problem |
 | --- | --- |
-| About, Skills, Achievements, Contact and Resume, mouse only | The old reveal also moves the first screen. On About and Resume it moves the largest item. It fades from 65% after the content was already visible |
+| Skills, Achievements, Contact and Resume, mouse only | The old reveal also moves the first screen. On Resume it moves the largest item. It fades from 65% after the content was already visible |
 | The loader's Skip button | It leans toward the pointer, text included. The loader stays as it is |
 | Skill dialog | It opens from the middle of the screen, not from what was pressed |
 
@@ -221,6 +230,7 @@ Found while reading the code. Each belongs to a page prompt, because fixing it c
 - `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:responsive`.
 - Frames, LCP, CLS and long tasks against the build before, in alternating order on the same computer.
 - Safari's engine in Playwright draws without the graphics card on Windows, and then crashes in page changes. Safari does not. Start it with `ignoreDefaultArgs: ["--disable-accelerated-compositing"]`.
+- Measure a swipe with real touch events. `Input.synthesizeScrollGesture` with the source "touch" scrolls nothing in headless Chromium, so it always reports a perfect result. Count only the frames in which the page scrolls: at rest, Chromium also counts frames without anything new to show.
 - Results in `M3E_LOG.md`.
 
 ## Sources

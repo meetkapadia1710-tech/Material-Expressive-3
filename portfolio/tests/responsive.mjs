@@ -1073,6 +1073,59 @@ async function verifyProjectPages() {
   console.log('Project pages and the ways back checked');
 }
 
+/** The line fills down to 60% of the screen, and every shape it reaches is filled too. Scrolling up empties both again. */
+async function verifyTimeline() {
+  for (const kind of ['mouse', 'touch', 'reduced']) {
+    const touch = kind === 'touch';
+    const context = await browser.newContext({ viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: touch, hasTouch: touch, reducedMotion: kind === 'reduced' ? 'reduce' : 'no-preference' });
+    try {
+      await context.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+      const page = await context.newPage();
+      await page.goto(base + '/about');
+      await page.waitForFunction((touch) => touch ? document.documentElement.dataset.touchRippleReady : document.querySelector('#about-experience [data-still]') || matchMedia('(prefers-reduced-motion: reduce)').matches, touch);
+      const entries = page.locator('#about-experience ol > li:has(> span > .shape-morph)');
+      const last = await entries.count() - 1;
+      const see = async (index, offset) => {
+        await entries.nth(index).evaluate((entry, by) => scrollTo({ top: entry.querySelector('.shape-morph').getBoundingClientRect().top + scrollY - innerHeight * 0.6 + by, behavior: 'instant' }), offset);
+        await page.waitForTimeout(300);
+        return entries.evaluateAll((items) => items.map((item) => {
+          const shape = item.querySelector('.shape-morph');
+          const line = getComputedStyle(item, '::after');
+          return { ring: getComputedStyle(shape, '::before').opacity === '1' && shape.parentElement.hasAttribute('data-ahead'), line: line.transform === 'none' ? 1 : new DOMMatrix(line.transform).d };
+        }));
+      };
+      for (const [index, offset] of [[0, -60], [1, -60], [last, 60], [1, -60], [0, -60]]) {
+        const reached = offset > 0 ? index + 1 : index;
+        const now = await see(index, offset);
+        if (kind === 'reduced') assert.ok(now.every(({ line }, place) => place === last || line === 1), 'Without motion the line is whole');
+        else {
+          assert.deepEqual(now.map(({ ring }) => ring), now.map((_, place) => place >= reached), `${kind}: the shapes at entry ${index}`);
+          assert.ok(now.every(({ line }, place) => place === last || (place < reached - 1 ? line === 1 : place < reached ? line > 0 : line === 0)), `${kind}: the line at entry ${index}: ${JSON.stringify(now)}`);
+        }
+      }
+      if (kind === 'reduced') assert.equal(await page.locator('#about-experience .shape-morph').evaluateAll((shapes) => shapes.filter((shape) => getComputedStyle(shape).transform !== 'none').length), 0, 'Without motion no shape is a ring');
+
+      // A community card opens nothing: its shape answers a finger, and nothing else does.
+      if (!touch) continue;
+      const card = page.locator('#about-campus li').first();
+      await card.scrollIntoViewIfNeeded();
+      const box = await card.boundingBox();
+      const look = () => card.evaluate((element) => [getComputedStyle(element.querySelector('.shape-morph')).clipPath, element.dataset.touchPressed]);
+      const [rest] = await look();
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] });
+      await page.waitForTimeout(400);
+      const [pressed, mark] = await look();
+      assert.equal(mark, 'true');
+      assert.notEqual(pressed, rest, 'The shape answers');
+      assert.equal(await page.locator('.touch-ripple, .touch-state-layer').count(), 0);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await cdp.detach();
+    } finally { await context.close(); }
+  }
+  console.log('Timeline checks (line and shapes both ways, without motion, card that opens nothing) passed');
+}
+
 async function verifyPhase53MediaAndLightbox() {
   const consoleErrors = [];
   const collectErrors = (page) => {
@@ -1387,6 +1440,8 @@ try {
       catch (error) { failures.push(`Platform contrast: ${error.message}`); }
       try { await verifyProjectPages(); }
       catch (error) { failures.push(`Project pages: ${error.message}`); }
+      try { await verifyTimeline(); }
+      catch (error) { failures.push(`Timeline: ${error.message}`); }
       try { await verifyPhase53MediaAndLightbox(); }
       catch (error) { failures.push(`Phase 53 media & lightbox: ${error.message}`); }
     }
