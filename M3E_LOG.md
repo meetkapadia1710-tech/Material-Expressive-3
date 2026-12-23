@@ -2,6 +2,95 @@
 
 Newest first.
 
+## Phase 54: release preparation (23 December 2026)
+
+On the branch `m3e-release`. Not merged and not deployed to production.
+
+### 1. Saved
+
+Commit `c75ff08` holds all the work up to here, with `content/project-capture-status.json` and the sized project images. It was checked first for `.env` files, keys, evidence folders and build output: none. GitHub Actions passed every step.
+
+### 2. Default palette
+
+| Role | Light, before | Light, now | Dark, before | Dark, now |
+| --- | --- | --- | --- | --- |
+| `surface-container-low` | `#F0EDE6` | `#F5F2EC` | `#2D2935` | `#26232D` |
+| `surface-container` | `#F0EDE6` | same | `#2D2935` | same |
+| `surface-container-high` | `#F0EDE6` | `#EBE6DD` | `#2D2935` | `#36313F` |
+| `surface-container-highest` | `#F0EDE6` | `#E6E0D5` | `#2D2935` | `#3F3A4A` |
+
+- The violet and lime accents are unchanged. Two quiet text and line colors are a little darker in light, to keep AA on the darker steps.
+- Outlines that only made up for the missing steps are gone from tags, close buttons and tonal cards.
+- axe: 226 runs on every page, with dialogs, light and dark, at 390 and 1440px: no problems.
+
+### 3. Speed
+
+Lighthouse 13.6 mobile, 5 runs per page and version, in rotating order. Each run waited until the computer was idle. Values are the median, with the range in brackets. "Phase 52" is `3560533`, "Phase 53" is `eab5fbd`, "Branch" is `336941a`.
+
+| Page | Version | Performance | LCP, s | TBT, ms |
+| --- | --- | --- | --- | --- |
+| Home | Phase 52 | 99 (68–99) | 1.06 (1.06–1.25) | 123 (122–3844) |
+| | Phase 53 | 99 (70–99) | 1.06 (1.06–1.12) | 137 (127–2236) |
+| | Branch | 100 (77–100) | 0.91 (0.91–1.04) | 89 (59–881) |
+| Projects | Phase 52 | 100 (72–100) | 1.21 (1.21–1.30) | 62 (53–1915) |
+| | Phase 53 | 86 (53–87) | 4.08 (4.07–5.04) | 82 (74–2105) |
+| | Branch | 88 (51–89) | 3.97 (3.77–5.06) | 58 (54–3073) |
+| RepoGrade | Phase 52 | 100 (73–100) | 1.21 (1.21–1.29) | 61 (55–1797) |
+| | Phase 53 | 100 (100–100) | 1.21 (1.21–1.21) | 56 (48–77) |
+| | Branch | 84 (55–90) | 4.38 (3.66–4.49) | 104 (56–2434) |
+| Achievements | Phase 52 | 100 (100–100) | 1.21 (1.21–1.21) | 56 (49–63) |
+| | Phase 53 | 99 (99–99) | 1.21 (1.21–1.21) | 112 (99–118) |
+| | Branch | 100 (100–100) | 1.06 (1.06–1.06) | 53 (52–57) |
+
+- **The bad ends of the ranges are the computer.** It sometimes runs at under half its speed. Lighthouse's own speed index was 650 to 850 in those runs, and about 2,280 in the others. All three versions were hit.
+- **Home and Achievements** are a little faster than before.
+- **RepoGrade scores lower on this branch, and Projects since Phase 53.** The largest item used to be text. Now it is the project picture at the top of the page. Lighthouse does not wait for a slow connection, it calculates one, and it puts a picture behind every script that loads before the first paint. It does not do that to text. The picture is 14 KB, is in the HTML, has high priority and arrives in the first group of files.
+- **Real loads, slowed down for real** (1.5 Mbps, long delays, processor 4 times slower, 5 loads each, final code):
+
+| Page | Phase 52, LCP | Phase 53, LCP | Now, LCP |
+| --- | --- | --- | --- |
+| RepoGrade | 2.11 s (1.97–2.45) | 1.92 s (1.78–1.98) | 2.03 s (2.00–2.06) |
+| Projects | 1.95 s (1.86–2.05) | 2.03 s (1.96–2.06) | 1.99 s (1.98–2.03) |
+
+- So a visitor waits about 0.1 s longer on RepoGrade than in Phase 53, because the picture now loads first instead of last. It was kept: without it, the top of the page would be empty at first. Drawing the picture in step with the text (`decoding="sync"`) was tried and did not help.
+- **The final code was measured again**, 60 more runs. In the 22 runs at full speed it gave the same values as the table. The other 38 were in the slow state.
+
+### 4. Content
+
+- **Featured:** Home and Projects show the same 8 projects in the same order. API Traffic Optimizer has a "Prototype" label in its own color on both.
+- **Categories:** 5, before 9 and "Without a category".
+
+| Now | Before |
+| --- | --- |
+| Web & mobile apps | Sports booking, DBMS project, Progressive web app, Learning project. Without a category: Peer Skill Swap, Pocket NoticeBoard, Receipt Scanner, Flight booking frontend, GoBooking |
+| Websites | Corporate websites, Interactive portfolio. Without a category: Agrisetu |
+| Developer tools | Developer tooling, Backend optimization. Without a category: NexShell |
+| AI | Local AI. Without a category: RobustVision / Privacy Lens, AI Optimizer |
+| Climate & energy | Without a category: Coastal Blue Carbon, Hydrogen Ecosystem Map, Green Hydrogen Credits |
+
+- The old names still work in search and in old filter addresses.
+- **Resume:** every "View Resume" and the search action open `/resume`. The link to the second resume is gone.
+- **Concepts with only a name:** Coastal Blue Carbon, Green Hydrogen Credits, Peer Skill Swap, Pocket NoticeBoard and Receipt Scanner stay in the list, without a link. Their old addresses go to `/projects`, with a temporary redirect, so a page can come back. The sitemap has 11 projects, before 16.
+- **Internal labels visitors could see:** five prototype rows on Projects ("Unverified", "Needs review") and their quick previews, the introduction of "Explorations & Ideas", the "Open resume" result in search ("Unverified link"), and NexShell in the skill dialog ("Under review"). Four more places had the words ready but never showed them: the status line of a project page, the footer links, the spoken label of Home's GitHub button, and project rows in search. All are gone, and a test looks for them.
+- **Mann Beauty Studio:** its sign-in screenshots are deleted from the site. It shows its shape. Home now uses the same shape panel as Projects for every project without a picture.
+
+### 5. Finish
+
+- **Tooltip:** one component for the whole site. It opens on hover, keyboard focus and a long press, stays open under the pointer, and closes with Escape. No `title` attribute is left. The time zone on Home is visible text now.
+- **Reset button** of the color picker: the shared tonal button, with a shared look for disabled buttons.
+- **Fixed on the way, already on the live site:** the rule that lets browsers keep project pictures for a year also matched the project pages. A visitor could keep an old page for that long. Only the pictures have it now, and the service worker always asks the server for a newer page.
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck, build | Pass |
+| Unit tests | 151 of 151 pass |
+| Responsive suite, all 15 parts | Pass. Three expectations were updated: the category "Developer tools" twice, and 8 featured cards instead of 7 |
+| axe, 174 runs on eight pages and their dialogs | No problems |
+| `npm run test:loader` | Passes on GitHub. On this computer one of its limits failed twice: hovering a card with a 4 times slower processor dropped 11% of the frames, and 5% is allowed. Side by side, this build dropped 9.7%, the palette commit 9.5% and Phase 53 17.5%, so the computer was slow, not the card |
+| GitHub Actions, commit `5e8e697` | Every step passed |
+
 ## Clean-up (23 December 2026)
 
 - **Screenshots removed.** The folder `M3E_EVIDENCE` (1,404 images, 161 MB) was moved to the Recycle Bin. The sections below still name its subfolders, as a record of what was compared.
@@ -751,7 +840,7 @@ The ranges overlap everywhere, so this shows no slowdown and no real speed-up. A
 
 ## Decisions to make first
 
-1. **Default palette tones.** In light, every container from `surface-container-low` to `surface-container-highest` is `#F0EDE6`. In dark, all of them are `#2D2935`. Rule 6 asks for tonal surfaces instead of outlines, but these steps cannot be seen. The seed palettes do have steps. Until this changes, Default needs its outlines, so tags and close buttons keep one.
+1. **Default palette tones.** Done in Phase 54. The containers have visible steps, and tags and close buttons no longer need an outline.
 2. **Button height.** Decided in the Home pass: the official 40, 56 and 96px sizes are in the kit. A button without a size is still 52px, until its page gets its own pass.
 3. **Late web fonts.** Done. See "Late web fonts" above.
 
@@ -835,7 +924,6 @@ The rest are in page styles and go with each page's pass. 18 of the raw colors a
 
 ### Off-spec parts that stay for now
 
-- Tooltips: no component. A few native `title` attributes are left, for example on the theme control and in the time zone label. They do not work on touch.
 - Buttons without a size: 52px high.
 
 ## What changed
@@ -870,7 +958,7 @@ All pages are done. No page overrides are left.
 
 ## Left for the page passes
 
-All page passes are done. What is left:
+All page passes are done, and so are the two parts that were left:
 
-- **A tooltip component.** A few native `title` attributes are left. They do not work on touch.
-- **The color picker's reset** still has its own button style.
+- **A tooltip component.** Done in Phase 54.
+- **The color picker's reset.** Done in Phase 54.
