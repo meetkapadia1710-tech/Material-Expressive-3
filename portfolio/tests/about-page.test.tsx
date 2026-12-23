@@ -32,7 +32,7 @@ test("education and internship use supplied facts without an invented CGPA scale
   assert.ok(html.includes(profile.education.institution) && html.includes(profile.education.field));
   // React can separate adjacent text nodes with comments; remove them for text comparison.
   const text = html.replace(/<!--.*?-->/g, "");
-  assert.ok(text.includes("2024–2028") && text.includes("<dd>8.31</dd>"));
+  assert.ok(text.includes("2024–2028") && text.includes("<dd>8.5</dd>"));
   for (const item of experience.filter((item) => item.visibility === "public")) {
     assert.ok(html.includes(item.title));
     if (item.organization) assert.ok(html.includes(item.organization));

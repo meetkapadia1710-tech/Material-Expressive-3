@@ -40,7 +40,7 @@ npm start               # Preview production build locally
 - **Home (`/`)**: High-contrast editorial hero typography, Top 8 featured projects preview with live screenshots, and curated skills overview (supports an optional `currentlyBuilding` banner when flagged in content).
 - **Projects Catalog (`/projects`)**: Catalog of 21 projects in five categories; ideas with only a name are listed without a page, with multi-criteria category and status filter intersection, real project thumbnails, dual client links where applicable, and custom Material 3 floating dropdown surfaces (`MaterialSelect`).
 - **Static Case Studies (`/projects/[slug]`)**: 11 pre-rendered project pages with paired desktop/mobile device frames, accessible image lightbox, case-study details, and thumbnail-enhanced OpenGraph image cards.
-- **About (`/about`)**: Verified chronological education at IIIT Vadodara (CGPA 8.31), corporate web development internship, and campus club memberships (`Gujarat, India`).
+- **About (`/about`)**: Verified chronological education at IIIT Vadodara (CGPA 8.5), corporate web development internship, and campus club memberships (`Gujarat, India`).
 - **Skills Matrix (`/skills`)**: Data-driven skills categorization cleanly differentiating hands-on tools (including `Go` at basic to intermediate level) from continuous learning and CS fundamentals.
 - **Achievements (`/achievements`)**: Verified competitive programming metrics (LeetCode, CodeChef, GeeksforGeeks), hackathon builds, and certifications.
 - **Digital Resume (`/resume`)**: Digital resume with a PDF download, a print layout and a plain-text copy, all made from the same content.

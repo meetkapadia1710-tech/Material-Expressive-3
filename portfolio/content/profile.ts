@@ -15,7 +15,7 @@ export const profile = {
     institution: "IIIT Vadodara",
     startYear: 2024,
     endYear: 2028,
-    cgpa: 8.31 as number | null,
+    cgpa: 8.5 as number | null,
     cgpaScale: null as number | null,
   },
   heroLabels: ["Computer Science @ IIIT Vadodara", "Full-Stack Development", "Backend & Databases", "AI/ML Exploration"],

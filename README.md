@@ -63,7 +63,7 @@ The project goes beyond typical static portfolios by treating the developer port
 
 ### 5. About & Background (`/about`)
 
-- Authentic chronological timeline covering engineering coursework at IIIT Vadodara (CGPA 8.31), corporate web development internship experience (`Bharuch`, links to `bdbuildcon.com` and `bhumidevelopers.co.in`), and campus club memberships (`9bit Technical Community`, `Dot Design Club`, `Obscura Photography Club`).
+- Authentic chronological timeline covering engineering coursework at IIIT Vadodara (CGPA 8.5), corporate web development internship experience (`Bharuch`, links to `bdbuildcon.com` and `bhumidevelopers.co.in`), and campus club memberships (`9bit Technical Community`, `Dot Design Club`, `Obscura Photography Club`).
 
 ### 6. Skills Matrix (`/skills`)
 

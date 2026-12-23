@@ -192,8 +192,8 @@ export const academicHonorsAndLeadership: readonly HonorItem[] = [
     title: "Academic Distinction in CSE",
     category: "Academics",
     organization: "IIIT Vadodara",
-    description: "B.Tech Computer Science and Engineering (CGPA: 8.31). Consistent distinction across foundational systems and algorithms coursework.",
-    badge: "8.31 CGPA",
+    description: "B.Tech Computer Science and Engineering (CGPA: 8.5). Consistent distinction across foundational systems and algorithms coursework.",
+    badge: "8.5 CGPA",
   },
   {
     id: "hackathon-spotlights",
