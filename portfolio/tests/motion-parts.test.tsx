@@ -44,49 +44,94 @@ test("where a dialog starts counts for one opening only", () => {
   if (before) Object.defineProperty(globalThis, "matchMedia", before); else delete (globalThis as Record<string, unknown>).matchMedia;
 });
 
-function revealFixture(supported = true) {
+/** Plays the browser's part: items get a distance from the top of an 800px high screen. */
+function revealFixture(reduced = false) {
   const view = new EventTarget();
-  const observed = new Set<Item>();
-  let report: (entries: { target: Item; isIntersecting: boolean; boundingClientRect: { top: number } }[]) => void = () => {};
-  class Item { dataset: Record<string, string> = {}; }
-  const items = [new Item(), new Item(), new Item()];
+  class Item {
+    dataset: Record<string, string> = {};
+    order = "";
+    style = { setProperty: (_: string, value: string) => { this.order = value; }, removeProperty: () => { this.order = ""; } };
+  }
+  type Report = (entries: { target: Item; isIntersecting: boolean; boundingClientRect: { top: number; height: number } }[]) => void;
+  class Observer {
+    static all: Observer[] = [];
+    items = new Set<Item>();
+    reach: number;
+    constructor(public report: Report, options?: { rootMargin: string }) { this.reach = options ? 1600 : 800; Observer.all.push(this); }
+    observe(item: Item) { this.items.add(item); }
+    unobserve(item: Item) { this.items.delete(item); }
+    disconnect() { this.items.clear(); }
+  }
+  const items = Array.from({ length: 4 }, () => new Item());
   const root = Object.assign(new EventTarget(), {
     querySelector: () => items[0],
     querySelectorAll: (selector: string) => selector.includes("ready") ? items.filter((item) => "revealReady" in item.dataset) : items,
   });
   const globals = {
-    CSS: { supports: () => supported }, innerHeight: 800,
+    innerHeight: 800, IntersectionObserver: Observer, matchMedia: () => ({ matches: reduced }),
     addEventListener: view.addEventListener.bind(view), removeEventListener: view.removeEventListener.bind(view),
-    IntersectionObserver: class { constructor(callback: typeof report) { report = callback; } observe(item: Item) { observed.add(item); } unobserve(item: Item) { observed.delete(item); } disconnect() { observed.clear(); } },
   };
   const before = Object.keys(globals).map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
   for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
   const stop = mountScrollReveals(root as unknown as HTMLElement);
-  const restore = () => { stop(); for (const [key, old] of before) { if (old) Object.defineProperty(globalThis, key, old); else delete (globalThis as Record<string, unknown>)[key]; } };
-  return { items, observed, scroll: () => view.dispatchEvent(new Event("scroll")), report: (tops: number[]) => report(items.map((target, i) => ({ target, isIntersecting: tops[i] < 1600, boundingClientRect: { top: tops[i] } }))), end: (item: Item) => { const event = Object.assign(new Event("animationend"), { animationName: "m3-reveal" }); Object.defineProperty(event, "target", { value: item }); root.dispatchEvent(event); }, restore };
+  return {
+    items, states: () => items.map((item) => item.dataset.revealReady), watched: () => Observer.all.flatMap(({ items }) => [...items]),
+    scroll: () => view.dispatchEvent(new Event("scroll")),
+    /** `null`: the item is in a section that the browser still skips. */
+    show: (...tops: (number | null)[]) => Observer.all.forEach((observer) => observer.report([...observer.items].map((target) => {
+      const top = tops[items.indexOf(target)];
+      return { target, isIntersecting: top !== null && top < observer.reach && top > -200, boundingClientRect: { top: top ?? 0, height: top === null ? 0 : 200 } };
+    }))),
+    end: (item: Item) => { const event = Object.assign(new Event("animationend"), { animationName: "m3-reveal" }); Object.defineProperty(event, "target", { value: item }); root.dispatchEvent(event); },
+    restore: () => { stop(); for (const [key, old] of before) { if (old) Object.defineProperty(globalThis, key, old); else delete (globalThis as Record<string, unknown>)[key]; } },
+  };
 }
 
 test("reveals wait for the first scroll and leave the first screen alone", () => {
   const f = revealFixture();
-  assert.equal(f.observed.size, 0);
+  assert.equal(f.watched().length, 0);
   f.scroll();
-  assert.equal(f.observed.size, 3);
-  f.report([300, 1200, 4000]);
-  assert.deepEqual(f.items.map((item) => "revealReady" in item.dataset), [false, true, false]);
-  assert.deepEqual([...f.observed], [f.items[2]], "the first screen is not looked at again, what is far away still is");
+  f.show(300, 1200, 4000, null);
+  assert.deepEqual(f.states(), [undefined, "", undefined, undefined], "only what is out of sight, but near, moves down");
+  assert.deepEqual(new Set(f.watched()), new Set(f.items.slice(1)), "the first screen is never looked at again, a skipped section is");
   f.restore();
-  assert.ok(f.items.every((item) => !("revealReady" in item.dataset)), "nothing stays behind after a page change");
+  assert.deepEqual(f.states(), [undefined, undefined, undefined, undefined], "nothing stays behind after a page change");
 });
 
-test("a reveal runs once, and never without scroll timelines", () => {
+test("an item that leaves the screen while it rises is in place at once", () => {
   const f = revealFixture();
-  f.scroll(); f.report([300, 1200, 4000]); f.end(f.items[1]);
-  assert.ok(!("revealReady" in f.items[1].dataset) && !f.observed.has(f.items[1]));
+  f.scroll();
+  f.show(300, 900, 950, 1000);
+  f.show(100, 700, 750, 790);
+  assert.deepEqual(f.states(), [undefined, "in", "in", "in"]);
+  f.show(-900, -300, 60, 850);
+  assert.deepEqual(f.states(), [undefined, undefined, "in", undefined], "above the screen and below it");
+  assert.deepEqual(f.watched(), [f.items[2]]);
+  f.end(f.items[2]);
+  f.show(100, 700, 750, 790);
+  assert.deepEqual(f.states(), [undefined, undefined, undefined, undefined], "never a second time");
   f.restore();
-  const old = revealFixture(false);
-  old.scroll();
-  assert.equal(old.observed.size, 0);
-  old.restore();
+});
+
+test("items that come in together rise one after the other, once", () => {
+  const f = revealFixture();
+  f.scroll();
+  f.show(300, 1200, 1200, 1500);
+  f.show(-100, 780, 780, 1100);
+  assert.deepEqual(f.states(), [undefined, "in", "in", ""]);
+  assert.deepEqual(f.items.map((item) => item.order), ["", "0", "1", ""]);
+  f.end(f.items[1]);
+  assert.ok(!("revealReady" in f.items[1].dataset) && !f.items[1].order);
+  f.show(300, 1200, 1200, -900);
+  assert.deepEqual(f.states(), [undefined, undefined, undefined, undefined], "scrolling back does not repeat it, and what was jumped over just stands there");
+  f.restore();
+});
+
+test("with reduced motion nothing is prepared to rise", () => {
+  const f = revealFixture(true);
+  f.scroll();
+  assert.equal(f.watched().length, 0);
+  f.restore();
 });
 
 test("the moving parts are off with reduced motion and never fade text", () => {
@@ -101,8 +146,9 @@ test("the moving parts are off with reduced motion and never fade text", () => {
 test("only a mouse can lean a shape or light a card, and the light stays under the text", () => {
   const pointer = css("styles/pointer.css");
   const mouse = pointer.slice(pointer.indexOf("@media (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)"), pointer.indexOf("\n}\n"));
-  for (const part of ['[data-pointer-effect="lean"] > *', "[data-lean-still]", '[data-pointer-effect="card"]::after']) assert.ok(mouse.includes(part), part);
-  assert.match(mouse, /\[data-pointer-effect="card"\]::after \{[^}]*z-index: -1/);
+  for (const part of ['[data-pointer-effect="lean"] > :not([data-lean-still])', '[data-pointer-effect="card"] > [data-light]']) assert.ok(mouse.includes(part), part);
+  assert.match(mouse, /> \[data-light\] \{[^}]*z-index: -1/);
+  assert.match(pointer, /^\s*\[data-light\] \{ display: none; \}/);
 });
 
 test("letting go keeps the finger's speed, and a finger at rest has none", () => {

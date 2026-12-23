@@ -33,7 +33,12 @@ export function svgOutline(points: readonly number[]) {
   return `M${points[0]} ${points[1]}${cubicOutline(points).map(cubic => `C${cubic.join(" ")}`).join("")}Z`;
 }
 
+/** To a hundredth of a percent: every morph hands the browser thousands of these numbers. */
+const percent = (value: number) => `${Math.round(value * 100) / 100}%`;
+
 export function cssOutline(points: readonly number[]) {
-  return `shape(from ${points[0]}% ${points[1]}%, ${cubicOutline(points).map(([x1,y1,x2,y2,x,y]) =>
-    `curve to ${x}% ${y}% with ${x1}% ${y1}% / ${x2}% ${y2}%`).join(", ")}, close)`;
+  return `shape(from ${percent(points[0])} ${percent(points[1])}, ${cubicOutline(points).map((cubic) => {
+    const [x1, y1, x2, y2, x, y] = cubic.map(percent);
+    return `curve to ${x} ${y} with ${x1} ${y1} / ${x2} ${y2}`;
+  }).join(", ")}, close)`;
 }

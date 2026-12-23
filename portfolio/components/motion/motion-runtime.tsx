@@ -67,7 +67,6 @@ function Reveal({ pathname }: { pathname: string }) {
         observer.unobserve(entry.target);
         seen.add(entry.target);
         const element = entry.target as HTMLElement;
-        if (element.matches("[data-morph-in-view]")) { element.dataset.morphed = "true"; continue; }
         if (element.contains(document.activeElement)) continue;
         const siblings = Array.from(element.parentElement?.children ?? []);
         const delay = Math.min(siblings.indexOf(element) % 4, 3) * readMotionMilliseconds("--motion-stagger-step", 35);
@@ -89,7 +88,8 @@ function Reveal({ pathname }: { pathname: string }) {
       }
     }, { threshold: 0.08 });
     const main = document.querySelector("main");
-    const selector = main?.querySelector("[data-reveal]") ? "[data-morph-in-view]" : "section, .project-card, [data-project-slug], [data-morph-in-view]";
+    if (main?.querySelector("[data-reveal]")) return;
+    const selector = "section, .project-card, [data-project-slug]";
     const watch = (element: Element) => {
       if (seen.has(element) || reduced.matches) return;
       observer.observe(element);

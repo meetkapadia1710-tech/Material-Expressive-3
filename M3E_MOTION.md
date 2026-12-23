@@ -15,7 +15,7 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 3. **Reuse.** Keep the current springs, `MorphingShape`, `useItemMotion`, the navigation indicator, the ripple and the card-to-page transition. No second versions.
 4. **Transitions.** An item that opens grows from its source and returns to it. Pages move in navigation order. Everything can be interrupted and reversed.
 5. **Press.** Shape and size respond within one frame. In button groups, neighbors give way slightly. A cancelled touch does nothing.
-6. **Scroll.** Native scrolling on touch. Reveals run once, and never on the first screen or the largest item. Content is visible without scripts. CSS scroll timelines where supported, with a static fallback.
+6. **Scroll.** Native scrolling on touch. Reveals run once, and never on the first screen or the largest item. Content is visible without scripts. CSS scroll timelines where supported, with a static fallback. Reveals are the exception, because of rule 11: they run on time.
 7. **Cursor.** Mouse only, and our choice. Allowed: a shape that leans slightly toward the pointer, and a soft highlight that follows it on large cards. No custom cursor, trails or moving text.
 8. **Reduced motion.** Short fades or instant changes.
 9. **Cost.** Animate `transform` and `opacity` where possible. Shape morphs only on small areas or on the page's standout. Nothing runs offscreen or in a hidden tab.
@@ -47,9 +47,12 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 | A shape changes when it is pressed, selected or hovered | Official [5] | `<MorphingShape>` |
 | Items that stay travel to their new place when a list is filtered | Our choice | `useItemMotion` |
 | A touch that turns into a scroll, or slides off, does nothing | Our choice | `touch-effects.ts` |
-| Items rise 32px into place while they scroll in, once | Our choice | `data-reveal` **new** |
+| Items rise 32px into place when they scroll in, once. Those that come in together follow each other, 35ms apart | Our choice | `data-reveal` **new** |
+| A large shape turns a quarter and changes its outline while the page scrolls away from it | Our choice | `<MorphingShape scrollShape>` **new** |
+| A small shape morphs once when it is first seen, as soon as the page is at rest | Our choice | `<MorphingShape morphOnView>` **new** |
 | A shape leans up to 6px toward the mouse | Our choice | `data-lean` **new** for any shape; Home had its own |
-| A soft light follows the mouse on a large card | Our choice | `data-highlight` **new**: the code was there, but no card could use it |
+| A soft light follows the mouse on a large card | Our choice | `data-light` **new**: the code was there, but no card could use it |
+| On Home, a circle under the mouse shows a second layer of the statement | Exception to rule 7, asked for. Touch shows the finished words | `svg-mask-effect.tsx` |
 | Reduced motion: fades instead of sliding or scaling, no parallax or shape morph | Official [4] | Built into every part |
 
 ## Where our rules and Material differ
@@ -67,6 +70,11 @@ Measured on this site. Each of these was tried and taken out again.
 - **A page-wide `:has()` with something inside it**, such as `html:has(…) .bar`. Every press then restyles all parts named in any such rule: 85 elements, twice per tap. Let the parent set an inherited value, or put a mark on the part itself. `html:has(…)` alone is fine.
 - **An inherited value that changes on the root**, or reading a size right after changing the root. Either restyles all 700 to 900 elements.
 - **A clip over the whole page.** Every frame draws the page again. The theme circle takes 380ms, not the 500ms of the default spring.
+- **A scroll timeline on many items.** Every waiting item is restyled on every frame. Reveals dropped 23% of their frames that way, and 6% when they run on time.
+- **Turning an element that has a `clip-path`.** It needs a layer and a mask of its own, and all that is painted after it gets more layers: 22 instead of 5 on Home. Turn the points of the outline.
+- **`var()` in keyframes.** It is read again on every frame. Write the value out.
+- **A position that children take over with `inherit`.** Then any change on the parent restyles the children too. Give the style to the part that moves.
+- **A morph while the page scrolls.** Both draw again on every frame. Wait until the page is at rest. A shape that must follow the scroll gets a still box with `will-change: transform`, so only that box is drawn again.
 
 ## The new parts
 
@@ -99,18 +107,22 @@ const opener = useDialogSource(); // lib/grow-from-source.ts
 
 ### Items that rise in on scroll
 
-- Add `data-reveal` to the items, never to their text or to a whole page. The browser moves them with the scroll position: no timer and no script per frame.
-- An item is in place once it is 160px above the lower edge. On a phone that counts from above the navigation bar.
+- Add `data-reveal` to the items, never to their text or to a whole page. An item moves down while it is still out of sight, and rises on the default spring when it comes in. No script per frame.
 - Nothing is prepared until the first scroll. What is on the screen then stays still for good. That covers the first screen and the largest item.
 - Only movement, no fade: text always keeps its contrast.
-- No parent up to `main` may have `overflow: hidden`, `auto` or `scroll`: the item would follow that parent. Use `overflow: clip`.
+- What the visitor jumps over just stands there. What leaves the screen while it rises is in place at once. Nothing rises a second time.
 - A page with one `data-reveal` no longer gets the old automatic reveal. When every page has moved, delete the old one.
-- Chrome and Edge 115, Safari 26 and Firefox 159 have scroll timelines [8]. In older browsers the items just stand there.
+
+### A shape that follows the scroll
+
+- `<MorphingShape scrollShape="clover">`: over the first 640px of scrolling the shape turns a quarter and becomes a clover, and goes back the same way. Hover, press and selection keep working on top of it.
+- Only the outline turns. Words go next to the shape, not into it.
+- Chrome and Edge 115, Safari 26 and Firefox 159 have scroll timelines [8]. In older browsers, and with reduced motion, the shape just stands there.
 
 ### Mouse only
 
-- `data-lean` on the still box around a shape: its child leans up to 6px. Text inside the shape gets `data-lean-still` and stays where it is.
-- `data-highlight` on a large card with its own background. The light lies under the content.
+- `data-lean` on the still box around a shape: the shape leans up to 6px. Words on it are a second child with `data-lean-still`, and stay where they are.
+- `<span data-light />` as the last child of a large card with its own background. The light lies under the content and takes the place of the even hover tint: both together left small text with too little contrast.
 - Both stop when the element leaves the screen, on scroll, on Tab, in a hidden tab and with reduced motion.
 
 ## One standout per page
@@ -119,7 +131,7 @@ A proposal for the page prompts. What is there today, not new effects.
 
 | Page | Standout | Everything else |
 | --- | --- | --- |
-| Home | The hero shape: leans, morphs when pressed | Press feedback, `data-reveal` on the project cards |
+| Home | The hero shape: leans, morphs when pressed, turns and changes with the scroll | Number shapes once, cards (badge, picture, light), items rise in below the first screen |
 | Projects | A card that opens: into its page, or into its preview and back | Filter travel, press feedback |
 | Project page | A screenshot that grows to full size and returns | Press feedback, section links |
 | About | The timeline shapes | Press feedback |
@@ -134,10 +146,8 @@ Found while reading the code. Each belongs to a page prompt, because fixing it c
 
 | Where | Problem |
 | --- | --- |
-| Every page, mouse only | The old reveal also moves the first screen. On Home, About and Resume it moves the largest item. It fades from 65% after the content was already visible |
-| Home hero | The words lean with the shape. They need `data-lean-still` |
-| Home, `svg-mask-effect` | A hole in the picture follows the pointer. That is neither of the two allowed cursor effects |
-| Buttons without a size: filter sheets and the badge dialog | They lean toward the pointer, text included. Giving them a size and `m3-state` ends it |
+| Every page except Home, mouse only | The old reveal also moves the first screen. On About and Resume it moves the largest item. It fades from 65% after the content was already visible |
+| The loader's Skip button | It leans toward the pointer, text included. The loader stays as it is |
 | Project preview, skill dialog, screenshots | They open from the middle of the screen, not from what was pressed |
 
 ## Checks for every prompt

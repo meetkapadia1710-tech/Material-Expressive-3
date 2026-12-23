@@ -25,18 +25,18 @@ export function ProjectCard({ project, lead = false, index, columns = 2 }: { pro
   const hasMultipleLiveLinks = liveLinks.length > 1;
   const wide = columns === 1;
 
-  return <SharedProjectElement as="article" slug={project.slug} scope="home" element="container" className={`project-card project-card--${columns}`} style={projectAccentStyle(project.accentSeed)} data-project-accent={project.accentSeed ? "true" : undefined}>
+  return <SharedProjectElement as="article" slug={project.slug} scope="home" element="container" className={`project-card project-card--${columns}`} style={projectAccentStyle(project.accentSeed)} data-project-accent={project.accentSeed ? "true" : undefined} data-reveal>
     <div className="project-media">
       {primaryMedia ? <ProjectMediaThumb media={primaryMedia} sizes={mediaSizes[columns]} priority={lead} className="project-thumb-img" /> : (
         <SharedProjectElement slug={project.slug} scope="home" element="shape" className="project-art" ariaHidden>
-          <MorphingShape className="project-art-shape" shape={projectShape(project)} hoverShape="blob" focusShape="circle"><Icon name={projectIcon(project)} /></MorphingShape>
+          <MorphingShape className="project-art-shape" shape={projectShape(project)} hoverShape="blob" focusShape="blob"><Icon name={projectIcon(project)} /></MorphingShape>
         </SharedProjectElement>
       )}
     </div>
     <div className="project-information">
       <div className="project-meta">
         {primaryMedia ? <SharedProjectElement slug={project.slug} scope="home" element="shape" className="project-badge" ariaHidden>
-          <MorphingShape className={`project-badge-shape project-badge-shape--${index % 3}`} shape={projectShape(project)} hoverShape="blob" focusShape="circle" pressShape="scalloped">
+          <MorphingShape className={`project-badge-shape project-badge-shape--${index % 3}`} shape={projectShape(project)} hoverShape="blob" focusShape="blob" pressShape="scalloped">
             <Icon name={projectIcon(project)} />
           </MorphingShape>
         </SharedProjectElement> : null}
@@ -88,5 +88,6 @@ export function ProjectCard({ project, lead = false, index, columns = 2 }: { pro
         </div>
       ) : null}
     </div>
+    <span data-light />
   </SharedProjectElement>;
 }

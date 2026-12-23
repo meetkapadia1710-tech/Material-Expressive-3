@@ -1,20 +1,21 @@
-/* Decorative effects only: hit targets, content, and native cursor remain intact. */
+/* Decorative effects only: hit targets, content, and native cursor remain intact.
+   components/motion/pointer-effects.ts moves them. */
+[data-light] { display: none; }
 @media (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference) {
   [data-pointer-effect="card"] { position: relative; isolation: isolate; overflow: clip; }
-  [data-pointer-effect="card"]::after {
-    content: ""; position: absolute; pointer-events: none; z-index: -1;
-    width: 240px; height: 240px; top: 0; left: 0; border-radius: 50%;
+  [data-pointer-effect="card"] > [data-light] {
+    display: block; position: absolute; pointer-events: none; z-index: -1;
+    width: 240px; height: 240px; top: -120px; left: -120px; border-radius: 50%;
     background: radial-gradient(circle, var(--color-primary) 0%, transparent 70%);
-    opacity: 0; transform: translate(calc(var(--pointer-x, 50%) - 120px), calc(var(--pointer-y, 50%) - 120px));
-    transition: opacity var(--motion-duration-fast) var(--motion-project-effects-easing);
+    opacity: 0; transition: opacity var(--motion-duration-fast) var(--motion-project-effects-easing);
   }
-  [data-pointer-effect="card"][data-pointer-active]::after { opacity: .16; }
-  [data-pointer-effect="magnetic"].button { translate: var(--pointer-x, 0px) var(--pointer-y, 0px); transition: translate var(--motion-duration-fast) var(--motion-project-effects-easing), transform var(--motion-duration-navigation) var(--spring); }
-  /* The box stays still and is what gets measured; the shape in it leans. */
-  [data-pointer-effect="lean"] > * { translate: var(--pointer-x, 0px) var(--pointer-y, 0px); }
-  [data-pointer-effect="lean"] [data-lean-still] { translate: calc(-1 * var(--pointer-x, 0px)) calc(-1 * var(--pointer-y, 0px)); }
-  [data-lean][data-pointer-effect="lean"] > :is(*, .shape-morph), [data-lean][data-pointer-effect="lean"] [data-lean-still] { transition: translate var(--motion-duration-pointer) var(--motion-project-effects-easing); }
-  [data-pointer-reset], [data-pointer-reset]::after, [data-pointer-effect="lean"][data-pointer-reset] > *, [data-pointer-reset] [data-lean-still] { transition: none !important; }
+  /* In place of the even hover tint, not on top of it: together they left small text 3.9:1. */
+  [data-light][data-pointer-active] { opacity: .12; }
+  [data-pointer-effect="magnetic"].button { transition: translate var(--motion-duration-fast) var(--motion-project-effects-easing), transform var(--motion-duration-navigation) var(--spring); }
+  /* The box stays still and is what gets measured; the shape in it leans. Words that
+     must not move are a sibling of the shape, marked `data-lean-still`. */
+  [data-pointer-effect="lean"] > :not([data-lean-still]) { transition: translate var(--motion-duration-pointer) var(--motion-project-effects-easing); }
+  [data-pointer-reset] { transition: none !important; }
 }
 /* Keyboard focus communicates the same affordance, without pointer-dependent motion. */
 .button-primary:focus-visible { background: var(--color-primary-container); color: var(--color-on-primary-container); }

@@ -45,23 +45,35 @@
   .hero-actions .m3-icon-button { order: 2; }
 }
 
+/* The main button: its corners draw in and its arrow sets off, and a press goes further. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-actions .button--large > svg { transition: translate var(--m3-spatial-fast); }
+  .hero-actions .button--large:focus-visible:not(:active) { border-radius: 32px; }
+  .hero-actions .button--large:focus-visible > svg { translate: 4px 0; }
+  @media (hover: hover) and (pointer: fine) {
+    .hero-actions .button--large:hover:not(:active) { border-radius: 32px; }
+    .hero-actions .button--large:hover > svg { translate: 4px 0; }
+  }
+  .hero-actions .button--large:is(:active, [data-touch-pressed="true"]) > svg { translate: 10px 0; }
+}
+
 .hero-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; padding-top: 12px; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
 .hero-more p { margin: 0; }
 
-/* The hero shape. `.hero-art` measures it, so the words scale with it. */
+/* The hero shape, and the words on it. `.hero-art` measures it, so the words scale with it.
+   They need 36% of its size from the middle; the narrowest outline leaves 37%. */
 .hero-art { display: grid; container-type: inline-size; aspect-ratio: 1; max-inline-size: 580px; margin-inline: auto; }
-.bloom {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+.hero-art > * { grid-area: 1 / 1; }
+/* The outline changes with every scrolled frame. On a layer of its own, that does not redraw the page. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) { .hero-art { will-change: transform; } }
 }
+/* The shadow fills the corners of the pressed shape when it is turned: they reach past the box. */
+.bloom { width: 100%; height: 100%; background: var(--color-primary); color: var(--color-on-primary); box-shadow: 0 0 0 60px var(--color-primary); }
 .bloom:not([data-shared-morph]) { clip-path: var(--shape-curve-cookie); }
 /* The clip hides the shape's own focus ring, so the frame around it draws one. */
 .hero-art:has(.bloom:focus-visible) { border-radius: 50%; outline: 3px solid var(--color-primary); outline-offset: 2px; }
-.art-message { rotate: -7deg; font: var(--type-hero-shape); letter-spacing: -.055em; text-align: center; }
+.art-message { place-self: center; rotate: -7deg; font: var(--type-hero-shape); letter-spacing: -.055em; text-align: center; color: var(--color-on-primary); pointer-events: none; }
 .art-message em { font: var(--type-hero-shape-emphasized); }
 
 @media (--below-expanded) {
@@ -122,11 +134,12 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
 .stat-tile:last-child { border-start-end-radius: var(--shape-large); border-end-end-radius: var(--shape-large); }
 .stat-tile dt { grid-row: 2; font: var(--type-label-large); }
 .stat-tile dd { margin: 0; }
-.stat-tile .stat-value { display: grid; grid-row: 1; place-items: center; width: 104px; height: 104px; font: var(--type-stat); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.stat-tile .stat-value { position: relative; isolation: isolate; display: grid; grid-row: 1; place-items: center; width: 104px; height: 104px; font: var(--type-stat); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.stat-shape { position: absolute; inset: 0; z-index: -1; background: var(--tile-shape); }
 .stat-detail { font: var(--type-body-small); color: var(--color-on-surface-variant); }
-.stat-tile--leetcode .stat-value { clip-path: var(--shape-curve-cookie); background: var(--color-secondary); color: var(--color-on-secondary); }
-.stat-tile--projects .stat-value { border-radius: 50%; background: var(--color-primary-container); color: var(--color-on-primary-container); }
-.stat-tile--cgpa .stat-value { clip-path: var(--shape-curve-clover); background: var(--color-tertiary-container); color: var(--color-on-tertiary-container); }
+.stat-tile--leetcode .stat-value { --tile-shape: var(--color-secondary); color: var(--color-on-secondary); }
+.stat-tile--projects .stat-value { --tile-shape: var(--color-primary-container); color: var(--color-on-primary-container); }
+.stat-tile--cgpa .stat-value { --tile-shape: var(--color-tertiary-container); color: var(--color-on-tertiary-container); }
 @media (--below-expanded) {
   .home-facts { grid-template-columns: minmax(0, 1fr); }
 }
@@ -211,6 +224,10 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
 .statement { max-width: 30em; margin: 0; font: var(--type-headline-medium); letter-spacing: -.03em; text-wrap: pretty; }
 /* Same weight as the words below it, so both layers wrap at the same places. */
 .statement em { font-style: normal; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+/* A mouse uncovers the lines under the words. Touch has them from the start. */
+@media (hover: hover) and (pointer: fine) {
+  .m3-mask-base em { text-decoration: none; }
+}
 @media (hover: none), (pointer: coarse) {
   .m3-mask-reveal-layer { display: none; }
 }

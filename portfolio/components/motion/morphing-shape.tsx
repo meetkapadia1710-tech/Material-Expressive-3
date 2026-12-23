@@ -18,8 +18,33 @@ const shapes: Record<ShapeName, string> = {
   diamond: "var(--shape-polygon-diamond)",
 };
 
+/** How long a shape that comes back stays in its `viewShape`, and how much later one at the far right starts. */
+const VIEW_MS = 280;
+const VIEW_STAGGER_MS = 200;
+/** Without a scroll event for this long, the page is at rest. */
+const REST_MS = 120;
+
+/** Runs once, when most of the element is on the screen and the page is at rest: a morph redraws on every frame, and so does scrolling. */
+function whenSeen(element: Element, run: (left: number) => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const wait = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { stop(); run(element.getBoundingClientRect().left); }, REST_MS);
+  };
+  const pause = () => { clearTimeout(timer); removeEventListener("scroll", wait); };
+  const observer = new IntersectionObserver(([{ isIntersecting }]) => {
+    pause();
+    if (!isIntersecting) return;
+    addEventListener("scroll", wait, { passive: true });
+    wait();
+  }, { threshold: 0.6 });
+  const stop = () => { pause(); observer.disconnect(); };
+  observer.observe(element);
+  return stop;
+}
+
 type MorphingShapeProps = {
-  children: ReactNode;
+  children?: ReactNode;
   className?: string;
   shape?: ShapeName;
   viewShape?: ShapeName;
@@ -27,7 +52,10 @@ type MorphingShapeProps = {
   focusShape?: ShapeName;
   pressShape?: ShapeName;
   selectedShape?: ShapeName;
-  morphOnView?: boolean;
+  /** As the page scrolls the shape turns a quarter, and its outline becomes this one. */
+  scrollShape?: ShapeName;
+  /** Morph into `viewShape` once, when first seen and the page is at rest. With "return" it then comes back to `shape`. */
+  morphOnView?: boolean | "return";
   morphed?: boolean;
   interactive?: boolean;
   label?: string;
@@ -42,6 +70,7 @@ export function MorphingShape({
   focusShape = "blob",
   pressShape = "cookie",
   selectedShape = "blob",
+  scrollShape,
   morphOnView = false,
   morphed = false,
   interactive = false,
@@ -56,7 +85,20 @@ export function MorphingShape({
     let frameId = 0;
     let timerId: ReturnType<typeof setTimeout> | undefined;
     let observer: IntersectionObserver | undefined;
+    let stopWaiting: (() => void) | undefined;
+    let viewTimer: ReturnType<typeof setTimeout> | undefined;
     let connected = false;
+
+    // Items in one row follow each other from left to right.
+    const watchView = () => {
+      if (!morphOnView || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      stopWaiting = whenSeen(element, (left) => {
+        viewTimer = setTimeout(() => {
+          element.dataset.morphed = "true";
+          if (morphOnView === "return") viewTimer = setTimeout(() => { delete element.dataset.morphed; }, VIEW_MS);
+        }, Math.max(0, left / innerWidth) * VIEW_STAGGER_MS);
+      });
+    };
 
     const connect = () => {
       if (connected || !element.isConnected) return;
@@ -66,7 +108,9 @@ export function MorphingShape({
       disconnect = connectShape(element, scope, {
         rest: shape, view: viewShape, hover: hoverShape,
         focus: focusShape, press: pressShape, selected: selectedShape,
+        ...(scrollShape && { scroll: scrollShape }),
       });
+      watchView();
     };
 
     const scheduleConnect = () => {
@@ -95,10 +139,12 @@ export function MorphingShape({
       window.removeEventListener("portfolio-intro-finish", scheduleConnect);
       if (frameId) cancelAnimationFrame(frameId);
       if (timerId !== undefined) clearTimeout(timerId);
+      if (viewTimer !== undefined) clearTimeout(viewTimer);
+      stopWaiting?.();
       observer?.disconnect();
       disconnect?.();
     };
-  }, [shape, viewShape, hoverShape, focusShape, pressShape, selectedShape, interactive]);
+  }, [shape, viewShape, hoverShape, focusShape, pressShape, selectedShape, scrollShape, morphOnView, interactive]);
   const style = {
     "--morph-rest": shapes[shape],
     "--morph-view": shapes[viewShape],
@@ -107,11 +153,11 @@ export function MorphingShape({
     "--morph-press": shapes[pressShape],
     "--morph-selected": shapes[selectedShape],
   } as CSSProperties & Record<string, string>;
-  const classes = `shape-morph${morphOnView ? " morph-on-view" : ""}${interactive ? " shape-morph-button" : ""}${className ? ` ${className}` : ""}`;
+  const classes = `shape-morph${interactive ? " shape-morph-button" : ""}${scrollShape ? " shape-morph-scroll" : ""}${className ? ` ${className}` : ""}`;
 
   if (interactive) {
     return <button ref={node => { elementRef.current = node; }} type="button" className={classes} style={style} aria-label={label} aria-pressed={selected} data-selected={selected || undefined} onClick={() => setSelected((current) => !current)}>{children}</button>;
   }
 
-  return <span ref={node => { elementRef.current = node; }} className={classes} style={style} aria-hidden="true" data-morph-in-view={morphOnView || undefined} data-morphed={morphed ? "true" : undefined}>{children}</span>;
+  return <span ref={node => { elementRef.current = node; }} className={classes} style={style} aria-hidden="true" data-morphed={morphed ? "true" : undefined}>{children}</span>;
 }

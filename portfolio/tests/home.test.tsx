@@ -74,6 +74,27 @@ test("the hero has one main action, two secondary ones, and labels that are not 
   assert.ok(hero.includes(`aria-label="${homeCopy.illustration.center} ${homeCopy.illustration.emphasis} Change the shape"`));
 });
 
+test("the hero words lie on the shape, not in it, so they stay when it turns and leans", () => {
+  const box = html.slice(html.indexOf('<div class="hero-art" data-lean="true">'), html.indexOf('class="hero-actions"'));
+  const [shape, words] = [box.slice(0, box.indexOf("</button>")), box.slice(box.indexOf("</button>"))];
+  assert.match(shape, /class="shape-morph shape-morph-button shape-morph-scroll bloom"/);
+  assert.ok(!shape.slice(shape.indexOf(">", shape.indexOf("<button")) + 1).trim(), "nothing in the shape");
+  assert.match(words, /^<\/button><span class="art-message" aria-hidden="true" data-lean-still="true">/);
+});
+
+test("the first screen never rises in, and the numbers are plain text from the start", () => {
+  assert.ok(!section("hero ").includes("data-reveal"));
+  const tiles = section("stat-section");
+  assert.equal(tiles.match(/data-reveal/g)?.length, 3);
+  const values = [...tiles.matchAll(/<dd class="stat-value">(.*?)<\/dd>/g)].map(([, value]) => value.replace(/<span[^>]*aria-hidden="true"[^>]*><\/span>/, ""));
+  assert.deepEqual(values, getHomeStats({ projects: getFeaturedProjects(), leetCodeStats, education: profile.education }).map(({ value }) => value));
+});
+
+test("every project card has one light for the mouse, and nothing in it", () => {
+  assert.equal(html.match(/<span data-light="true"><\/span><\/article>/g)?.length, getFeaturedProjects().length);
+  assert.equal(html.match(/data-light/g)?.length, getFeaturedProjects().length);
+});
+
 test("skills and contact each offer a single action", () => {
   assert.equal(actions(section("skills-section")), 1);
   assert.equal(actions(section("contact-section")), 1);
@@ -88,6 +109,6 @@ test("the resting curves in CSS are the ones the script draws", () => {
     const drawn = numbers(cssOutline(shapeOutlines[name]));
     const resting = numbers(curve[1]);
     assert.equal(resting.length, drawn.length, name);
-    assert.ok(resting.every((value, index) => Math.abs(value - drawn[index]) <= 0.006), name);
+    assert.ok(resting.every((value, index) => Math.abs(value - drawn[index]) <= 0.011), `${name}: both are rounded to a hundredth`);
   }
 });

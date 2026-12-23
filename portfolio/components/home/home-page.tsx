@@ -8,9 +8,16 @@ import { getCurrentlyBuildingProject, getFeaturedProjects, getProjectBySlug } fr
 import { skills } from "@/content/skills";
 import type { LeetCodeStats } from "@/lib/leetcode";
 import { Icon } from "../icon";
-import { MorphingShape } from "../motion/morphing-shape";
+import { MorphingShape, type ShapeName } from "../motion/morphing-shape";
 import dynamic from "next/dynamic";
 import { useLanyardTheme } from "../motion/lanyard-theme";
+
+/** What each number's shape turns into for a moment when it is first seen. */
+const statShapes: Record<HomeStat["id"], { shape: ShapeName; viewShape: ShapeName }> = {
+  leetcode: { shape: "cookie", viewShape: "clover" },
+  projects: { shape: "circle", viewShape: "cookie" },
+  cgpa: { shape: "clover", viewShape: "circle" },
+};
 
 const Lanyard = dynamic(() => import("../motion/Lanyard"), {
   ssr: false,
@@ -21,7 +28,8 @@ import { FilterChip } from "@/components/ui/filter-chip";
 import { IconButton, IconLink } from "@/components/ui/icon-button";
 import { closeDialog, Modal } from "@/components/ui/modal";
 import { ScrollFade } from "@/components/ui/scroll-fade";
-import { getHomeStats } from "@/lib/home-stats";
+import { useDialogSource } from "@/lib/grow-from-source";
+import { getHomeStats, type HomeStat } from "@/lib/home-stats";
 import { getProjectCategories } from "@/lib/project-catalog";
 import { projectColumns } from "@/lib/project-grid";
 import { AvailabilityCard } from "./availability-card";
@@ -59,6 +67,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
   const featured = getFeaturedProjects();
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [inspectBadge, setInspectBadge] = useState<boolean>(false);
+  const badgeSource = useDialogSource();
 
   const categories = useMemo(() => ["all", ...getProjectCategories(featured)], [featured]);
 
@@ -157,9 +166,10 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
           <h1 id="hero-heading">{profile.headline}</h1>
         </div>
 
-        {/* The page's one hero moment. It sits before the actions, as it does on a phone. */}
+        {/* The page's one hero moment. It sits before the actions, as it does on a phone.
+            The words lie on the shape, not in it: it turns and leans, they stay. */}
         <div className="hero-art-frame">
-          <div className="hero-art">
+          <div className="hero-art" data-lean>
             <MorphingShape
               className="bloom"
               interactive
@@ -169,12 +179,12 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
               focusShape="circle"
               pressShape="roundedSquare"
               selectedShape="clover"
-            >
-              <span className="art-message" aria-hidden="true">
-                {homeCopy.illustration.center}<br />
-                <em>{homeCopy.illustration.emphasis}</em>
-              </span>
-            </MorphingShape>
+              scrollShape="clover"
+            />
+            <span className="art-message" aria-hidden="true" data-lean-still>
+              {homeCopy.illustration.center}<br />
+              <em>{homeCopy.illustration.emphasis}</em>
+            </span>
           </div>
         </div>
 
@@ -233,7 +243,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
           <button
             type="button"
             className="button button-text button--small m3-state"
-            onClick={() => setInspectBadge(true)}
+            onClick={(event) => { badgeSource.from(event.currentTarget); setInspectBadge(true); }}
             aria-haspopup="dialog"
           >
             <Icon name="spark" />
@@ -249,9 +259,9 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
           <section className="stat-section" aria-label="Key numbers">
             <dl className="stat-group" style={{ "--stat-count": stats.length } as CSSProperties}>
               {stats.map((stat) => (
-                <div key={stat.id} className={`stat-tile stat-tile--${stat.id}`}>
+                <div key={stat.id} className={`stat-tile stat-tile--${stat.id}`} data-reveal>
                   <dt>{stat.label}</dt>
-                  <dd className="stat-value">{stat.value}</dd>
+                  <dd className="stat-value"><MorphingShape className="stat-shape" {...statShapes[stat.id]} morphOnView="return" />{stat.value}</dd>
                   <dd className="stat-detail">{stat.detail}</dd>
                 </div>
               ))}
@@ -263,7 +273,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
       {/* Selected Projects with Interactive Filter Bar */}
       {featured.length ? (
         <section id="selected-projects" className="projects-section page-width section-space" aria-labelledby="projects-heading">
-          <div className="section-header">
+          <div className="section-header" data-reveal>
             <div>
               <p className="eyebrow">{homeCopy.projects.eyebrow}</p>
               <h2 id="projects-heading">{homeCopy.projects.title}</h2>
@@ -275,7 +285,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
             </Link>
           </div>
 
-          <ScrollFade className="home-project-filters" role="group" aria-label="Filter selected projects by category">
+          <ScrollFade className="home-project-filters" role="group" aria-label="Filter selected projects by category" data-reveal>
             {categories.map((cat) => {
               const count = cat === "all" ? featured.length : featured.filter((p) => p.category === cat).length;
               const label = cat === "all" ? "All Featured" : cat;
@@ -299,7 +309,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
 
       {skills.length ? (
         <section className="skills-section page-width section-space" aria-labelledby="skills-heading">
-          <div className="skills-panel">
+          <div className="skills-panel" data-reveal>
             <div className="skills-intro">
               <p className="eyebrow">{homeCopy.skills.eyebrow}</p>
               <h2 id="skills-heading">{homeCopy.skills.title}</h2>
@@ -311,7 +321,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
             </div>
             <dl className="skills-overview">
               {skills.map((group) => (
-                <div className="skill-row" key={group.id}>
+                <div className="skill-row" key={group.id} data-reveal>
                   <dt>{group.name}</dt>
                   <dd>{group.overview}</dd>
                 </div>
@@ -321,12 +331,12 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
         </section>
       ) : null}
 
-      <section className="statement-section page-width section-space" aria-label="Interactive design philosophy">
+      <section className="statement-section page-width section-space" aria-label="Interactive design philosophy" data-reveal>
         <SVGMaskEffectDemo />
       </section>
 
       <section className="contact-section page-width section-space" aria-labelledby="contact-heading">
-        <div className="contact-panel">
+        <div className="contact-panel" data-reveal>
           <div>
             <p className="eyebrow">{homeCopy.contact.eyebrow}</p>
             <h2 id="contact-heading">{homeCopy.contact.title}</h2>
@@ -344,26 +354,24 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
       </section>
 
       {/* 3D Lanyard Pass Interactive Modal */}
-      {inspectBadge ? (
-        <Modal labelledBy="lanyard-modal-title" className="lanyard-inspect-dialog" onClose={() => setInspectBadge(false)}>
-          <header className="m3-dialog-header">
-            <div>
-              <h2 id="lanyard-modal-title" className="m3-dialog-title">Meet Kapadia · M3 Interactive Pass</h2>
-              <p className="m3-dialog-supporting">Physics-simulated 3D badge · Drag to swing or grab edge to flip</p>
-            </div>
-            <IconButton icon="close" aria-label="Close 3D badge viewer" onClick={closeDialog} />
-          </header>
-          <div className="lanyard-inspect-canvas-wrapper">
-            <InspectLanyard />
+      <Modal open={inspectBadge} source={badgeSource} labelledBy="lanyard-modal-title" className="lanyard-inspect-dialog" onClose={() => setInspectBadge(false)}>
+        <header className="m3-dialog-header">
+          <div>
+            <h2 id="lanyard-modal-title" className="m3-dialog-title">Meet Kapadia · M3 Interactive Pass</h2>
+            <p className="m3-dialog-supporting">Physics-simulated 3D badge · Drag to swing or grab edge to flip</p>
           </div>
-          <footer className="lanyard-inspect-footer">
-            <span><Icon name="spark" /> Material 3 Expressive Physical Motion</span>
-            <button type="button" className="button button-secondary" onClick={closeDialog}>
-              Close Viewer
-            </button>
-          </footer>
-        </Modal>
-      ) : null}
+          <IconButton icon="close" aria-label="Close 3D badge viewer" onClick={closeDialog} />
+        </header>
+        <div className="lanyard-inspect-canvas-wrapper">
+          <InspectLanyard />
+        </div>
+        <footer className="lanyard-inspect-footer">
+          <span><Icon name="spark" /> Material 3 Expressive Physical Motion</span>
+          <button type="button" className="button button-secondary" onClick={closeDialog}>
+            Close Viewer
+          </button>
+        </footer>
+      </Modal>
     </>
   );
 }

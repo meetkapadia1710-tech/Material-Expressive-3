@@ -16,7 +16,7 @@ export function EmptyState({ icon, mark, page = false, title, text, as: Heading 
   children?: ReactNode;
 }) {
   return (
-    <div className={page ? "m3-empty m3-empty--page" : "m3-empty"} data-morph-in-view>
+    <div className={page ? "m3-empty m3-empty--page" : "m3-empty"}>
       <MorphingShape className="m3-empty-shape" shape="circle" viewShape="cookie" hoverShape="clover" morphOnView>{icon ? <Icon name={icon} /> : <span>{mark}</span>}</MorphingShape>
       <Heading>{title}</Heading>
       <p>{text}</p>

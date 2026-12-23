@@ -47,6 +47,8 @@ type SharedProjectElementProps = {
   /** For an item that something else moves: only a page change animates it here. */
   "data-motion-item"?: true;
   "data-project-accent"?: string;
+  /** Rises in on scroll. See M3E_MOTION.md. */
+  "data-reveal"?: true;
   ariaHidden?: boolean;
   children: ReactNode;
 };

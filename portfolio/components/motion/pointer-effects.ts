@@ -2,8 +2,10 @@ import { frame, cancelFrame } from "framer-motion";
 import { createPointerTracker } from "@/lib/pointer-tracker";
 
 /**
- * What may follow the mouse: a shape that leans (`data-lean`, and the hero shape) and a
- * light on a large card (`data-highlight`). See M3E_MOTION.md.
+ * What may follow the mouse: a shape that leans in a still box (`data-lean`) and a light
+ * in a large card (`data-light`, an empty element in it). See M3E_MOTION.md. The loader's
+ * button is the last one that leans too, because the loader stays as it is.
+ * Only what moves gets a style: one on the card or the box would restyle all inside it.
  * DOM subscriptions preserve server-rendered content and do not render React on movement.
  */
 export function mountPointerEffects() {
@@ -14,29 +16,26 @@ export function mountPointerEffects() {
     observe: (callback) => { const observer = new IntersectionObserver((entries) => entries.forEach((entry) => callback(entry.target, entry.isIntersecting))); return observer; },
   });
   const registrations = new Map<HTMLElement, () => void>();
-  const selector = "[data-highlight], .button-primary:not(.m3-state), .button-secondary:not(.m3-state), .button-dark:not(.m3-state), [data-lean], .hero-art";
-  function register(element: HTMLElement) {
-    if (registrations.has(element)) return;
-    const kind = element.matches("[data-lean], .hero-art")
-      ? "lean"
-      : element.matches("[data-highlight]")
-      ? "card"
-      : "magnetic";
+  const selector = "[data-light], [data-lean], .intro-loader-skip";
+  function register(marked: HTMLElement) {
+    const kind = marked.matches("[data-light]") ? "card" : marked.matches("[data-lean]") ? "lean" : "magnetic";
+    const element = kind === "card" ? marked.parentElement : marked;
+    const moving = kind === "lean" ? marked.querySelector<HTMLElement>(":scope > :not([data-lean-still])") : marked;
+    if (!element || !moving || registrations.has(element)) return;
     element.dataset.pointerEffect = kind;
     const unsubscribe = tracker.subscribe(element, (sample, immediate) => {
-      element.toggleAttribute("data-pointer-reset", immediate);
-      if (!sample || element.matches(":focus-visible") || element.querySelector(":focus-visible")) {
-        element.removeAttribute("data-pointer-active");
-        if (kind !== "card" || immediate) { element.style.removeProperty("--pointer-x"); element.style.removeProperty("--pointer-y"); }
-        return;
-      }
-      const x = kind === "card" ? sample.x : (sample.x / sample.width - 0.5) * (kind === "lean" ? 12 : 6);
-      const y = kind === "card" ? sample.y : (sample.y / sample.height - 0.5) * (kind === "lean" ? 12 : 6);
-      element.style.setProperty("--pointer-x", `${x.toFixed(2)}px`);
-      element.style.setProperty("--pointer-y", `${y.toFixed(2)}px`);
-      element.setAttribute("data-pointer-active", "");
+      moving.toggleAttribute("data-pointer-reset", immediate);
+      const follows = sample && !element.matches(":focus-visible") && !element.querySelector(":focus-visible");
+      moving.toggleAttribute("data-pointer-active", Boolean(follows));
+      if (follows) {
+        const reach = kind === "lean" ? 12 : 6;
+        const x = kind === "card" ? sample.x : (sample.x / sample.width - 0.5) * reach;
+        const y = kind === "card" ? sample.y : (sample.y / sample.height - 0.5) * reach;
+        moving.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
+      // A light fades out where it is.
+      } else if (kind !== "card" || immediate) moving.style.removeProperty("translate");
     });
-    registrations.set(element, () => { unsubscribe(); delete element.dataset.pointerEffect; element.removeAttribute("data-pointer-reset"); });
+    registrations.set(element, () => { unsubscribe(); delete element.dataset.pointerEffect; moving.removeAttribute("data-pointer-reset"); });
   }
   const scan = (root: ParentNode) => root.querySelectorAll<HTMLElement>(selector).forEach(register);
   scan(document);

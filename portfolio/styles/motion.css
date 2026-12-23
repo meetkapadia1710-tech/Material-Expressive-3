@@ -46,10 +46,23 @@
 @keyframes next-frame { from { content-visibility: hidden; } }
 @media (--below-expanded) { .next-frame { animation: next-frame 1ms step-end; } }
 
-/* Items with `data-reveal` rise into place as they scroll in, once. lib/scroll-reveal.ts
-   gets them ready while they are still below the screen, so without scripts, or without
-   scroll timelines, they just stand there. Movement only: a fade would cost contrast. */
+/* Items with `data-reveal` rise into place when they come in from below, once.
+   lib/scroll-reveal.ts marks them while they are still out of sight, so without scripts
+   they just stand there. Movement only: a fade would cost contrast. It runs on time, not
+   on a scroll timeline: that restyled every waiting item on every frame. */
+@property --reveal-order { syntax: "<integer>"; inherits: false; initial-value: 0; }
 @media screen and (prefers-reduced-motion: no-preference) {
-  [data-reveal-ready] { animation: m3-reveal ease-out both; animation-timeline: view(); animation-range: entry 0% entry min(100%, 160px); }
+  [data-reveal-ready] { translate: 0 32px; }
+  [data-reveal-ready="in"] { translate: none; animation: m3-reveal var(--m3-spatial-default) calc(var(--reveal-order) * var(--motion-stagger-step)) backwards; }
 }
 @keyframes m3-reveal { from { translate: 0 32px; } }
+
+/* A <MorphingShape> with a `scrollShape` turns a quarter and changes its outline while the
+   page scrolls away from it. lib/shapes/shape-motion.ts writes the frames of the current
+   state; the one here only makes the animation exist. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .shape-morph-scroll[data-shared-morph] { animation: shape-scroll linear both; animation-timeline: scroll(root); animation-range: 0px 640px; }
+  }
+}
+@keyframes shape-scroll { to { clip-path: var(--morph-rest); } }

@@ -352,9 +352,6 @@ export function mountTouchEffects(): () => void {
       layer.setAttribute("aria-hidden", "true");
       surface.appendChild(layer);
     }
-    if (style.clipPath && style.clipPath !== "none") {
-      layer.style.clipPath = style.clipPath;
-    }
 
     const originX = Math.max(0, Math.min(rect.width, event.clientX - rect.left));
     const originY = Math.max(0, Math.min(rect.height, event.clientY - rect.top));

@@ -8,7 +8,7 @@ export function AvailabilityCard() {
   const { availability } = profile;
   const { snapshot } = useAvailabilityClock(availability);
   return (
-    <section className="availability-card" aria-label="Availability and local time">
+    <section className="availability-card" aria-label="Availability and local time" data-reveal>
       <p className="availability-status">{availability.statusLabel}</p>
       <p className="availability-time">
         <time dateTime={snapshot?.iso}>
