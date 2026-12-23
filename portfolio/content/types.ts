@@ -79,35 +79,6 @@ export interface SkillItem {
   level?: string | null;
 }
 
-export interface RoadmapTopic {
-  id: string;
-  title: string;
-  area: string;
-  focus: string;
-  milestone: string;
-  stepIndex: 1 | 2 | 3 | 4;
-  details: readonly string[];
-}
-
-export interface CraftsmanshipSnippet {
-  id: string;
-  title: string;
-  language: string;
-  filename: string;
-  tagline: string;
-  architectureNote: string;
-  code: string;
-}
-
-export interface AboutPrinciple {
-  id: string;
-  title: string;
-  description: string;
-  dynamicSummaryMode?: "leetcode-dsa";
-  icon: "code" | "layers" | "spark" | "monitor";
-  tone: "primary" | "secondary" | "tertiary" | "accent";
-}
-
 export interface SkillCategory extends Omit<SkillGroup, "items"> {
   items: readonly SkillItem[];
 }

@@ -44,7 +44,25 @@ export type IconName =
   | "briefcase"
   | "rocket"
   | "coffee"
-  | "lightbulb";
+  | "lightbulb"
+  | "flask"
+  | "calendar"
+  | "phone"
+  | "filter"
+  | "chevron-down"
+  | "expand"
+  | "shield"
+  | "card"
+  | "map"
+  | "people"
+  | "image"
+  | "key"
+  | "gift"
+  | "chat"
+  | "send"
+  | "alert"
+  | "refresh"
+  | "print";
 
 const filledNavigation: Partial<Record<IconName, ReactNode>> = {
   home: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" />,
@@ -52,6 +70,9 @@ const filledNavigation: Partial<Record<IconName, ReactNode>> = {
   user: <><circle cx="12" cy="7" r="4" /><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2Z" /></>,
   trophy: <path d="M6 3h12v2h4v2a5 5 0 0 1-4.9 5A6 6 0 0 1 13 15.9V19h4v2H7v-2h4v-3.1A6 6 0 0 1 6.9 12 5 5 0 0 1 2 7V5h4Zm12 4v3a3 3 0 0 0 2-3ZM4 7a3 3 0 0 0 2 3V7Z" />,
   spark: <path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8L12 2Z" />,
+  code: <path d="m8.8 5 2 2-5 5 5 5-2 2-7-7Zm6.4 0 7 7-7 7-2-2 5-5-5-5Z" />,
+  mail: <path d="M6 5h12a3 3 0 0 1 3 2.2l-9 6-9-6A3 3 0 0 1 6 5Zm-3 4.6 9 6 9-6V16a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z" />,
+  more: <><circle cx="12" cy="12" r="2.4" /><circle cx="19" cy="12" r="2.4" /><circle cx="5" cy="12" r="2.4" /></>,
 };
 
 export function Icon({ name, className = "", filled = false }: { name: IconName; className?: string; filled?: boolean }) {
@@ -101,6 +122,24 @@ export function Icon({ name, className = "", filled = false }: { name: IconName;
     rocket: <><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" /><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" /><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" /><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /></>,
     coffee: <><path d="M17 8h1a4 4 0 1 1 0 8h-1" /><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" /><line x1="6" y1="2" x2="6" y2="4" /><line x1="10" y1="2" x2="10" y2="4" /><line x1="14" y1="2" x2="14" y2="4" /></>,
     lightbulb: <><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></>,
+    flask: <><path d="M9 3h6M10 3v6.5L4.6 18a2 2 0 0 0 1.7 3h11.4a2 2 0 0 0 1.7-3L14 9.5V3" /><path d="M7.5 14.5h9" /></>,
+    calendar: <><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M8 3v4m8-4v4M3 10.5h18" /></>,
+    phone: <><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M11 18.5h2" /></>,
+    filter: <path d="M4 7h16M7 12h10m-7 5h4" />,
+    "chevron-down": <path d="m6 9 6 6 6-6" />,
+    expand: <path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" />,
+    shield: <><path d="M12 3 5 5.6v5.6c0 4.4 2.9 7.9 7 9.8 4.1-1.9 7-5.4 7-9.8V5.6L12 3Z" /><path d="m9 11.8 2.2 2.2L15 10" /></>,
+    card: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M3 10h18M7 15h3" /></>,
+    map: <><path d="M12 21c4-4.4 6.5-7.6 6.5-11A6.5 6.5 0 0 0 5.5 10c0 3.4 2.5 6.6 6.5 11Z" /><circle cx="12" cy="10" r="2.4" /></>,
+    people: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.4A5 5 0 0 1 21.5 19v1" /></>,
+    image: <><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="8.5" cy="9.5" r="1.6" /><path d="m4 17.5 5-4.5 3.5 3 3-2.5L20.5 18" /></>,
+    key: <><circle cx="8" cy="15.5" r="4.5" /><path d="m11.2 12.3 8.3-8.3M16 7.5l3 3" /></>,
+    gift: <><path d="M4 11h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8ZM3 7.5h18V11H3zM12 7.5V21" /><path d="M12 7.5C10.5 3.5 6.5 3 6.5 5.5c0 1.6 2.5 2 5.5 2Zm0 0c1.5-4 5.5-4.5 5.5-2 0 1.6-2.5 2-5.5 2Z" /></>,
+    send: <path d="M21 3 10.5 13.5M21 3l-6.6 17.4a.6.6 0 0 1-1.1 0l-2.8-6.9-6.9-2.8a.6.6 0 0 1 0-1.1Z" />,
+    alert: <><circle cx="12" cy="12" r="9.5" /><path d="M12 7.5v5.5M12 16.5v.01" /></>,
+    print: <><path d="M7 8V3.5h10V8M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M7 14h10v6.5H7Z" /></>,
+    refresh: <><path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4L20 15M20 20v-5h-5" /></>,
+    chat: <path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-6l-5 4v-4H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z" />,
   };
   return <svg className={className} width="22" height="22" viewBox="0 0 24 24" fill={silhouette ? "currentColor" : "none"} stroke={silhouette ? "none" : "currentColor"} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{silhouette ?? paths[name]}</svg>;
 }

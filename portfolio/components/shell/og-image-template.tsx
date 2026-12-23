@@ -158,14 +158,14 @@ export function renderOgImage(data: OgPreviewData): ImageResponse {
           <div
             style={{
               display: "flex",
-              flexDirection: data.imageDataUri ? "row" : "column",
-              alignItems: data.imageDataUri ? "center" : "stretch",
+              flexDirection: "row",
+              alignItems: "center",
               justifyContent: "space-between",
               gap: "32px",
               margin: "24px 0",
             }}
           >
-            <div style={{ display: "flex", flexDirection: "column", gap: "16px", flex: 1 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "16px", width: data.imageDataUri ? "560px" : "100%", flexShrink: 1 }}>
               {data.badge ? (
                 <div style={{ display: "flex" }}>
                   <span

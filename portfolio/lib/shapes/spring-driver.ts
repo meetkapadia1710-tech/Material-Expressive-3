@@ -15,11 +15,19 @@ export interface SpringPresetSpec {
   readonly fallbackBezier: readonly [number, number, number, number];
 }
 
+/**
+ * Stiffness and damping are the official Material 3 Expressive springs
+ * (damping = 2 * ratio * sqrt(stiffness), mass 1). `spatial` is for position,
+ * size and shape; `effects` and `micro` are for color and opacity and are
+ * critically damped, so they never overshoot. `frequency` drives the sampled
+ * WAAPI curves and is our choice.
+ */
 export const SPRING_PRESETS: Record<SpringPresetName, SpringPresetSpec> = {
   spatial: {
     name: "spatial",
+    // Expressive default spatial: ratio 0.8, stiffness 380.
     stiffness: 380,
-    damping: 28,
+    damping: 31.2,
     mass: 1,
     frequency: 19,
     durationVar: "--motion-duration-standard",
@@ -29,8 +37,9 @@ export const SPRING_PRESETS: Record<SpringPresetName, SpringPresetSpec> = {
   },
   effects: {
     name: "effects",
-    stiffness: 460,
-    damping: 36,
+    // Expressive default effects: ratio 1, stiffness 1600.
+    stiffness: 1600,
+    damping: 80,
     mass: 1,
     frequency: 24,
     durationVar: "--motion-duration-fast",
@@ -40,8 +49,9 @@ export const SPRING_PRESETS: Record<SpringPresetName, SpringPresetSpec> = {
   },
   micro: {
     name: "micro",
-    stiffness: 580,
-    damping: 42,
+    // Expressive fast effects: ratio 1, stiffness 3800.
+    stiffness: 3800,
+    damping: 123.3,
     mass: 1,
     frequency: 28,
     durationVar: "--motion-duration-fast",
@@ -122,138 +132,5 @@ export function getFramerSpring(preset: SpringPresetName) {
     stiffness: spec.stiffness,
     damping: spec.damping,
     mass: spec.mass,
-  };
-}
-
-interface IndicatorSpringState {
-  left: number;
-  width: number;
-  vx: number;
-  vw: number;
-  targetLeft: number;
-  targetWidth: number;
-  frequency: number;
-  durationMs: number;
-  animation?: Animation;
-}
-
-const indicatorTracks = new WeakMap<HTMLElement, IndicatorSpringState>();
-
-/**
- * Animates a sliding nav/segment indicator using `sampleSpring` WAAPI keyframes
- * with velocity-continuous interruption handling and reduced-motion snapping.
- */
-export function animateSlidingIndicator(
-  element: HTMLElement | null,
-  nextLeft: number,
-  nextWidth: number,
-  options?: { animate?: boolean; opacity?: number },
-): void {
-  if (!element || !Number.isFinite(nextLeft) || !Number.isFinite(nextWidth) || nextWidth <= 0) return;
-
-  const reduced =
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  const existing = indicatorTracks.get(element);
-  const spec = readSpringSpec("spatial");
-  const durationMs = Math.max(240, Math.round(spec.durationMs * 1.4));
-  const shouldAnimate =
-    Boolean(options?.animate) &&
-    !reduced &&
-    Boolean(existing) &&
-    typeof element.animate === "function";
-
-  const snapStyles = () => {
-    element.style.transform = `translateX(${nextLeft}px)`;
-    element.style.width = `${nextWidth}px`;
-    if (options?.opacity !== undefined) {
-      element.style.opacity = `${options.opacity}`;
-    }
-  };
-
-  if (!shouldAnimate || !existing) {
-    existing?.animation?.cancel();
-    indicatorTracks.set(element, {
-      left: nextLeft,
-      width: nextWidth,
-      vx: 0,
-      vw: 0,
-      targetLeft: nextLeft,
-      targetWidth: nextWidth,
-      frequency: spec.frequency,
-      durationMs,
-    });
-    snapStyles();
-    return;
-  }
-
-  if (Math.abs(existing.targetLeft - nextLeft) < 0.5 && Math.abs(existing.targetWidth - nextWidth) < 0.5) {
-    return;
-  }
-
-  let currentLeft = existing.left;
-  let currentWidth = existing.width;
-  let vx = existing.vx;
-  let vw = existing.vw;
-
-  if (existing.animation) {
-    const rawMs = typeof existing.animation.currentTime === "number" ? existing.animation.currentTime : 0;
-    const elapsedSec = Math.max(0, Math.min(existing.durationMs, rawMs)) / 1000;
-    const sampledLeft = sampleSpring(existing.left, existing.vx, existing.targetLeft, elapsedSec, existing.frequency);
-    const sampledWidth = sampleSpring(existing.width, existing.vw, existing.targetWidth, elapsedSec, existing.frequency);
-    currentLeft = sampledLeft.value;
-    vx = sampledLeft.velocity;
-    currentWidth = sampledWidth.value;
-    vw = sampledWidth.velocity;
-    existing.animation.cancel();
-  }
-
-  const intervals = 16;
-  const frames: Keyframe[] = [];
-  for (let i = 0; i <= intervals; i++) {
-    const offset = i / intervals;
-    const t = (offset * durationMs) / 1000;
-    const x = i === intervals ? nextLeft : sampleSpring(currentLeft, vx, nextLeft, t, spec.frequency).value;
-    const w = i === intervals ? nextWidth : sampleSpring(currentWidth, vw, nextWidth, t, spec.frequency).value;
-    frames.push({
-      offset,
-      transform: `translateX(${x.toFixed(2)}px)`,
-      width: `${Math.max(0, w).toFixed(2)}px`,
-    });
-  }
-
-  snapStyles();
-  const anim = element.animate(frames, {
-    duration: durationMs,
-    easing: "linear",
-  });
-  const nextState: IndicatorSpringState = {
-    left: currentLeft,
-    width: currentWidth,
-    vx,
-    vw,
-    targetLeft: nextLeft,
-    targetWidth: nextWidth,
-    frequency: spec.frequency,
-    durationMs,
-    animation: anim,
-  };
-  indicatorTracks.set(element, nextState);
-  anim.onfinish = () => {
-    if (nextState.animation === anim) {
-      nextState.animation = undefined;
-      nextState.left = nextLeft;
-      nextState.width = nextWidth;
-      nextState.vx = 0;
-      nextState.vw = 0;
-      snapStyles();
-    }
-  };
-  anim.oncancel = () => {
-    if (nextState.animation === anim) {
-      nextState.animation = undefined;
-    }
   };
 }

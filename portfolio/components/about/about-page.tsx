@@ -1,344 +1,158 @@
+import type { ReactNode } from "react";
 import type { LeetCodeStats } from "@/lib/leetcode";
-import { aboutCopy, pageCopy, profile } from "@/content/profile";
+import { aboutCopy as copy, pageCopy, profile } from "@/content/profile";
 import { skills } from "@/content/skills";
-import { Icon } from "@/components/icon";
+import { Icon, type IconName } from "@/components/icon";
 import { MorphingShape } from "@/components/motion/morphing-shape";
+import styles from "./about-page.module.css";
 
-export function AboutPage({
-  className = "",
-  leetCodeStats = null,
-}: {
-  className?: string;
-  leetCodeStats?: LeetCodeStats | null;
+/** The first sentence opens the page in large type. The words stay one paragraph. */
+const opening = copy.bio.slice(0, copy.bio.indexOf(". ") + 1);
+const restOfBio = copy.bio.slice(opening.length);
+
+function Score({ label, value, scale }: { label: string; value: ReactNode; scale?: number | null }) {
+  return <dl className={styles.score}><dt>{label}</dt><dd>{value}{scale ? ` / ${scale}` : null}</dd></dl>;
+}
+
+function TopicPanel({ id, title, caption, items, note, className }: {
+  id: string;
+  title: string;
+  caption: string;
+  items: readonly { id: string; name: string; supportingText: string; icon: IconName; status?: string | null }[];
+  note?: string | null;
+  className: string;
 }) {
+  return (
+    <section className={`${styles.panel} ${className}`} id={id} aria-labelledby={`${id}-heading`}>
+      <h2 id={`${id}-heading`}>{title}</h2>
+      <p className={styles.caption}>{caption}</p>
+      <ul className="m3-list">
+        {items.map((item) => (
+          <li key={item.id} className="m3-list-item">
+            <span className={styles.icon} aria-hidden="true"><Icon name={item.icon} /></span>
+            <span className="m3-list-text"><span className={styles.itemTitle}>{item.name}</span><small>{item.supportingText}</small></span>
+            {item.status ? <span className="m3-tag m3-tag--inset">{item.status}</span> : null}
+          </li>
+        ))}
+      </ul>
+      {note ? <p className={styles.note}>{note}</p> : null}
+    </section>
+  );
+}
+
+export function AboutPage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeStats | null }) {
   const education = profile.education;
   const learning = skills.find((group) => group.id === "learning");
 
   return (
-    <article className={`page-width ${className}`}>
-      {/* Page Header */}
-      <header className="about-header">
-        <p className="eyebrow">{pageCopy.about.eyebrow}</p>
+    <article className={`page-width ${styles.page}`}>
+      <header className={styles.header}>
         <h1>{pageCopy.about.title}</h1>
-        <MorphingShape
-          className="about-header-art"
-          shape="clover"
-          viewShape="blob"
-          hoverShape="scalloped"
-          pressShape="roundedSquare"
-          morphOnView
-        >
-          <Icon name="spark" />
-        </MorphingShape>
+        <p><Icon name="map" />{profile.location.label}</p>
       </header>
 
-      {/* 1. Bio & Engineering Principles Bento */}
-      <section className="about-bio" id="about-bio" aria-labelledby="about-bio-heading">
-        <h2 id="about-bio-heading">{aboutCopy.bioTitle}</h2>
-        <p>{aboutCopy.bio}</p>
-
-        {/* 4-Tile "How I Build" Bento with Dynamic M3 Expressive Colors */}
-        <div className="about-principles-grid">
-          {aboutCopy.principles.map((principle) => (
-            <div key={principle.id} className={`about-principle-card tone-${principle.tone}`}>
-              <div className="about-principle-icon" aria-hidden="true"><Icon name={principle.icon} /></div>
-              <h3>{principle.title}</h3>
-              <p>
-                {principle.dynamicSummaryMode === "leetcode-dsa" && leetCodeStats
-                  ? `Strong DSA base (${leetCodeStats.totalDisplay} LeetCode solved: ${leetCodeStats.easy.count} Easy, ${leetCodeStats.medium.count} Medium, ${leetCodeStats.hard.count} Hard) married to modern web frameworks, system design, and database engineering.`
-                  : principle.description}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        {/* Minimalist Tooling Strip */}
-        <div className="about-tooling-strip">
-          <span className="about-tooling-label">{aboutCopy.dailyEnvironmentLabel}</span>
-          <ul className="about-tooling-pills">
-            {aboutCopy.dailyEnvironment.map((tool) => (
-              <li key={tool}>{tool}</li>
-            ))}
-          </ul>
-        </div>
+      <section className={`${styles.hero} headerArt`} id="about-bio" aria-labelledby="about-bio-heading" data-whole>
+        <span className={styles.heroArt} aria-hidden="true">
+          <MorphingShape className={styles.heroShape} shape="clover" hoverShape="cookie"><Icon name="user" /></MorphingShape>
+        </span>
+        <h2 id="about-bio-heading">{copy.bioTitle}</h2>
+        <p><span className={styles.opening}>{opening}</span>{restOfBio}</p>
+        <span data-whole-end hidden />
       </section>
 
-      {/* 2. Education & Experience Grid */}
-      <div className="about-background-grid">
-        {/* Education Column */}
-        <section className="about-education" id="about-education" aria-labelledby="about-education-heading">
-          <div className="about-section-heading">
-            <span aria-hidden="true"><Icon name="school" /></span>
-            <h2 id="about-education-heading">{aboutCopy.educationTitle}</h2>
-          </div>
-
-          <ol className="about-education-list">
-            {/* 1. IIIT Vadodara (Most Recent Higher Education) */}
-            <li className="about-education-card is-current">
-              <div className="about-edu-header">
-                <MorphingShape
-                  className="about-edu-shape"
-                  shape="roundedSquare"
-                  hoverShape="circle"
-                  morphOnView={true}
-                >
-                  <Icon name="school" />
-                </MorphingShape>
-                <span className="about-year-range">{education.startYear}–{education.endYear}</span>
-              </div>
-
-              <div className="about-edu-main">
-                <h3>{education.institution}</h3>
-                <p className="about-degree">{education.degree}<span aria-hidden="true"> · </span>{education.field}</p>
-              </div>
-
-              {education.cgpa !== null ? (
-                <dl className="about-edu-score">
-                  <dt className="about-score-label">{aboutCopy.cgpaLabel}</dt>
-                  <dd>{education.cgpa}{education.cgpaScale !== null ? <span> / {education.cgpaScale}</span> : null}</dd>
-                </dl>
-              ) : null}
+      <div className={styles.background}>
+        <section className={styles.education} id="about-education" aria-labelledby="about-education-heading">
+          <h2 id="about-education-heading">{copy.educationTitle}</h2>
+          <ol className={styles.schools}>
+            <li className={styles.degree}>
+              <MorphingShape className={styles.degreeShape} shape="roundedSquare" hoverShape="circle"><Icon name="school" /></MorphingShape>
+              <p className={styles.period}>{education.startYear}–{education.endYear}</p>
+              <h3>{education.institution}</h3>
+              <p>{education.degree}<span aria-hidden="true"> · </span>{education.field}</p>
+              {education.cgpa !== null ? <Score label={copy.cgpaLabel} value={education.cgpa} scale={education.cgpaScale} /> : null}
             </li>
-
-            {/* 2 & 3. Secondary & Higher Secondary Schools */}
-            {aboutCopy.schools.map((school) => (
-              <li key={school.id} className="about-education-card">
-                <div className="about-edu-header">
-                  <MorphingShape
-                    className="about-edu-shape"
-                    shape={school.shape}
-                    hoverShape={school.hoverShape}
-                    morphOnView={true}
-                  >
-                    <Icon name={school.icon} />
-                  </MorphingShape>
-                  <span className="about-year-range">{school.yearLabel}</span>
-                </div>
-
-                <div className="about-edu-main">
+            {copy.schools.map((school) => (
+              <li key={school.id} className={styles.school}>
+                <div>
                   <h3>{school.institution}</h3>
-                  <p className="about-degree">
-                    {school.qualification}<span aria-hidden="true"> · </span>{school.classLevel}
-                  </p>
+                  <p>{school.qualification}<span aria-hidden="true"> · </span>{school.classLevel}</p>
+                  <p className={styles.period} aria-hidden="true">{school.yearLabel}</p>
                 </div>
+                <span className="sr-only">{school.screenReaderText}</span>
+                <span className={styles.schoolScore} aria-hidden="true">{school.score}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-                <div className="about-edu-score">
-                  <span className="sr-only">{school.screenReaderText}</span>
-                  <span className="about-score-label" aria-hidden="true">Score</span>
-                  <span className="about-score-value" aria-hidden="true">{school.score}</span>
+        <section className={styles.experience} id="about-experience" aria-labelledby="about-experience-heading">
+          <h2 id="about-experience-heading">{copy.experienceTitle}</h2>
+          <ol className={styles.timeline}>
+            {copy.milestones.map((entry) => (
+              <li key={entry.id} className={styles.milestone} data-current={entry.current || undefined} aria-current={entry.current ? "step" : undefined}>
+                <span className={styles.node} aria-hidden="true">
+                  <MorphingShape className={styles.nodeShape} shape={entry.shape} hoverShape={entry.current ? "clover" : "roundedSquare"}><Icon name={entry.icon} /></MorphingShape>
+                </span>
+                <div className={styles.card}>
+                  <p className={styles.meta}><span>{entry.category}</span><span>{entry.dateLabel}</span>{entry.current ? <span className="m3-tag"><Icon name="clock" />{copy.currentLabel}</span> : null}</p>
+                  <h3>{entry.title}</h3>
+                  <p className={styles.organization}>{entry.organization}</p>
+                  <p>{entry.description}</p>
+                  <ul className={styles.tags} aria-label={copy.keywordsLabel}>{entry.chips.map((chip) => <li key={chip} className="m3-tag m3-tag--inset">{chip}</li>)}</ul>
+                  {entry.documents?.length ? (
+                    <ul className={styles.documents} aria-label={copy.documentsLabel}>
+                      {entry.documents.map((document) => (
+                        <li key={document.label}>
+                          {document.url
+                            ? <a className="m3-chip" href={document.url} target="_blank" rel="noopener noreferrer"><Icon name="file" />{document.label}<Icon name="arrow-up-right" /></a>
+                            : <><Icon name="file" /><span>{document.label}<small>{copy.onRequest}</small></span></>}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </div>
               </li>
             ))}
           </ol>
         </section>
 
-        {/* Experience Column: Expressive Multitonal M3 Timeline Arc */}
-        {aboutCopy.milestones.length ? (
-          <section className="about-experience" id="about-experience" aria-labelledby="about-experience-heading">
-            <div className="about-section-heading">
-              <span aria-hidden="true"><Icon name="code" /></span>
-              <h2 id="about-experience-heading">{aboutCopy.experienceTitle}</h2>
-            </div>
-
-            <ol className="about-timeline-stream">
-              {aboutCopy.milestones.map((entry, index) => {
-                const isCurrent = entry.current;
-                const toneClass = `tone-${entry.toneRole}`;
-                const isLast = index === aboutCopy.milestones.length - 1;
-
-                return (
-                  <li
-                    key={entry.id}
-                    className={`about-timeline-item ${toneClass} ${isCurrent ? "is-current" : ""}`}
-                    aria-current={isCurrent ? "step" : undefined}
-                  >
-                    <div className="about-timeline-node-col" aria-hidden="true">
-                      <MorphingShape
-                        className={`about-timeline-node-shape ${isCurrent ? "is-current-node" : ""}`}
-                        shape={entry.shape}
-                        viewShape={entry.viewShape}
-                        hoverShape={entry.hoverShape}
-                        focusShape={entry.focusShape}
-                        pressShape={entry.pressShape}
-                        morphOnView={true}
-                      >
-                        <span className="about-timeline-node-fill" />
-                      </MorphingShape>
-                      {!isLast ? (
-                        <div className="about-timeline-track">
-                          <div className="about-timeline-track-fill" />
-                        </div>
-                      ) : null}
-                    </div>
-
-                    <article className="about-timeline-card">
-                      <div className="about-timeline-card-header">
-                        <div className="about-timeline-chip-group">
-                          <span className="about-category-chip">{entry.category}</span>
-                          <span className="about-date-chip">{entry.dateLabel}</span>
-                        </div>
-                      </div>
-
-                      <div className="about-timeline-card-body">
-                        <h3>{entry.title}</h3>
-                        {entry.organization ? <p className="about-organization">{entry.organization}</p> : null}
-                        {entry.description ? <p className="about-internship-description">{entry.description}</p> : null}
-
-                        {entry.chips?.length ? (
-                          <div className="about-timeline-tags">
-                            {entry.chips.map((chip) => (
-                              <span key={chip} className="about-timeline-tag">{chip}</span>
-                            ))}
-                          </div>
-                        ) : null}
-
-                        {entry.documents?.length ? (
-                          <div className="about-documents">
-                            <p>{aboutCopy.documentsLabel}</p>
-                            <div className="about-document-chips" role="list">
-                              {entry.documents.map((doc) =>
-                                doc.url ? (
-                                  <a
-                                    key={doc.label}
-                                    href={doc.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="about-doc-chip is-link"
-                                    role="listitem"
-                                  >
-                                    <Icon name="file" />
-                                    <span>{doc.label}</span>
-                                    <Icon name="arrow-up-right" className="about-doc-external" />
-                                  </a>
-                                ) : (
-                                  <span
-                                    key={doc.label}
-                                    className="about-doc-chip is-static"
-                                    role="listitem"
-                                    title="Verification document available upon request"
-                                  >
-                                    <Icon name="file" />
-                                    <span>{doc.label}</span>
-                                    <span className="about-doc-tag">Available on request</span>
-                                  </span>
-                                )
-                              )}
-                            </div>
-                          </div>
-                        ) : null}
-                      </div>
-                    </article>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-        ) : null}
-      </div>
-
-      {/* 3. Campus Community Bento Cards (Material 3 Expressive Unified Architecture) */}
-      {aboutCopy.campusCommunities?.length ? (
-        <section className="about-campus" id="about-campus" aria-labelledby="about-campus-heading">
-          <div className="about-section-heading">
-            <span aria-hidden="true"><Icon name="spark" /></span>
-            <h2 id="about-campus-heading">{aboutCopy.campusTitle}</h2>
-          </div>
-          <ul className="about-campus-grid">
-            {aboutCopy.campusCommunities.map((community) => (
-              <li key={community.id} className="about-campus-card">
-                <div className="about-campus-card-header">
-                  <MorphingShape
-                    className="about-campus-shape"
-                    shape={community.shape}
-                    hoverShape={community.hoverShape}
-                    focusShape={community.focusShape}
-                    pressShape={community.pressShape}
-                    morphOnView={true}
-                  >
-                    <Icon name={community.icon} />
-                  </MorphingShape>
-                  <div className="about-campus-chips">
-                    <span className="about-campus-category-chip">{community.category}</span>
-                    <span className="about-campus-period-chip">{community.period}</span>
-                  </div>
+        <section className={styles.principles} id="about-principles" aria-labelledby="about-principles-heading">
+          <h2 id="about-principles-heading">{copy.principlesTitle}</h2>
+          <ul>
+            {copy.principles.map((principle) => (
+              <li key={principle.id}>
+                <Icon name={principle.icon} />
+                <div>
+                  <h3>{principle.title}</h3>
+                  <p>{principle.dynamicSummary && leetCodeStats
+                    ? principle.dynamicSummary(leetCodeStats.totalDisplay, leetCodeStats.easy.count, leetCodeStats.medium.count, leetCodeStats.hard.count)
+                    : principle.description}</p>
                 </div>
-                <h3 className="about-campus-name">{community.name}</h3>
-                <p className="about-campus-desc">{community.description}</p>
               </li>
             ))}
           </ul>
+          <h3 id="about-tools-heading">{copy.dailyEnvironmentLabel}</h3>
+          <ul className={styles.tags} aria-labelledby="about-tools-heading">{copy.dailyEnvironment.map((tool) => <li key={tool} className="m3-tag m3-tag--outline">{tool}</li>)}</ul>
         </section>
-      ) : null}
+      </div>
 
-      {/* 4. Learning & Next Explorations Grid (M3 Expressive Aligned Lists) */}
-      <div className="about-learning-grid">
-        {aboutCopy.learningItems?.length ? (
-          <section className="about-learning tone-secondary" id="about-learning" aria-labelledby="about-learning-heading">
-            <div className="about-panel-header">
-              <div className="about-section-heading">
-                <span aria-hidden="true"><Icon name="brain" /></span>
-                <h2 id="about-learning-heading">{aboutCopy.learningTitle}</h2>
-              </div>
-              <span className="about-panel-caption">Active track · In progress</span>
-            </div>
-            <ul className="about-topic-list">
-              {aboutCopy.learningItems.map((item) => (
-                <li key={item.id} className="about-topic-item">
-                  <div className="about-topic-leading">
-                    <MorphingShape
-                      className="about-topic-shape tone-secondary"
-                      shape={item.shape}
-                      hoverShape={item.hoverShape}
-                      morphOnView={true}
-                    >
-                      <Icon name={item.icon} />
-                    </MorphingShape>
-                    <div className="about-topic-text">
-                      <span className="about-topic-name">{item.name}</span>
-                      <span className="about-topic-support">{item.supportingText}</span>
-                    </div>
-                  </div>
-                  {item.status ? (
-                    <span className="about-topic-chip status-focus">{item.status}</span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-            {learning?.note ? <p className="about-learning-note">{learning.note}</p> : null}
-          </section>
-        ) : null}
+      <section className={styles.campus} id="about-campus" aria-labelledby="about-campus-heading">
+        <h2 id="about-campus-heading">{copy.campusTitle}</h2>
+        <ul>
+          {copy.campusCommunities.map((community) => (
+            <li key={community.id}>
+              <MorphingShape className={styles.campusShape} shape={community.shape} hoverShape="circle"><Icon name={community.icon} /></MorphingShape>
+              <h3>{community.name}</h3>
+              <p className={styles.period}>{community.period}</p>
+              <p>{community.description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        {aboutCopy.exploreItems?.length ? (
-          <section className="about-next tone-tertiary" id="about-next" aria-labelledby="about-next-heading">
-            <div className="about-panel-header">
-              <div className="about-section-heading">
-                <span aria-hidden="true"><Icon name="layers" /></span>
-                <h2 id="about-next-heading">{aboutCopy.learntTitle}</h2>
-              </div>
-              <span className="about-panel-caption">{aboutCopy.learntCaption}</span>
-            </div>
-            <ul className="about-topic-list">
-              {aboutCopy.exploreItems.map((item) => (
-                <li key={item.id} className="about-topic-item">
-                  <div className="about-topic-leading">
-                    <MorphingShape
-                      className="about-topic-shape tone-tertiary"
-                      shape={item.shape}
-                      hoverShape={item.hoverShape}
-                      morphOnView={true}
-                    >
-                      <Icon name={item.icon} />
-                    </MorphingShape>
-                    <div className="about-topic-text">
-                      <span className="about-topic-name">{item.name}</span>
-                      <span className="about-topic-support">{item.supportingText}</span>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+      <div className={styles.topics}>
+        <TopicPanel id="about-learning" className={styles.learning} title={copy.learningTitle} caption={copy.learningCaption} items={copy.learningItems} note={learning?.note} />
+        <TopicPanel id="about-next" className={styles.learnt} title={copy.learntTitle} caption={copy.learntCaption} items={copy.exploreItems} />
       </div>
     </article>
   );

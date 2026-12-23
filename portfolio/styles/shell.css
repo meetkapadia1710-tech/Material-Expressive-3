@@ -1,0 +1,160 @@
+/*
+ * The shared shell: header, footer and toasts. Navigation items live in
+ * components/shell/destination-nav.module.css, dialogs and sheets in kit.css.
+ * The navigation indicator is the shell's one accent; everything here is tonal.
+ */
+
+.site-shell { max-width: 1600px; margin: auto; }
+
+/* ---- Header -------------------------------------------------------------- */
+.site-header {
+  display: flex;
+  /* From the top, with a fixed height below: a part that has only half arrived can be taller. */
+  align-items: flex-start;
+  gap: 24px;
+  width: min(1240px, calc(100% - 2 * var(--page-inset)));
+  margin-inline: auto;
+  padding-block: calc(16px + var(--safe-top)) 16px;
+}
+.brand { display: inline-flex; flex: none; align-items: center; gap: 12px; min-height: var(--touch-target); border-radius: var(--shape-large); }
+.brand-mark { display: grid; flex: none; place-items: center; width: 48px; height: 48px; background: var(--color-surface-container); color: var(--color-on-surface); font: var(--type-label-large); font-family: var(--display); font-weight: 800; }
+.brand-name { font: var(--type-title-medium); }
+
+/* Fixed columns: the header arrives in pieces, and a later piece must not move an earlier one. */
+.header-tools { display: grid; grid-template-columns: var(--touch-target); gap: var(--control-gap); margin-inline-start: auto; }
+.header-palette, .site-header .theme-control { display: none; }
+
+.command-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--color-surface-container);
+  color: var(--color-on-surface-variant);
+  font: var(--type-label-large);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-radius var(--m3-spatial-fast), scale var(--m3-spatial-fast);
+}
+.command-trigger:focus-visible { outline-offset: 2px; }
+.command-trigger svg { width: 24px; height: 24px; }
+.command-trigger > kbd, .command-trigger > span:not([data-touch-layer]) { display: none; }
+.command-trigger kbd { font: var(--type-label-medium); }
+.command-trigger kbd::before { content: attr(data-shortcut); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .command-trigger:active { border-radius: var(--shape-small); }
+}
+
+@media (--compact) {
+  .site-shell { padding-bottom: calc(var(--bottom-bar-height) + var(--safe-bottom)); }
+  .site-header { padding-block: calc(8px + var(--safe-top)) 8px; }
+}
+@media (--medium) {
+  :root { --navigation-rail-width: calc(96px + var(--safe-left)); }
+  .site-shell { margin-inline-start: var(--navigation-rail-width); }
+  .site-header { padding-block: calc(8px + var(--safe-top)) 8px; }
+}
+@media (--expanded) {
+  .site-header { block-size: calc(80px + var(--safe-top)); }
+  .header-tools { grid-template-columns: var(--touch-target) var(--touch-target) 148px; }
+  .header-palette { display: block; }
+  .site-header .theme-control { display: inline-flex; }
+}
+@media (--header-tight) {
+  .site-header { gap: 16px; }
+  .brand-name { display: none; }
+}
+@media (--large) {
+  .site-header { gap: 16px; }
+  .header-tools { grid-template-columns: 108px var(--touch-target) 148px; }
+  /* From a fixed edge, not centered: the icon can be drawn before the label has arrived. */
+  .command-trigger { justify-content: flex-start; padding-inline-start: 16px; }
+  .command-trigger svg { width: 20px; height: 20px; }
+  .command-trigger > span:not([data-touch-layer]) { display: inline; }
+}
+@media (--header-roomy) {
+  .site-header { gap: 24px; }
+  .header-tools { grid-template-columns: 184px var(--touch-target) 148px; }
+  .command-trigger { padding-inline-start: 18px; }
+  .command-trigger > kbd { display: inline; }
+}
+
+/* ---- Footer -------------------------------------------------------------- */
+.site-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 24px 48px;
+  width: min(1240px, calc(100% - 2 * var(--page-inset)));
+  margin: 80px auto 24px;
+  padding: 32px;
+  border-radius: var(--shape-extra-large);
+  background: var(--color-surface-container);
+  color: var(--color-on-surface);
+}
+.footer-name { margin: 0; font: var(--type-title-medium); }
+.footer-note { margin: 4px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
+.footer-heading { margin: 0 0 4px; padding-inline: 12px; color: var(--color-on-surface-variant); font: var(--type-label-medium); }
+.footer-groups { display: flex; flex-wrap: wrap; gap: 0 24px; }
+/* Wide enough for "Email address copied.", so copying moves nothing. */
+.footer-groups ul { display: grid; align-content: start; min-width: 216px; margin: 0; padding: 0; list-style: none; }
+.site-footer .copy-email { display: flex; }
+.footer-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--shape-large);
+  background: transparent;
+  color: var(--color-on-surface);
+  font: var(--type-label-large);
+  text-align: start;
+  cursor: pointer;
+}
+.footer-link:focus-visible { outline-offset: -3px; }
+.footer-link svg { width: 20px; height: 20px; color: var(--color-on-surface-variant); }
+.footer-link svg:last-child:not(:first-child) { width: 16px; height: 16px; margin-inline-start: auto; }
+@media (--below-expanded) {
+  .site-footer { grid-template-columns: minmax(0, 1fr); margin-top: var(--layout-section-gap); }
+  .footer-heading { padding-inline: 0; }
+  .footer-groups { margin-inline: -12px; }
+  .footer-groups ul { flex: 1; }
+}
+@media (--compact) {
+  .site-footer { margin-bottom: 16px; padding: 24px; }
+  .footer-groups { gap: 0; }
+  .footer-groups ul { min-width: 136px; }
+}
+
+/* ---- Toasts -------------------------------------------------------------- */
+.toast-region { position: fixed; inset: auto 20px max(24px, var(--safe-bottom)); z-index: 100; display: flex; justify-content: center; pointer-events: none; }
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 560px;
+  padding: 4px 4px 4px 20px;
+  border-radius: var(--shape-large);
+  background: var(--color-inverse-surface);
+  color: var(--color-inverse-on-surface);
+  box-shadow: var(--m3-elevation-3);
+  font: var(--type-body-medium);
+}
+.toast[data-open] { pointer-events: auto; }
+.toast .m3-icon-button { color: inherit; }
+.toast .m3-icon-button:focus-visible { outline-color: currentColor; outline-offset: -3px; }
+@media (--medium) { .toast-region { inset-inline-start: calc(var(--navigation-rail-width) + 20px); } }
+@media (--compact) { .toast-region { inset-inline: var(--page-inset); bottom: calc(var(--bottom-bar-height) + var(--safe-bottom) + 8px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .toast { opacity: 0; transform: translateY(12px) scale(.95); transition: transform var(--m3-spatial-fast), opacity var(--m3-effects-fast); }
+  .toast[data-open] { opacity: 1; transform: none; transition: transform var(--m3-spatial-default), opacity var(--m3-effects-default); }
+  @starting-style { .toast[data-open] { opacity: 0; transform: translateY(12px) scale(.95); } }
+}

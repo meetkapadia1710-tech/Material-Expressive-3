@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { themeBootstrapScript, introGateScript } from "@/lib/bootstrap-scripts";
+import { themeBootstrapScript, introGateScript, historyScript } from "@/lib/bootstrap-scripts";
+import { lateFontsScript } from "@/lib/late-fonts";
 import { getSiteOrigin } from "@/lib/site-url";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -16,8 +17,10 @@ import { extractCommandCodingItems, getCodingStats } from "@/lib/coding-stats";
 
 export const revalidate = 3600;
 
-const displayFont = localFont({ src: "../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2", variable: "--font-display-local", display: "swap", weight: "200 800" });
-const bodyFont = localFont({ src: "../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2", variable: "--font-body-local", display: "swap", weight: "100 1000" });
+// `optional` never swaps visible text, so late fonts cannot move the page. The
+// stand-ins are in styles/font-fallbacks.css; lib/late-fonts.ts handles late arrivals.
+const displayFont = localFont({ src: "../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2", variable: "--font-display-local", display: "optional", weight: "200 800", adjustFontFallback: false });
+const bodyFont = localFont({ src: "../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2", variable: "--font-body-local", display: "optional", weight: "100 1000", adjustFontFallback: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteOrigin()),
@@ -40,7 +43,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return <html suppressHydrationWarning lang="en" data-color-palette="default" className={`${displayFont.variable} ${bodyFont.variable}`}>
     <head>
       <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
+      <script dangerouslySetInnerHTML={{ __html: historyScript }} />
       <script dangerouslySetInnerHTML={{ __html: introGateScript }} />
+      <script dangerouslySetInnerHTML={{ __html: lateFontsScript }} />
     </head>
     <body suppressHydrationWarning><ProjectTransitionGroup><ToastProvider><DeferredMotionRuntime /><IntroArt /><div id="portfolio-app" suppressHydrationWarning><a href="#main-content" className="skip-link">{siteCopy.skipLink}</a><div className="site-shell"><SiteNavigation codingEntries={codingEntries} /><main id="main-content" tabIndex={-1} suppressHydrationWarning><RouteTransitionContent>{children}</RouteTransitionContent></main><SiteFooter /></div><AppShellClientControls /></div></ToastProvider></ProjectTransitionGroup></body>
   </html>;

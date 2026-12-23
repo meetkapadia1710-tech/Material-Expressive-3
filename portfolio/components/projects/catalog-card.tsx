@@ -2,83 +2,105 @@
 
 import Link from "next/link";
 import { memo, type CSSProperties } from "react";
-import { motion } from "framer-motion";
-import { readMotionBezier, readMotionMilliseconds } from "@/components/motion/motion-tokens";
+import { Icon } from "@/components/icon";
 import { MorphingShape } from "@/components/motion/morphing-shape";
-import { SharedProjectElement, sharedProjectLayoutId, useSharedProjectTransitionEnabled } from "@/components/motion/shared-project-element";
+import { SharedProjectElement } from "@/components/motion/shared-project-element";
 import { ProjectMediaThumb } from "@/components/projects/project-media-thumb";
+import { ProjectStatus } from "@/components/projects/project-status";
 import { projectCatalogCopy } from "@/content/projects";
 import type { Project } from "@/content/types";
-import { getPrimaryDesktopMedia, getProjectLiveLinks } from "@/lib/project-media";
-import { Icon } from "@/components/icon";
+import { projectIcon, projectShape, statusIcons } from "@/lib/project-identity";
+import { getPrimaryDesktopMedia } from "@/lib/project-media";
 import styles from "./project-catalog.module.css";
 
-export const CatalogCard = memo(function CatalogCard({ project, accentStyle, onExpand, priority = false }: { project: Project; accentStyle?: CSSProperties; onExpand?: (project: Project, trigger: HTMLButtonElement) => void; priority?: boolean }) {
-  const shared = useSharedProjectTransitionEnabled();
-  const isExploration = project.status === "concept" || project.status === "prototype";
-  const isReview = project.visibility === "review" || project.verification === "unverified";
-  const primaryMedia = getPrimaryDesktopMedia(project);
-  const liveLinks = getProjectLiveLinks(project);
-  const hasMultipleLiveLinks = liveLinks.length > 1;
-  const cardContent = <>
-    {primaryMedia ? (
-      <div className={styles.cardThumb}>
-        <ProjectMediaThumb
-          media={primaryMedia}
-          sizes="(max-width: 767px) calc(100vw - 48px), 460px"
-          priority={priority}
-          className={styles.cardThumbImg}
-        />
+/** Chips on a card; the project's page has the full stack. */
+const STACK_LIMIT = 4;
+
+export type CardSize = "hero" | "large" | "medium";
+
+// The width the picture is shown at.
+const mediaSizes: Record<CardSize, string> = {
+  hero: "(width < 840px) calc(100vw - 32px), 740px",
+  large: "(width < 600px) calc(100vw - 32px), (width < 840px) 46vw, 600px",
+  medium: "(width < 600px) calc(100vw - 32px), 340px",
+};
+
+type EntryProps = {
+  project: Project;
+  /** Filtered out: the card stays mounted, so nothing loads or flashes when it returns. */
+  hidden: boolean;
+  onPreview: (project: Project) => void;
+};
+
+function ProjectName({ project }: { project: Project }) {
+  return <SharedProjectElement as="span" slug={project.slug} scope="catalog" element="title">{project.name}</SharedProjectElement>;
+}
+
+/** Picture, status, title, summary, stack and one action, always in this order. */
+export const CatalogCard = memo(function CatalogCard({ project, size, hidden, accentStyle, onPreview }: EntryProps & { size: CardSize; accentStyle?: CSSProperties }) {
+  const media = getPrimaryDesktopMedia(project);
+  const category = [project.category, project.clientProject ? projectCatalogCopy.clientProjectNote : null].filter(Boolean).join(" · ");
+
+  return (
+    <SharedProjectElement
+      as="article"
+      slug={project.slug}
+      scope="catalog"
+      element="container"
+      className={`project-card ${styles.card} ${styles[size]}`}
+      style={accentStyle}
+      hidden={hidden}
+      data-motion-item
+      data-project-accent={accentStyle ? "true" : undefined}
+    >
+      <div className={`project-media ${styles.media}`}>
+        {media ? <ProjectMediaThumb media={media} sizes={mediaSizes[size]} priority={size === "hero"} className="project-thumb-img" /> : (
+          <SharedProjectElement slug={project.slug} scope="catalog" element="shape" className={styles.art} ariaHidden>
+            <MorphingShape className={styles.artShape} shape={projectShape(project)} hoverShape="blob" focusShape="circle"><Icon name={projectIcon(project)} /></MorphingShape>
+          </SharedProjectElement>
+        )}
       </div>
-    ) : null}
-    <div className={styles.cardMeta}>
-      {!primaryMedia ? (
-        <SharedProjectElement slug={project.slug} scope="catalog" element="shape" className={styles.cardShape} ariaHidden>
-          <MorphingShape className={styles.cardShapeInner} shape="roundedSquare" viewShape="scalloped" hoverShape="circle" focusShape="blob" morphOnView>
-            <Icon name="spark" />
-          </MorphingShape>
-        </SharedProjectElement>
-      ) : null}
-      {project.category || project.clientProject ? (
-        <span className={styles.category}>
-          {project.category}
-          {project.clientProject ? (project.category ? ` · ${projectCatalogCopy.clientProjectNote}` : projectCatalogCopy.clientProjectNote) : null}
-        </span>
-      ) : null}
-      {project.status ? <span className={`${styles.status} ${isExploration ? styles.explorationStatus : ""}`}><span aria-hidden="true" />{projectCatalogCopy.statusLabels[project.status]}</span> : null}
-    </div>
-    <h3 className={styles.cardTitle}>{project.visibility === "public" ? <Link href={`/projects/${project.slug}`} data-project-transition scroll={false}><SharedProjectElement as="span" slug={project.slug} scope="catalog" element="title">{project.name}</SharedProjectElement><Icon name="arrow-up-right" /></Link> : project.name}</h3>
-    {isReview ? <p className={styles.review}>{projectCatalogCopy.reviewLabel}</p> : null}
-    {project.tagline ? <p className={styles.tagline}>{project.tagline}</p> : null}
-    {project.statusDetail ? <p className={styles.statusDetail}>{project.statusDetail}</p> : null}
-    {isExploration ? <p className={styles.ideaNote}>{project.status === "concept" ? projectCatalogCopy.conceptNote : projectCatalogCopy.prototypeNote}</p> : null}
-    {project.stack?.length ? <ul className={styles.stack} aria-label={projectCatalogCopy.stackLabel}>{project.stack.map((item) => <li key={item}>{item}</li>)}</ul> : null}
-    {project.repoUrl || liveLinks.length || onExpand ? <div className={styles.cardLinks}>
-      {onExpand ? <button type="button" onClick={(event) => onExpand(project, event.currentTarget)} className={styles.cardExpandButton} aria-label={`Quick preview of ${project.name}`} aria-haspopup="dialog"><Icon name="spark" /><span>Quick preview</span></button> : null}
-      {project.repoUrl ? <a href={project.repoUrl} target="_blank" rel="noopener noreferrer"><Icon name="github" />{projectCatalogCopy.repoLabel}<Icon name="arrow-up-right" /></a> : null}
-      {liveLinks.map((link) => (
-        <a
-          key={link.url}
-          href={link.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={
-            hasMultipleLiveLinks
-              ? `${projectCatalogCopy.liveLabel}: ${link.label} (opens in new tab)`
-              : `${projectCatalogCopy.liveLabel} for ${project.name} (opens in new tab)`
-          }
-        >
-          {hasMultipleLiveLinks ? link.label : projectCatalogCopy.liveLabel}
-          <Icon name="arrow-up-right" />
-        </a>
-      ))}
-    </div> : null}
+      {/* Centered beside the picture, so it waits for its last line on a slow connection. */}
+      <div className={styles.body} data-whole={size === "hero" || undefined}>
+        <div className={styles.meta}>
+          <span>{category}</span>
+          {project.status ? <ProjectStatus status={project.status} /> : null}
+        </div>
+        <h3 className={styles.title}>
+          <Link className="project-title-link" href={`/projects/${project.slug}`} data-project-transition scroll={false}><ProjectName project={project} /><Icon name="arrow-up-right" /></Link>
+        </h3>
+        <p className={styles.summary}>{project.tagline}</p>
+        <ul className={styles.stack} aria-label={projectCatalogCopy.stackLabel}>
+          {project.stack?.slice(0, STACK_LIMIT).map((item) => <li key={item} className="m3-tag m3-tag--inset">{item}</li>)}
+        </ul>
+        <div className={styles.action}>
+          <button type="button" className={`button ${size === "hero" ? "button-primary button--medium" : "button-secondary button--small"} m3-state`} aria-haspopup="dialog" aria-label={projectCatalogCopy.previewOf(project.name)} onClick={() => onPreview(project)}>{projectCatalogCopy.previewLabel}</button>
+        </div>
+        {size === "hero" ? <span data-whole-end hidden /> : null}
+      </div>
+    </SharedProjectElement>
+  );
+});
+
+/** A prototype or concept: one row that opens its page, or its preview when it has no page yet. */
+export const ExplorationRow = memo(function ExplorationRow({ project, hidden, onPreview }: EntryProps) {
+  const isPublic = project.visibility === "public";
+  const content = <>
+    <SharedProjectElement as="span" slug={project.slug} scope="catalog" element="shape" className={styles.rowIcon} ariaHidden>
+      {project.status ? <Icon name={statusIcons[project.status]} /> : null}
+    </SharedProjectElement>
+    <span className={`m3-list-text ${styles.rowText}`}>
+      <ProjectName project={project} />
+      {project.tagline ? <small>{project.tagline}</small> : null}
+      {isPublic ? null : <small className={styles.review}>{projectCatalogCopy.reviewLabel}</small>}
+    </span>
+    {isPublic ? <Icon name="arrow-up-right" /> : null}
   </>;
-  const className = `${styles.card}${isExploration ? ` ${styles.ideaCard}` : ""}`;
-  if (!shared) {
-    return <article className={className} style={accentStyle} data-project-accent={accentStyle ? "true" : undefined} data-project-slug={project.slug}>{cardContent}</article>;
-  }
-  const layoutDuration = readMotionMilliseconds("--motion-duration-card", 400) / 1000;
-  const layoutEasing = readMotionBezier("--motion-project-spatial-easing", [0.38, 1.21, 0.22, 1]);
-  return <motion.article layout="position" layoutId={sharedProjectLayoutId("catalog", project.slug, "container", true)} transition={{ layout: { duration: layoutDuration, ease: layoutEasing } }} className={className} style={accentStyle} data-project-accent={accentStyle ? "true" : undefined} data-project-slug={project.slug}>{cardContent}</motion.article>;
+  return (
+    <li hidden={hidden} data-motion-item>
+      {isPublic
+        ? <Link className="m3-list-item m3-state" href={`/projects/${project.slug}`} data-project-transition scroll={false}>{content}</Link>
+        : <button type="button" className="m3-list-item m3-state" aria-haspopup="dialog" onClick={() => onPreview(project)}>{content}</button>}
+    </li>
+  );
 });

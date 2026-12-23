@@ -1,0 +1,7 @@
+.dialog { gap: 24px; --list-container: var(--color-surface-container-lowest); }
+.dialog h3 { margin: 0 0 8px; font: var(--type-title-small); }
+.dialog section > p { margin: 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
+.icon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--m3-selected-container); color: var(--color-primary); }
+.icon svg { width: 20px; height: 20px; }
+.name { font: var(--type-title-small); }
+.applications { margin: 0; padding-inline-start: 20px; color: var(--color-on-surface-variant); font: var(--type-body-medium); }

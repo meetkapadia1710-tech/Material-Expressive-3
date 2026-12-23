@@ -11,6 +11,7 @@
     "test:responsive": "tsx tests/responsive.mjs",
     "test:loader": "node tests/shape-browser.mjs",
     "shots": "node scripts/capture-project-shots.mjs",
+    "check:links": "tsx scripts/check-profile-links.ts",
     "lint": "eslint ."
   },
   "dependencies": {

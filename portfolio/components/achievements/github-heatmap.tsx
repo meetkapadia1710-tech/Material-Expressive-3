@@ -1,272 +1,125 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import type { GitHubCalendarData, GitHubCalendarWithMeta } from "@/lib/github-calendar";
-import { formatAsOfDateTime } from "@/lib/coding-stats-core";
-import { Icon } from "@/components/icon";
-import { refreshScrollFade, ScrollFade, useScrollFadeRef } from "@/components/ui/scroll-fade";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useScrollFadeRef } from "@/components/ui/scroll-fade";
+import { achievementsPageCopy } from "@/content/achievements";
+import { formatAsOfDate } from "@/lib/coding-stats-core";
+import type { CalendarDay, GitHubCalendarData, GitHubCalendarWithMeta } from "@/lib/github-calendar";
+import styles from "./github.module.css";
+import { SyncLabel } from "./sync-label";
 
-type CalendarInput = GitHubCalendarData | GitHubCalendarWithMeta;
+type Calendar = GitHubCalendarData | GitHubCalendarWithMeta;
 
-interface GitHubHeatmapProps {
-  initialData: CalendarInput | null;
+const copy = achievementsPageCopy.github;
+const CELL = 12;
+const STEP = 15.5;
+const HEIGHT = 6 * STEP + CELL;
+const LEVELS = [0, 1, 2, 3, 4] as const;
+const weekdays = ["", "Mon", "", "Wed", "", "Fri", ""];
+const rowOf = (day: CalendarDay) => new Date(`${day.date}T00:00:00Z`).getUTCDay();
+
+/** One path for each level instead of one element for each day. */
+function levelPaths(weeks: Calendar["weeks"]) {
+  const paths = LEVELS.map(() => "");
+  weeks.forEach((week, column) => week.forEach((day) => {
+    paths[day.level] += `M${column * STEP + 3} ${rowOf(day) * STEP + 1}h6q2 0 2 2v6q0 2-2 2h-6q-2 0-2-2v-6q0-2 2-2z`;
+  }));
+  return paths;
 }
 
-function formatDate(dateStr: string): string {
-  try {
-    const [y, m, d] = dateStr.split("-").map(Number);
-    const date = new Date(Date.UTC(y, m - 1, d));
-    return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-  } catch {
-    return dateStr;
-  }
+/** The calendar in words: contributions for each month. */
+function months(weeks: Calendar["weeks"]) {
+  const totals = new Map<string, number>();
+  for (const day of weeks.flat()) totals.set(day.date.slice(0, 7), (totals.get(day.date.slice(0, 7)) ?? 0) + day.count);
+  return [...totals].map(([month, count]) => ({ month, name: new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }), count }));
 }
 
-const cellSize = 12;
-const cellStep = 15.5;
-const chartHeight = 6 * cellStep + cellSize;
-const dayNames = ["", "Mon", "", "Wed", "", "Fri", ""];
-
-export function GitHubHeatmap({ initialData }: GitHubHeatmapProps) {
+export function GitHubHeatmap({ initialData }: { initialData: Calendar | null }) {
   const [data, setData] = useState(initialData);
-  const [hoveredDay, setHoveredDay] = useState<{ date: string; count: number; x: number; y: number } | null>(null);
-  const [calendarReady, setCalendarReady] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const setScrollRef = useScrollFadeRef(scrollRef, { hideScrollbar: true });
-
-  useEffect(() => {
-    const region = scrollRef.current;
-    if (!region || calendarReady) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setCalendarReady(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          observer.disconnect();
-          setCalendarReady(true);
-        }
-      },
-      { rootMargin: "450px 0px" },
-    );
-    observer.observe(region);
-    return () => observer.disconnect();
-  }, [calendarReady]);
-
-  useEffect(() => {
-    if (!calendarReady) return;
-    const region = scrollRef.current;
-    if (!region) return;
-    region.scrollLeft = region.scrollWidth - region.clientWidth;
-    const frame = requestAnimationFrame(() => refreshScrollFade(region));
-    return () => cancelAnimationFrame(frame);
-  }, [calendarReady, data]);
-
-  const chartWidth = Math.max(0, (data?.weeks.length ?? 0) - 1) * cellStep + cellSize;
-  const chartPaths = useMemo(() => {
-    const levels = Array.from({ length: 5 }, () => "");
-    data?.weeks.forEach((week, column) => week.forEach((day) => {
-      const x = column * cellStep + 1;
-      const y = new Date(day.date + "T00:00:00Z").getUTCDay() * cellStep + 1;
-      levels[day.level] += `M${x + 2} ${y}h6q2 0 2 2v6q0 2-2 2h-6q-2 0-2-2v-6q0-2 2-2z`;
-    }));
-    return levels;
-  }, [data]);
+  const [near, setNear] = useState(false);
+  const [day, setDay] = useState<{ date: string; count: number; x: number; y: number } | null>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const setScroller = useScrollFadeRef(scroller);
 
   useEffect(() => {
     if (initialData) return;
-    let cancelled = false;
-    async function fetchCalendar() {
-      try {
-        const res = await fetch("/api/github-calendar");
-        if (!res.ok) return;
-        const live = await res.json();
-        if (cancelled || !live?.weeks?.length) return;
-        setData(live);
-      } catch {
-        // Keep the unavailable state when the refresh fails.
-      }
-    }
-
-    fetchCalendar();
-    return () => {
-      cancelled = true;
-    };
+    const controller = new AbortController();
+    void fetch("/api/github-calendar", { signal: controller.signal })
+      .then((response) => response.ok ? response.json() : null)
+      .then((live) => { if (live?.weeks?.length) setData(live); })
+      .catch(() => { /* It keeps saying that the data is not available. */ });
+    return () => controller.abort();
   }, [initialData]);
 
-  function showHoveredDay(event: PointerEvent<SVGSVGElement>) {
-    if (event.pointerType !== "mouse") return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) * chartWidth / bounds.width;
-    const y = (event.clientY - bounds.top) * chartHeight / bounds.height;
-    const column = Math.floor(x / cellStep);
-    const row = Math.floor(y / cellStep);
-    const day = x % cellStep < cellSize && y % cellStep < cellSize
-      ? data?.weeks[column]?.find((item) => new Date(item.date + "T00:00:00Z").getUTCDay() === row)
-      : null;
-    if (!day) {
-      if (hoveredDay) setHoveredDay(null);
-      return;
-    }
-    if (hoveredDay?.date === day.date) return;
-    setHoveredDay({
-      date: day.date, count: day.count,
-      x: Math.max(100, Math.min(innerWidth - 100, event.clientX)),
-      y: bounds.top + row * cellStep,
-    });
-  }
+  // The newest weeks are on the right. They stay in view when the width changes, until someone scrolls.
+  // The observer first reports when the calendar is laid out, which may be long after the page loads.
+  useEffect(() => {
+    const element = scroller.current;
+    if (!element) return;
+    let end = -1;
+    const showNewest = () => {
+      if (end >= 0 && Math.abs(element.scrollLeft - end) > 1) return;
+      element.scrollLeft = element.scrollWidth;
+      end = element.scrollLeft;
+    };
+    const observer = new ResizeObserver(showNewest);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [data]);
 
-  if (!data) {
-    return (
-      <div className="heatmap-card">
-        <h3>Continuous Contribution Heatmap</h3>
-        <ScrollFade className="heatmap-scroll-area" hideScrollbar role="region" aria-label="Contribution calendar">
-          <p role="status">GitHub contribution data is currently unavailable.</p>
-        </ScrollFade>
-      </div>
-    );
-  }
+  // The days are drawn shortly before they come into view. Their place is there from the start.
+  useEffect(() => {
+    if (!scroller.current || near) return;
+    const observer = new IntersectionObserver((entries) => { if (entries.some((entry) => entry.isIntersecting)) setNear(true); }, { rootMargin: "450px 0px" });
+    observer.observe(scroller.current);
+    return () => observer.disconnect();
+  }, [data, near]);
 
-  return (
-    <div className="github-heatmap-container" aria-label="GitHub Contribution Heatmap">
-      {/* Metrics Row */}
-      <div className="heatmap-metrics-row">
-        <div className="heatmap-metric-card">
-          <span className="metric-label">Contributions</span>
-          <strong className="metric-value">{data.totalContributions}</strong>
-          <span className="metric-sub">Calendar period</span>
-        </div>
+  if (!data) return <p className={styles.missing} role="status">{copy.calendarUnavailable}</p>;
 
-        <div className="heatmap-metric-card">
-          <span className="metric-label">Current Streak</span>
-          <strong className="metric-value">
-            {data.currentStreak} <span className="streak-unit">days</span>
-          </strong>
-          <span className="metric-sub">{data.currentStreak > 0 ? "🔥 Active now" : "Resting"}</span>
-        </div>
+  const width = Math.max(0, data.weeks.length - 1) * STEP + CELL;
+  const showDay = (event: MouseEvent<SVGSVGElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const scale = box.width / width;
+    const x = (event.clientX - box.left) / scale;
+    const y = (event.clientY - box.top) / scale;
+    const row = Math.floor(y / STEP);
+    const found = x % STEP < CELL && y % STEP < CELL ? data.weeks[Math.floor(x / STEP)]?.find((item) => rowOf(item) === row) : undefined;
+    if (found?.date === day?.date) return;
+    if (!found) return setDay(null);
+    // From the corner of the panel, and never past its sides.
+    const panel = event.currentTarget.closest("[data-heatmap]")!.getBoundingClientRect();
+    setDay({ date: found.date, count: found.count, x: Math.max(110, Math.min(panel.width - 110, event.clientX - panel.left)), y: box.top - panel.top + row * STEP * scale });
+  };
 
-        <div className="heatmap-metric-card">
-          <span className="metric-label">Longest Streak</span>
-          <strong className="metric-value">
-            {data.longestStreak} <span className="streak-unit">days</span>
-          </strong>
-          <span className="metric-sub">Personal record</span>
-        </div>
-
-        <div className="heatmap-metric-card">
-          <span className="metric-label">Busiest Day</span>
-          <strong className="metric-value">
-            {data.maxDay.count} <span className="streak-unit">commits</span>
-          </strong>
-          <span className="metric-sub">{formatDate(data.maxDay.date)}</span>
+  return <>
+    <dl className={styles.tiles} data-whole>
+      <div className={styles.lead}><dt>{copy.contributions}</dt><dd>{data.totalContributions}</dd></div>
+      <div><dt>{copy.currentStreak}</dt><dd>{copy.days(data.currentStreak)}</dd></div>
+      <div><dt>{copy.longestStreak}</dt><dd>{copy.days(data.longestStreak)}</dd></div>
+      <div><dt>{copy.busiestDay(formatAsOfDate(data.maxDay.date))}</dt><dd>{data.maxDay.count}</dd></div>
+      <span data-whole-end hidden />
+    </dl>
+    <div className={styles.calendar} data-heatmap>
+      <h3>{copy.calendar}</h3>
+      <p id="calendar-hint" className={styles.hint}>{copy.scrollHint}</p>
+      <div ref={setScroller} className={styles.scroller} data-scroll-region data-scroll-fade="true" data-hide-scrollbar="true" tabIndex={0} role="region" aria-label={copy.calendarRegion} aria-describedby="calendar-hint" onScroll={() => { if (day) setDay(null); }}>
+        <div className={styles.chart}>
+          <div className={styles.months} aria-hidden="true">{data.monthLabels.map(({ month, weekIndex }) => <span key={weekIndex} style={{ left: `${weekIndex * STEP / width * 100}%` }}>{month}</span>)}</div>
+          <div className={styles.weekdays} aria-hidden="true">{weekdays.map((name, index) => <span key={index}>{name}</span>)}</div>
+          <svg viewBox={`0 0 ${width} ${HEIGHT}`} aria-hidden="true" onMouseMove={showDay} onClick={showDay} onMouseLeave={() => setDay(null)}>
+            {near ? levelPaths(data.weeks).map((path, level) => <path key={level} data-level={level} d={path} />) : null}
+          </svg>
         </div>
       </div>
-
-      {/* Heatmap Card */}
-      <div className="heatmap-card">
-        <div className="heatmap-card-header">
-          <div className="heatmap-header-left">
-            <span className="heatmap-eyebrow">
-              <Icon name="github" className="heatmap-icon" /> Commit Activity Calendar
-            </span>
-            <h3>Continuous Contribution Heatmap</h3>
-          </div>
-          <span
-            className="heatmap-live-badge"
-            title={
-              "source" in data && data.source === "cache"
-                ? "Showing last cached GitHub calendar snapshot"
-                : "Calendar data is revalidated hourly"
-            }
-          >
-            <span
-              className={`live-pulse-dot ${"source" in data && data.source === "cache" ? "is-cached-dot" : "pulse-active"}`}
-            />
-            {"source" in data && data.source === "cache" && "fetchedAt" in data
-              ? `Cached · As of ${formatAsOfDateTime(data.fetchedAt)}`
-              : "Calendar data from GitHub"}
-          </span>
-        </div>
-
-        <p className="heatmap-scroll-hint" id="heatmap-scroll-hint">Scroll horizontally to see earlier weeks.</p>
-        <div ref={setScrollRef} className="heatmap-scroll-area" data-scroll-region onScroll={() => { if (hoveredDay) setHoveredDay(null); }} tabIndex={0} role="region" aria-label="Contribution calendar" aria-describedby="heatmap-scroll-hint">
-          {calendarReady ? (
-          <div className="heatmap-grid-wrapper">
-            {/* Months Header */}
-            <div className="heatmap-months-row">
-              <div className="day-spacer" />
-              <div className="months-track" style={{ width: chartWidth }}>
-                {data.monthLabels.map((item, idx) => (
-                  <span
-                    key={`${item.month}-${idx}`}
-                    className="month-label"
-                    style={{ left: item.weekIndex * cellStep }}
-                  >
-                    {item.month}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Weeks & Days Grid */}
-            <div className="heatmap-body">
-              {/* Day of Week Labels */}
-              <div className="heatmap-day-labels">
-                {dayNames.map((d, i) => (
-                  <span key={i} className="day-name">
-                    {d}
-                  </span>
-                ))}
-              </div>
-
-              <svg
-                className="heatmap-weeks"
-                width={chartWidth}
-                height={chartHeight}
-                viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-                aria-hidden="true"
-                onPointerMove={showHoveredDay}
-                onPointerLeave={() => setHoveredDay(null)}
-              >
-                {chartPaths.map((path, level) => <path key={level} className={`level-${level}`} d={path} />)}
-              </svg>
-            </div>
-
-            {/* Legend */}
-            <div className="heatmap-footer">
-              <span className="heatmap-footer-note">Activity recorded across public repositories & PRs</span>
-              <div className="heatmap-legend">
-                <span>Less</span>
-                <span className="legend-cell level-0" />
-                <span className="legend-cell level-1" />
-                <span className="legend-cell level-2" />
-                <span className="legend-cell level-3" />
-                <span className="legend-cell level-4" />
-                <span>More</span>
-              </div>
-            </div>
-          </div>
-          ) : null}
-        </div>
-
-        {/* Floating Tooltip */}
-        {hoveredDay ? (
-          <div
-            className="heatmap-tooltip"
-            style={{
-              position: "fixed",
-              left: `${hoveredDay.x}px`,
-              top: `${hoveredDay.y - 8}px`,
-              transform: "translate(-50%, -100%)",
-            }}
-          >
-            <strong>{hoveredDay.count === 0 ? "No" : hoveredDay.count} contribution{hoveredDay.count === 1 ? "" : "s"}</strong>
-            <span>on {formatDate(hoveredDay.date)}</span>
-          </div>
-        ) : null}
-      </div>
+      <div className={styles.legend} aria-hidden="true"><span>{copy.less}</span>{LEVELS.map((level) => <i key={level} data-level={level} />)}<span>{copy.more}</span></div>
+      <table className="sr-only">
+        <caption>{copy.perMonth}</caption>
+        <thead><tr><th scope="col">{copy.month}</th><th scope="col">{copy.count}</th></tr></thead>
+        <tbody>{months(data.weeks).map(({ month, name, count }) => <tr key={month}><th scope="row">{name}</th><td>{count}</td></tr>)}</tbody>
+      </table>
+      <SyncLabel subject={copy.count} source={data.source} time={data.fetchedAt} />
+      {day ? <p className={styles.tooltip} style={{ left: day.x, top: day.y - 8 }} aria-hidden="true"><strong>{copy.contributionCount(day.count)}</strong> {formatAsOfDate(day.date)}</p> : null}
     </div>
-  );
+  </>;
 }
-

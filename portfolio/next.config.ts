@@ -1,13 +1,17 @@
 import type { NextConfig } from "next";
 import { createHash } from "node:crypto";
-import { introGateScript, themeBootstrapScript } from "./lib/bootstrap-scripts";
+import { readFileSync } from "node:fs";
+import { historyScript, introGateScript, themeBootstrapScript } from "./lib/bootstrap-scripts";
+import { lateFontsScript } from "./lib/late-fonts";
 
 const scriptHash = (script: string) => `'sha256-${createHash("sha256").update(script).digest("base64")}'`;
+// The browser reads every line ending as \n before it hashes a script.
+const offlineScript = readFileSync("public/offline.html", "utf8").replaceAll("\r\n", "\n").match(/<script>([\s\S]*)<\/script>/)?.[1] ?? "";
 // Report-only until Next's per-page inline hydration payloads can be authorized
 // without sacrificing static rendering. The application bootstrap hashes are stable.
 const reportOnlyCsp = [
   "default-src 'self'",
-  `script-src 'self' ${scriptHash(themeBootstrapScript)} ${scriptHash(introGateScript)}`,
+  `script-src 'self' ${scriptHash(themeBootstrapScript)} ${scriptHash(historyScript)} ${scriptHash(introGateScript)} ${scriptHash(lateFontsScript)} ${scriptHash(offlineScript)}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://raw.githubusercontent.com",
   "font-src 'self' data:",

@@ -14,7 +14,7 @@ export default async function Image() {
 
   return renderOgImage({
     title: profile.name,
-    subtitle: profile.headline,
+    subtitle: `${profile.headline} · ${profile.location.label}`,
     eyebrow: "Software Engineering & Applied AI",
     badge: statsHighlight,
     stack: ["Next.js", "TypeScript", "Go", "PostgreSQL", "FastAPI", "Ollama"],

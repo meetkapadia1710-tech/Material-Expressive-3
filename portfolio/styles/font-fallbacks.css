@@ -1,0 +1,32 @@
+/*
+ * Stand-in fonts, shown only until DM Sans and Manrope arrive.
+ *
+ * next/font scales one regular Arial for every weight. The site's headings are
+ * 600 to 800, so their lines wrapped differently and the page moved when the
+ * real font arrived. These faces are matched per weight instead.
+ *
+ * size-adjust = width of this site's own text in the real font / in the local
+ * font, measured across all pages. Measure again if a typeface changes.
+ * The Android faces are calculated from published Roboto metrics, not measured.
+ */
+@font-face { font-family: "Body Fallback"; font-weight: 100 449; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo"); size-adjust: 103.80%; ascent-override: 95.57%; descent-override: 29.87%; line-gap-override: 0%; }
+@font-face { font-family: "Body Fallback"; font-weight: 450 499; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo"); size-adjust: 104.48%; ascent-override: 94.95%; descent-override: 29.67%; line-gap-override: 0%; }
+@font-face { font-family: "Body Fallback"; font-weight: 500 549; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo"); size-adjust: 106.37%; ascent-override: 93.26%; descent-override: 29.14%; line-gap-override: 0%; }
+@font-face { font-family: "Body Fallback"; font-weight: 550 599; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo"); size-adjust: 107.39%; ascent-override: 92.37%; descent-override: 28.87%; line-gap-override: 0%; }
+@font-face { font-family: "Body Fallback"; font-weight: 600 649; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold"); size-adjust: 100.94%; ascent-override: 98.28%; descent-override: 30.71%; line-gap-override: 0%; }
+@font-face { font-family: "Body Fallback"; font-weight: 650 699; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold"); size-adjust: 101.36%; ascent-override: 97.87%; descent-override: 30.58%; line-gap-override: 0%; }
+@font-face { font-family: "Body Fallback"; font-weight: 700 1000; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold"); size-adjust: 102.53%; ascent-override: 96.75%; descent-override: 30.24%; line-gap-override: 0%; }
+
+@font-face { font-family: "Display Fallback"; font-weight: 200 599; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo"); size-adjust: 104.21%; ascent-override: 102.29%; descent-override: 28.79%; line-gap-override: 0%; }
+@font-face { font-family: "Display Fallback"; font-weight: 600 699; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold"); size-adjust: 99.87%; ascent-override: 106.74%; descent-override: 30.04%; line-gap-override: 0%; }
+@font-face { font-family: "Display Fallback"; font-weight: 700 749; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold"); size-adjust: 100.61%; ascent-override: 105.95%; descent-override: 29.82%; line-gap-override: 0%; }
+@font-face { font-family: "Display Fallback"; font-weight: 750 799; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold"); size-adjust: 101.81%; ascent-override: 104.70%; descent-override: 29.47%; line-gap-override: 0%; }
+@font-face { font-family: "Display Fallback"; font-weight: 800; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold"); size-adjust: 104.61%; ascent-override: 101.90%; descent-override: 28.68%; line-gap-override: 0%; }
+
+@font-face { font-family: "Body Fallback Android"; font-weight: 100 449; src: local("Roboto"), local("Roboto-Regular"); size-adjust: 104.03%; ascent-override: 95.35%; descent-override: 29.80%; line-gap-override: 0%; }
+@font-face { font-family: "Body Fallback Android"; font-weight: 450 599; src: local("Roboto Medium"), local("Roboto-Medium"); size-adjust: 105.56%; ascent-override: 93.97%; descent-override: 29.37%; line-gap-override: 0%; }
+@font-face { font-family: "Body Fallback Android"; font-weight: 600 699; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 107.39%; ascent-override: 92.37%; descent-override: 28.87%; line-gap-override: 0%; }
+@font-face { font-family: "Body Fallback Android"; font-weight: 700 1000; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 108.86%; ascent-override: 91.13%; descent-override: 28.48%; line-gap-override: 0%; }
+@font-face { font-family: "Display Fallback Android"; font-weight: 200 599; src: local("Roboto Medium"), local("Roboto-Medium"); size-adjust: 103.42%; ascent-override: 103.07%; descent-override: 29.01%; line-gap-override: 0%; }
+@font-face { font-family: "Display Fallback Android"; font-weight: 600 749; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 106.12%; ascent-override: 100.45%; descent-override: 28.27%; line-gap-override: 0%; }
+@font-face { font-family: "Display Fallback Android"; font-weight: 750 800; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 109.57%; ascent-override: 97.29%; descent-override: 27.38%; line-gap-override: 0%; }

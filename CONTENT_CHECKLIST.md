@@ -2,7 +2,7 @@
 
 > Audit across all routes and data sources (`portfolio/content/*` and hardcoded component claims).  
 > **Note:** No content was modified. Leave the **My answer** column to record your decisions before editing `portfolio/content/*` or components.  
-> **External URL HTTP check summary:** All 25 external URLs in `portfolio/content/*` returned HTTP `200` except `https://www.linkedin.com/in/meet-kapadia17` (`HTTP 999`), `https://leetcode.com/u/Code-Hacker_17/` (`HTTP 403` bot gate), and `https://meet-os-eight.vercel.app` (`HTTP 200` after redirect to `https://meetdevos.vercel.app/`).  
+> **External URL HTTP check summary:** All 25 external URLs in `portfolio/content/*` returned HTTP `200` except `https://www.linkedin.com/in/meet-kapadia17/` (`HTTP 999`), `https://leetcode.com/u/Code-Hacker_17/` (`HTTP 403` bot gate), and `the previous deployment URL` (`HTTP 200` after redirect to `https://meetdevos.vercel.app/`).
 > **Reference note on `AUDIT_REPORT.md` Section 8:** `AUDIT_REPORT.md` is not present on disk or in git history; open verification items tracked in `PHASE_45_FIX_LOG.md` (commit `3c4d8b9`) are included below.
 
 ---
@@ -39,7 +39,7 @@
 
 | File & Line | Current text / value | Why it is flagged | My answer |
 | --- | --- | --- | --- |
-| `portfolio/content/projects.ts:27` | `meetOSProject.liveUrl: "https://meet-os-eight.vercel.app"` | Returns HTTP `200` after **redirecting** to `https://meetdevos.vercel.app/`; confirm whether to update canonical `liveUrl` and add `repoUrl` (`null`). | **Confirmed (Phase 53):** Updated `liveUrl` to `https://meetdevos.vercel.app/`, kept `repoUrl: null`. |
+| `portfolio/content/projects.ts:27` | `meetOSProject.liveUrl: "the previous deployment URL"` | Returns HTTP `200` after **redirecting** to `https://meetdevos.vercel.app/`; confirm whether to update canonical `liveUrl` and add `repoUrl` (`null`). | **Confirmed (Phase 53):** Updated `liveUrl` to `https://meetdevos.vercel.app/`, kept `repoUrl: null`. |
 | `portfolio/content/projects.ts:31-38` | `RepoGrade` (`liveUrl: "https://repo-grade-web.vercel.app"`, `repoUrl: null`) | No public repository URL; tagline/features claim GitHub Action + browser extension + inline grades—confirm all listed components exist and are live. | Featured in Top 8; `currentlyBuilding` removed per Phase 53 answer. |
 | `portfolio/content/projects.ts:40-46` | `Hindsight` (`role: "...hackathon in July 2026"`, `repoUrl: .../hindsight`, `liveUrl: null`) | Date `"July 2026"` in future relative to earlier timeline milestones / confirm exact month & year of hackathon and `"100% local"` claim accuracy. | Featured in Top 8; kept solo 48-hour hackathon build entry as is. |
 | `portfolio/content/projects.ts:48-57` | `PlayHub (PickleRage)` (`"Razorpay checkout"`, `"Android push notifications"`) | Promotional/production capability claim (Razorpay checkout + push notifications); confirm live payment/notification mode and whether a live URL exists. | Featured in Top 8. |

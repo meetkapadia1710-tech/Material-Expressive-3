@@ -14,8 +14,6 @@ import {
   setHapticEnabledPref,
   setSoundEnabledPref,
   triggerFeedback,
-  type HapticKind,
-  type SoundKind,
 } from "@/lib/sound-engine";
 import { toggleThemeChoice } from "@/components/interface-controls";
 
@@ -69,14 +67,6 @@ export function AppShellClientControls() {
       localStorage.setItem("portfolio-single-key-shortcuts", enabled ? "true" : "false");
     } catch {}
     triggerFeedback("toggle");
-  }, []);
-
-  const handlePlaySound = useCallback((kind: SoundKind) => {
-    playTactileSound(kind);
-  }, []);
-
-  const handleTriggerFeedback = useCallback((kind: HapticKind) => {
-    triggerFeedback(kind);
   }, []);
 
   const handleOpenCommandPalette = useCallback(() => {
@@ -169,8 +159,6 @@ export function AppShellClientControls() {
         onToggleSound={handleToggleSound}
         hapticEnabled={hapticEnabled}
         onToggleHaptic={handleToggleHaptic}
-        onPlaySound={handlePlaySound}
-        onTriggerFeedback={handleTriggerFeedback}
       />
       <ShortcutsModal
         open={shortcutsOpen}

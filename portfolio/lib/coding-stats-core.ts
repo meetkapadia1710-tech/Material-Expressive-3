@@ -43,23 +43,6 @@ export function resetDevProvenanceWarningsForTests(): void {
   warnedComponents.clear();
 }
 
-export function formatRelativeAge(isoDate: string | null | undefined, nowMs: number = Date.now()): string {
-  if (!isoDate) return "";
-  const parsed = Date.parse(isoDate);
-  if (!Number.isFinite(parsed)) return "";
-  const diffSec = Math.max(0, Math.floor((nowMs - parsed) / 1000));
-  const diffMin = Math.floor(diffSec / 60);
-  if (diffMin < 1) return "Updated just now";
-  if (diffMin === 1) return "Updated 1 min ago";
-  if (diffMin < 60) return `Updated ${diffMin} min ago`;
-  const diffHours = Math.floor(diffMin / 60);
-  if (diffHours === 1) return "Updated 1 hr ago";
-  if (diffHours < 24) return `Updated ${diffHours} hr ago`;
-  const diffDays = Math.floor(diffHours / 24);
-  if (diffDays === 1) return "Updated 1 day ago";
-  return `Updated ${diffDays} days ago`;
-}
-
 export function formatAsOfDate(isoOrDate: string | null | undefined): string {
   if (!isoOrDate) return "";
   const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(isoOrDate);

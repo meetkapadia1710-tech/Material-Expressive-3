@@ -1,3 +1,5 @@
+import type { IconName } from "@/components/icon";
+import type { ShapeName } from "@/lib/shapes/rounded-polygons";
 import type { AvailabilityConfig, PageCopy } from "./types";
 
 export const profile = {
@@ -61,7 +63,15 @@ export const siteCopy = {
   unverified: "Unverified",
   backToProjects: "All projects",
   placeholder: { label: "A little more, soon.", description: "This page is taking shape. For now, explore the work on the home page.", linkLabel: "Back to home" },
-  notFound: { eyebrow: "Page not found", title: "A small detour.", description: "That page isn't here. Let's get you back to the beginning.", linkLabel: "Back to home" },
+  // `public/offline.html` uses the same three action labels.
+  notFound: {
+    mark: "404",
+    title: "Page not found",
+    description: "The address may be wrong, or the page may have moved.",
+    home: "Home",
+    projects: "Projects",
+    retry: "Try again",
+  },
   projectDetail: { eyebrow: "Project", placeholder: "The project story is taking shape. More details will be added here.", repoLabel: "View repository", liveLabel: "Visit website" },
 };
 
@@ -98,12 +108,8 @@ export interface TimelineMilestone {
   chips: readonly string[];
   status: string | null;
   current: boolean;
-  shape: "roundedSquare" | "circle" | "scalloped" | "blob";
-  viewShape: "roundedSquare" | "circle" | "scalloped" | "blob";
-  hoverShape: "roundedSquare" | "circle" | "scalloped" | "blob";
-  focusShape: "roundedSquare" | "circle" | "scalloped" | "blob";
-  pressShape: "roundedSquare" | "circle" | "scalloped" | "blob";
-  toneRole: "secondary" | "tertiary" | "primary";
+  shape: ShapeName;
+  icon: IconName;
   documents?: readonly { label: string; url: string | null }[];
 }
 
@@ -119,11 +125,7 @@ export const aboutMilestones: readonly TimelineMilestone[] = [
     status: null,
     current: false,
     shape: "roundedSquare",
-    viewShape: "circle",
-    hoverShape: "scalloped",
-    focusShape: "blob",
-    pressShape: "circle",
-    toneRole: "secondary",
+    icon: "briefcase",
     documents: [
       { label: "Certificate of internship", url: null },
       { label: "Letter of recommendation", url: null },
@@ -139,12 +141,8 @@ export const aboutMilestones: readonly TimelineMilestone[] = [
     chips: ["Local-First", "Ollama", "Win32", "SQLite"],
     status: null,
     current: false,
-    shape: "scalloped",
-    viewShape: "blob",
-    hoverShape: "circle",
-    focusShape: "roundedSquare",
-    pressShape: "blob",
-    toneRole: "tertiary",
+    shape: "diamond",
+    icon: "brain",
     documents: [],
   },
   {
@@ -157,12 +155,8 @@ export const aboutMilestones: readonly TimelineMilestone[] = [
     chips: ["Next.js", "TypeScript", "Zustand", "Framer Motion"],
     status: null,
     current: false,
-    shape: "roundedSquare",
-    viewShape: "roundedSquare",
-    hoverShape: "scalloped",
-    focusShape: "circle",
-    pressShape: "blob",
-    toneRole: "secondary",
+    shape: "circle",
+    icon: "monitor",
   },
   {
     id: "systems-architecture",
@@ -174,12 +168,8 @@ export const aboutMilestones: readonly TimelineMilestone[] = [
     chips: ["AST Engines", "M3 Color Science", "Physics Springs", "Turborepo"],
     status: null,
     current: true,
-    shape: "blob",
-    viewShape: "roundedSquare",
-    hoverShape: "scalloped",
-    focusShape: "circle",
-    pressShape: "roundedSquare",
-    toneRole: "primary",
+    shape: "cookie",
+    icon: "code",
     documents: [],
   },
 ];
@@ -191,10 +181,7 @@ export interface CampusCommunity {
   period: string;
   description: string;
   icon: "code" | "palette" | "camera";
-  shape: "roundedSquare" | "circle" | "scalloped" | "blob";
-  hoverShape: "roundedSquare" | "circle" | "scalloped" | "blob";
-  focusShape: "roundedSquare" | "circle" | "scalloped" | "blob";
-  pressShape: "roundedSquare" | "circle" | "scalloped" | "blob";
+  shape: ShapeName;
 }
 
 export const aboutCampusCommunities: readonly CampusCommunity[] = [
@@ -206,9 +193,6 @@ export const aboutCampusCommunities: readonly CampusCommunity[] = [
     description: "Coding competitions, open-source workshops, peer learning, and hackathon teams.",
     icon: "code",
     shape: "roundedSquare",
-    hoverShape: "circle",
-    focusShape: "blob",
-    pressShape: "circle",
   },
   {
     id: "dot",
@@ -217,10 +201,7 @@ export const aboutCampusCommunities: readonly CampusCommunity[] = [
     period: "Aug 2025 – Present",
     description: "UI/UX design sprints, design systems, Material Expressive aesthetics, and creative branding.",
     icon: "palette",
-    shape: "scalloped",
-    hoverShape: "blob",
-    focusShape: "roundedSquare",
-    pressShape: "blob",
+    shape: "cookie",
   },
   {
     id: "obscura",
@@ -229,10 +210,7 @@ export const aboutCampusCommunities: readonly CampusCommunity[] = [
     period: "Aug 2025 – Present",
     description: "Visual composition, framing, attention to detail, event coverage, and light/perspective study.",
     icon: "camera",
-    shape: "blob",
-    hoverShape: "roundedSquare",
-    focusShape: "circle",
-    pressShape: "roundedSquare",
+    shape: "clover",
   },
 ];
 
@@ -242,8 +220,6 @@ export interface AboutLearningItem {
   status: "Core Focus" | null;
   supportingText: string;
   icon: "brain" | "spark" | "graph" | "link" | "terminal";
-  shape: "roundedSquare" | "circle" | "scalloped" | "blob";
-  hoverShape: "roundedSquare" | "circle" | "scalloped" | "blob";
 }
 
 export const aboutLearningItems: readonly AboutLearningItem[] = [
@@ -253,8 +229,6 @@ export const aboutLearningItems: readonly AboutLearningItem[] = [
     status: "Core Focus",
     supportingText: "Foundational theory & statistical models",
     icon: "brain",
-    shape: "roundedSquare",
-    hoverShape: "circle",
   },
   {
     id: "generative-ai",
@@ -262,8 +236,6 @@ export const aboutLearningItems: readonly AboutLearningItem[] = [
     status: null,
     supportingText: "LLM integration, prompting & embeddings",
     icon: "spark",
-    shape: "scalloped",
-    hoverShape: "blob",
   },
   {
     id: "langgraph",
@@ -271,8 +243,6 @@ export const aboutLearningItems: readonly AboutLearningItem[] = [
     status: null,
     supportingText: "Cyclic stateful agentic graph workflows",
     icon: "graph",
-    shape: "blob",
-    hoverShape: "roundedSquare",
   },
   {
     id: "langchain",
@@ -280,8 +250,6 @@ export const aboutLearningItems: readonly AboutLearningItem[] = [
     status: null,
     supportingText: "Tool composition & document retrieval",
     icon: "link",
-    shape: "roundedSquare",
-    hoverShape: "scalloped",
   },
   {
     id: "concurrency-go",
@@ -289,8 +257,6 @@ export const aboutLearningItems: readonly AboutLearningItem[] = [
     status: null,
     supportingText: "Goroutines, channels & low-latency execution",
     icon: "terminal",
-    shape: "circle",
-    hoverShape: "blob",
   },
 ];
 
@@ -299,8 +265,6 @@ export interface AboutExploreItem {
   name: string;
   supportingText: string;
   icon: "layers" | "terminal" | "database" | "code" | "cpu";
-  shape: "roundedSquare" | "circle" | "scalloped" | "blob";
-  hoverShape: "roundedSquare" | "circle" | "scalloped" | "blob";
 }
 
 export const aboutExploreItems: readonly AboutExploreItem[] = [
@@ -309,40 +273,30 @@ export const aboutExploreItems: readonly AboutExploreItem[] = [
     name: "Full-stack development",
     supportingText: "End-to-end type-safe product architecture",
     icon: "layers",
-    shape: "roundedSquare",
-    hoverShape: "circle",
   },
   {
     id: "backend-systems",
     name: "Backend systems",
     supportingText: "Distributed APIs & resilient services",
     icon: "terminal",
-    shape: "circle",
-    hoverShape: "blob",
   },
   {
     id: "database-engineering",
     name: "Database engineering",
     supportingText: "Relational indexing, 3NF schema design & migrations",
     icon: "database",
-    shape: "scalloped",
-    hoverShape: "roundedSquare",
   },
   {
     id: "dsa",
     name: "Data structures and algorithms",
     supportingText: "Optimal complexity & asymptotic problem solving",
     icon: "code",
-    shape: "blob",
-    hoverShape: "circle",
   },
   {
     id: "applied-ai",
     name: "Applied artificial intelligence",
     supportingText: "On-device intelligence & real-world utility",
     icon: "cpu",
-    shape: "roundedSquare",
-    hoverShape: "scalloped",
   },
 ];
 
@@ -355,9 +309,6 @@ export interface SchoolEducation {
   yearLabel: string;
   score: string;
   screenReaderText: string;
-  shape: "roundedSquare" | "circle" | "scalloped" | "blob";
-  hoverShape: "roundedSquare" | "circle" | "scalloped" | "blob";
-  icon: "school" | "book" | "layers" | "spark";
 }
 
 export const aboutSchoolEducation: readonly SchoolEducation[] = [
@@ -370,9 +321,6 @@ export const aboutSchoolEducation: readonly SchoolEducation[] = [
     yearLabel: "2024",
     score: "89.8%",
     screenReaderText: "Class XII, 2024, 89.8 percent",
-    shape: "scalloped",
-    hoverShape: "blob",
-    icon: "book",
   },
   {
     id: "sanskar-vidhya-bhavan",
@@ -383,15 +331,13 @@ export const aboutSchoolEducation: readonly SchoolEducation[] = [
     yearLabel: "2022",
     score: "92.33%",
     screenReaderText: "Class X, 2022, 92.33 percent",
-    shape: "circle",
-    hoverShape: "roundedSquare",
-    icon: "book",
   },
 ];
 
 // About-only copy. Keep the Home description above independent of this bio.
 export const aboutCopy = {
   bioTitle: "Bio",
+  principlesTitle: "How I build",
   bio: "I'm a Computer Science undergraduate at IIIT Vadodara with a strong interest in building practical software products. I enjoy working across the software development process, from creating responsive interfaces to implementing backend logic, designing data flows, and integrating external services. My interests include full-stack development, backend systems, database engineering, data structures and algorithms, and applied artificial intelligence. I believe the best way to learn software engineering is to build, test, debug, and continuously improve real projects.",
   principles: [
     {
@@ -399,39 +345,40 @@ export const aboutCopy = {
       title: "Grounded in Reality",
       description: "No synthetic AI fluff; software built on real codebases, verified data, and rigorous edge-case testing.",
       icon: "code" as const,
-      tone: "primary" as const,
     },
     {
       id: "local-first",
       title: "Local-First & Privacy",
       description: "Prioritizing on-device models (Ollama, Supermemory) and efficient SQLite/Postgres for private, zero-latency workflows.",
       icon: "layers" as const,
-      tone: "secondary" as const,
     },
     {
       id: "expressive-aesthetics",
       title: "M3 Expressive Aesthetics",
       description: "Interfaces that respond with fluid physical springs, purposeful shape morphing, and accessible WCAG AA contrast.",
       icon: "spark" as const,
-      tone: "tertiary" as const,
     },
     {
       id: "deep-fundamentals",
       title: "Deep Fundamentals",
       description: "Strong DSA and algorithmic fundamentals married to modern web frameworks, system design, and database engineering.",
-      dynamicSummaryMode: "leetcode-dsa" as const,
+      dynamicSummary: (total: string, easy: number, medium: number, hard: number) =>
+        `Strong DSA base (${total} LeetCode solved: ${easy} Easy, ${medium} Medium, ${hard} Hard) married to modern web frameworks, system design, and database engineering.`,
       icon: "monitor" as const,
-      tone: "accent" as const,
     },
   ],
-  dailyEnvironmentLabel: "Daily environment:",
+  dailyEnvironmentLabel: "Daily environment",
   dailyEnvironment: ["Neovim / VS Code", "Windows Terminal", "Arch / WSL", "TypeScript", "Go", "Python", "Next.js", "Turborepo", "PostgreSQL", "Blender"],
   educationTitle: "Education",
   cgpaLabel: "CGPA",
   experienceTitle: "Experience and milestones",
+  currentLabel: "Current",
+  keywordsLabel: "Keywords",
   documentsLabel: "Documents",
+  onRequest: "Available on request",
   campusTitle: "Campus communities",
   learningTitle: "What I'm learning",
+  learningCaption: "In progress",
   learntTitle: "What I’ve already learnt",
   learntCaption: "Skills and foundations",
   // Supplied interests only; this is not a list of claimed experience or accomplishments.

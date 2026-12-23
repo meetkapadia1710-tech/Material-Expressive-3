@@ -1,0 +1,59 @@
+/* ---- The button around a picture ------------------------------------------ */
+.trigger {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--picture-corner, var(--shape-medium));
+  background: var(--color-surface-container);
+  cursor: pointer;
+}
+.trigger:focus-visible { outline-offset: 2px; }
+/* The state layer lies on the picture, not under it. */
+.trigger::before { z-index: 1; background: var(--color-scrim); }
+.thumb { display: block; width: 100%; height: auto; }
+.expand {
+  position: absolute;
+  inset: auto 12px 12px auto;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--shape-full);
+  background: var(--color-inverse-surface);
+  color: var(--color-inverse-on-surface);
+  transition: scale var(--m3-spatial-fast);
+}
+.expand svg { width: 20px; height: 20px; }
+@media (hover: hover) and (pointer: fine) {
+  .trigger:hover .expand { scale: 1.15; }
+}
+
+/* ---- The viewer ----------------------------------------------------------- */
+/* Its size comes from the window, never from the picture: nothing moves when a
+   picture arrives or when the next one has another shape. */
+.viewer.viewer { gap: 16px; width: min(96vw, 1280px); max-width: none; height: calc(100dvh - 32px); max-height: none; }
+.viewer.viewer::backdrop { background: color-mix(in srgb, var(--color-scrim) 76%, transparent); }
+.counter { margin: 4px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
+.stage {
+  display: grid;
+  flex: 1 1 0;
+  place-items: center;
+  min-height: 0;
+  overflow: auto;
+  border-radius: var(--shape-medium);
+  background: var(--color-surface-container-lowest);
+  container-type: size;
+}
+.stage:focus-visible { outline-offset: -3px; }
+.picture { width: min(100cqw, 100cqh * var(--ratio)); height: auto; aspect-ratio: var(--ratio); }
+.footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; }
+.footer p { margin: 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
+.footer > div { display: flex; flex: none; gap: 8px; }
+.back svg { rotate: 180deg; }
+@media (--compact) {
+  .viewer.viewer { width: 100%; height: 100dvh; }
+}

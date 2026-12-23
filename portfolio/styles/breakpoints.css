@@ -3,3 +3,7 @@
 @custom-media --expanded (width >= 840px);
 @custom-media --below-expanded (width < 840px);
 @custom-media --short-window (height < 480px);
+/* The header only: M3 "large", plus where the short name and the shortcut hint fit. */
+@custom-media --large (width >= 1200px);
+@custom-media --header-tight (840px <= width < 920px);
+@custom-media --header-roomy (width >= 1320px);

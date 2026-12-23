@@ -113,23 +113,38 @@ export const skillsPageCopy = {
   eyebrow: "The toolkit",
   title: "Skills.",
   description: "Tools, languages, and foundations — with hands-on work separated from current learning and study topics.",
-  groupLabels: { handsOn: "Hands-on", learningStudy: "Currently learning / study topics" },
+  searchLabel: "Search skills or projects",
+  typeLabel: "Skill type",
+  categoryLabel: "Category",
+  allCategories: "All categories",
+  types: { all: "All", "hands-on": "Hands-on", study: "Learning and study" },
+  // The label of each list. The icon beside it is also on every item.
+  practiceLabels: { "hands-on": "Hands-on", learning: "Currently learning", study: "Study topics" },
+  projectsLegend: "Used in a project. Select it to see which.",
+  resultsLabel: (shown: number, total: number) => shown === total ? `${total} skills` : `Showing ${shown} of ${total} skills`,
+  projectsLabel: (count: number) => `${count} ${count === 1 ? "project" : "projects"}`,
+  projectsTitle: (skill: string) => `Projects using ${skill}`,
+  applicationsTitle: "Core engineering applications",
+  underReview: "Under review",
+  closeSkill: "Close skill details",
+  emptyTitle: "No matching skills.",
 };
 
 export const learningRoadmapCopy = {
-  eyebrow: "Currently Learning",
-  heading: "Active Explorations & Learning Roadmap",
-  subtitle: "Study and exploration tracks matching the Current Learning topics in the skills layer.",
+  heading: "Learning roadmap",
+  subtitle: "What I practice, what I am learning, and what I am only exploring so far. None of it is finished.",
+  stages: { practicing: "Practicing", learning: "Currently learning", exploring: "Exploring" },
 };
 
+// `skill` names the entry in skillCategories a topic belongs to. A topic without one is
+// not in the skills data, so it can only be "exploring".
 export const learningRoadmapTopics = [
   {
     id: "go-systems",
     title: "Go Concurrency & Channels",
     area: "Basic to intermediate",
     focus: "Practicing goroutines, channels, worker pools, and context cancellation cleanly.",
-    milestone: "Exploring · Practice",
-    stepIndex: 1 as const,
+    stage: "practicing", skill: "Go",
     details: [
       "Channel patterns & goroutine lifecycle",
       "Context timeouts & graceful cancellation",
@@ -141,8 +156,7 @@ export const learningRoadmapTopics = [
     title: "Agentic AI & Cyclic State Machines",
     area: "Generative AI",
     focus: "Exploring LangGraph state graphs, tool calling checkpoints, and retrieval with LangChain.",
-    milestone: "Learning · Building",
-    stepIndex: 2 as const,
+    stage: "learning", skill: "LangGraph",
     details: [
       "State graph node routing",
       "Human-in-the-loop interruption",
@@ -154,8 +168,7 @@ export const learningRoadmapTopics = [
     title: "Distributed Systems Fundamentals",
     area: "Systems Study",
     focus: "Studying replication concepts, consensus intuition, clocks, and failure modes.",
-    milestone: "Study · Concepts",
-    stepIndex: 1 as const,
+    stage: "exploring", skill: null,
     details: [
       "Log replication and leader election concepts",
       "Timeouts, retries, and idempotency keys",
@@ -167,8 +180,7 @@ export const learningRoadmapTopics = [
     title: "Containers & Orchestration Basics",
     area: "Deployment Study",
     focus: "Learning multi-container manifests, health probes, ingress routing, and declarative deploys.",
-    milestone: "Exploring · Study",
-    stepIndex: 1 as const,
+    stage: "exploring", skill: null,
     details: [
       "Multi-service compose & pod concepts",
       "Health checks and readiness probes",
@@ -180,8 +192,7 @@ export const learningRoadmapTopics = [
     title: "WebAssembly (Wasm) Fundamentals",
     area: "Browser & Runtime Study",
     focus: "Studying how portable Wasm modules interoperate with JavaScript on the web.",
-    milestone: "Study · Early Exploration",
-    stepIndex: 1 as const,
+    stage: "exploring", skill: null,
     details: [
       "Compilation targets from Go and systems code",
       "Passing values across JS–Wasm boundaries",
@@ -191,14 +202,16 @@ export const learningRoadmapTopics = [
 ] as const;
 
 export const craftsmanshipCopy = {
-  eyebrow: "Engineering Depth",
-  heading: "Code Craftsmanship Showcase",
-  subtitle: "Real, production-grade architectural snippets written by Meet across frontend spring physics, normalized relational schemas, and local streaming AI.",
-  collapseLabel: "Collapse Snippet Viewer",
-  expandLabel: "Expand Snippet Viewer",
-  copyLabel: "Copy Snippet",
+  heading: "Code samples",
+  subtitle: "How I approach frontend motion, a relational schema and local AI streaming.",
+  sampleLabel: "Illustrative sample",
+  sampleNote: "Written to show an approach, not copied from a repository.",
+  tabsLabel: "Code samples",
+  showAll: (lines: number) => `Show all ${lines} lines`,
+  showLess: "Show fewer lines",
+  copyLabel: "Copy code",
   copiedLabel: "Copied",
-  architectureLabel: "Architectural Intent",
+  architectureLabel: "Why it is built this way",
 };
 
 export const craftsmanshipSnippets = [

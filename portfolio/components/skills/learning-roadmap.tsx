@@ -1,45 +1,34 @@
-import { learningRoadmapCopy, learningRoadmapTopics } from "@/content/skills";
+import { Icon, type IconName } from "@/components/icon";
+import { MorphingShape } from "@/components/motion/morphing-shape";
+import { learningRoadmapCopy as copy, learningRoadmapTopics, skillCategories } from "@/content/skills";
+import styles from "./learning-roadmap.module.css";
 
+const stageIcons: Record<keyof typeof copy.stages, IconName> = { practicing: "code", learning: "brain", exploring: "search" };
+
+/** The level the skills data gives, so the two can never say different things. */
+const levelOf = (skill: string | null) => skillCategories.flatMap((category) => category.items).find((item) => item.name === skill)?.level;
+
+/** One path, from what is already practiced to what is only being explored. */
 export function LearningRoadmap() {
   return (
-    <aside className="roadmap-container" aria-labelledby="roadmap-heading">
-      <div className="roadmap-header">
-        <p className="eyebrow">{learningRoadmapCopy.eyebrow}</p>
-        <h2 id="roadmap-heading">{learningRoadmapCopy.heading}</h2>
-        <p className="roadmap-subtitle">
-          {learningRoadmapCopy.subtitle}
-        </p>
-      </div>
-
-      <div className="roadmap-grid">
+    <section className={styles.roadmap} aria-labelledby="roadmap-heading">
+      <header>
+        <h2 id="roadmap-heading">{copy.heading}</h2>
+        <p>{copy.subtitle}</p>
+      </header>
+      <ol>
         {learningRoadmapTopics.map((topic) => (
-          <div key={topic.id} className="roadmap-card" data-pointer-effect="card">
-            <div className="roadmap-card-top">
-              <span className="roadmap-area-tag">{topic.area}</span>
-              <span className="roadmap-milestone-pill" data-step={topic.stepIndex}>
-                {topic.milestone}
-              </span>
+          <li key={topic.id} data-stage={topic.stage}>
+            <MorphingShape className={styles.node} shape={topic.stage === "practicing" ? "cookie" : "circle"} hoverShape="roundedSquare"><Icon name={stageIcons[topic.stage]} /></MorphingShape>
+            <div className={styles.topic}>
+              <p className={styles.stage}>{[copy.stages[topic.stage], levelOf(topic.skill)].filter(Boolean).join(" · ")}</p>
+              <h3>{topic.title}</h3>
+              <p>{topic.focus}</p>
             </div>
-
-            <h3 className="roadmap-topic-title">{topic.title}</h3>
-            <p className="roadmap-focus-text">{topic.focus}</p>
-
-            {/* Custom visual progress track using step classes without % or forbidden tags */}
-            <div className="roadmap-track-container" aria-hidden="true">
-              <div className={`roadmap-track-fill step-${topic.stepIndex}`} />
-            </div>
-
-            <ul className="roadmap-details-list">
-              {topic.details.map((detail, idx) => (
-                <li key={idx} className="roadmap-detail-item">
-                  <span className="roadmap-bullet" aria-hidden="true">▸</span>
-                  <span>{detail}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+            <ul>{topic.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>
+          </li>
         ))}
-      </div>
-    </aside>
+      </ol>
+    </section>
   );
 }

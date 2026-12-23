@@ -1,0 +1,11 @@
+/* Wider than a plain dialog, so the screenshot can be read (our choice). */
+.dialog { --dialog-width: 640px; gap: 20px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0 0; color: var(--color-on-surface-variant); font: var(--type-label-medium); }
+.media { aspect-ratio: 16 / 10; border-radius: var(--shape-medium); }
+.lead { margin: 0; font: var(--type-body-large); }
+.dialog section > h3 { margin: 0 0 6px; font: var(--type-label-large); }
+.dialog section > p, .note { margin: 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
+.stack { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.features { margin: 0; padding-inline-start: 20px; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (--compact) { .actions > * { flex: 1 1 100%; } }

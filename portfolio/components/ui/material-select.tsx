@@ -1,241 +1,111 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback, useId, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icon";
-import { playTactileSound, triggerFeedback } from "@/lib/sound-engine";
-import styles from "./material-select.module.css";
+import { triggerFeedback } from "@/lib/sound-engine";
 
 export interface MaterialSelectOption {
   value: string;
   label: string;
 }
 
-export interface MaterialSelectProps {
+const TYPE_AHEAD_MS = 600;
+
+/** A chip that opens an M3 menu to pick one value. The first option means "no choice". */
+export function MaterialSelect({ id, label, value, onChange, options, controls }: {
   id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
   options: readonly MaterialSelectOption[];
-  ariaControls?: string;
-  className?: string;
-}
-
-export function MaterialSelect({
-  id,
-  label,
-  value,
-  onChange,
-  options,
-  ariaControls,
-  className = "",
-}: MaterialSelectProps) {
+  /** The id of what the choice changes. */
+  controls?: string;
+}) {
+  const current = Math.max(0, options.findIndex((option) => option.value === value));
   const [open, setOpen] = useState(false);
-  const selectedIndex = options.findIndex((opt) => opt.value === value);
-  const [highlightedIndex, setHighlightedIndex] = useState(selectedIndex >= 0 ? selectedIndex : 0);
+  const [active, setActive] = useState(current);
+  const root = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLUListElement>(null);
+  const typed = useRef({ text: "", until: 0 });
+  const menuId = useId();
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const listboxRef = useRef<HTMLUListElement>(null);
-  const listboxId = useId();
-  const labelId = `${id}-label`;
-
-  const selectedOption = options.find((opt) => opt.value === value) ?? options[0];
-
-  // Sync highlightedIndex when value or options change
-  useEffect(() => {
-    const idx = options.findIndex((opt) => opt.value === value);
-    if (idx >= 0) setHighlightedIndex(idx);
-  }, [value, options]);
-
-  // Click outside listener
   useEffect(() => {
     if (!open) return;
-    function handleClickOutside(event: MouseEvent | TouchEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("touchstart", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("touchstart", handleClickOutside);
-    };
+    const onPointerDown = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [open]);
 
-  // Scroll highlighted item into view
-  useEffect(() => {
-    if (!open || !listboxRef.current) return;
-    const items = listboxRef.current.querySelectorAll<HTMLLIElement>('[role="option"]');
-    const targetItem = items[highlightedIndex];
-    if (targetItem) {
-      targetItem.scrollIntoView({ block: "nearest" });
-    }
-  }, [highlightedIndex, open]);
+  useLayoutEffect(() => {
+    if (open) menu.current?.children[active]?.scrollIntoView({ block: "nearest" });
+  }, [active, open]);
 
-  const selectOption = useCallback(
-    (optValue: string) => {
-      onChange(optValue);
+  const show = (index = current) => { setActive(index); setOpen(true); };
+  const choose = (index: number) => {
+    setOpen(false);
+    triggerFeedback("toggle");
+    if (options[index].value !== value) onChange(options[index].value);
+  };
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    const last = options.length - 1;
+    const step: Record<string, number> = { ArrowDown: Math.min(last, active + 1), ArrowUp: Math.max(0, active - 1), Home: 0, End: last };
+    if (event.key in step) {
+      event.preventDefault();
+      if (open) setActive(step[event.key]);
+      else show(event.key === "Home" ? 0 : event.key === "End" ? last : current);
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (open) choose(active); else show();
+    } else if (event.key === "Escape" && open) {
+      event.preventDefault();
       setOpen(false);
-      triggerFeedback("toggle");
-      triggerRef.current?.focus();
-    },
-    [onChange]
-  );
-
-  const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-    switch (e.key) {
-      case "ArrowDown": {
-        e.preventDefault();
-        if (!open) {
-          setOpen(true);
-        } else {
-          setHighlightedIndex((prev) => (prev < options.length - 1 ? prev + 1 : 0));
-        }
-        break;
-      }
-      case "ArrowUp": {
-        e.preventDefault();
-        if (!open) {
-          setOpen(true);
-        } else {
-          setHighlightedIndex((prev) => (prev > 0 ? prev - 1 : options.length - 1));
-        }
-        break;
-      }
-      case "Enter":
-      case " ": {
-        e.preventDefault();
-        if (!open) {
-          setOpen(true);
-        } else {
-          const selected = options[highlightedIndex];
-          if (selected) selectOption(selected.value);
-        }
-        break;
-      }
-      case "Escape": {
-        if (open) {
-          e.preventDefault();
-          setOpen(false);
-          triggerRef.current?.focus();
-        }
-        break;
-      }
-      case "Home": {
-        if (open) {
-          e.preventDefault();
-          setHighlightedIndex(0);
-        }
-        break;
-      }
-      case "End": {
-        if (open) {
-          e.preventDefault();
-          setHighlightedIndex(options.length - 1);
-        }
-        break;
-      }
-      case "Tab": {
-        if (open) {
-          setOpen(false);
-        }
-        break;
-      }
+    } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const now = performance.now();
+      typed.current = { text: (now < typed.current.until ? typed.current.text : "") + event.key.toLocaleLowerCase(), until: now + TYPE_AHEAD_MS };
+      const match = options.findIndex((option) => option.label.toLocaleLowerCase().startsWith(typed.current.text));
+      if (match >= 0) show(match);
     }
   };
 
   return (
-    <div className={`${styles.wrapper} ${className}`} ref={containerRef}>
-      <label id={labelId} htmlFor={id} className={styles.label}>
-        {label}
-      </label>
-
-      {/* Visible Material 3 Expressive Trigger Button */}
+    <div className="m3-select" ref={root}>
       <button
-        ref={triggerRef}
         type="button"
-        id={`${id}-trigger`}
+        id={id}
         role="combobox"
+        className="m3-chip"
+        data-selected={current > 0}
+        aria-label={label}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-controls={listboxId}
-        aria-labelledby={`${labelId} ${id}-trigger`}
-        className={`${styles.trigger} ${open ? styles.triggerOpen : ""}`}
-        onClick={() => {
-          setOpen((prev) => !prev);
-          playTactileSound("tick");
-        }}
-        onKeyDown={handleKeyDown}
+        aria-controls={controls ? `${menuId} ${controls}` : menuId}
+        aria-activedescendant={open ? `${menuId}-${active}` : undefined}
+        onClick={() => { triggerFeedback("toggle"); if (open) setOpen(false); else show(); }}
+        onBlur={() => setOpen(false)}
+        onKeyDown={onKeyDown}
       >
-        <span className={styles.selectedText}>{selectedOption?.label ?? label}</span>
-        <svg
-          className={styles.chevron}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
+        {options[current]?.label}
+        <Icon name="chevron-down" />
       </button>
-
-      {/* Floating Material 3 Expressive Menu Surface */}
-      {open ? (
-        <ul
-          ref={listboxRef}
-          id={listboxId}
-          role="listbox"
-          data-scroll-region
-          aria-labelledby={labelId}
-          className={styles.menu}
-          tabIndex={-1}
-        >
-          {options.map((opt, idx) => {
-            const isSelected = opt.value === value;
-            const isHighlighted = idx === highlightedIndex;
-            return (
-              <li
-                key={opt.value}
-                id={`${listboxId}-opt-${idx}`}
-                role="option"
-                aria-selected={isSelected}
-                className={`${styles.menuOption} ${isSelected ? styles.menuOptionSelected : ""} ${
-                  isHighlighted ? styles.menuOptionHighlighted : ""
-                }`}
-                onClick={() => selectOption(opt.value)}
-                onMouseEnter={() => setHighlightedIndex(idx)}
-              >
-                <span className={styles.optionLabel}>{opt.label}</span>
-                {isSelected ? (
-                  <Icon name="check" className={styles.optionCheck} />
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
-
-      {/* Visually Hidden Native Select to preserve form sync & headless accessibility */}
-      <select
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        tabIndex={-1}
-        aria-hidden="true"
-        aria-controls={ariaControls}
-        className={styles.visuallyHiddenSelect}
-      >
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
+      {/* It takes no focus: the button keeps it and names the active option. */}
+      <ul className="m3-menu" id={menuId} ref={menu} role="listbox" aria-label={label} data-open={open || undefined} data-scroll-region onPointerDown={(event) => event.preventDefault()}>
+        {options.map((option, index) => (
+          <li
+            key={option.value}
+            id={`${menuId}-${index}`}
+            role="option"
+            className="m3-menu-item m3-state"
+            aria-selected={index === current}
+            data-active={(open && index === active) || undefined}
+            onPointerMove={() => { if (index !== active) setActive(index); }}
+            onClick={() => choose(index)}
+          >
+            <Icon name="check" />
+            {option.label}
+          </li>
         ))}
-      </select>
+      </ul>
     </div>
   );
 }
-

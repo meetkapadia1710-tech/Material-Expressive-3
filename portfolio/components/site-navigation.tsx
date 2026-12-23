@@ -1,41 +1,20 @@
 "use client";
 
 import { ThemeToggle } from "./interface-controls";
-import { Suspense, lazy, memo, useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { navigation, profile, siteCopy } from "@/content/profile";
+import { profile, siteCopy } from "@/content/profile";
 import { interfaceCopy } from "@/content/interface";
 import { Icon } from "@/components/icon";
 import { ColorSeedPicker } from "@/components/color-seed-picker";
 import type { CodingSearchEntry } from "@/lib/coding-stats";
-import { motion } from "framer-motion";
+import { DestinationNav } from "@/components/shell/destination-nav";
+import { destinations } from "@/components/shell/destinations";
 import { MorphingShape } from "@/components/motion/morphing-shape";
-import { getFramerSpring } from "@/lib/shapes/spring-driver";
 import { afterIntro } from "@/lib/intro-ready";
-import { triggerFeedback } from "@/lib/sound-engine";
 
 const loadCommandPalette = () => import("./command-palette");
 const CommandPalette = lazy(loadCommandPalette);
-
-const NavigationLinks = memo(function NavigationLinks() {
-  const pathname = usePathname();
-  const router = useRouter();
-  const layoutTransition = {
-    layout: getFramerSpring("spatial"),
-  };
-
-  return <nav className="navigation" aria-label={siteCopy.navigationLabel}>
-    {navigation.map((item) => {
-      const active = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`);
-      const prefetch = () => router.prefetch(item.href);
-      return <Link key={item.href} href={item.href} prefetch className={`nav-link${active ? " active" : ""}`} aria-current={active ? "page" : undefined} onMouseEnter={prefetch} onFocus={prefetch} onPointerDown={prefetch} onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) triggerFeedback("tab"); }}>
-        {active ? <motion.span layoutId="portfolio-active-nav-indicator" className="nav-active-indicator" aria-hidden="true" transition={layoutTransition} /> : null}
-        <span className="nav-link-label">{item.label}</span>
-      </Link>;
-    })}
-  </nav>;
-});
 
 function CommandPaletteController({ codingEntries = [] }: { codingEntries?: readonly CodingSearchEntry[] }) {
   const [paletteRequested, setPaletteRequested] = useState(false);
@@ -69,7 +48,7 @@ function CommandPaletteController({ codingEntries = [] }: { codingEntries?: read
   }, [openPalette]);
 
   return <>
-    <button type="button" className="command-trigger" aria-label={interfaceCopy.command.triggerLabel} aria-keyshortcuts="Control+K Meta+K" aria-haspopup="dialog" onPointerEnter={preloadPalette} onFocus={preloadPalette} onClick={(event) => {
+    <button type="button" className="command-trigger m3-state" aria-label={interfaceCopy.command.triggerLabel} aria-keyshortcuts="Control+K Meta+K" aria-haspopup="dialog" onPointerEnter={preloadPalette} onFocus={preloadPalette} onClick={(event) => {
       event.currentTarget.focus({ preventScroll: true });
       openPalette();
     }}>
@@ -90,29 +69,26 @@ export function SiteNavigation({ codingEntries = [] }: { codingEntries?: readonl
         onMouseEnter={() => setBrandHovered(true)}
         onMouseLeave={() => setBrandHovered(false)}
       >
-        <span className="brand-mark-wrap" aria-hidden="true">
-          <MorphingShape
-            className="brand-mark"
-            shape="roundedSquare"
-            viewShape="scalloped"
-            hoverShape="scalloped"
-            pressShape="diamond"
-            focusShape="circle"
-            morphed={brandHovered}
-          >
-            {profile.initials}
-          </MorphingShape>
-          <span className="brand-mark-dot" />
-        </span>
-        <span className="brand-name">{profile.displayName}<span aria-hidden="true">.</span></span>
-        <span className="sr-only"> home</span>
+        <MorphingShape
+          className="brand-mark"
+          shape="roundedSquare"
+          viewShape="scalloped"
+          hoverShape="scalloped"
+          pressShape="diamond"
+          focusShape="circle"
+          morphed={brandHovered}
+        >
+          {profile.initials}
+        </MorphingShape>
+        <span className="brand-name" aria-hidden="true">{profile.displayName}.</span>
+        <span className="sr-only">{profile.displayName} home</span>
       </Link>
-      <div className="navigation-tools">
-        <NavigationLinks />
-        <div className="header-palette"><ColorSeedPicker /></div>
+      <DestinationNav label={siteCopy.navigationLabel} placement="header" destinations={destinations} />
+      <div className="header-tools">
         <CommandPaletteController codingEntries={codingEntries} />
+        <div className="header-palette"><ColorSeedPicker /></div>
+        <ThemeToggle />
       </div>
-      <ThemeToggle />
     </header>
   );
 }

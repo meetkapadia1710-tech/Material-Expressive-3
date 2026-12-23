@@ -10,12 +10,12 @@ export function mountPointerEffects() {
     observe: (callback) => { const observer = new IntersectionObserver((entries) => entries.forEach((entry) => callback(entry.target, entry.isIntersecting))); return observer; },
   });
   const registrations = new Map<HTMLElement, () => void>();
-  const selector = ".project-card, [data-project-slug]:not(.expandable-dialog), .skill-modal-project-card, .about-education-card, .button-primary, .button-secondary, .button-dark, .nav-link, .hero-art, .cardExpandButton, .expandable-dialog-close, .expandable-more-toggle, .craftsmanship-toggle-button, .craftsmanship-copy-button, .craftsmanship-tab, .skill-modal-close, .skill-modal-details-link, .skill-modal-repo-link, .skills-mode-pill, .skills-cat-pill";
+  const selector = "[data-project-slug], .button-primary:not(.m3-state), .button-secondary:not(.m3-state), .button-dark:not(.m3-state), .hero-art";
   function register(element: HTMLElement) {
     if (registrations.has(element)) return;
     const kind = element.matches(".hero-art")
       ? "hero"
-      : element.matches(".project-card, [data-project-slug]:not(.expandable-dialog), .skill-modal-project-card, .about-education-card")
+      : element.matches("[data-project-slug]")
       ? "card"
       : "magnetic";
     element.dataset.pointerEffect = kind;

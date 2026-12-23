@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 const PAGES_CACHE = `portfolio-pages-${CACHE_VERSION}`;
 const API_CACHE = `portfolio-api-${CACHE_VERSION}`;
 const ASSETS_CACHE = `portfolio-assets-${CACHE_VERSION}`;

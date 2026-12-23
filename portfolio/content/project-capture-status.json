@@ -1,0 +1,57 @@
+{
+  "liveChecks": [
+    {
+      "slug": "repograde",
+      "url": "https://repo-grade-web.vercel.app",
+      "outcome": "captured",
+      "screenshots": [
+        "/projects/repograde/repograde-desktop.webp",
+        "/projects/repograde/repograde-mobile.webp"
+      ]
+    },
+    {
+      "slug": "bd-buildcon-bhumi-developers",
+      "url": "https://www.bdbuildcon.com/",
+      "outcome": "captured",
+      "screenshots": [
+        "/projects/bd-buildcon-bhumi-developers/bd-buildcon-llp-desktop.webp",
+        "/projects/bd-buildcon-bhumi-developers/bd-buildcon-llp-mobile.webp"
+      ]
+    },
+    {
+      "slug": "bd-buildcon-bhumi-developers",
+      "url": "https://www.bhumidevelopers.co.in/",
+      "outcome": "captured",
+      "screenshots": [
+        "/projects/bd-buildcon-bhumi-developers/bhumi-developers-desktop.webp",
+        "/projects/bd-buildcon-bhumi-developers/bhumi-developers-mobile.webp"
+      ]
+    },
+    {
+      "slug": "learnflex",
+      "url": "https://learn-flex-yw72.vercel.app/HomePage",
+      "outcome": "skipped-gate",
+      "reason": "Public capture was rejected at the login gate; an approved public image is needed.",
+      "screenshots": []
+    },
+    {
+      "slug": "mann-beauty-studio",
+      "url": "https://mann-beauty-parlour.vercel.app",
+      "outcome": "fallback-existing",
+      "reason": "Existing landing-page images include a sign-in panel; approved public product media is pending.",
+      "screenshots": [
+        "/projects/mann-beauty-studio/mann-beauty-studio-desktop.webp",
+        "/projects/mann-beauty-studio/mann-beauty-studio-mobile.webp"
+      ]
+    },
+    {
+      "slug": "meetos",
+      "url": "https://meetdevos.vercel.app/",
+      "outcome": "fallback-existing",
+      "reason": "Live lock screen; the existing desktop capture is retained.",
+      "screenshots": [
+        "/projects/meetos/meetos-desktop.webp"
+      ]
+    }
+  ]
+}

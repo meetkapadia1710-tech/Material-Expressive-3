@@ -49,7 +49,3 @@ export function clearCodingStatsCacheForTests(disableDisk = true): void {
   memoryCache.clear();
   diskCacheDisabled = disableDisk;
 }
-
-export function setDiskCacheEnabledForTests(enabled: boolean): void {
-  diskCacheDisabled = !enabled;
-}

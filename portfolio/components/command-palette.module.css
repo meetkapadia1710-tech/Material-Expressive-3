@@ -1,83 +1,32 @@
-.dialog {
-  --palette-start: translateY(12px) scale(.94);
-  width: min(680px, calc(100% - 2 * var(--page-inset)));
-  max-height: min(78dvh, 760px);
-  padding: 0;
-  border: 1px solid var(--color-outline);
-  border-radius: 30px;
-  color: var(--color-on-surface);
-  background: var(--color-surface-container);
-  box-shadow: 0 20px 70px color-mix(in srgb, var(--color-shadow) 28%, transparent);
-  overflow: hidden;
-}
-
-.dialog:modal { display: flex; flex-direction: column; }
-.dialog::backdrop { background: color-mix(in srgb, var(--color-scrim) 52%, transparent); }
-.searchRow { flex: none; min-height: 78px; display: flex; align-items: center; gap: 16px; padding: 12px 18px 12px 24px; border-bottom: 1px solid var(--color-outline-variant); }
+/* Surface, corners, scrim and motion come from `.m3-dialog` (styles/kit.css). */
+.dialog { --dialog-width: 680px; max-height: min(78dvh, 760px); gap: 0; padding: 0; overflow: hidden; }
+.searchRow { flex: none; min-height: 72px; display: flex; align-items: center; gap: 16px; padding: 12px 12px 12px 24px; }
 .searchRow > svg { width: 22px; height: 22px; color: var(--color-on-surface-variant); }
 .searchRow input { flex: 1; min-width: 0; min-height: 50px; border: 0; outline: 0; background: transparent; color: var(--color-on-surface); font: var(--type-body-large); }
 .searchRow input::placeholder { color: var(--color-on-surface-variant); }
-.searchRow kbd { color: var(--color-on-surface-variant); font: var(--type-label-small); white-space: nowrap; }
-.closeButton { width: var(--touch-target); height: var(--touch-target); flex: none; border: 0; border-radius: 50%; color: var(--color-on-surface-variant); background: transparent; font-size: 26px; cursor: pointer; }
-@media (hover: hover) and (pointer: fine) {
-  .closeButton:hover { color: var(--color-on-surface); background: var(--color-primary-container); }
-}
-.closeButton:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
-.resultCount { flex: none; margin: 0; padding: 12px 24px 6px; color: var(--color-on-surface-variant); font-size: var(--type-label-small-size); }
+.resultCount { flex: none; margin: 0; padding: 0 24px 4px; color: var(--color-on-surface-variant); font-size: var(--type-label-small-size); }
 .results { position: relative; min-height: 0; max-height: min(62dvh, 600px); padding: 0 12px 16px; overflow-y: auto; overscroll-behavior: contain; }
 .groupHeading { margin: 15px 12px 7px; color: var(--color-on-surface-variant); font: var(--type-label-small); }
-.option { min-height: 58px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 8px 14px; border-radius: 18px; color: var(--color-on-surface); cursor: pointer; }
-.option.active, .option[aria-selected="true"] { background: var(--color-primary-container); color: var(--color-on-primary-container); }
+.option { min-height: 58px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 8px 12px; border-radius: var(--shape-large); color: var(--color-on-surface); cursor: pointer; }
+.option.active, .option[aria-selected="true"] { background: var(--m3-selected-container); }
 .option:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 1px; }
 .optionText { min-width: 0; display: grid; gap: 3px; }
+.optionContent { min-width: 0; display: flex; align-items: center; gap: 12px; }
+.optionThumbnail, .optionProjectIcon { width: 44px; height: 32px; flex: none; border-radius: var(--shape-small); object-fit: cover; }
+.optionProjectIcon { display: grid; place-items: center; background: var(--color-surface-container-high); color: var(--color-on-surface); }
+.optionProjectIcon svg { width: 18px; height: 18px; }
 .optionText strong { font: var(--type-body-medium); overflow-wrap: anywhere; }
 .optionText small { color: var(--color-on-surface-variant); font: var(--type-label-small); overflow-wrap: anywhere; }
-.option.active small, .option[aria-selected="true"] small { color: inherit; opacity: .82; }
+.option.active small, .option[aria-selected="true"] :is(small, .optionEnd) { color: inherit; }
 .optionEnd { display: inline-flex; align-items: center; gap: 8px; color: var(--color-on-surface-variant); }
 .optionEnd svg { width: 17px; height: 17px; }
 .optionEnd kbd { color: inherit; font: var(--type-label-small); }
-.option mark { color: var(--color-on-secondary); background: var(--color-secondary); border-radius: 3px; }
+.option mark { color: var(--color-on-secondary); background: var(--color-secondary); border-radius: var(--shape-extra-small); }
 .empty { margin: 0; padding: 34px 20px 38px; color: var(--color-on-surface-variant); text-align: center; font: var(--type-body-medium); }
 
-@media (prefers-reduced-motion: no-preference) {
-  .dialog:modal {
-    transform-origin: center top;
-    animation:
-      palette-expand var(--motion-duration-reveal) var(--motion-project-spatial-easing),
-      palette-fade var(--motion-duration-fast) var(--motion-project-effects-easing);
-  }
-  .dialog:modal::backdrop {
-    animation: palette-fade var(--motion-duration-standard) var(--motion-project-effects-easing);
-  }
-  .dialog:modal .results {
-    animation: palette-fade var(--motion-duration-fast) var(--motion-project-effects-easing) var(--motion-stagger-step) backwards;
-  }
-}
-
-@keyframes palette-expand {
-  from { transform: var(--palette-start); }
-  to { transform: none; }
-}
-
-@keyframes palette-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
 @media (--compact) {
-  .dialog:modal {
-    --palette-start: translateY(20px);
-    position: fixed;
-    inset: var(--visual-top, 0px) 0 auto;
-    width: 100%;
-    height: var(--visual-height, 100dvh);
-    max-width: none;
-    max-height: none;
-    margin: 0;
-    padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
-    border: 0;
-    border-radius: 0;
-  }
+  /* The on-screen keyboard shrinks the visual viewport, and the dialog follows it. */
+  .dialog[data-compact] { inset: var(--visual-top, 0px) 0 auto; height: var(--visual-height, 100dvh); max-height: none; padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); }
   .searchRow { min-height: 64px; gap: 8px; padding: 8px var(--layout-margin); }
   .searchRow input { font: var(--type-body-large); }
   .searchRow > kbd { display: none; }

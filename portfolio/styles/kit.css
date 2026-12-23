@@ -1,0 +1,529 @@
+/*
+ * Shared Material 3 Expressive kit. Read M3E_RULES.md before changing it.
+ *
+ * Every part has an M3 default and a few custom properties. A page that still
+ * has its old look sets those properties; its own M3E pass removes them.
+ */
+:root {
+  --m3-state-hover: 8%;
+  --m3-state-focus: 10%;
+  --m3-state-press: 10%;
+  /* A quiet selected surface (our choice). The seed palettes make every container
+     role about 5:1 against its surroundings, as loud as the navigation indicator. */
+  --m3-selected-container: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface-container));
+  --m3-disabled-content: 38%;
+  --m3-scrim: color-mix(in srgb, var(--color-scrim) 32%, transparent);
+  --m3-key-shadow: color-mix(in srgb, var(--color-shadow) 30%, transparent);
+  --m3-ambient-shadow: color-mix(in srgb, var(--color-shadow) 15%, transparent);
+  --m3-elevation-1: 0 1px 2px var(--m3-key-shadow), 0 1px 3px 1px var(--m3-ambient-shadow);
+  --m3-elevation-2: 0 1px 2px var(--m3-key-shadow), 0 2px 6px 2px var(--m3-ambient-shadow);
+  --m3-elevation-3: 0 1px 3px var(--m3-key-shadow), 0 4px 8px 3px var(--m3-ambient-shadow);
+}
+
+/* ---- State layer: one overlay for hover, focus and press ------------------
+   Kit parts have it built in. `.m3-state` adds it to any other control. */
+.m3-state { position: relative; }
+:is(.m3-icon-button, .m3-chip, .m3-state)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--m3-effects-fast);
+}
+:is(.m3-icon-button, .m3-chip)::before { inset: -1px; }
+@media (hover: hover) and (pointer: fine) {
+  :is(.m3-icon-button, .m3-chip, .m3-state):hover:not(:disabled)::before { opacity: var(--m3-state-hover); }
+}
+:is(.m3-icon-button, .m3-chip, .m3-state):focus-visible::before,
+.m3-state:has(> input:focus-visible)::before { opacity: var(--m3-state-focus); }
+:is(.m3-icon-button, .m3-chip, .m3-state):active:not(:disabled)::before { opacity: var(--m3-state-press); }
+
+/* ---- Parts that arrive in one piece --------------------------------------- */
+/* A browser can paint before all the HTML is here. Where a later child moves an
+   earlier one (centered, shared or reordered space), mark the parent `data-whole`
+   and end it with <span data-whole-end hidden />. Only for a few KB of HTML. */
+[data-whole]:not(:has(> [data-whole-end])) { visibility: hidden; }
+
+/* ---- Buttons: the base is `.button` in globals.css ----------------------- */
+.button-tonal { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
+@media (hover: hover) and (pointer: fine) {
+  .button-tonal:hover { background: color-mix(in srgb, var(--color-on-secondary-container) var(--m3-state-hover), var(--color-secondary-container)); }
+}
+.button-text { background: transparent; color: var(--color-primary); }
+
+/* Sizes from the M3 button tables. Round at rest, squarer while pressed.
+   Always add `m3-state`: a sized button uses the state layer, not its own hover. */
+.button--small { --button-height: 40px; --button-space: 16px; --button-gap: 8px; --button-icon: 20px; --button-label: var(--type-label-large); --press-corner: var(--shape-small); }
+.button--medium { --button-height: 56px; --button-space: 24px; --button-gap: 8px; --button-icon: 24px; --button-label: var(--type-button-medium); --press-corner: var(--shape-medium); }
+.button--large { --button-height: 96px; --button-space: 48px; --button-gap: 12px; --button-icon: 32px; --button-label: var(--type-button-large); --press-corner: var(--shape-large); }
+.button:is(.button--small, .button--medium, .button--large) {
+  min-height: var(--button-height);
+  padding: 0 var(--button-space);
+  gap: var(--button-gap);
+  /* Half the height, not `full`, so the press morph starts moving at once. */
+  border-radius: calc(var(--button-height) / 2);
+  font: var(--button-label);
+  transition: border-radius var(--m3-spatial-fast);
+}
+.button:is(.button--small, .button--medium, .button--large) > svg { width: var(--button-icon); height: var(--button-icon); }
+.button:is(.button--small, .button--medium, .button--large):is(:hover, :active) { transform: none; }
+.button-primary.m3-state:is(:hover, :focus-visible) { background: var(--color-primary); color: var(--color-on-primary); }
+.button-secondary.m3-state:hover { background: transparent; }
+.button-tonal.m3-state:hover { background: var(--color-secondary-container); }
+.button-dark.m3-state:is(:hover, :focus-visible) { background: var(--color-inverse-surface); color: var(--color-inverse-on-surface); }
+/* Small is 40px to look at and 48px to touch: the 4px above and below are a
+   transparent border, so corners and the focus ring count from the outside. */
+.button.button--small { --press-corner: calc(var(--shape-small) + 4px); min-height: var(--touch-target); border: solid transparent; border-width: 4px 0; border-radius: calc(var(--touch-target) / 2); background-clip: padding-box; }
+.button.button--small:focus-visible { outline-offset: -2px; }
+.button-secondary.button--small { box-shadow: inset 0 0 0 1px var(--color-outline); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .button:is(.button--small, .button--medium, .button--large):active { border-radius: var(--press-corner); }
+}
+
+/* ---- Icon button --------------------------------------------------------- */
+.m3-icon-button {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: 1px solid transparent;
+  /* Half the size, not `full`, so the press morph starts moving at once. */
+  border-radius: calc(var(--touch-target) / 2);
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  cursor: pointer;
+  transition: border-radius var(--m3-spatial-fast), scale var(--m3-spatial-fast), color var(--m3-effects-fast);
+}
+.m3-icon-button svg { width: 24px; height: 24px; }
+.m3-icon-button--medium { --press-corner: var(--shape-medium); width: 56px; height: 56px; border-radius: 28px; }
+.m3-icon-button--tonal { background: var(--color-surface-container); }
+.m3-icon-button--outlined { border-color: var(--color-outline-variant); }
+.m3-icon-button:focus-visible { outline-offset: 2px; }
+.m3-icon-button:disabled { color: color-mix(in srgb, var(--color-on-surface) var(--m3-disabled-content), transparent); cursor: default; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .m3-icon-button:active:not(:disabled) { border-radius: var(--press-corner, var(--shape-small)); }
+}
+
+/* ---- Connected button group ----------------------------------------------
+   `m3-connected` around labels with a radio input, each `m3-connected-item
+   m3-state`. The selected segment turns from square to round. */
+.m3-connected { display: inline-flex; flex: none; gap: 2px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.m3-connected-item {
+  --start: var(--shape-small);
+  --end: var(--shape-small);
+  display: grid;
+  place-items: center;
+  min-width: var(--touch-target);
+  height: var(--touch-target);
+  border-radius: var(--start) var(--end) var(--end) var(--start);
+  background: var(--connected-container, var(--color-surface-container));
+  color: var(--color-on-surface-variant);
+  cursor: pointer;
+  transition: border-radius var(--m3-spatial-fast), background-color var(--m3-effects-default), color var(--m3-effects-default);
+}
+.m3-connected-item:active { --start: var(--shape-extra-small); --end: var(--shape-extra-small); }
+.m3-connected-item:first-of-type { --start: calc(var(--touch-target) / 2); }
+.m3-connected-item:last-of-type { --end: calc(var(--touch-target) / 2); }
+.m3-connected-item:has(> input:checked) {
+  --start: calc(var(--touch-target) / 2);
+  --end: calc(var(--touch-target) / 2);
+  background: var(--m3-selected-container);
+  color: var(--color-primary);
+}
+.m3-connected-item:has(> input:focus-visible) { z-index: 1; outline: 3px solid var(--color-primary); outline-offset: 2px; }
+
+/* ---- List: grouped rows on a dialog, sheet or footer --------------------- */
+.m3-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.m3-list-title { margin: 0 0 8px; padding-inline: 4px; color: var(--color-on-surface-variant); font: var(--type-label-large); }
+.m3-list-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--shape-extra-small);
+  /* Lowest, because the Default palette gives the other containers one tone. */
+  background: var(--list-container, var(--color-surface-container-lowest));
+  color: var(--color-on-surface);
+  font: var(--type-body-medium);
+  text-align: start;
+}
+.m3-list > :first-child:is(.m3-list-item), .m3-list > :first-child > .m3-list-item { border-start-start-radius: var(--shape-large); border-start-end-radius: var(--shape-large); }
+.m3-list > :last-child:is(.m3-list-item), .m3-list > :last-child > .m3-list-item { border-end-start-radius: var(--shape-large); border-end-end-radius: var(--shape-large); }
+/* The same corners when a filter hides the rows at either end. */
+.m3-list > :nth-child(1 of :not([hidden], [data-leaving])) > .m3-list-item { border-start-start-radius: var(--shape-large); border-start-end-radius: var(--shape-large); }
+.m3-list > :nth-last-child(1 of :not([hidden], [data-leaving])) > .m3-list-item { border-end-start-radius: var(--shape-large); border-end-end-radius: var(--shape-large); }
+:is(a, button).m3-list-item { cursor: pointer; }
+.m3-list-item:focus-visible { outline-offset: -3px; }
+.m3-list-item > svg { width: 24px; height: 24px; color: var(--color-on-surface-variant); }
+.m3-list-text { display: grid; flex: 1; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.m3-list-text small { color: var(--color-on-surface-variant); font: var(--type-body-small); }
+
+/* ---- Keyboard key -------------------------------------------------------- */
+.m3-key {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: var(--shape-small);
+  background: var(--color-surface-container-highest);
+  color: var(--color-on-surface-variant);
+  font: var(--type-label-medium);
+  white-space: nowrap;
+}
+
+/* ---- Filter chip --------------------------------------------------------- */
+.m3-chip {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--chip-gap, 8px);
+  min-block-size: var(--chip-height, var(--touch-target));
+  padding: 0 var(--chip-padding, 16px);
+  border: 1px solid var(--chip-outline, var(--color-outline-variant));
+  border-radius: var(--chip-radius, var(--shape-small));
+  background: var(--chip-container, transparent);
+  color: var(--chip-content, var(--color-on-surface-variant));
+  font: var(--chip-font, var(--type-label-large));
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    border-radius var(--m3-spatial-fast),
+    scale var(--m3-spatial-fast),
+    background-color var(--m3-effects-fast),
+    border-color var(--m3-effects-fast),
+    color var(--m3-effects-fast);
+}
+/* `data-selected` is for a chip that opens a menu. */
+.m3-chip:is([aria-pressed="true"], [data-selected="true"]) {
+  border-color: var(--chip-selected-outline, transparent);
+  border-radius: var(--chip-selected-radius, calc(var(--touch-target) / 2));
+  /* Not secondary-container: in Default that is 1.03:1 against the page. */
+  background: var(--chip-selected-container, var(--m3-selected-container));
+  color: var(--chip-selected-content, var(--color-primary));
+  box-shadow: var(--chip-selected-shadow, none);
+}
+.m3-chip:focus-visible { outline-offset: var(--chip-focus-offset, 2px); }
+.m3-chip:disabled { color: color-mix(in srgb, var(--color-on-surface) var(--m3-disabled-content), transparent); cursor: default; }
+
+/* ---- Search bar ---------------------------------------------------------- */
+.m3-search {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  max-width: 720px;
+  height: 56px;
+  padding-inline: 16px 4px;
+  border-radius: 28px;
+  background: var(--color-surface-container-high);
+  color: var(--color-on-surface);
+}
+.m3-search > svg { flex: none; width: 24px; height: 24px; color: var(--color-on-surface-variant); }
+.m3-search input[type="search"] { flex: 1; min-width: 0; height: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: var(--type-body-large); outline: none; appearance: none; }
+.m3-search input::placeholder { color: var(--color-on-surface-variant); opacity: 1; }
+.m3-search input::-webkit-search-cancel-button { display: none; }
+.m3-search:has(input:focus-visible) { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+
+/* ---- Text field (filled) -------------------------------------------------- */
+/* The box has its height before its input is here, so the line under it stays put. */
+.m3-field { --field-height: 56px; min-width: 0; }
+.m3-field[data-multiline] { --field-height: 176px; }
+.m3-field-box { position: relative; min-height: var(--field-height); border-radius: var(--shape-extra-small) var(--shape-extra-small) 0 0; background: var(--field-container, var(--color-surface-container-lowest)); color: var(--color-on-surface); transition: background-color var(--m3-effects-fast); }
+/* The indicator: 1px at rest, 3px with focus. */
+.m3-field-box::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--color-on-surface-variant); transform: scaleY(.3334); transform-origin: bottom; pointer-events: none; transition: transform var(--m3-spatial-fast), background-color var(--m3-effects-fast); }
+.m3-field .m3-field-input { display: block; width: 100%; min-height: var(--field-height); padding: 24px 16px 8px; border: 0; border-radius: inherit; background: transparent; color: inherit; font: var(--type-body-large); outline: none; caret-color: var(--color-primary); }
+.m3-field textarea.m3-field-input { field-sizing: content; max-height: 60svh; padding-block: 0 12px; border-top: 28px solid transparent; background-clip: padding-box; resize: vertical; }
+.m3-field-input::placeholder { color: var(--color-on-surface-variant); opacity: 1; transition: opacity var(--m3-effects-fast); }
+.m3-field-input:not(:focus)::placeholder { opacity: 0; }
+.m3-field-label { position: absolute; inset: 16px 16px auto; width: fit-content; max-width: calc(100% - 32px); color: var(--color-on-surface-variant); font: var(--type-body-large); cursor: text; transform: translateY(-9px) scale(.75); transform-origin: 0 0; transition: transform var(--m3-spatial-fast), color var(--m3-effects-fast); }
+.m3-field-box:has(> .m3-field-input:placeholder-shown:not(:focus, :autofill)) .m3-field-label { transform: none; }
+.m3-field-box > svg { position: absolute; inset: 16px 12px auto auto; width: 24px; height: 24px; color: var(--color-error); pointer-events: none; }
+.m3-field-support { display: flex; gap: 16px; min-height: 25px; padding: 4px 16px 0; color: var(--color-on-surface-variant); font: var(--type-body-small); }
+.m3-field-support p { min-width: 0; margin: 0; }
+.m3-field-count { flex: none; margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) {
+  .m3-field-box:hover:not(:focus-within) { background: color-mix(in srgb, var(--color-on-surface) var(--m3-state-hover), var(--field-container, var(--color-surface-container-lowest))); }
+}
+.m3-field-box:focus-within::after { background: var(--color-primary); transform: none; }
+.m3-field-box:focus-within .m3-field-label { color: var(--color-primary); }
+.m3-field[data-error] :is(.m3-field-label, .m3-field-support p) { color: var(--color-error); }
+.m3-field[data-error] .m3-field-box::after { background: var(--color-error); }
+.m3-field[data-error] .m3-field-input { padding-inline-end: 48px; caret-color: var(--color-error); }
+/* Browsers paint their own color on a filled-in field. This keeps ours. */
+.m3-field-input:autofill { -webkit-text-fill-color: var(--color-on-surface); transition: background-color 1e6s; }
+@media (forced-colors: active) { .m3-field-box { border: 1px solid; } .m3-field-box:focus-within { outline: 3px solid Highlight; } }
+
+/* ---- Loading indicator ----------------------------------------------------- */
+.m3-loading { display: grid; place-items: center; width: 48px; height: 48px; color: var(--color-primary); }
+.m3-loading > span { width: 38px; height: 38px; background: currentColor; clip-path: var(--shape-polygon-cookie); }
+@media (prefers-reduced-motion: no-preference) {
+  .m3-loading { animation: m3-loading-turn 4.6s linear infinite; }
+  .m3-loading > span { animation: m3-loading-shape 3.9s cubic-bezier(.38, 1.21, .22, 1) infinite; }
+}
+@keyframes m3-loading-turn { to { transform: rotate(360deg); } }
+@keyframes m3-loading-shape {
+  0%, 100% { clip-path: var(--shape-polygon-cookie); }
+  16.6% { clip-path: var(--shape-polygon-diamond); }
+  33.3% { clip-path: var(--shape-polygon-clover); }
+  50% { clip-path: var(--shape-polygon-rounded-square); }
+  66.6% { clip-path: var(--shape-polygon-scalloped); }
+  83.3% { clip-path: var(--shape-polygon-blob); }
+}
+
+/* ---- Menu that picks one value; it opens from a chip ---------------------- */
+.m3-select { position: relative; display: inline-flex; flex: none; }
+.m3-select > .m3-chip { padding-inline-end: 12px; }
+.m3-select > .m3-chip svg { width: 20px; height: 20px; transition: transform var(--m3-spatial-fast); }
+.m3-select > .m3-chip[aria-expanded="true"] svg { transform: rotate(180deg); }
+.m3-select > .m3-menu {
+  position: absolute;
+  inset: calc(100% + 4px) auto auto 0;
+  z-index: 30;
+  display: none;
+  gap: 2px;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(320px, calc(100vw - 32px));
+  max-height: min(420px, 60dvh);
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--shape-large);
+  background: var(--color-surface-container);
+  color: var(--color-on-surface);
+  box-shadow: var(--m3-elevation-2);
+  list-style: none;
+  transform-origin: top left;
+}
+.m3-select > .m3-menu[data-open] { display: grid; }
+.m3-menu-item { display: flex; align-items: center; gap: 12px; min-height: var(--touch-target); padding: 0 16px 0 12px; border-radius: var(--shape-medium); font: var(--type-body-medium); cursor: pointer; }
+.m3-menu-item svg { flex: none; width: 20px; height: 20px; visibility: hidden; }
+.m3-menu-item[aria-selected="true"] { background: var(--m3-selected-container); color: var(--color-primary); font-weight: 650; }
+.m3-menu-item[aria-selected="true"] svg { visibility: visible; }
+/* The keyboard's place in the menu; the pointer moves it too. */
+.m3-menu-item[data-active]::before { opacity: var(--m3-state-focus); }
+@media (prefers-reduced-motion: no-preference) {
+  .m3-menu { opacity: 0; transform: scaleY(.8); transition: transform var(--m3-spatial-fast), opacity var(--m3-effects-fast), display 350ms allow-discrete; }
+  .m3-menu[data-open] { opacity: 1; transform: none; transition: transform var(--m3-spatial-default), opacity var(--m3-effects-default), display 350ms allow-discrete; }
+  .m3-menu:not([data-open]) { pointer-events: none; }
+  @starting-style { .m3-menu[data-open] { opacity: 0; transform: scaleY(.8); } }
+}
+
+/* ---- Badge: a count on an icon button ------------------------------------- */
+.m3-badged { position: relative; display: inline-grid; flex: none; }
+.m3-badge { position: absolute; inset: 4px 4px auto auto; display: grid; place-items: center; min-width: 20px; height: 20px; padding-inline: 5px; border-radius: 10px; background: var(--color-primary); color: var(--color-on-primary); font: var(--type-label-small); pointer-events: none; }
+
+/* ---- Items that a filter hides (use-item-motion.ts) ------------------------ */
+[data-motion-item][hidden] { display: none; }
+
+/* ---- Top of a page: title, one line of text and a shape -------------------- */
+.page-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 32px 28px; }
+.page-header h1 { margin: 0; font: var(--type-display-small-emphasized); letter-spacing: -.055em; }
+.page-header p { max-width: 58ch; margin: 12px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-large); }
+/* The title never breaks, so on the smallest phones the shape gives way. */
+.page-header > div { min-width: min-content; }
+.page-header-art { flex: 0 1 clamp(80px, 9vw, 120px); min-width: 0; aspect-ratio: 1; }
+.page-header-shape { display: grid; place-items: center; width: 100%; height: 100%; background: var(--color-primary-container); color: var(--color-on-primary-container); }
+.page-header-shape svg { width: 40%; height: 40%; }
+@media (--compact) { .page-header { gap: 16px; padding-block: 16px 20px; } .page-header p { margin-top: 8px; } }
+
+/* ---- Nothing to show ------------------------------------------------------- */
+.m3-empty { display: grid; justify-items: center; padding: 48px 24px; text-align: center; }
+.m3-empty-shape { display: grid; place-items: center; width: clamp(140px, 24vw, 200px); height: clamp(140px, 24vw, 200px); margin-bottom: 28px; background: var(--color-primary-container); color: var(--color-on-primary-container); }
+.m3-empty-shape svg { width: 36%; height: 36%; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .m3-empty .m3-empty-shape:hover { --morph-state: hover; clip-path: var(--morph-hover); }
+}
+/* Shapes do not change on arrival here, so it starts as the one it would end on. */
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .m3-empty .m3-empty-shape { --morph-state: view; clip-path: var(--morph-view); }
+}
+.m3-empty :is(h1, h2, h3) { margin: 0; font: var(--type-headline-large-emphasized); letter-spacing: -.045em; text-wrap: balance; }
+.m3-empty p { max-width: 44ch; margin: 12px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-large); text-wrap: balance; }
+.m3-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 28px; }
+/* `public/offline.html` has a copy of these sizes. */
+.m3-empty--page { align-content: center; min-height: 65svh; padding: 40px 0; }
+.m3-empty--page .m3-empty-shape { width: clamp(200px, 32vw, 288px); height: clamp(200px, 32vw, 288px); }
+.m3-empty--page .m3-empty-shape > span { font: var(--type-display-small-emphasized); letter-spacing: -.055em; }
+.m3-empty--page h1 { font: var(--type-display-small-emphasized); letter-spacing: -.055em; }
+@media (width < 380px) { .m3-empty--page .button { --button-space: 16px; } }
+
+/* ---- Tag: static label, never interactive -------------------------------- */
+.m3-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: var(--tag-padding, 4px 10px);
+  /* Outlined, because the Default palette gives every container the same tone. */
+  border: 1px solid var(--tag-outline, var(--color-outline-variant));
+  border-radius: var(--tag-radius, var(--shape-small));
+  background: var(--tag-container, var(--color-surface-container-highest));
+  color: var(--tag-content, var(--color-on-surface-variant));
+  font: var(--tag-font, var(--type-label-medium));
+  overflow-wrap: anywhere;
+}
+.m3-tag svg { width: 14px; height: 14px; }
+.m3-tag--primary { --tag-outline: transparent; --tag-container: var(--color-primary-container); --tag-content: var(--color-on-primary-container); }
+/* On a card: the seed palettes give this fill a tone that reads as a gray button. */
+.m3-tag--outline { --tag-container: transparent; }
+/* Next to buttons: filled and small, so it cannot pass for a control. */
+.m3-tag--quiet { --tag-outline: transparent; --tag-container: var(--color-surface-container); --tag-radius: var(--shape-extra-small); }
+/* On a card, for a group of them: a faint tint of the text color, no outline. */
+.m3-tag--inset { --tag-outline: transparent; --tag-container: color-mix(in srgb, var(--color-on-surface) 7%, transparent); --tag-content: var(--color-on-surface); --tag-radius: var(--shape-extra-small); }
+
+/* ---- Switch -------------------------------------------------------------- */
+.m3-switch { position: relative; display: inline-block; flex: none; width: 52px; height: var(--touch-target); cursor: pointer; }
+.m3-switch input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.m3-switch-track {
+  position: absolute;
+  inset: 8px 0;
+  border: 2px solid var(--color-outline);
+  border-radius: var(--shape-full);
+  background: var(--color-surface-container-highest);
+  transition: background-color var(--m3-effects-fast), border-color var(--m3-effects-fast);
+}
+/* The 40px state layer and the 28px handle share one centre and one travel. */
+.m3-switch-track::before,
+.m3-switch-handle {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  border-radius: 50%;
+  translate: -50% -50%;
+  transition: translate var(--m3-spatial-fast), scale var(--m3-spatial-fast), background-color var(--m3-effects-fast), opacity var(--m3-effects-fast);
+}
+.m3-switch-track::before { content: ""; width: 40px; height: 40px; background: var(--color-on-surface); opacity: 0; }
+.m3-switch-handle { width: 28px; height: 28px; background: var(--color-outline); scale: .5714; }
+.m3-switch input:checked + .m3-switch-track { border-color: var(--color-primary); background: var(--color-primary); }
+.m3-switch input:checked + .m3-switch-track::before { translate: calc(-50% + 20px) -50%; background: var(--color-primary); }
+.m3-switch input:checked + .m3-switch-track .m3-switch-handle { translate: calc(-50% + 20px) -50%; scale: .8571; background: var(--color-on-primary); }
+.m3-switch input:active:not(:disabled) + .m3-switch-track .m3-switch-handle { scale: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .m3-switch input:hover:not(:disabled) + .m3-switch-track::before { opacity: var(--m3-state-hover); }
+}
+.m3-switch input:is(:focus-visible, :active):not(:disabled) + .m3-switch-track::before { opacity: var(--m3-state-press); }
+.m3-switch input:focus-visible + .m3-switch-track { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.m3-switch:has(input:disabled) { opacity: var(--m3-disabled-content); cursor: default; }
+
+/* ---- Dialog -------------------------------------------------------------- */
+.m3-dialog {
+  position: fixed;
+  inset: 0;
+  height: fit-content;
+  margin: auto;
+  flex-direction: column;
+  gap: 16px;
+  width: min(var(--dialog-width, 560px), calc(100% - 2 * var(--page-inset)));
+  max-width: none;
+  max-height: 90dvh;
+  padding: 24px;
+  border: 0;
+  border-radius: var(--shape-extra-large);
+  background: var(--color-surface-container-high);
+  color: var(--color-on-surface);
+  box-shadow: var(--m3-elevation-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.m3-dialog[open] { display: flex; }
+/* On its way out a dialog is still painted but no longer takes clicks. */
+:is(.m3-dialog, .adaptive-sheet):not([open]) { pointer-events: none; }
+.m3-dialog > * { flex-shrink: 0; }
+.m3-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.m3-dialog-header > :first-child { min-width: 0; }
+.m3-dialog-title { margin: 0; color: var(--color-on-surface); font: var(--type-headline-small); }
+.m3-dialog-supporting { margin: 4px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
+:is(.m3-dialog, .adaptive-sheet)::backdrop { background: var(--m3-scrim); }
+
+/* ---- Bottom sheet: FilterSheet and the More sheet ------------------------ */
+.adaptive-sheet {
+  position: fixed;
+  /* Beside the navigation rail, where there is one. */
+  inset: auto 0 0 var(--navigation-rail-width, 0px);
+  width: calc(100% - var(--navigation-rail-width, 0px));
+  max-width: 640px;
+  /* Our choice: 56px of backdrop stays visible, so a tap can always dismiss. */
+  max-height: calc(100dvh - var(--safe-top) - var(--sheet-top-gap, 56px));
+  margin: 0 auto;
+  padding: 0 var(--page-inset) calc(16px + var(--safe-bottom));
+  border: 0;
+  border-radius: var(--shape-extra-large) var(--shape-extra-large) 0 0;
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+  /* The solid strip below keeps the edge covered while the spring overshoots. */
+  box-shadow: 0 48px 0 var(--color-surface-container-low), var(--m3-elevation-1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.adaptive-sheet[open] { translate: 0 var(--sheet-drag, 0px); }
+.adaptive-sheet > header { display: flex; justify-content: space-between; align-items: center; gap: var(--control-gap); margin-bottom: 16px; }
+.adaptive-sheet h2 { font: var(--type-title-medium); margin: 0; }
+.m3-sheet-handle { display: grid; place-items: center; min-height: var(--touch-target); touch-action: none; cursor: grab; }
+.m3-sheet-handle span { width: 32px; height: 4px; border-radius: var(--shape-full); background: var(--color-on-surface-variant); opacity: .4; }
+
+@media (--short-window) { .adaptive-sheet { --sheet-top-gap: 0px; } }
+
+/* Small windows: `sheet` docks to the bottom edge, `fullscreen` fills it. */
+@media (--compact) {
+  .m3-dialog[data-compact="sheet"] {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: calc(100dvh - var(--safe-top) - 56px);
+    margin: 0;
+    padding: 24px var(--page-inset) calc(16px + var(--safe-bottom));
+    border-radius: var(--shape-extra-large) var(--shape-extra-large) 0 0;
+    box-shadow: 0 48px 0 var(--color-surface-container-high), var(--m3-elevation-3);
+  }
+  .m3-dialog[data-compact="fullscreen"] {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: max(16px, var(--safe-top)) var(--page-inset) max(16px, var(--safe-bottom));
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+/* Every overlay opens on the default springs and closes on the fast ones.
+   Transitions, not keyframes: either direction can be interrupted. */
+@media (prefers-reduced-motion: no-preference) {
+  .m3-dialog, .adaptive-sheet {
+    transition: transform var(--m3-spatial-fast), translate var(--m3-spatial-fast), opacity var(--m3-effects-fast), display 350ms allow-discrete, overlay 350ms allow-discrete;
+  }
+  :is(.m3-dialog, .adaptive-sheet)[open] { transition: transform var(--m3-spatial-default), translate var(--m3-spatial-fast), opacity var(--m3-effects-default), display 350ms allow-discrete, overlay 350ms allow-discrete; }
+  :is(.m3-dialog, .adaptive-sheet)::backdrop { opacity: 0; transition: opacity var(--m3-effects-slow), display 350ms allow-discrete, overlay 350ms allow-discrete; }
+  :is(.m3-dialog, .adaptive-sheet)[open]::backdrop { opacity: 1; }
+  .m3-dialog:not([open]) { opacity: 0; transform: translateY(12px) scale(.95); }
+  .adaptive-sheet:not([open]) { transform: translateY(100%); }
+  .adaptive-sheet[data-dragging] { transition: none; }
+  @starting-style {
+    .m3-dialog[open] { opacity: 0; transform: translateY(12px) scale(.95); }
+    .adaptive-sheet[open] { transform: translateY(100%); }
+    :is(.m3-dialog, .adaptive-sheet)[open]::backdrop { opacity: 0; }
+  }
+}
+@media (--compact) and (prefers-reduced-motion: no-preference) {
+  .m3-dialog[data-compact="sheet"]:not([open]) { opacity: 1; transform: translateY(100%); }
+  @starting-style {
+    .m3-dialog[data-compact="sheet"][open] { opacity: 1; transform: translateY(100%); }
+  }
+}

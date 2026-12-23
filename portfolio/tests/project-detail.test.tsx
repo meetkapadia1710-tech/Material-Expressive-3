@@ -1,3 +1,4 @@
+import "./css-modules";
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
@@ -6,6 +7,8 @@ import { ProjectDetail } from "../components/projects/project-detail";
 import { getProjectDetailContent, getAdjacentProjects } from "../lib/project-detail";
 import { getProjectBySlug, getPublicProjects, projects, projectDetailCopy } from "../content/projects";
 import type { Project } from "../content/types";
+import { featureIcons } from "../lib/project-feature-icons";
+import { sectionAt } from "../components/ui/section-nav";
 
 const render = (project: Project) => renderToStaticMarkup(<ProjectDetail project={project} previous={null} next={null} />);
 
@@ -22,17 +25,19 @@ test("null, blank strings, empty arrays and blank media do not create empty sect
 
 test("Hindsight renders only its supplied detail sections and repository", () => {
   const project = getProjectBySlug("hindsight")!;
-  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-overview", "project-role", "project-stack", "project-features", "project-media", "project-links"]);
+  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-overview", "project-features"]);
   const html = render(project);
   assert.ok(html.includes('href="https://github.com/meetkapadia1710-tech/hindsight"'));
-  assert.ok(!html.includes('id="project-problem"') && html.includes('id="project-media"'));
+  for (const id of ["project-links", "project-role", "project-stack"]) assert.ok(html.includes(`id="${id}"`), `${id} is in the opening`);
+  // Its one screenshot is the hero, so there is no gallery with the same picture again.
+  assert.ok(html.includes("/projects/hindsight/repo") && !html.includes('id="project-problem"') && !html.includes('id="project-media"'));
   assert.ok(!html.includes('id="project-reflection"') && !html.includes('id="project-status"'));
   assert.ok(!html.includes(projectDetailCopy.demo));
 });
 
 test("LearnFlex omits media and problem sections when absent from verified content", () => {
   const project = getProjectBySlug("learnflex")!;
-  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-overview", "project-role", "project-stack", "project-features", "project-links"]);
+  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-overview", "project-features"]);
   const html = render(project);
   assert.ok(!html.includes('id="project-problem"') && !html.includes('id="project-media"'));
 });
@@ -96,4 +101,39 @@ test("previous and next follow public order, do not wrap, and exclude review-onl
   const anchors = [...html.matchAll(/<a\b[^>]*>/g)].map((match) => match[0]);
   assert.ok(anchors.some((tag) => tag.includes('href="/projects/repograde"') && tag.includes('rel="prev"')));
   assert.ok(anchors.some((tag) => tag.includes('href="/projects/playhub"') && tag.includes('rel="next"')));
+});
+
+test("the opening shows only actions with an address, and names each of several live sites", () => {
+  const links = (slug: string) => [...(render(getProjectBySlug(slug)!).match(/id="project-links".*?<\/div>/s)?.[0] ?? "").matchAll(/<a [^>]*href="([^"]+)"[^>]*>(?:<svg.*?<\/svg>)?([^<]*)/gs)].map((match) => `${match[2]}: ${match[1]}`);
+  assert.deepEqual(links("bd-buildcon-bhumi-developers"), ["BD Buildcon LLP: https://www.bdbuildcon.com/", "Bhumi Developers: https://www.bhumidevelopers.co.in/", "View code: https://github.com/meetkapadia1710-tech/BD_Buildcon"]);
+  assert.deepEqual(links("repograde"), ["Visit live site: https://repo-grade-web.vercel.app"]);
+  assert.deepEqual(links("hindsight"), ["View code: https://github.com/meetkapadia1710-tech/hindsight"]);
+  for (const slug of ["wanderstay", "receipt-scanner"]) assert.deepEqual(links(slug), []);
+});
+
+test("every project page has a hero: its main screenshot, or its shape", () => {
+  for (const project of getPublicProjects()) {
+    const html = render(project);
+    const hasPicture = Boolean(project.media?.length);
+    assert.equal(html.includes("heroPicture"), hasPicture, project.slug);
+    assert.equal(html.includes("heroOnlyShape"), !hasPicture, project.slug);
+    assert.equal(html.match(/<h1/g)?.length, 1, project.slug);
+  }
+});
+
+test("every feature has its own icon", () => {
+  for (const project of getPublicProjects()) {
+    const icons = featureIcons[project.slug] ?? [];
+    assert.equal(icons.length, project.features?.length ?? 0, project.slug);
+    assert.equal(new Set(icons).size, icons.length, project.slug);
+  }
+});
+
+test("the section being read follows the page, also for sections that end below the last scroll position", () => {
+  const landings = [500, 1000, 1500, 1800, 1900];
+  const at = (y: number) => sectionAt(landings, y, 1200);
+  assert.deepEqual([0, 460, 940, 960].map(at), [0, 0, 0, 1]);
+  assert.deepEqual([1066, 1133, 1200].map(at), [2, 3, 4]);
+  assert.equal(sectionAt([100, 200], 0, 0), 0);
+  assert.equal(sectionAt([100, 900], 890, 2000), 1);
 });

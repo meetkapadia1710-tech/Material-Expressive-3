@@ -230,8 +230,10 @@ export function ScrollFade<T extends ElementType = "div">({
     immediate,
   });
 
+  // The fade attributes are in the server HTML because they carry the padding:
+  // adding them after hydration would move everything below.
   return (
-    <Tag ref={setRef} data-scroll-region="" {...rest}>
+    <Tag ref={setRef} data-scroll-region="" data-scroll-fade="true" data-hide-scrollbar={hideScrollbar} {...rest}>
       {children}
     </Tag>
   );

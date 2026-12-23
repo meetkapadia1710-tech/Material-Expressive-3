@@ -43,12 +43,11 @@ npm start               # Preview production build locally
 - **About (`/about`)**: Verified chronological education at IIIT Vadodara (CGPA 8.31), corporate web development internship, and campus club memberships (`Gujarat, India`).
 - **Skills Matrix (`/skills`)**: Data-driven skills categorization cleanly differentiating hands-on tools (including `Go` at basic to intermediate level) from continuous learning and CS fundamentals.
 - **Achievements (`/achievements`)**: Verified competitive programming metrics (LeetCode, CodeChef, GeeksforGeeks), hackathon builds, and certifications.
-- **Digital Resume (`/resume`)**: ATS-compliant digital resume view with instant plain-text clipboard copy (<1ms) and print layout.
+- **Digital Resume (`/resume`)**: Digital resume with a PDF download, a print layout and a plain-text copy, all made from the same content.
 - **Contact (`/contact`)**:
   - 🟢 **Live Local Clock & Availability**: Real-time Indian Standard Time clock (`Asia/Kolkata` • UTC+5:30) with active daytime/nighttime indicators and internship availability beacon.
-  - 💼 **M3 Expressive Topic Cards**: Balanced 2×2 suggestion card grid (`SDE / Internship`, `Project Collaboration`, `Tech Chat`, `Feedback on RepoGrade`) with custom SVG icons and URL pre-filling (`/contact?topic=internship`).
-  - ✉️ **Web Forms Delivery**: Client-side form submission to **Web3Forms** with honeypot bot suppression, inline loading state, and graceful email fallback.
-  - **0px Baseline Alignment**: Equal-height flexbox column architecture ensuring both columns terminate cleanly on the exact same baseline.
+  - 💼 **Topic Chips**: Suggestions (`SDE / Internship`, `Project Collaboration`, `Tech Chat`, `Feedback on RepoGrade`) that fill in the subject, with URL pre-filling (`/contact?topic=internship`).
+  - ✉️ **Web Forms Delivery**: Client-side form submission to **Web3Forms** with honeypot bot suppression, a loading indicator in the button, and graceful email fallback.
 - **Command Palette (`⌘K` / `Ctrl+K`)**: Global spotlight modal for fast fuzzy navigation across all pages and actions.
 - **HCT Color Engine & Themes**: Perceptually uniform contrast palettes supporting Default, Light, Dark, and dynamic seed colors with checked WCAG AA contrast.
 - **Tactile Audio & Optional Haptics**: Synthesized Web Audio API interaction sounds alongside a default-off **Haptic feedback** switch (`navigator.vibrate`, `localStorage`-persisted, rate-limited 5–10 ms patterns, off under reduced motion) synced across the More sheet, Shortcuts Settings, and Command Palette.
@@ -71,7 +70,7 @@ app/                         Next.js App Router pages, layouts, and API routes
   api/contact/route.ts       Server-side contact submission and availability
   globals.css                Shared Material 3 tokens, colors & typography
 components/                  Reusable UI components
-  contact/                   Contact page, LiveStatusCard, and M3 Topic Cards
+  contact/                   Contact page: form, links and availability
   motion/                    MorphingShape runtime, spring animations, and touch ripple layer
   ui/                        MaterialSelect, HighlightText, ScrollFade, CommandPalette
   shell/                     Navigation, BottomBar, FilterSheet, MoreSheet, ThemeSelector, Audio/Haptics
@@ -99,7 +98,7 @@ All content is managed through typed TypeScript modules in `content/`:
 - Unknown values explicitly use `null` and are gracefully omitted from UI cards rather than displaying fabricated claims or dead links.
 - A `provided` or `confirmed by owner` verification flag denotes supplied facts; unverified items are kept out of production listings.
 - GitHub contribution data and GeeksforGeeks metrics are fetched from public profile HTML; LeetCode and GitHub repository data use APIs, while CodeChef uses a dated manual snapshot.
-- Project screenshots under `public/projects/` are captured with `npm run shots` (`scripts/capture-project-shots.mjs`), skipping login/lock gates and third-party repositories unless captured assets are supplied in `content/projects.ts`.
+- `npm run shots -- --report` prints the tracked capture status without starting a browser or editing files. Project screenshots under `public/projects/` are captured with `npm run shots` (`scripts/capture-project-shots.mjs`), skipping login/lock gates and third-party repositories unless captured assets are supplied in `content/projects.ts`.
 
 ---
 

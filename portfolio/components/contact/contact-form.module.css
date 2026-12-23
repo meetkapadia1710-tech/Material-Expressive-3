@@ -1,0 +1,86 @@
+/* The Contact form. Hero moment of its page: the button that becomes the answer. */
+.form {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  padding: 24px 16px 20px;
+  border-radius: var(--shape-extra-large);
+  background: var(--color-surface-container);
+}
+.form h2 { margin: 0; font: var(--type-headline-small); letter-spacing: -.03em; }
+.form h3 { margin: 0; font: var(--type-title-small); }
+.note { margin: 4px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); text-wrap: pretty; }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+.fields { display: grid; grid-area: 1 / 1; align-content: start; gap: 24px; min-width: 0; transition: opacity var(--m3-effects-default); }
+.fields > * { min-width: 0; }
+.form[data-status="sent"] .fields { opacity: 0; visibility: hidden; transition: opacity var(--m3-effects-default), visibility 0s 200ms; }
+
+/* ---- Topics ----------------------------------------------------------------- */
+.topics { display: flex; gap: 8px; overflow-x: auto; }
+.topics svg { width: 20px; height: 20px; }
+.topics.topics { margin: 4px -16px 0; padding: 8px 16px; }
+@media (--medium), (--expanded) {
+  .topics.topics { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
+}
+
+/* ---- Fields ----------------------------------------------------------------- */
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px 16px; }
+.wide { grid-column: 1 / -1; }
+
+/* ---- Send --------------------------------------------------------------------- */
+/* The button is cut, not resized, so nothing around it is laid out again. */
+.send { position: relative; height: 96px; }
+.send > button { width: 100%; padding-inline: 16px; border-radius: 0; clip-path: inset(0 round 48px); transition: clip-path var(--m3-spatial-fast); }
+.sendLabel { display: inline-flex; align-items: center; gap: 12px; transition: opacity var(--m3-effects-fast); }
+.sendLabel svg { width: 32px; height: 32px; }
+.send :global(.m3-loading) { position: absolute; inset: 0; width: 60px; height: 60px; margin: auto; color: inherit; }
+.send :global(.m3-loading) > span { width: 46px; height: 46px; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .send > button:active:not([aria-disabled]) { border-radius: 0; clip-path: inset(0 round var(--shape-large)); }
+}
+.send > button[aria-disabled] { cursor: default; clip-path: inset(0 calc(50% - 48px) round 48px); transition: clip-path var(--m3-spatial-default); }
+.send > button[aria-disabled]::before { opacity: 0; }
+.send > button[aria-disabled] .sendLabel { opacity: 0; }
+.form[data-status="sent"] .send { visibility: hidden; }
+/* The cut hides the button's own ring. */
+.send > button:focus-visible { outline: none; }
+.send:has(> button:focus-visible)::after { content: ""; position: absolute; inset: -5px; border: 3px solid var(--color-primary); border-radius: 53px; pointer-events: none; }
+.send:has(> button[aria-disabled]:focus-visible)::after { inset-inline: calc(50% - 53px); }
+
+.outcome { display: grid; justify-items: start; gap: 4px; margin-top: 12px; }
+.messages { display: grid; width: 100%; }
+.messages > * { grid-area: 1 / 1; align-self: end; margin: 0; font: var(--type-body-medium); }
+.failure { display: flex; gap: 12px; color: var(--color-error); }
+.failure svg { flex: none; width: 24px; height: 24px; }
+.failure[data-sizer] { visibility: hidden; }
+.outcome > a { margin-inline-start: -16px; }
+
+/* ---- Sent --------------------------------------------------------------------- */
+/* Stays in view while the form's own height is kept, so the page does not jump. */
+.sent { position: sticky; top: calc(var(--top-bar-height, 80px) + 16px); bottom: calc(var(--bottom-bar-height, 0px) + 24px); grid-area: 1 / 1; place-self: center; display: grid; justify-items: center; max-width: 440px; padding-block: 16px; text-align: center; }
+.sentArt { width: 160px; height: 160px; margin-bottom: 24px; }
+.sentShape { display: grid; place-items: center; width: 100%; height: 100%; background: var(--color-primary); color: var(--color-on-primary); }
+.sentShape svg { width: 40%; height: 40%; }
+.sent h2 { font: var(--type-headline-large-emphasized); letter-spacing: -.045em; text-wrap: balance; }
+.sent p { margin: 12px 0 28px; color: var(--color-on-surface-variant); font: var(--type-body-large); text-wrap: balance; }
+@media (prefers-reduced-motion: no-preference) {
+  .sent > :not(.sentArt) { transition: opacity var(--m3-effects-slow) 150ms, transform var(--m3-spatial-default) 150ms; }
+  @starting-style { .sent > :not(.sentArt) { opacity: 0; transform: translateY(16px); } }
+}
+
+@media (--medium), (--expanded) {
+  .form { padding: 32px; }
+  .outcome { grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 24px; }
+  .outcome > a { margin-block-start: -13px; margin-inline-end: -16px; }
+  .messages > * { align-self: start; }
+}
+@media (--expanded) {
+  .form { padding: 40px; border-radius: var(--shape-extra-extra-large); }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* No morph: the wide button stays and says what it is doing. */
+  .send > button[aria-disabled] { clip-path: inset(0 round 48px); }
+  .send > button[aria-disabled] .sendLabel { opacity: 1; }
+  .send > button[aria-disabled] .sendLabel svg, .send :global(.m3-loading) { display: none; }
+}

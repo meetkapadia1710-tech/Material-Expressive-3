@@ -1,3 +1,4 @@
+import "./css-modules";
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
@@ -12,17 +13,17 @@ const render = () => renderToStaticMarkup(<AboutPage />);
 
 test("About preserves the exact supplied bio independently of Home copy", () => {
   assert.equal(aboutCopy.bio, suppliedBio);
-  const text = render().replaceAll("&#x27;", "'");
+  const text = render().replace(/<[^>]*>/g, "").replaceAll("&#x27;", "'");
   assert.ok(text.includes(suppliedBio));
   assert.equal(profile.description, "I'm a Computer Science undergraduate at IIIT Vadodara interested in full-stack development, backend engineering, databases, and applied AI/ML. I enjoy turning ideas into functional products, exploring system design, and solving challenging programming problems.");
 });
 
-test("About renders all six requested sections and no placeholder", () => {
+test("About renders every section and no placeholder", () => {
   const html = render();
   const sections = [...html.matchAll(/<section[^>]*id="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(sections, ["about-bio", "about-education", "about-experience", "about-campus", "about-learning", "about-next"]);
+  assert.deepEqual(sections, ["about-bio", "about-education", "about-experience", "about-principles", "about-campus", "about-learning", "about-next"]);
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
-  assert.equal((html.match(/<h2\b/g) ?? []).length, 6);
+  assert.equal((html.match(/<h2\b/g) ?? []).length, 7);
   assert.ok(!html.includes("A little more, soon.") && !html.includes("null") && !html.includes("undefined"));
 });
 
@@ -67,4 +68,23 @@ test("education entries render exact percentages and screen-reader contexts from
   assert.ok(html.includes("92.33%"));
   assert.ok(html.includes("Class XII, 2024, 89.8 percent"));
   assert.ok(html.includes("Class X, 2022, 92.33 percent"));
+});
+
+test("the bio opens with its own first sentence", () => {
+  const opening = render().match(/<span class="opening">([^<]*)<\/span>/)?.[1].replaceAll("&#x27;", "'");
+  assert.equal(opening, "I'm a Computer Science undergraduate at IIIT Vadodara with a strong interest in building practical software products.");
+});
+
+test("one entry is marked as current, in words too, and a status is not repeated on every topic", () => {
+  const html = render();
+  assert.equal(html.match(/aria-current="step"/g)?.length, 1);
+  assert.equal(html.match(/<\/svg>Current</g)?.length, 1);
+  assert.equal(html.match(/Core Focus/g)?.length, 1);
+  assert.equal(html.match(/In progress/g)?.length, 1);
+});
+
+test("community cards state the membership period and no role", () => {
+  const campus = render().match(/<section[^>]*id="about-campus".*?<\/section>/s)![0];
+  for (const community of aboutCopy.campusCommunities) assert.ok(campus.includes(community.period));
+  assert.doesNotMatch(campus, /\b(lead|leader|coordinator|president|head|founder|organi[sz]er)\b/i);
 });

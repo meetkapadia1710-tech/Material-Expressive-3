@@ -1,8 +1,10 @@
+import "./css-modules";
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AchievementsPage } from "../components/achievements/achievements-page";
+import { ringSegments } from "../components/achievements/leetcode-widget";
 import { achievementsData, getAchievementsContent, type AchievementsData } from "../lib/achievements";
 import { buildGFGProfileStats } from "../lib/geeksforgeeks";
 import { getCodeChefStats } from "../lib/codechef";
@@ -47,7 +49,7 @@ test("all requested achievement sections render from the supplied content", () =
   assert.equal(content.profiles.length, 3);
   const html = render(achievementsData, sampleCodingStats);
   const sections = [...html.matchAll(/<section[^>]*id="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(sections, ["achievement-experience", "achievement-hackathons", "achievement-certifications", "achievement-coding"]);
+  assert.deepEqual(sections, ["achievement-coding", "achievement-experience", "achievement-hackathons", "achievement-certifications"]);
   assert.ok(!html.includes("Adobe") && !html.includes("Round 2") && !html.includes("Codolio"));
   assert.ok(html.includes("GeeksforGeeks"));
   assert.ok(!html.includes("null") && !html.includes("undefined"));
@@ -76,30 +78,19 @@ test("coding links and single-source statistics keep cards and widgets in sync w
   const html = render(achievementsData, sampleCodingStats);
   const cleanHtml = html.replace(/<!--.*?-->/g, "");
   for (const id of ["leetcode", "codechef", "geeksforgeeks"] as const) assert.ok(html.includes(`href="${links[id].href}"`));
-  assert.ok(cleanHtml.includes("768"));
-  assert.ok(cleanHtml.includes("All (768)"));
-  assert.ok(cleanHtml.includes("Easy (372)"));
-  assert.ok(cleanHtml.includes("Med (340)"));
-  assert.ok(cleanHtml.includes("Hard (56)"));
-  assert.ok(cleanHtml.includes("1462") && cleanHtml.includes("Manual"));
+  assert.ok(cleanHtml.includes("768 problems solved: 372 easy, 340 medium and 56 hard"));
+  assert.ok(cleanHtml.includes("1462") && cleanHtml.includes("Checked by hand on") && cleanHtml.includes("Not refreshed automatically"));
   assert.ok(cleanHtml.includes("111") && cleanHtml.includes("327") && !cleanHtml.includes("111+"));
 
-  // Platform cards use a single link wrapper with zero nested interactive anchors or buttons
-  const profileCards = [...cleanHtml.matchAll(/<a[^>]*class="coding-profile[^"]*"[^>]*>[\s\S]*?<\/a>/g)];
-  assert.equal(profileCards.length, 3);
-  for (const [cardHtml] of profileCards) {
-    assert.equal((cardHtml.match(/<a\b/g) ?? []).length, 1);
-    assert.equal((cardHtml.match(/<button\b/g) ?? []).length, 0);
-    const headerArrows = cardHtml.match(/platform-action-button/g) ?? [];
-    assert.equal(headerArrows.length, 1);
-  }
+  // A platform card is one link with nothing to press inside it, and its first number leads.
+  const cards = [...cleanHtml.matchAll(/<a[^>]*data-platform-scheme="(\w+)"[^>]*>([\s\S]*?)<\/a>/g)];
+  assert.deepEqual(cards.map(([, id, card]) => [id, card.match(/<dd>(\d+)<\/dd>/)?.[1]]), [["leetcode", "768"], ["codechef", "1462"], ["geeksforgeeks", "111"]]);
+  for (const [, , card] of cards) assert.ok(!/<(a|button)\b/.test(card));
 
-  // Empty stats bundle hides dynamic metrics and widget cleanly
+  // Without statistics there is no number and no LeetCode panel.
   const emptyStats = stampCodingStatsBundle({ leetcode: null, geeksforgeeks: null, codechef: null, fetchedAt: "2026-11-11T10:00:00.000Z" });
   const emptyHtml = render(achievementsData, emptyStats).replace(/<!--.*?-->/g, "");
-  assert.ok(!emptyHtml.includes("coding-metrics"));
-  assert.ok(!emptyHtml.includes("leetcode-widget"));
-  assert.ok(!emptyHtml.includes("768"));
+  assert.ok(!emptyHtml.includes("<dd>") && !emptyHtml.includes("data-leetcode") && !emptyHtml.includes("768"));
 
   // Test-only edited synthetic counts demonstrate data-driven rendering when codingStats is omitted
   const edited = render({ ...empty, links, codingProfiles: [{ ...codingProfiles[0], problemsSolved: 123, problemsQualifier: "+" }] });
@@ -112,7 +103,7 @@ test("coding links and single-source statistics keep cards and widgets in sync w
 test("topics-only, profiles-only and fully empty content omit empty sections gracefully", () => {
   const topicsOnly = render({ ...empty, topics: ["CPU scheduling", "  "] });
   assert.ok(topicsOnly.includes(copy.codingTitle) && topicsOnly.includes("CPU scheduling"));
-  assert.ok(!topicsOnly.includes('class="coding-profile"'));
+  assert.ok(!topicsOnly.includes("data-platform-scheme"));
   assert.equal((topicsOnly.match(/<section\b/g) ?? []).length, 1);
   const profilesOnly = render({ ...empty, links, codingProfiles: [codingProfiles[0]] });
   assert.ok(!profilesOnly.includes(copy.topicsTitle));
@@ -123,7 +114,7 @@ test("topics-only, profiles-only and fully empty content omit empty sections gra
 test("the requested topic list is preserved without adding claims of mastery", () => {
   assert.deepEqual(problemSolvingTopics, ["Arrays and strings", "Sliding window", "Trees/BST/AVL/red-black", "Heaps", "BFS/DFS", "Topological sort", "DP", "Greedy", "Binary search", "String matching", "CPU scheduling", "Subnetting"]);
   const html = render(achievementsData, sampleCodingStats);
-  for (const topic of problemSolvingTopics) assert.ok(html.includes(`<li>${topic}</li>`));
+  for (const topic of problemSolvingTopics) assert.ok(html.includes(`>${topic}</li>`));
 });
 
 test("unknown document URLs render known document names without fabricated links", () => {
@@ -134,48 +125,33 @@ test("unknown document URLs render known document names without fabricated links
   assert.ok(render({ ...empty, experience: [fixture] }).includes('href="https://example.test/document"'));
 });
 
-test("documents lists render with M3 assist chip classes, no bullet lists, and proper accessibility", () => {
+test("every kind of entry uses the same card, and missing IDs and links are not shown", () => {
   const html = render(achievementsData, sampleCodingStats);
-  assert.ok(html.includes('class="achievement-doc-chips"'));
-  assert.ok(html.includes('class="achievement-doc-chip'));
-  assert.ok(!html.includes('achievement-documents"><ul>'));
-  assert.ok(!html.includes('achievement-documents"><p>Documents</p><ul>'));
-  assert.ok(html.includes("opens in a new tab"));
-  assert.ok(html.includes("GitHub submission"));
-  assert.ok(html.includes("Certificate of Competency (PDF)"));
-  assert.ok(html.includes("achievements-nav-sticky"));
-  assert.ok(html.includes("achievements-nav-pill"));
-  assert.ok(html.includes('role="radiogroup"'));
-  assert.ok(html.includes("nav-sliding-indicator"));
-  assert.ok(html.includes("nav-segment-button"));
-  assert.ok(html.includes("pill-scroll-track"));
-  assert.ok(html.includes("Hackathons") && html.includes("Certifications") && html.includes("Coding Profiles"));
+  assert.equal(html.match(/<li class="card">/g)?.length, 7);
+  // One real ID. "Delta Full Stack Certificate" and "IIT Bombay Workshop Certificate" are names, not IDs.
+  assert.equal(html.match(/Copy credential/g)?.length, 1);
+  assert.ok(html.includes("ID iCYD7o…pwJA"));
+  assert.ok(!html.includes("Delta Full Stack Certificate") && !html.includes("IIT Bombay Workshop Certificate"));
+  // Documents: a chip with a link, or only a name.
+  assert.match(html, /<a class="m3-chip" href="[^"]+Hindsight" target="_blank"[^>]*>.*?GitHub submission/);
+  assert.match(html, /<a class="m3-chip" href="\/certificates\/nvidia-deep-learning.pdf">/);
+  assert.match(html, /<span class="document"><svg.*?<\/svg>Certificate of internship<\/span>/);
+  assert.ok(!/winner|finalist|\baward|\blead(er)?\b|verified credential/i.test(html.replace(/<[^>]+>/g, " ")));
 });
 
-test("achievement cards render shared 6-slot subgrid structure with credential ID truncation and M3 difficulty segment control", () => {
+test("the ring's segments are separated, add up to a full circle and never disappear", () => {
+  const segments = ringSegments([379, 349, 59]);
+  segments.forEach(({ start, length }, index) => {
+    const next = segments[index + 1]?.start ?? 2 * Math.PI * 100 + segments[0].start;
+    // A round end of 12 on both sides leaves 8 between two segments.
+    assert.ok(Math.abs(next - (start + length) - 32) < 1e-9);
+  });
+  assert.ok(ringSegments([1000, 1, 0]).every(({ length }) => length > 0));
+});
+
+test("the page has one contents row and one difficulty control", () => {
   const html = render(achievementsData, sampleCodingStats);
-
-  assert.ok(html.includes("achievement-card"));
-  assert.ok(html.includes("achievement-card-header"));
-  assert.ok(html.includes("achievement-card-shape-slot"));
-  assert.ok(html.includes("achievement-card-title-slot"));
-  assert.ok(html.includes("achievement-card-org-slot"));
-  assert.ok(html.includes("achievement-card-desc-slot"));
-  assert.ok(html.includes("achievement-card-tech-slot"));
-  assert.ok(html.includes("achievement-card-footer"));
-
-  assert.ok(html.includes("achievement-id-chip"));
-  assert.ok(html.includes("achievement-id-copy-btn"));
-  assert.ok(html.includes("iCYD7o...pwJA"));
-
-  assert.ok(html.includes("leetcode-segmented-group"));
-  assert.ok(html.includes("leetcode-segmented-indicator"));
-  assert.ok(html.includes("segmented-button"));
-  assert.ok(html.includes("segment-all"));
-  assert.ok(html.includes("segment-easy"));
-  assert.ok(html.includes("segment-medium"));
-  assert.ok(html.includes("segment-hard"));
-  assert.ok(html.includes("segmented-dot dot-easy"));
-  assert.ok(html.includes("segmented-dot dot-medium"));
-  assert.ok(html.includes("segmented-dot dot-hard"));
+  assert.equal(html.match(/<nav /g)?.length, 1);
+  assert.deepEqual([...html.matchAll(/data-nav-pill="([^"]+)"/g)].map((match) => match[1]), ["achievement-coding", "achievement-experience", "achievement-hackathons", "achievement-certifications"]);
+  assert.deepEqual([...html.matchAll(/name="leetcode-difficulty"[^>]*value="(\w+)"/g)].map((match) => match[1]), ["all", "easy", "medium", "hard"]);
 });

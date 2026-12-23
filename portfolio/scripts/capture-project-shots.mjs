@@ -98,8 +98,9 @@ async function waitUntilSettled(page) {
   const deadline = Date.now() + 7500;
   let prevHash = null;
   let stableCount = 0;
+  let ready = false;
   while (Date.now() < deadline) {
-    const ready = await page.evaluate(() => {
+    ready = await page.evaluate(() => {
       const text = (document.body?.innerText || "").trim();
       const heading = document.querySelector("h1, main, header, section, canvas");
       const hRect = heading?.getBoundingClientRect();
@@ -116,13 +117,14 @@ async function waitUntilSettled(page) {
     const nextHash = createHash("sha256").update(sample).digest("hex");
     if (ready && nextHash === prevHash) {
       stableCount++;
-      if (stableCount >= 2) break;
+      if (stableCount >= 2) return true;
     } else {
       stableCount = 0;
       prevHash = nextHash;
     }
     await page.waitForTimeout(450);
   }
+  return ready;
 }
 
 async function detectPageProblems(page, screenshotBuffer) {
@@ -141,6 +143,7 @@ async function detectPageProblems(page, screenshotBuffer) {
       (/^(sign in|log in|login to|create account|welcome back|meet kapadia click to log in)\b/i.test(text) &&
         text.length < 600) ||
       /\bclick to log in\b/i.test(text) ||
+      (/\b(?:sign in|log in) with (?:google|github)\b/i.test(text) && /\b(?:welcome back|sign in to|log in to)\b/i.test(text) && text.length < 600) ||
       Boolean(document.querySelector("input[type='password']") && document.querySelectorAll("section, article, main p").length <= 1);
 
     const blocker = [...document.querySelectorAll("div, section, aside, dialog, [role='dialog'], [id*='cookie' i], [class*='cookie' i], [id*='consent' i], [class*='consent' i]")].some((el) => {
@@ -196,6 +199,12 @@ async function encodeSingleWebp({ buffer, slug, baseName, targetWidth, maxBytes 
   const webpName = `${baseName}.webp`;
   const filePath = path.join(outDir, webpName);
   await writeFile(filePath, webpBuf);
+  const widths = /-mobile$/.test(baseName) ? [390, 780] : [480, 960, 1440];
+  for (const candidate of widths) {
+    const variant = path.join(outDir, `${baseName}-${candidate}w`);
+    await sharp(webpBuf).resize({ width: candidate }).webp({ quality: candidate <= 480 ? 70 : 78 }).toFile(`${variant}.webp`);
+    await sharp(webpBuf).resize({ width: candidate }).avif({ quality: candidate <= 480 ? 43 : 51 }).toFile(`${variant}.avif`);
+  }
   const outMeta = await sharp(filePath).metadata();
   const publicPath = `/projects/${slug}/${webpName}`;
 
@@ -237,7 +246,7 @@ async function captureLiveUrl(browser, { slug, label, url }) {
           failureReason = `HTTP ${res?.status() ?? "unknown"}`;
           continue;
         }
-        await waitUntilSettled(page);
+        const ready = await waitUntilSettled(page);
         let shot = await page.screenshot({ fullPage: false });
         let check = await detectPageProblems(page, shot);
         if (!check.bad && check.inspection.blocker) {
@@ -251,6 +260,10 @@ async function captureLiveUrl(browser, { slug, label, url }) {
         }
         if (check.bad) {
           failureReason = check.reason;
+          continue;
+        }
+        if (!ready) {
+          failureReason = "page did not settle before the capture deadline";
           continue;
         }
         finalBuffer = shot;
@@ -462,6 +475,11 @@ function existingEntryMatches(existingReport, slug, expectedSourceUrls) {
 }
 
 async function main() {
+  const manifest = JSON.parse(await readFile(path.join(ROOT_DIR, "content", "project-capture-status.json"), "utf8"));
+  if (process.argv.includes("--report")) {
+    process.stdout.write(JSON.stringify(manifest, null, 2) + "\n");
+    return;
+  }
   await mkdir(OUTPUT_ROOT, { recursive: true });
   await mkdir(path.dirname(REPORT_PATH), { recursive: true });
 
@@ -504,6 +522,19 @@ async function main() {
 
       if (liveTargets.length) {
         const targetUrls = liveTargets.map((t) => t.url);
+        const knownGates = manifest.liveChecks.filter((entry) =>
+          entry.slug === project.slug && targetUrls.includes(entry.url) && entry.outcome !== "captured",
+        );
+        if (!FORCE && knownGates.length === targetUrls.length) {
+          for (const entry of knownGates) {
+            console.log(`[${entry.outcome}] ${entry.slug}: ${entry.reason}`);
+            report.liveChecks.push(entry);
+            report.skipped.push({ slug: entry.slug, url: entry.url, reason: entry.reason });
+            const existing = (project.media ?? []).filter((media) => entry.screenshots.includes(media.src));
+            if (existing.length) (report.captured[entry.slug] ??= []).push(...existing);
+          }
+          continue;
+        }
         if (!FORCE && existingEntryMatches(previous, project.slug, targetUrls)) {
           console.log(`[skip-unchanged] ${project.slug} (${targetUrls.length} live URLs)`);
           report.captured[project.slug] = previous.captured[project.slug];
@@ -571,9 +602,10 @@ async function main() {
             }
             if (/login\/lock gate|captcha gate/i.test(res.reason)) {
               console.warn(`[skipped-gate] ${project.slug}: ${res.reason}`);
-              await rm(path.join(OUTPUT_ROOT, project.slug), { recursive: true, force: true }).catch(() => {});
               report.skipped.push({ slug: project.slug, url: target.url, reason: res.reason });
               report.liveChecks.push({ slug: project.slug, label: target.label, url: target.url, outcome: "skipped-gate", reason: res.reason });
+              const accepted = manifest.liveChecks.some((entry) => entry.slug === project.slug && entry.url === target.url && entry.outcome !== "captured");
+              if (!accepted) report.rejected.push({ slug: project.slug, url: target.url, reason: res.reason });
               continue;
             }
             console.error(`[rejected] ${project.slug}: ${res.reason}`);

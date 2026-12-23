@@ -1,3 +1,4 @@
+import "./css-modules";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -128,11 +129,11 @@ test("GitHub section labels each source independently in all availability combin
   for (const available of [[false, false], [true, false], [false, true], [true, true]]) {
     [repository, calendar] = available;
     const html = renderToStaticMarkup(await GitHubSection());
-    assert.equal(html.includes("Repository data from GitHub"), repository);
-    assert.equal(html.includes("Repository reference data"), !repository);
-    assert.equal(html.includes("Calendar data from GitHub"), calendar);
+    assert.equal(html.includes("Repositories: updated"), repository);
+    assert.equal(html.includes("GitHub repository data is currently unavailable."), !repository);
+    assert.equal(html.includes("Contributions: updated"), calendar);
     assert.equal(html.includes("GitHub contribution data is currently unavailable."), !calendar);
-    assert.equal(html.includes("heatmap-metric-card"), calendar);
+    assert.equal(html.includes("Current streak"), calendar);
     assert.doesNotMatch(html, /Cached Snapshot|GitHub Sync|\b683\b/i);
   }
 });

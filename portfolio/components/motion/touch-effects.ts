@@ -6,72 +6,25 @@ import { readSpringSpec, sampleSpringValues } from "@/lib/shapes/spring-driver";
  */
 export const TOUCH_SURFACE_SELECTOR = [
   ".button",
+  ".m3-icon-button",
+  ".m3-chip",
   ".command-trigger",
-  ".credential-view-btn",
-  ".achievement-id-copy-btn",
   ".theme-option",
-  ".skills-filter-trigger",
   ".filter-sheet-actions button",
-  ".craftsmanship-toggle-button",
-  ".craftsmanship-copy-button",
   ".intro-loader-skip",
-  ".cert-primary-link",
-  ".cert-secondary-link",
-  ".cert-modal-close",
-  ".expandable-dialog-close",
-  ".expandable-dismiss",
-  ".skill-modal-close",
-  ".toast button",
   ".swatch",
-  ".color-seed-picker summary",
-  "[class*='filtersTrigger']",
-  "[class*='clearButton']",
-  "[class*='searchClearBtn']",
-  "[class*='cardExpandButton']",
-  "[class*='actionButton']",
-  "[class*='actionChip']",
-  "[class*='closeButton']",
-  "[class*='closeBtn']",
-  "[class*='selectTrigger']",
+  // Not the rows that only show something.
+  ":is(a, button).m3-list-item",
+  ".footer-link",
   ".project-card",
-  "article[data-project-slug]:not(.expandable-dialog)",
-  ".achievement-card",
-  ".achievement-entry",
-  ".certification-card",
-  ".coding-profile",
   ".project-title-link",
-  "[data-project-slug]:not(.expandable-dialog) [data-project-transition]",
-  ".coding-profile-link",
-  ".leetcode-bar-card",
-  ".skill-item-interactive",
-  ".skill-modal-project-card",
   ".hero-building-banner",
-  ".hero-badge-trigger",
-  ".live-status-card--interactive",
-  "[class*='sheetNavLink']",
-  ".detail-previous",
-  ".detail-next",
-  ".detail-aside a",
-  ".skill-modal-details-link",
-  ".skill-modal-repo-link",
+  ".m3-state",
   "[role='option']",
-  ".github-repo-link",
-  ".project-action-link",
-  ".github-link",
   "[data-mobile-destination]",
-  ".nav-link",
-  ".nav-segment-button",
-  ".craftsmanship-tab",
+  "[data-nav-item]",
   "[role='tab']",
   "button[aria-pressed]",
-  ".filter-sheet-chip",
-  ".skills-mode-pill",
-  ".skills-cat-pill",
-  ".segmented-button",
-  ".home-filter-chip",
-  "button[class*='chip']",
-  ".achievement-doc-chip.is-link",
-  ".about-doc-chip.is-link",
 ].join(", ");
 
 const TOUCH_SLOP_PX = 10;
@@ -158,8 +111,12 @@ function computeCornerMorphVars(
   // Keep rest radius aligned to the shared shape scale so clip-path only runs during press.
   let restCss = `${Math.round(effectiveRadius)}px`;
   let pressCss = restCss;
+  const ownPressCorner = style.getPropertyValue("--press-corner").trim();
 
-  if (effectiveRadius >= maxHalf - 1) {
+  if (ownPressCorner) {
+    // Kit parts with an official pressed corner.
+    pressCss = ownPressCorner;
+  } else if (effectiveRadius >= maxHalf - 1) {
     restCss = "var(--shape-full)";
     if (!hasVisibleBorder && rect.width > rect.height + 10 && rect.height <= 64) {
       // Pill buttons and chips relax corners along the shared shape scale on press.

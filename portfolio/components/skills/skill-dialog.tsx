@@ -1,0 +1,52 @@
+import Link from "next/link";
+import { useState } from "react";
+import { Icon } from "@/components/icon";
+import { IconButton } from "@/components/ui/icon-button";
+import { Modal, closeDialog } from "@/components/ui/modal";
+import { projectCatalogCopy } from "@/content/projects";
+import { skillsPageCopy as copy } from "@/content/skills";
+import type { SkillItem } from "@/content/types";
+import { projectIcon } from "@/lib/project-identity";
+import type { SkillDetail, SkillProjectLink } from "@/lib/skill-projects";
+import styles from "./skill-dialog.module.css";
+
+function ProjectRow({ project }: { project: SkillProjectLink }) {
+  const isPublic = project.visibility === "public";
+  const status = isPublic ? project.status && projectCatalogCopy.statusLabels[project.status] : copy.underReview;
+  const content = <>
+    <span className={styles.icon} aria-hidden="true"><Icon name={projectIcon(project)} /></span>
+    <span className="m3-list-text"><span className={styles.name}>{project.name}</span><small>{[project.category, status].filter(Boolean).join(" · ") || project.tagline}</small></span>
+  </>;
+  return <li>{isPublic
+    ? <Link className="m3-list-item m3-state" href={`/projects/${project.slug}`} onClick={closeDialog}>{content}<Icon name="arrow-right" /></Link>
+    : <div className="m3-list-item">{content}</div>}</li>;
+}
+
+/** What a skill was used for: its projects first, then the detail. */
+export function SkillDialog({ skill, onClose }: { skill: (SkillDetail & SkillItem) | null; onClose: () => void }) {
+  // The last skill stays until the closing motion has ended.
+  const [shown, setShown] = useState(skill);
+  if (skill && skill !== shown) setShown(skill);
+  return (
+    <Modal open={Boolean(skill)} labelledBy="skill-dialog-title" onClose={onClose} className={styles.dialog}>
+      {shown ? <>
+        <header className="m3-dialog-header">
+          <div>
+            <h2 id="skill-dialog-title" className="m3-dialog-title">{shown.name}</h2>
+            <p className="m3-dialog-supporting">{[copy.practiceLabels[shown.practice], shown.level].filter(Boolean).join(" · ")}</p>
+          </div>
+          <IconButton icon="close" variant="tonal" aria-label={copy.closeSkill} onClick={closeDialog} />
+        </header>
+        <section aria-labelledby="skill-dialog-projects">
+          <h3 id="skill-dialog-projects">{copy.projectsTitle(shown.name)}</h3>
+          <ul className="m3-list">{shown.projects.map((project) => <ProjectRow key={project.slug} project={project} />)}</ul>
+        </section>
+        <section>
+          <h3>{shown.role}</h3>
+          <p>{shown.description}</p>
+        </section>
+        {shown.highlights?.length ? <section><h3>{copy.applicationsTitle}</h3><ul className={styles.applications}>{shown.highlights.map((item) => <li key={item}>{item}</li>)}</ul></section> : null}
+      </> : null}
+    </Modal>
+  );
+}

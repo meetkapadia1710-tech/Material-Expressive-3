@@ -1,0 +1,41 @@
+.samples { margin-top: 72px; }
+.samples header { margin-bottom: 24px; }
+.samples h2 { margin: 0; font: var(--type-headline-medium); letter-spacing: -.045em; }
+.samples header p { max-width: 68ch; margin: 8px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-large); }
+.samples header .illustrative { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; font: var(--type-body-medium); }
+.tabs { width: fit-content; max-width: 100%; margin-bottom: 8px; }
+
+.panel { padding: 32px; border-radius: var(--shape-extra-large); background: var(--color-surface-container); }
+.panel p { max-width: 72ch; margin: 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
+.about { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.about > button { flex: none; white-space: nowrap; }
+.panel h3 { margin: 0; font: var(--type-title-medium); letter-spacing: -.02em; }
+.panel h4 { margin: 20px 0 4px; font: var(--type-label-large); }
+
+.samples .code {
+  margin: 20px 0 0;
+  padding: 20px 24px;
+  overflow-x: auto;
+  border-radius: var(--shape-medium);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font: var(--type-code);
+  counter-reset: line;
+}
+.code code { display: block; width: max-content; min-width: 100%; font: inherit; }
+/* Numbers are drawn, not written: they are neither read out nor copied. */
+.line { display: block; white-space: pre; }
+.line::before { content: counter(line); counter-increment: line; display: inline-block; width: 2ch; margin-inline-end: 24px; color: var(--color-on-surface-variant); text-align: end; user-select: none; }
+.line b { color: var(--color-primary); font-weight: 600; }
+.line span { color: var(--color-tertiary); }
+.line i { color: var(--color-on-surface-variant); }
+.more { margin-top: 8px; }
+.more svg { transition: rotate var(--m3-spatial-fast); }
+.more[aria-expanded="true"] svg { rotate: 180deg; }
+
+@media (--compact) {
+  .panel { padding: 20px 16px; }
+  .samples .code { padding: 16px; }
+  .about { align-items: flex-start; }
+  .line::before { margin-inline-end: 16px; }
+}

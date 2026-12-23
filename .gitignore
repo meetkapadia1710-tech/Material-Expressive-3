@@ -29,6 +29,8 @@ Thumbs.db
 
 # Artifacts & Playwright
 artifacts/
+*_EVIDENCE/
+SEND/
 .playwright-mcp/
 
 # Python

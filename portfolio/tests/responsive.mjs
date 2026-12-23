@@ -206,48 +206,47 @@ async function verifyOverlayStates(page) {
   const heatmap = page.getByRole('region', { name: 'Contribution calendar' });
   await heatmap.scrollIntoViewIfNeeded();
   await page.waitForFunction(() => {
-    const region = document.querySelector('.heatmap-scroll-area');
-    return region && region.querySelector('.heatmap-weeks') && region.scrollWidth - region.clientWidth - region.scrollLeft < 2;
+    const region = document.querySelector('[data-heatmap] [role="region"]');
+    return region && region.querySelector('path') && region.scrollWidth - region.clientWidth - region.scrollLeft < 2;
   });
   assert(await heatmap.isVisible());
-  await page.locator('.credential-view-btn').first().click();
-  await page.getByRole('dialog').waitFor();
-  await capture(page, '/credential-sheet', 390, 'light', null, false);
-  await page.keyboard.press('Escape');
+  // The difficulty choice changes the number in the ring.
+  const ring = page.locator('[data-leetcode] p[aria-hidden]');
+  const solved = await ring.innerText();
+  await page.locator('[data-leetcode] label', { hasText: 'Hard' }).click();
+  await page.waitForFunction((before) => document.querySelector('[data-leetcode] p[aria-hidden]').innerText !== before, solved);
+  await capture(page, '/achievements-hard', 390, 'light', null, false);
   await page.getByRole('button', { name: 'More navigation and settings' }).click();
-  await more.getByRole('link', { name: /skills & craft/i }).click();
+  await more.getByRole('link', { name: /^skills/i }).click();
   await page.waitForURL(base + '/skills');
   await more.waitFor({ state: 'hidden' });
-  const sectionNav = page.getByRole('navigation', { name: 'Skills sections' });
-  const sectionLink = sectionNav.getByRole('link', { name: 'Databases', exact: true });
-  await sectionLink.tap();
-  assert.equal(await sectionLink.getAttribute('aria-current'), 'location');
-  assert.equal(await sectionNav.locator('[data-scroll-region]').evaluate(row => getComputedStyle(row).scrollbarWidth), 'none');
   await page.goto(base + '/skills');
-  const skill = page.locator('.skill-item-interactive').first();
+  const skill = page.locator('#skill-groups button').first();
   await skill.focus();
   await page.keyboard.press('Enter');
   await page.getByRole('dialog').waitFor();
   await capture(page, '/skill-sheet', 390, 'light', null, false);
   await page.keyboard.press('Escape');
   assert(await skill.evaluate((button) => button === document.activeElement));
-  const skillSearch = page.getByRole('searchbox', { name: 'Filter skills or linked projects' });
+  const skillSearch = page.getByRole('searchbox', { name: 'Search skills or projects' });
   await skillSearch.fill('PostgreSQL');
   await page.getByRole('button', { name: /^Filters/ }).click();
   const skillsFilters = page.getByRole('dialog', { name: 'Filters' });
   await skillsFilters.getByRole('button', { name: 'Databases', exact: true }).click();
   await skillsFilters.getByRole('button', { name: /show [1-9]\d* results/i }).click();
-  const databaseCategory = page.locator('.skills-category').filter({ has: page.getByRole('heading', { name: 'Databases', exact: true }) });
-  const postgres = databaseCategory.locator('.skill-item-interactive').filter({ hasText: 'PostgreSQL' });
+  const databaseCategory = page.locator('#skills-section-databases');
+  const postgres = databaseCategory.getByRole('button', { name: /^PostgreSQL/ });
   await postgres.focus();
   await page.keyboard.press('Enter');
   await page.getByRole('dialog').waitFor();
   await page.keyboard.press('Escape');
   assert(await postgres.evaluate((button) => button === document.activeElement));
   await skillSearch.fill('no-such-skill-12345');
-  assert.equal(await page.locator('.skills-category').count(), 0);
-  await page.getByRole('button', { name: 'Reset filters' }).click();
-  assert(await page.locator('.skills-category').count() > 1);
+  const skillGroups = page.locator('#skill-groups > section:not([data-leaving])').filter({ visible: true });
+  await page.getByRole('heading', { name: 'No matching skills.' }).waitFor();
+  assert.equal(await skillGroups.count(), 0);
+  await page.locator('#skill-groups').getByRole('button', { name: 'Clear filters' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('#skill-groups > section:not([hidden], [data-leaving])').length > 1);
 }
 
 async function verifyShortcutSwitchFocus(page) {
@@ -275,7 +274,7 @@ async function verifyShortcutSwitchFocus(page) {
 
 async function verifyContainedSkills(page) {
   await page.goto(base + '/skills');
-  const sections = page.locator('.skills-category');
+  const sections = page.locator('#skill-groups > section');
   for (let i = 0; i < await sections.count(); i++) {
     const section = sections.nth(i);
     await section.scrollIntoViewIfNeeded();
@@ -287,20 +286,20 @@ async function verifyContainedSkills(page) {
     });
     assert.equal(overlaps, false, `overlapping controls in skill section ${i}`);
   }
-  const craft = page.locator('.craftsmanship-container');
+  const craft = page.locator('section[aria-labelledby="samples-heading"]');
   await craft.scrollIntoViewIfNeeded();
-  const toggle = craft.locator('.craftsmanship-toggle-button');
-  await toggle.click();
-  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  const toggle = craft.getByRole('button', { name: /^Show/ });
   await toggle.click();
   assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
   const tabs = craft.getByRole('tab');
   await tabs.first().focus();
   await page.keyboard.press('ArrowRight');
   assert.equal(await tabs.nth(1).getAttribute('aria-selected'), 'true');
-  const roadmap = page.locator('.roadmap-container');
+  const roadmap = page.locator('section[aria-labelledby="roadmap-heading"]');
   await roadmap.scrollIntoViewIfNeeded();
-  assert(await roadmap.getByRole('heading', { name: 'Active Explorations & Learning Roadmap' }).isVisible());
+  assert(await roadmap.getByRole('heading', { name: 'Learning roadmap' }).isVisible());
 }
 
 async function verifyBrowserZoom() {
@@ -375,7 +374,55 @@ async function verifyOfflineFallback() {
     await page.goto(base + '/projects/receipt-scanner');
     await page.getByRole('heading', { name: 'You’re offline' }).waitFor();
     assert.equal(await page.getByRole('link', { name: 'Try again' }).count(), 1);
-    assert.equal(await page.getByRole('link', { name: 'Go home' }).getAttribute('href'), '/');
+    assert.equal(await page.getByRole('link', { name: 'Home' }).getAttribute('href'), '/');
+    assert.equal(await page.getByRole('link', { name: 'Projects' }).getAttribute('href'), '/projects');
+  } finally { await context.close(); }
+}
+
+/** No message leaves the browser: every request to the form's address is answered here. */
+async function verifyContactForm() {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  try {
+    await context.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+    const sent = [];
+    let answer = { status: 503, json: { success: false } };
+    let release;
+    await context.route('**/api/contact', async (route) => {
+      sent.push(route.request().postDataJSON());
+      await new Promise((resolve) => { release = resolve; });
+      await route.fulfill(answer);
+    });
+    const page = await context.newPage();
+    await page.goto(base + '/contact');
+    const form = page.locator('form');
+    const button = form.locator('button[type="submit"]');
+    const done = page.getByRole('heading', { name: 'Message Sent Directly!' });
+    const send = async (count) => {
+      await button.click();
+      await page.locator('form button[type="submit"][aria-disabled="true"]').waitFor();
+      while (sent.length < count) await page.waitForTimeout(20);
+      assert.equal(await done.count(), 0, 'no success before the answer');
+      release();
+    };
+    await button.click();
+    assert.equal(sent.length, 0, 'an empty form is not sent');
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('name')), 'name');
+    const values = { name: 'Test Person', email: 'test@example.com', subject: 'Mocked test', message: 'This never leaves the browser.' };
+    for (const [name, value] of Object.entries(values)) await form.locator(`[name="${name}"]`).fill(value);
+
+    await send(1);
+    await form.getByRole('alert').filter({ hasText: 'currently unavailable' }).waitFor();
+    for (const [name, value] of Object.entries(values)) assert.equal(await form.locator(`[name="${name}"]`).inputValue(), value);
+    // A 200 that does not say it worked is not a success either.
+    answer = { status: 200, json: { success: false } };
+    await send(2);
+    await form.getByRole('alert').filter({ hasText: 'could not be sent' }).waitFor();
+    assert.equal(await done.count(), 0);
+
+    answer = { status: 200, json: { success: true } };
+    await send(3);
+    await done.waitFor();
+    for (const [name, value] of Object.entries(values)) assert.equal(sent[2][name], value);
   } finally { await context.close(); }
 }
 
@@ -589,7 +636,7 @@ function inspectPlatformPanelContrast() {
       }
     }
     for (const svg of panel.querySelectorAll('svg')) {
-      if (svg.closest('.sr-only, .visually-hidden') || svg.classList.contains('leetcode-donut-svg') || svg.classList.contains('heatmap-weeks')) continue;
+      if (svg.closest('.sr-only, .visually-hidden') || svg.matches('[role="img"], [data-heatmap] svg')) continue;
       const rect = svg.getBoundingClientRect();
       if (rect.width < 1 || rect.height < 1) continue;
       const st = getComputedStyle(svg);
@@ -599,7 +646,7 @@ function inspectPlatformPanelContrast() {
       const ratio = contrastRatio(effFg, bg);
       if (ratio < 3.0) issues.push(`${scheme} icon ${selectorOf(svg.parentElement)}: ${hex(effFg)} on ${hex(bg)} = ${ratio.toFixed(2)} < 3.0`);
     }
-    for (const sel of ['.segmented-dot', '.leetcode-dot', '.live-pulse-dot', '.live-dot', '.cached-dot', '.leetcode-progress-fill']) {
+    for (const sel of ['li[data-level] i']) {
       for (const el of panel.querySelectorAll(sel)) {
         const rect = el.getBoundingClientRect();
         if (rect.width < 1 || rect.height < 1) continue;
@@ -611,27 +658,27 @@ function inspectPlatformPanelContrast() {
         if (ratio < 3.0) issues.push(`${scheme} graphic ${selectorOf(el)}: ${hex(effFg)} on ${hex(bg)} = ${ratio.toFixed(2)} < 3.0`);
       }
     }
-    for (const seg of panel.querySelectorAll('.leetcode-donut-segment:not(.segment-dimmed)')) {
+    for (const seg of panel.querySelectorAll('circle[data-level]:not([data-state="off"])')) {
       const rect = seg.getBoundingClientRect();
       if (rect.width < 1 || rect.height < 1) continue;
       const st = getComputedStyle(seg);
       const strokeRaw = parseColor(st.stroke);
-      const bg = parseColor(getComputedStyle(panel.querySelector('.leetcode-widget') || panel).backgroundColor);
+      const bg = parseColor(getComputedStyle(panel).backgroundColor);
       const effStroke = compositeOver([strokeRaw[0], strokeRaw[1], strokeRaw[2], strokeRaw[3] * Number(st.opacity)], bg);
       const ratio = contrastRatio(effStroke, bg);
       if (ratio < 3.0) issues.push(`${scheme} donut ${selectorOf(seg)}: ${hex(effStroke)} on ${hex(bg)} = ${ratio.toFixed(2)} < 3.0`);
     }
-    for (const cell of panel.querySelectorAll('.legend-cell')) {
+    for (const cell of panel.querySelectorAll('[data-heatmap] i[data-level]')) {
       const st = getComputedStyle(cell);
-      const bg = parseColor(getComputedStyle(cell.closest('.heatmap-card') || panel).backgroundColor);
+      const bg = parseColor(getComputedStyle(cell.closest('[data-heatmap]')).backgroundColor);
       const best = Math.max(contrastRatio(parseColor(st.backgroundColor), bg), contrastRatio(parseColor(st.borderTopColor), bg));
       if (best < 3.0) issues.push(`${scheme} legend ${selectorOf(cell)}: ${best.toFixed(2)} < 3.0`);
     }
-    for (const p of panel.querySelectorAll('.heatmap-weeks path')) {
+    for (const p of panel.querySelectorAll('[data-heatmap] path')) {
       const st = getComputedStyle(p);
-      const bg = parseColor(getComputedStyle(p.closest('.heatmap-card') || panel).backgroundColor);
+      const bg = parseColor(getComputedStyle(p.closest('[data-heatmap]')).backgroundColor);
       const best = Math.max(contrastRatio(parseColor(st.fill), bg), contrastRatio(parseColor(st.stroke), bg));
-      if (best < 3.0) issues.push(`${scheme} heatmap ${p.getAttribute('class')}: ${best.toFixed(2)} < 3.0`);
+      if (best < 3.0) issues.push(`${scheme} heatmap level ${p.dataset.level}: ${best.toFixed(2)} < 3.0`);
     }
   }
   return issues;
@@ -652,7 +699,7 @@ async function verifyPlatformContrast() {
           }, { palette, scheme, introKey });
           const page = await context.newPage();
           await page.goto(base + '/achievements', { waitUntil: 'domcontentloaded' });
-          await page.locator('.leetcode-widget').waitFor({ state: 'attached' });
+          await page.locator('[data-leetcode]').waitFor({ state: 'attached' });
           await page.evaluate(() => document.fonts.ready);
           const checkState = async (label) => {
             const issues = await page.evaluate(inspectPlatformPanelContrast);
@@ -660,14 +707,14 @@ async function verifyPlatformContrast() {
           };
           await checkState('initial-paint');
           await page.waitForTimeout(400);
-          const heatmapRegion = page.locator('.heatmap-scroll-area');
+          const heatmapRegion = page.locator('[data-heatmap] [role="region"]');
           if (await heatmapRegion.count()) {
             await heatmapRegion.scrollIntoViewIfNeeded();
-            await page.locator('.heatmap-weeks').waitFor({ state: 'attached' });
+            await page.locator('[data-heatmap] path').first().waitFor({ state: 'attached' });
           }
           await checkState('settled');
           for (const seg of ['easy', 'medium', 'hard', 'all']) {
-            const btn = page.locator(`.segmented-button.segment-${seg}`);
+            const btn = page.locator(`[data-leetcode] label:has(input[value="${seg}"])`);
             await btn.scrollIntoViewIfNeeded();
             await btn.click();
             await page.waitForTimeout(40);
@@ -675,21 +722,14 @@ async function verifyPlatformContrast() {
             await page.waitForTimeout(420);
             await checkState(`seg-${seg}-settled`);
           }
-          await page.locator('.leetcode-bar-card').nth(1).click();
-          await page.waitForTimeout(420);
-          await checkState('bar-card-selected');
-          await page.locator('.leetcode-bar-card').nth(1).click();
           if (vp.name === 'desktop') {
             for (const [label, loc] of [
-              ['hover-seg-easy', '.segmented-button.segment-easy'],
-              ['hover-bar-easy', '.leetcode-bar-card >> nth=0'],
-              ['hover-pattern-0', '.leetcode-pattern-card >> nth=0'],
-              ['hover-recent-link-0', '.recent-link-button >> nth=0'],
-              ['hover-recent-toggle', '.leetcode-recent-toggle'],
-              ['hover-profile-0', '.coding-profile >> nth=0'],
-              ['hover-profile-1', '.coding-profile >> nth=1'],
-              ['hover-profile-2', '.coding-profile >> nth=2'],
-              ['hover-github-repo-0', '.github-repo-link >> nth=0'],
+              ['hover-difficulty', '[data-leetcode] label >> nth=1'],
+              ['hover-recent-link-0', '#achievement-coding .m3-list a >> nth=0'],
+              ['hover-profile-0', 'a[data-platform-scheme] >> nth=0'],
+              ['hover-profile-1', 'a[data-platform-scheme] >> nth=1'],
+              ['hover-profile-2', 'a[data-platform-scheme] >> nth=2'],
+              ['hover-github-repo-0', '[data-platform-scheme="github"] li a >> nth=0'],
             ]) {
               const el = page.locator(loc);
               if (await el.count()) {
@@ -699,8 +739,10 @@ async function verifyPlatformContrast() {
                 await checkState(label);
               }
             }
+            // axe cannot see that the travelling indicator is clipped, so let it arrive first.
+            await page.waitForFunction(() => !document.querySelector('[data-moving]'));
             const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-            if (axe.violations.length) failures.push(`Platform axe ${vp.name} ${scheme} ${seed ?? 'Default'}: ${axe.violations.map((v) => v.id).join(', ')}`);
+            if (axe.violations.length) failures.push(`Platform axe ${vp.name} ${scheme} ${seed ?? 'Default'}: ${axe.violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(' ')}`).join(', ')}`);
           }
         } finally { await context.close(); }
       }
@@ -784,14 +826,14 @@ async function verifyPhase52Features() {
     await page.locator('[class*="appliedFilters"][data-scroll-fade="true"]').waitFor({ state: 'visible' });
 
     await page.goto(base + '/projects/api-traffic-optimizer', { waitUntil: 'load' });
-    await page.locator('.detail-aside ul[data-scroll-fade="true"]').waitFor({ state: 'attached' });
-    assert.ok((await page.locator('.detail-aside ul[data-scroll-fade="true"]').count()) >= 1);
+    await page.locator('.detail-aside [data-scroll-fade="true"]').waitFor({ state: 'attached' });
+    assert.ok((await page.locator('.detail-aside [data-scroll-fade="true"]').count()) >= 1);
 
     await page.goto(base + '/achievements', { waitUntil: 'load' });
-    const heatmap = page.locator('.heatmap-scroll-area');
+    const heatmap = page.locator('[data-heatmap] [role="region"]');
     await heatmap.scrollIntoViewIfNeeded();
     await page.waitForFunction(() => {
-      const r = document.querySelector('.heatmap-scroll-area');
+      const r = document.querySelector('[data-heatmap] [role="region"]');
       return r && r.dataset.scrollFade === 'true' && r.dataset.hideScrollbar === 'true' && r.dataset.fadeStart === 'true';
     });
     assert.equal(await heatmap.evaluate((el) => getComputedStyle(el).overscrollBehaviorX), 'contain');
@@ -801,25 +843,24 @@ async function verifyPhase52Features() {
     await page.waitForTimeout(60);
     const afterKeyLeft = await heatmap.evaluate((el) => el.scrollLeft);
     assert.ok(afterKeyLeft < beforeKeyLeft, 'Keyboard ArrowLeft must scroll heatmap horizontally');
-    assert.ok((await page.locator('.achievements-segmented-group[data-scroll-fade="true"]').count()) === 1);
-    assert.ok((await page.locator('.leetcode-segmented-group[data-scroll-fade="true"]').count()) === 1);
+    assert.equal(await page.getByRole('navigation', { name: 'Achievements sections' }).locator('[data-scroll-fade="true"]').count(), 1);
 
     await page.goto(base + '/skills', { waitUntil: 'load' });
-    for (const sel of ['.craftsmanship-tab-bar', '.craftsmanship-pre']) {
+    for (const sel of ['[aria-labelledby="samples-heading"] div[data-scroll-fade]', '[aria-labelledby="samples-heading"] pre']) {
       const loc = page.locator(sel);
       await loc.scrollIntoViewIfNeeded();
       await page.waitForTimeout(60);
       assert.equal(await loc.getAttribute('data-scroll-fade'), 'true', `${sel} must mount ScrollFade`);
       assert.equal(await loc.evaluate((el) => getComputedStyle(el).overscrollBehaviorX), 'contain');
     }
-    const codePre = page.locator('.craftsmanship-pre');
+    const codePre = page.locator('[aria-labelledby="samples-heading"] pre');
     await codePre.focus();
     await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(60);
     assert.ok((await codePre.evaluate((el) => el.scrollLeft)) > 0, 'Keyboard ArrowRight must scroll code block');
 
     await page.setViewportSize({ width: 768, height: 820 });
-    for (const sel of ['.skills-view-mode-group', '.skills-category-pills']) {
+    for (const sel of ['[role="search"] > [data-scroll-fade]']) {
       const loc = page.locator(sel);
       await loc.scrollIntoViewIfNeeded();
       await page.waitForTimeout(60);
@@ -877,8 +918,8 @@ async function verifyPhase52Features() {
 
     await page.setViewportSize({ width: 1024, height: 820 });
     await page.goto(base + '/about', { waitUntil: 'load' });
-    await page.locator('.about-header-art[data-shared-morph]').waitFor({ state: 'attached' });
-    assert.equal(await page.locator('.about-header-art[data-shared-morph]').count(), 1);
+    await page.locator('#about-bio.headerArt [data-shared-morph]').waitFor({ state: 'attached' });
+    assert.equal(await page.locator('#about-bio.headerArt [data-shared-morph]').count(), 1);
 
     await page.setViewportSize({ width: 600, height: 820 });
     await page.goto(base + '/projects', { waitUntil: 'load' });
@@ -1025,10 +1066,28 @@ async function verifyPhase53MediaAndLightbox() {
     for (const slug of ['repograde', 'hindsight', 'playhub', 'bd-buildcon-bhumi-developers', 'mann-beauty-studio', 'meetos']) {
       const res = await page.goto(base + `/projects/${slug}`, { waitUntil: 'networkidle' });
       assert.equal(res.status(), 200, `/projects/${slug}`);
-      const broken = await page.evaluate(() =>
-        [...document.querySelectorAll('main img')].filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.src),
-      );
+      const broken = await page.locator('main img').evaluateAll(async (images) => {
+        for (const image of images) image.loading = 'eager';
+        const decoded = await Promise.allSettled(images.map((image) => image.decode()));
+        return images.filter((image, index) => decoded[index].status === 'rejected' || image.naturalWidth === 0)
+          .map((image) => image.currentSrc || image.src);
+      });
       assert.deepEqual(broken, [], `/projects/${slug} broken images`);
+      if (slug === 'repograde') {
+        const trigger = page.locator('.detail-media-trigger').first();
+        await trigger.click();
+        const dialog = page.locator('dialog.detail-lightbox[open]');
+        await dialog.waitFor();
+        const stage = dialog.getByRole('region', { name: 'Screenshot' });
+        assert.equal(await stage.getAttribute('tabindex'), '0');
+        await stage.focus();
+        assert.equal(await stage.evaluate((element) => element === document.activeElement), true);
+        const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+        assert.deepEqual(result.violations.map((violation) => violation.id), [], 'Desktop lightbox axe');
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({ state: 'hidden' });
+        assert.equal(await trigger.evaluate((element) => element === document.activeElement), true);
+      }
       if (slug === 'bd-buildcon-bhumi-developers') {
         const bdLinks = await page.evaluate(() =>
           [...document.querySelectorAll('#project-links a')].map((a) => ({
@@ -1047,6 +1106,21 @@ async function verifyPhase53MediaAndLightbox() {
 
   assert.deepEqual(consoleErrors, [], `Phase 53 console errors: ${consoleErrors.join('; ')}`);
   console.log('Phase 53 media, budget, dual links, and lightbox checks passed');
+}
+
+/** On a slow first visit a page can keep its stand-in fonts, which are not as wide as the web fonts. */
+async function verifyStandInFonts() {
+  const context = await browser.newContext({ viewport: { width: 320, height: 700 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  try {
+    await context.addInitScript(key => sessionStorage.setItem(key, 'true'), introKey);
+    await context.route('**/*.woff2', route => route.abort());
+    const page = await context.newPage();
+    for (const route of ['/', '/projects', '/projects/repograde', '/about', '/skills', '/achievements', '/contact', '/resume']) {
+      await page.goto(base + route, { waitUntil: 'load' });
+      await capture(page, route, 'stand-in fonts 320', 'light', null, false);
+    }
+    console.log('Stand-in font checks completed');
+  } finally { await context.close(); }
 }
 
 async function verifyLandscapeSweep() {
@@ -1150,7 +1224,11 @@ try {
     catch (error) { failures.push(`Expanded navigation: ${error.message}`); }
     try { await verifyOfflineFallback(); }
     catch (error) { failures.push(`Offline fallback: ${error.message}`); }
+    try { await verifyContactForm(); }
+    catch (error) { failures.push(`Contact form: ${error.message}`); }
     if (!touchSmoke) {
+      try { await verifyStandInFonts(); }
+      catch (error) { failures.push(`Stand-in fonts: ${error.message}`); }
       try { await verifyLandscapeSweep(); }
       catch (error) { failures.push(`Landscape sweep: ${error.message}`); }
       try { await verifyBrowserZoom(); }

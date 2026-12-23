@@ -1,0 +1,11 @@
+.content { display: grid; gap: 24px; padding-top: 8px; }
+.content :global(.m3-key) { margin-inline-start: auto; }
+
+/* The current page in the sheet carries the same pill as the bar. */
+.destinationIcon { display: grid; flex: none; place-items: center; width: 40px; height: 32px; border-radius: 16px; color: var(--color-on-surface-variant); }
+.destinationIcon svg { width: 24px; height: 24px; }
+.destination[aria-current="page"] .destinationIcon { background: var(--color-primary); color: var(--color-on-primary); }
+.destination[aria-current="page"] strong { font-weight: 750; }
+.destination strong { font-weight: 550; }
+
+.appearance { --connected-container: var(--color-surface-container-high); flex-wrap: wrap; }

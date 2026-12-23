@@ -3,12 +3,9 @@
 :root {
   /* Budget for a lifted card, outer focus ring, and its elevated shadow. */
   --interaction-headroom: 64px;
-  --interaction-scroll-gutter: calc(var(--interaction-headroom) / 4);
   --motion-project-spatial-easing: cubic-bezier(.38, 1.21, .22, 1);
   --motion-project-effects-easing: ease-out;
   --motion-project-content-easing: cubic-bezier(.2, .75, .2, 1);
-  --motion-project-layout-easing: var(--motion-project-content-easing);
-  --motion-duration-route-exit: 120ms;
   --motion-duration-fast: 180ms;
   --motion-duration-standard: 240ms;
   --motion-duration-navigation: 250ms;
@@ -16,10 +13,17 @@
   --motion-duration-card: 400ms;
   --motion-duration-pointer: 260ms;
   --motion-duration-reveal: 340ms;
-  --motion-duration-pagination: 300ms;
-  --motion-duration-filter: 250ms;
-  --motion-duration-layout: 280ms;
   --motion-stagger-step: 35ms;
+
+  /* Official Material 3 Expressive web curves (m3.material.io, motion specs),
+     as "<duration> <easing>" pairs. Spatial: position, size and shape only.
+     Effects: color and opacity only, and they never overshoot. */
+  --m3-spatial-fast: 350ms cubic-bezier(.42, 1.67, .21, .9);
+  --m3-spatial-default: 500ms cubic-bezier(.38, 1.21, .22, 1);
+  --m3-spatial-slow: 650ms cubic-bezier(.39, 1.29, .35, .98);
+  --m3-effects-fast: 150ms cubic-bezier(.31, .94, .34, 1);
+  --m3-effects-default: 200ms cubic-bezier(.34, .8, .34, 1);
+  --m3-effects-slow: 300ms cubic-bezier(.34, .88, .34, 1);
 }
 
 
@@ -35,3 +39,9 @@
   width: 100%;
   height: 100%;
 }
+
+/* For what is always below the first screen of a phone: laid out one frame after the first
+   paint, so the first paint does not wait for it. It needs `contain-intrinsic-block-size`,
+   its measured height for that one frame. */
+@keyframes next-frame { from { content-visibility: hidden; } }
+@media (--below-expanded) { .next-frame { animation: next-frame 1ms step-end; } }

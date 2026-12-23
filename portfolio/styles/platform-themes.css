@@ -1,17 +1,6 @@
 /* Scoped Platform Color Schemes (LeetCode, CodeChef, GitHub, GeeksforGeeks) */
-/* Reset fixed default theme overrides inside platform schemes */
-[data-platform-scheme] {
-  --default-achievement-profile-outline: initial;
-  --default-achievement-profile-background: initial;
-  --default-achievement-profile-foreground: initial;
-  --default-achievement-profile-hover: initial;
-  --default-achievement-profile-handle: initial;
-  --default-achievement-profile-label: initial;
-  --default-achievement-profile-metric: initial;
-  --default-achievement-profile-updated: initial;
-  --default-achievement-card-outline: initial;
-  --default-achievement-divider: initial;
-}
+/* Mixed on the root from the palette, so each scheme mixes its own. */
+[data-platform-scheme] { --m3-selected-container: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface-container)); }
 
 /* LEETCODE - Light Mode */
 [data-platform-scheme="leetcode"] {

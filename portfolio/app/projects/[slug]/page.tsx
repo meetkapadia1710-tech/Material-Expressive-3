@@ -4,7 +4,6 @@ import { getProjectBySlug, getPublicProjects } from "@/content/projects";
 import { getAdjacentProjects, getProjectDetailContent } from "@/lib/project-detail";
 import { getSiteOrigin } from "@/lib/site-url";
 import { ProjectDetail } from "@/components/projects/project-detail";
-import styles from "@/components/projects/project-detail.module.css";
 
 // Generate only known public slugs; unknown and review-only slugs are 404s.
 export const dynamicParams = false;
@@ -55,7 +54,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <ProjectDetail project={project} previous={previous} next={next} className={styles.page} />
+      <ProjectDetail project={project} previous={previous} next={next} />
     </>
   );
 }

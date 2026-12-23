@@ -55,7 +55,7 @@ export const skillDetailsMap: Record<string, SkillDetail> = {
   },
   "JavaScript": {
     name: "JavaScript",
-    role: "Dynamic Web Engineering & Event Loop Mastery",
+    role: "Dynamic Web Engineering & Event Loop",
     description: "Full-stack language used across SPAs, browser extensions, real-time WebSockets, and Node.js backend runtimes.",
     projects: [
       linkProject("hindsight"),
@@ -285,7 +285,7 @@ export const skillDetailsMap: Record<string, SkillDetail> = {
   "Ollama integration": {
     name: "Ollama integration",
     role: "Local Edge LLM Runtime",
-    description: "Local model execution runtime ensuring 100% data privacy and offline capability with DeepSeek-R1 and Llama architectures.",
+    description: "Local model execution runtime supporting offline inference with DeepSeek-R1 and Llama architectures.",
     projects: [
       linkProject("hindsight"),
     ],
@@ -365,7 +365,7 @@ export const skillDetailsMap: Record<string, SkillDetail> = {
   // CS Fundamentals
   "DSA": {
     name: "DSA",
-    role: "Data Structures & Algorithms Mastery",
+    role: "Data Structures & Algorithms Practice",
     description: "Rigorous algorithmic problem solving spanning trees, graphs, dynamic programming, heaps, and two-pointer techniques.",
     projects: [],
     highlights: ["Algorithmic problem solving across LeetCode", "Time & space complexity asymptotic analysis", "Sliding window, monotonic stack, and union-find patterns"],
@@ -483,8 +483,4 @@ export function getSkillDetail(skillName: string, leetCodeStats?: LeetCodeStats 
     description: `Rigorous algorithmic problem solving spanning trees, graphs, dynamic programming, heaps, and two-pointer techniques across ${leetCodeStats.totalDisplay} LeetCode problems.`,
     highlights: [statHighlight, ...(base.highlights?.slice(1) ?? [])],
   };
-}
-
-export function getProjectsForSkill(skillName: string): SkillProjectLink[] {
-  return skillDetailsMap[skillName]?.projects ?? [];
 }

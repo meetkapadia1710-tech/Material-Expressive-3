@@ -6,8 +6,13 @@ import { interfaceCopy as copy } from "@/content/interface";
 import { navigation } from "@/content/profile";
 import { getPublicProjects, projectCatalogCopy } from "@/content/projects";
 import { links } from "@/content/links";
+import { skillCategories } from "@/content/skills";
+import { getPrimaryDesktopMedia } from "@/lib/project-media";
+import Image from "next/image";
 import { useToast, toggleThemeChoice } from "@/components/interface-controls";
 import { Icon } from "@/components/icon";
+import { IconButton } from "@/components/ui/icon-button";
+import { closeDialog, Modal } from "@/components/ui/modal";
 import { copyToClipboard } from "@/lib/clipboard";
 import {
   isHapticEnabled,
@@ -31,6 +36,8 @@ type CommandItem = {
   external?: boolean;
   action?: "copy-email" | "toggle-theme" | "toggle-sound" | "toggle-haptics";
   searchText?: string;
+  thumbnail?: string;
+  queryOnly?: boolean;
 };
 
 const RECENT_KEY = "portfolio-command-recent";
@@ -104,6 +111,16 @@ function Highlight({ text, query }: { text: string; query: string }) {
 
 function getBaseItems(codingEntries: readonly CodingSearchEntry[] = []): CommandItem[] {
   const pages: CommandItem[] = navigation.map((page) => ({ id: `page:${page.href}`, label: page.label, detail: page.href, group: "Pages", href: page.href }));
+  const skills: CommandItem[] = skillCategories.flatMap((category) =>
+    category.items.filter((skill) => skill.level).map((skill) => ({
+      id: `skill:${category.id}:${skill.name}`,
+      label: skill.name,
+      detail: skill.level ?? "",
+      group: "Pages",
+      href: `/skills?q=${encodeURIComponent(skill.name)}`,
+      queryOnly: true,
+    })),
+  );
   const statItems: CommandItem[] = codingEntries.map((entry) => ({
     id: entry.id,
     label: entry.label,
@@ -117,6 +134,7 @@ function getBaseItems(codingEntries: readonly CodingSearchEntry[] = []): Command
     label: project.name,
     detail: project.verification === "unverified" ? projectCatalogCopy.reviewLabel : project.category ?? project.status ?? "",
     group: "Projects",
+    thumbnail: getPrimaryDesktopMedia(project)?.src,
     href: `/projects/${project.slug}`,
     searchText: [
       project.name,
@@ -138,7 +156,7 @@ function getBaseItems(codingEntries: readonly CodingSearchEntry[] = []): Command
     { id: "action:sound", label: copy.command.toggleSound, detail: copy.feedback.soundTitle, group: "Actions", action: "toggle-sound" },
     { id: "action:haptics", label: copy.command.toggleHaptics, detail: copy.feedback.hapticTitle, group: "Actions", action: "toggle-haptics" },
   ];
-  return [...pages, ...statItems, ...projectItems, ...actions];
+  return [...pages, ...skills, ...statItems, ...projectItems, ...actions];
 }
 
 export default function CommandPalette({
@@ -161,13 +179,10 @@ export default function CommandPalette({
   const baseItems = useMemo(() => getBaseItems(codingEntries), [codingEntries]);
   const byId = useMemo(() => new Map(baseItems.map((item) => [item.id, item])), [baseItems]);
 
+  // Runs after Modal has opened the dialog: a child's layout effects come first.
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (!open) {
-      if (dialog.open) dialog.close();
-      return;
-    }
+    if (!open || !dialog) return;
     const viewport = window.visualViewport;
     const sync = () => {
       if (!viewport) return;
@@ -177,7 +192,6 @@ export default function CommandPalette({
     sync();
     viewport?.addEventListener("resize", sync);
     viewport?.addEventListener("scroll", sync);
-    if (!dialog.open) dialog.showModal();
     inputRef.current?.focus({ preventScroll: true });
     return () => {
       viewport?.removeEventListener("resize", sync);
@@ -203,7 +217,7 @@ export default function CommandPalette({
     const recent = recentIds.map((id) => byId.get(id)).filter((item): item is CommandItem => Boolean(item)).map((item) => ({ ...item, group: "Recent" as const }));
     const source: { group: GroupName; items: CommandItem[] }[] = [
       { group: "Recent", items: recent },
-      { group: "Pages", items: baseItems.filter((item) => item.group === "Pages") },
+      { group: "Pages", items: baseItems.filter((item) => item.group === "Pages" && (!item.queryOnly || query.trim())) },
       { group: "Projects", items: baseItems.filter((item) => item.group === "Projects") },
       { group: "Actions", items: baseItems.filter((item) => item.group === "Actions") },
     ];
@@ -257,18 +271,13 @@ export default function CommandPalette({
     if (item.href) { triggerFeedback("tab"); window.dispatchEvent(new CustomEvent("portfolio:route-request", { detail: item.href })); }
   }
 
-  function dismiss(dialog: HTMLDialogElement | null) {
-    dialog?.close();
-    onDismiss();
-  }
-
   function onKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
     if (!flatItems.length) return;
     if (event.key === "ArrowDown") { event.preventDefault(); setActiveIndex((index) => (index + 1) % flatItems.length); }
     if (event.key === "ArrowUp") { event.preventDefault(); setActiveIndex((index) => (index - 1 + flatItems.length) % flatItems.length); }
     if (event.key === "Enter" && activeItem) {
       event.preventDefault();
-      dismiss(dialogRef.current);
+      dialogRef.current?.close();
       selectItem(activeItem);
     }
   }
@@ -291,23 +300,28 @@ export default function CommandPalette({
   }, [open, activeItem, router]);
 
   let optionIndex = 0;
-  return <dialog ref={dialogRef} className={styles.dialog} aria-modal="true" aria-labelledby="command-palette-title" onCancel={(event) => { event.preventDefault(); dismiss(event.currentTarget); }} onClick={(event) => { if (event.target === event.currentTarget) dismiss(event.currentTarget); }}>
+  return <Modal open={open} dialogRef={dialogRef} labelledBy="command-palette-title" compact="fullscreen" className={styles.dialog} onClose={onDismiss}>
     <h2 id="command-palette-title" className="sr-only">{copy.command.title}</h2>
-    <div className={styles.searchRow}><Icon name="search" /><input ref={inputRef} inputMode="search" role="combobox" aria-label={copy.command.placeholder} aria-autocomplete="list" aria-expanded="true" aria-controls="command-palette-list" aria-activedescendant={activeItem ? itemId(activeItem) : undefined} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={onKeyDown} placeholder={copy.command.placeholder} autoComplete="off" /><kbd>ESC</kbd><button type="button" className={styles.closeButton} aria-label="Close command palette" onClick={(event) => dismiss(event.currentTarget.closest("dialog"))}>×</button></div>
+    <div className={styles.searchRow}><Icon name="search" /><input ref={inputRef} inputMode="search" role="combobox" aria-label={copy.command.placeholder} aria-autocomplete="list" aria-expanded="true" aria-controls="command-palette-list" aria-activedescendant={activeItem ? itemId(activeItem) : undefined} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={onKeyDown} placeholder={copy.command.placeholder} autoComplete="off" /><kbd className="m3-key">ESC</kbd><IconButton icon="close" aria-label="Close command palette" onClick={closeDialog} /></div>
     <p className={styles.resultCount} role="status" aria-live="polite" aria-atomic="true">{copy.command.resultCount(flatItems.length)}</p>
-    <div className={styles.results} ref={resultsRef}>
-      <div id="command-palette-list" role="listbox" aria-label={copy.command.title} aria-activedescendant={activeItem ? itemId(activeItem) : undefined}>
-        {groups.length ? groups.map(({ group, items }) => <div role="group" aria-label={copy.command[group.toLowerCase() as "recent" | "pages" | "projects" | "actions"]} key={group}>
-          <h3 className={styles.groupHeading}>{copy.command[group.toLowerCase() as "recent" | "pages" | "projects" | "actions"]}</h3>
-          {items.map((item) => {
-            const index = optionIndex++;
-            return <div id={itemId(item)} key={`${group}-${item.id}`} role="option" aria-selected={index === activeIndex} className={`${styles.option}${index === activeIndex ? ` ${styles.active}` : ""}`} onMouseMove={() => setActiveIndex(index)} onClick={(event) => { dismiss(event.currentTarget.closest("dialog")); selectItem(item); }}>
+    {/* One element scrolls and is the listbox, so the combobox's arrow keys cover keyboard scrolling. */}
+    <div className={styles.results} ref={resultsRef} id="command-palette-list" role="listbox" aria-label={copy.command.title} aria-activedescendant={activeItem ? itemId(activeItem) : undefined}>
+      {groups.length ? groups.map(({ group, items }) => <div role="group" aria-label={copy.command[group.toLowerCase() as "recent" | "pages" | "projects" | "actions"]} key={group}>
+        <h3 role="presentation" className={styles.groupHeading}>{copy.command[group.toLowerCase() as "recent" | "pages" | "projects" | "actions"]}</h3>
+        {items.map((item) => {
+          const index = optionIndex++;
+          return <div id={itemId(item)} key={`${group}-${item.id}`} role="option" aria-selected={index === activeIndex} className={`${styles.option}${index === activeIndex ? ` ${styles.active}` : ""}`} onMouseMove={() => setActiveIndex(index)} onClick={(event) => { closeDialog(event); selectItem(item); }}>
+            <span className={styles.optionContent}>
+              {item.id.startsWith("project:") ? (
+                item.thumbnail ? <Image src={item.thumbnail} width={44} height={32} alt="" className={styles.optionThumbnail} /> :
+                  <span className={styles.optionProjectIcon} aria-hidden="true"><Icon name="layers" /></span>
+              ) : null}
               <span className={styles.optionText}><strong><Highlight text={item.label} query={query} /></strong>{item.detail ? <small>{item.detail}</small> : null}</span>
-              <span className={styles.optionEnd}>{item.external ? <Icon name="arrow-up-right" /> : item.href ? <kbd>↵</kbd> : null}</span>
-            </div>;
-          })}
-        </div>) : <p className={styles.empty}>{copy.command.empty}</p>}
-      </div>
+            </span>
+            <span className={styles.optionEnd}>{item.external ? <Icon name="arrow-up-right" /> : item.href ? <kbd>↵</kbd> : null}</span>
+          </div>;
+        })}
+      </div>) : <p role="presentation" className={styles.empty}>{copy.command.empty}</p>}
     </div>
-  </dialog>;
+  </Modal>;
 }

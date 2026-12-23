@@ -1,0 +1,126 @@
+/* One set of navigation items in three places: bar, rail and header. */
+.list { position: relative; isolation: isolate; }
+
+.item {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nav-item-gap, 4px);
+  min-inline-size: 0;
+  min-block-size: var(--touch-target);
+  padding: 0 var(--nav-item-padding, 0px);
+  border: 0;
+  border-radius: var(--shape-large);
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.item:focus-visible { outline-offset: var(--nav-focus-offset, 2px); }
+
+.icon {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 56px;
+  max-inline-size: 100%;
+  block-size: 32px;
+  transition: color var(--m3-effects-slow);
+}
+.icon svg { inline-size: 24px; block-size: 24px; }
+
+.label {
+  display: grid;
+  justify-items: center;
+  font: var(--type-label-small);
+  line-height: 16px;
+  white-space: nowrap;
+  transition: color var(--m3-effects-slow);
+}
+.label::after { content: attr(data-label); block-size: 0; overflow: hidden; visibility: hidden; font-weight: 750; }
+
+/* The pill holds the selected color and, over it, the state layer. */
+.pill, .pill::before, .pill::after { position: absolute; inset: 0; border-radius: 20px; pointer-events: none; }
+.pill { z-index: -1; }
+.pill::before, .pill::after { content: ""; opacity: 0; }
+.pill::before { background: var(--color-primary); scale: .6; transition: opacity var(--m3-effects-default), scale var(--m3-spatial-fast); }
+.pill::after { background: currentColor; transition: opacity var(--m3-effects-fast); }
+
+/* The official role here is secondary-container. In the Default light palette it
+   is 1.1:1 against the bar, so the shell's one accent uses primary (our choice). */
+.item[data-highlighted] { color: var(--color-on-surface); }
+.item[data-highlighted] .icon { color: var(--color-on-primary); }
+.item[data-highlighted] .label { font-weight: 750; }
+.item[data-highlighted] .pill::before { opacity: 1; scale: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover .pill::after { opacity: var(--m3-state-hover); }
+}
+.item:focus-visible .pill::after { opacity: var(--m3-state-focus); }
+.item:active .pill::after { opacity: var(--m3-state-press); }
+
+/* The travelling indicator, drawn only while it moves (navigation-indicator.ts). */
+.indicator { position: absolute; inset: -8px; z-index: -1; display: none; background: var(--color-primary); pointer-events: none; }
+.list[data-moving] .indicator { display: block; }
+.list[data-moving] .pill::before { visibility: hidden; }
+
+/* ---- Compact: bottom bar ------------------------------------------------- */
+.edge {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 95;
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+  background: var(--color-surface-container);
+  --nav-focus-offset: -3px;
+}
+.edge .list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(max-content, 1fr));
+  align-items: center;
+  min-block-size: var(--bottom-bar-height);
+  padding-inline: 4px;
+}
+@media (--compact) {
+  :global(html:has(main form :is(input, textarea):focus)) .edge { visibility: hidden; }
+}
+@media (--compact) and (--short-window) { .edge { --nav-item-gap: 0px; } }
+
+/* ---- Medium: rail -------------------------------------------------------- */
+@media (--medium) {
+  .edge {
+    inset: 0 auto 0 0;
+    inline-size: var(--navigation-rail-width);
+    padding: var(--safe-top) 0 var(--safe-bottom) var(--safe-left);
+    overflow: hidden auto;
+    overscroll-behavior-y: contain;
+  }
+  .edge .list { grid-template-columns: 1fr; padding: 12px 0; gap: 4px; }
+  .edge .item { min-block-size: 64px; }
+}
+
+/* ---- Expanded: a row in the header --------------------------------------- */
+.header { display: none; }
+@media (--expanded) {
+  .edge { display: none; }
+  .header { display: block; --nav-item-gap: 0px; --nav-item-padding: 2px; }
+  .header .list { display: flex; }
+}
+@media (--large) {
+  .header { --nav-item-gap: 8px; --nav-item-padding: 14px; }
+  .header .list { padding-inline: 4px; border-radius: 24px; background: var(--color-surface-container); }
+  .header .item { flex-direction: row; border-radius: 20px; }
+  .header .icon { position: static; inline-size: 20px; block-size: 20px; }
+  .header .icon svg { inline-size: 20px; block-size: 20px; }
+  .header .pill { inset: 4px 0; }
+  .header .label { font: var(--type-label-large); }
+  .header .item[data-highlighted] .label { color: var(--color-on-primary); font-weight: 750; }
+}
+
+@media (forced-colors: active) {
+  .pill::before, .indicator { forced-color-adjust: none; background: Highlight; }
+  .item[data-highlighted] .icon { forced-color-adjust: none; color: HighlightText; }
+}

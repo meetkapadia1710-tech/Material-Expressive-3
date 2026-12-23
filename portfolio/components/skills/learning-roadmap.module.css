@@ -1,0 +1,27 @@
+/* A simple path. The node says how far a topic is: filled, tonal or only an outline. */
+.roadmap { margin-top: 72px; }
+.roadmap header { margin-bottom: 28px; }
+.roadmap h2 { margin: 0; font: var(--type-headline-medium); letter-spacing: -.045em; }
+.roadmap header p { max-width: 60ch; margin: 8px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-large); }
+.roadmap ol, .roadmap ul { margin: 0; padding: 0; list-style: none; }
+.roadmap ol > li { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px 20px; padding-bottom: 36px; }
+.roadmap ol > li:last-child { padding-bottom: 0; }
+.roadmap ol > li:not(:last-child)::before { content: ""; position: absolute; inset: 56px auto 8px 23px; width: 2px; border-radius: 1px; background: var(--color-outline-variant); }
+
+.node { display: grid; place-items: center; width: 48px; height: 48px; background: var(--color-primary); color: var(--color-on-primary); }
+.node svg { width: 22px; height: 22px; }
+[data-stage="learning"] > .node { background: var(--m3-selected-container); color: var(--color-primary); }
+[data-stage="exploring"] > .node { background: var(--color-surface-container); color: var(--color-on-surface-variant); }
+
+.topic > * { margin: 0; }
+.topic h3 { margin-block: 2px 6px; font: var(--type-title-medium); letter-spacing: -.02em; }
+.topic p { max-width: 60ch; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
+.topic > .stage { color: var(--color-primary); font: var(--type-label-large); }
+.roadmap ol ul { grid-column: 2; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
+.roadmap ol ul li { position: relative; padding: 3px 0 3px 18px; }
+.roadmap ol ul li::before { content: ""; position: absolute; inset: 12px auto auto 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--color-outline); }
+
+@media (--expanded) {
+  .roadmap ol > li { grid-template-columns: 48px minmax(0, 6fr) minmax(0, 5fr); column-gap: 24px; }
+  .roadmap ol ul { grid-column: 3; padding-top: 22px; }
+}

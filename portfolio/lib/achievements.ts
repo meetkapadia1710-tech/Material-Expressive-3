@@ -1,5 +1,5 @@
 import type { Achievement, ContentLink, LinkId } from "@/content/types";
-import { experience, hackathons, certifications, codingProfiles, problemSolvingTopics, type CodingProfile } from "@/content/achievements";
+import { achievementsPageCopy, experience, hackathons, certifications, codingProfiles, problemSolvingTopics, type CodingProfile } from "@/content/achievements";
 import { links } from "@/content/links";
 import type { CodingStatsBundle } from "@/lib/coding-stats";
 
@@ -16,6 +16,8 @@ export interface MergedCodingProfile extends CodingProfile {
   label: string;
   href: string | null;
   provenance?: string;
+  /** A second number from the same source. */
+  support?: { label: string; value: number } | null;
 }
 
 export const achievementsData: AchievementsData = {
@@ -75,6 +77,7 @@ export function getAchievementsContent(
           fetchedAt: lc ? lc.fetchedAt : null,
           source: lc ? lc.source : undefined,
           provenance: lc?.provenance,
+          support: lc ? { label: achievementsPageCopy.mediumLabel, value: lc.medium.count } : null,
           label: link.label.trim(),
           href: text(link.href),
         },
@@ -114,6 +117,7 @@ export function getAchievementsContent(
           fetchedAt: cc ? cc.fetchedAt : null,
           source: cc ? cc.source : undefined,
           provenance: cc?.provenance,
+          support: cc ? { label: achievementsPageCopy.highestRatingLabel, value: cc.highestRating } : null,
           label: link.label.trim(),
           href: text(link.href),
         },
@@ -141,3 +145,7 @@ export function getAchievementsContent(
     topics: data.topics.map((topic) => topic.trim()).filter(Boolean),
   };
 }
+
+/** Some records hold the name of a certificate where an ID belongs. That is not an ID. */
+export const isRealCredentialId = (id: string | null | undefined): id is string =>
+  Boolean(id && /^[\w-]{6,}$/.test(id) && !/certificate|professional|workshop|degree/i.test(id));

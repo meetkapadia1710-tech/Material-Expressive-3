@@ -1,0 +1,27 @@
+export const resumeCopy = {
+  meta: {
+    title: "Resume · Meet Kapadia",
+    description: "Curriculum Vitae and Technical Experience of Meet Kapadia, Computer Science undergraduate at IIIT Vadodara.",
+  },
+  fileName: "Meet-Kapadia-Resume.pdf",
+  actionsLabel: "Take the resume with you",
+  download: "Download PDF",
+  downloadFailed: "Could not create the PDF. Use Print instead.",
+  print: "Print",
+  copy: "Copy text",
+  copied: "Plain text resume copied to clipboard!",
+  copyFailed: "Could not copy the resume. Try again or use Print.",
+  sections: {
+    education: "Education",
+    experience: "Work Experience",
+    projects: "Featured Projects",
+    coding: "Problem Solving & Competitive Programming",
+    certifications: "Professional Certifications",
+    skills: "Technical Skills",
+  },
+  cgpa: "CGPA",
+  credentialId: "Credential ID",
+  live: "Live",
+  repository: "Repository",
+  noCodingStats: "Coding platform metrics temporarily unavailable",
+} as const;

@@ -1,26 +1,59 @@
+import "./css-modules";
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SkillsPage } from "../components/skills/skills-page";
-import { skillCategories, skills, skillsPageCopy } from "../content/skills";
+import { learningRoadmapTopics, skillCategories, skills, skillsPageCopy } from "../content/skills";
 import type { SkillCategory } from "../content/types";
 import { getSkillDetail } from "../lib/skill-projects";
-import { groupSkillItems } from "../lib/skill-groups";
+import { groupColumns, groupSkillItems } from "../lib/skill-groups";
+
+const sectionOf = (html: string, id: string) => html.match(new RegExp(`<section id="skills-section-${id}".*?</section>`, "s"))![0];
 
 test("every content item appears once under its category, without losing the legacy string view", () => {
   const html = renderToStaticMarkup(<SkillsPage />);
-  assert.equal((html.match(/<section\b/g) ?? []).length, skillCategories.length);
-  const rows = [...html.matchAll(/<li>(?:<button[^>]*>)?([^<]+)/g)].map((match) => match[1]);
+  assert.equal((html.match(/<section id="skills-section-/g) ?? []).length, skillCategories.length);
   assert.equal(new Set(skillCategories.map((category) => category.id)).size, skillCategories.length);
   for (const category of skillCategories) {
-    assert.ok(html.includes(`id="skills-${category.id}-heading"`));
+    const rows = [...sectionOf(html, category.id).matchAll(/<li[^>]*>(?:<button[^>]*>|<span[^>]*>)<svg.*?<\/svg>([^<]+)/gs)].map((match) => match[1]);
+    assert.deepEqual(rows, category.items.map((item) => item.name));
     assert.deepEqual(skills.find((group) => group.id === category.id)?.items, category.items.map((item) => item.name));
-    for (const item of category.items) {
-      assert.equal(rows.filter((name) => name === item.name).length, 1);
-      if (getSkillDetail(item.name)) assert.ok(html.includes(`aria-haspopup="dialog">${item.name}`));
-    }
   }
+});
+
+test("only a skill with a project is a button, and it says how many", () => {
+  const html = renderToStaticMarkup(<SkillsPage />);
+  for (const category of skillCategories) for (const item of category.items) {
+    const projects = getSkillDetail(item.name)?.projects.length ?? 0;
+    const button = html.match(new RegExp(`<button[^>]*aria-label="${item.name.replace(/[.+*/]/g, "\\$&")}(?:, ${item.level})?, (\\d+) projects?"`));
+    assert.equal(Number(button?.[1] ?? 0), projects, item.name);
+  }
+});
+
+test("a group is as wide as what it holds, two to a row", () => {
+  assert.deepEqual(groupColumns([7, 5, 7, 6, 4, 7, 8, 5]), [7, 5, 6, 6, 4, 8, 7, 5]);
+  assert.deepEqual(groupColumns([7]), [12]);
+  assert.deepEqual(groupColumns([1, 20, 3]), [4, 8, 12]);
+  assert.deepEqual(groupColumns([]), []);
+});
+
+test("the roadmap takes its levels from the skills data and marks everything else as exploring", () => {
+  const html = renderToStaticMarkup(<SkillsPage />);
+  const items = skillCategories.flatMap((category) => category.items);
+  for (const topic of learningRoadmapTopics) {
+    const skill = items.find((item) => item.name === topic.skill);
+    assert.equal(Boolean(skill), topic.stage !== "exploring", topic.id);
+    if (topic.stage === "learning") assert.equal(skill?.practice, "learning");
+  }
+  assert.ok(html.includes("Practicing · Basic to intermediate"));
+});
+
+test("code samples are labeled as illustrative and load one at a time, shortened", () => {
+  const html = renderToStaticMarkup(<SkillsPage />);
+  assert.ok(html.includes("Illustrative sample") && !/production-grade|written by Meet/i.test(html));
+  assert.equal(html.match(/role="tab"/g)?.length, 3);
+  assert.equal(html.match(/class="line"/g)?.length, 20);
 });
 
 test("fundamentals and current learning are not presented as hands-on, and removed AI study topics stay excluded", () => {
@@ -40,9 +73,8 @@ test("new categories and items render through data alone", () => {
   const category: SkillCategory = { id: "fixture", name: "Fixture category", items: [{ name: "Fixture practical tool", practice: "hands-on" }, { name: "Fixture learning topic", practice: "learning" }, { name: "Fixture study topic", practice: "study" }], overview: "Fixture summary", note: null };
   const html = renderToStaticMarkup(<SkillsPage categories={[category]} />);
   assert.ok(html.includes(category.name));
-  assert.ok(html.includes(skillsPageCopy.groupLabels.handsOn));
-  assert.ok(html.includes(skillsPageCopy.groupLabels.learningStudy));
-  for (const item of category.items) assert.ok(html.includes(`<li>${item.name}</li>`));
+  for (const label of Object.values(skillsPageCopy.practiceLabels)) assert.ok(html.includes(label));
+  for (const item of category.items) assert.ok(html.includes(`</svg>${item.name}</span></li>`));
 });
 
 test("empty categories, empty items and absent subgroup headings are omitted", () => {
@@ -52,11 +84,11 @@ test("empty categories, empty items and absent subgroup headings are omitted", (
   const single: SkillCategory = { ...empty, id: "single", name: "Single category", items: [{ name: "A study topic", practice: "study" }] };
   const singleHtml = renderToStaticMarkup(<SkillsPage categories={[single]} />);
   assert.ok(!singleHtml.includes('data-practice="hands-on"'));
-  assert.ok(singleHtml.includes('data-practice="learning-study"'));
+  assert.ok(singleHtml.includes('data-practice="study"'));
 });
 
 test("skills are text lists with no ratings, percentages, progress widgets or badges", () => {
   const html = renderToStaticMarkup(<SkillsPage />);
-  assert.ok(html.includes("<ul>") && html.includes("<li>"));
+  assert.ok(html.includes("<ul>") && html.includes("<li "));
   assert.ok(!/<(?:progress|meter)\b|role="progressbar"|\d+\s*%|\bbadge\b/i.test(html));
 });

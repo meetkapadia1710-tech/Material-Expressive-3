@@ -1,5 +1,6 @@
 import { getPublicProjects, projectDetailCopy } from "@/content/projects";
 import type { Project } from "@/content/types";
+import { getPrimaryDesktopMedia } from "@/lib/project-media";
 
 export function nonEmptyText(value: string | null): string | null {
   return value?.trim() || null;
@@ -33,18 +34,20 @@ export function getProjectDetailContent(project: Project) {
     status: project.status,
     statusDetail: nonEmptyText(project.statusDetail),
   };
+  // The main screenshot opens the page. On its own it does not need a gallery too.
+  const hero = getPrimaryDesktopMedia({ ...project, media: content.media });
+  const gallery = content.media.length === 1 && hero ? [] : content.media;
+  const reflectionTitle = !content.lessons ? projectDetailCopy.challenges : !content.challenges ? projectDetailCopy.lessons : projectDetailCopy.reflection;
+
+  // The body. Status, role, stack and links are at the top of the page.
   const sections: { id: string; title: string }[] = [];
   if (content.overview) sections.push({ id: "project-overview", title: projectDetailCopy.overview });
   if (content.problem) sections.push({ id: "project-problem", title: projectDetailCopy.problem });
-  if (content.role) sections.push({ id: "project-role", title: projectDetailCopy.role });
-  if (content.stack.length) sections.push({ id: "project-stack", title: projectDetailCopy.stack });
   if (content.features.length) sections.push({ id: "project-features", title: projectDetailCopy.features });
   if (content.benchmark) sections.push({ id: "project-benchmark", title: projectDetailCopy.benchmark });
-  if (content.media.length) sections.push({ id: "project-media", title: projectDetailCopy.media });
-  if (content.challenges || content.lessons) sections.push({ id: "project-reflection", title: projectDetailCopy.reflection });
-  if (content.repoUrl || content.liveLinks.length) sections.push({ id: "project-links", title: projectDetailCopy.links });
-  if (content.status || content.statusDetail) sections.push({ id: "project-status", title: projectDetailCopy.status });
-  return { ...content, sections };
+  if (gallery.length) sections.push({ id: "project-media", title: projectDetailCopy.media });
+  if (content.challenges || content.lessons) sections.push({ id: "project-reflection", title: reflectionTitle });
+  return { ...content, hero, gallery, reflectionTitle, sections };
 }
 
 export function getAdjacentProjects(slug: string, entries: readonly Project[] = getPublicProjects()) {

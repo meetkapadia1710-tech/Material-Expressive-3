@@ -6,7 +6,7 @@ import {
   SchemeContent,
 } from "@material/material-color-utilities";
 import type { DynamicColor, DynamicScheme } from "@material/material-color-utilities";
-import { applyColorRecordToDocument, clearColorRecordFromDocument, DYNAMIC_COLOR_STORAGE_KEY, readStoredColorRecord } from "./dynamic-color-state";
+import { applyColorRecordToDocument, clearColorRecordFromDocument, DYNAMIC_COLOR_STORAGE_KEY } from "./dynamic-color-state";
 
 export { DYNAMIC_COLOR_STORAGE_KEY } from "./dynamic-color-state";
 export type DynamicColorRoles = Record<string, string>;
@@ -103,17 +103,6 @@ function colorRoles(scheme: SchemeContent): DynamicColorRoles {
     "inverse-primary": role(dynamicColors.inversePrimary()), "surface-tint": role(dynamicColors.surfaceTint()),
     shadow: role(dynamicColors.shadow()), scrim: role(dynamicColors.scrim()),
   };
-}
-
-export function isDynamicColorRecord(value: unknown): value is DynamicColorRecord {
-  if (!value || typeof value !== "object") return false;
-  const record = value as Partial<DynamicColorRecord>;
-  return typeof record.seed === "string" && colorPattern.test(record.seed)
-    && [record.light, record.dark].every((roles) => roles && requiredRoles.every((name) => colorPattern.test(roles[name] ?? "")));
-}
-
-export function readDynamicColorRecord() {
-  return readStoredColorRecord();
 }
 
 export function applyDynamicColorRecord(record: DynamicColorRecord, theme: "light" | "dark") {

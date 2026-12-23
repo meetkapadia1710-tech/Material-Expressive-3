@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { adoptLateFonts } from "@/lib/late-fonts";
 import { readMotionBezier, readMotionMilliseconds } from "./motion-tokens";
 
 type RouteIntent = { direction: 1 | -1; shared: boolean };
@@ -16,6 +17,13 @@ export function RouteTransitionContent({ children }: { children: ReactNode }) {
   const [nativeTransitions, setNativeTransitions] = useState<boolean | null>(null);
   const [initialPath] = useState(pathname);
   const [intent, setIntent] = useState(initialIntent);
+  const drawnPath = useRef(pathname);
+
+  useLayoutEffect(() => {
+    if (drawnPath.current === pathname) return;
+    drawnPath.current = pathname;
+    adoptLateFonts();
+  }, [pathname]);
 
   useEffect(() => {
     setNativeTransitions(typeof (document as Document & { startViewTransition?: unknown }).startViewTransition === "function");

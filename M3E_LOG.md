@@ -1,0 +1,876 @@
+# M3E log
+
+Newest first.
+
+## Clean-up (23 December 2026)
+
+- **Screenshots removed.** The folder `M3E_EVIDENCE` (1,404 images, 161 MB) was moved to the Recycle Bin. The sections below still name its subfolders, as a record of what was compared.
+- **Old build output removed.** `portfolio/.next` was built again from the current code: 87 MB, before 432 MB.
+- **Old test recordings removed.** `portfolio/artifacts` (3,047 files, 491 MB, ignored by git) was moved to the Recycle Bin. `MOTION_LOG.md`, `MOBILE_LOG.md` and other older logs still name files in it. The test scripts create the folder again when they need it.
+- **Unused code removed:** `persistDefaultColorChoice`, `isDynamicColorRecord`, `readDynamicColorRecord`, `readStoredColorRecord`, `getProjectsForSkill`, `setDiskCacheEnabledForTests`, the types `RoadmapTopic`, `CraftsmanshipSnippet` and `AboutPrinciple`, the styles `m3-tag--round`, `m3-tag--tertiary` and `m3-tag-dot`, and the tokens `--m3-disabled-container` and `--type-body-small-size`.
+- **Fixed on the way:** with the stand-in fonts, Projects and Skills were 22px too wide on a 320px phone. The search row could not get narrower than the text field, and that width follows the font. The row can shrink now, and the responsive suite checks eight pages at 320px without web fonts.
+- **Checks after the clean-up:** lint, typecheck, build and 143 of 143 unit tests pass, and so do all 15 parts of the responsive suite. With three browsers at once, the test that taps "Skip intro" sometimes misses its short window, so three parts were run again one at a time, as `npm run test:responsive` does. The tap worked in all 80 loads of a comparison with the site before this work, 40 each. `npm run test:loader`, on its own, passes too.
+- **GitHub Actions:** the last run (10 December, commit `eab5fbd`) failed in one unit test that needed the ignored file `artifacts/project-shots-report.json`. The test now reads `content/project-capture-status.json`. That file and the sized project images are not in git yet, so the next commit must include them.
+- **Kept on purpose:** `INTRO_SESSION_KEY` is unused, but it belongs to the loader. The unused color, type and shape tokens complete the Material scales. The sized project images are used by the picture component.
+
+## Final checks of all pages (23 December 2026)
+
+Run after the last page pass, on one build with everything in it.
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck, build | Pass |
+| Unit tests | 143 of 143 pass |
+| Responsive suite, all 15 parts | Pass. The parts for the Default palette and the navigation were run again after the last small edits |
+| `npm run test:loader`, on its own | Pass. The loader was not changed |
+| axe on eight pages and their dialogs, 174 runs | No problems. The 404 and offline pages had 24 runs of their own |
+| Lighthouse Accessibility | 100 on all ten pages |
+| Layout shift with HTML delivered in slow pieces, ten pages, 80 loads | 0 |
+| CSS, whole site | 167 KB, before 286 KB |
+
+- **Nothing was committed or published.**
+- **Fonts:** on a first visit over a slow connection, a page can keep its stand-in fonts until the next full load. That is the price for text that never moves. See "Late web fonts".
+- Also removed: the unused `blur-text.tsx` and three unused tokens. The two READMEs describe the new Contact and Resume pages.
+
+## 404 and offline (23 December 2026)
+
+Only the 404 page and `offline.html` were reworked. "Before" is the original.
+
+**Hero moment:** one large cookie shape. It holds "404" on one page and a crossed-out signal on the other.
+
+### What changed
+
+| Part | Before | Now |
+| --- | --- | --- |
+| 404, text | "Page not found", "A small detour." and two sentences | "Page not found" and one sentence: "The address may be wrong, or the page may have moved." |
+| 404, actions | "Back to home" | Home, Projects and Try again, on one row from 360px. "Try again" loads the same address again, also without scripts |
+| Offline page | Plain text and two links in the system font, with colors of its own | The same shape, title, sentence and buttons as the 404 page, with Try again first |
+| Offline, colors and fonts | Always the default colors | The theme and palette chosen on the site. The two site fonts are in the file, cut down to the letters it uses |
+| Offline, size | 1 KB | 17 KB, and it loads nothing else |
+
+### Changes that reach other pages
+
+- **`<EmptyState page>`** fills a page: larger shape, larger title. Without `page` it looks as before.
+- The shape of every `<EmptyState>` now answers the pointer. It was meant to, but the rule for it was missing.
+- The service worker's cache is now `v4`, so visitors who already have the old offline page get the new one.
+- The Content Security Policy report allows the offline page's one script.
+- Removed: `.placeholder-page` and `--type-placeholder-display`.
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck, build | Pass |
+| Unit tests | 143 of 143 pass. Three are new: they compare the offline page's colors, shapes and sizes with the ones in `styles/` |
+| Responsive suite, all 15 parts | Pass |
+| Behavior, 97 checks | Pass. 16 widths from 320 to 1920px, every action by mouse, touch and keyboard, an unknown project, no script, reduced motion. The connection was really cut in three palettes: colors equal the site's, visited pages still open, and Try again works once the connection is back |
+| axe, 24 runs (part of the 97) | No problems |
+| Lighthouse Accessibility | 100 on both |
+| Layout shift | 0, also with HTML delivered in slow pieces, 16 loads. The first build shifted by up to 0.014 there; it is fixed |
+| Largest Contentful Paint, 404 at 390px, 5 pairs | 264 ms, before 272 ms |
+| Main-thread work, 404, 5 visits | 1076 ms, before 1063 ms: equal within the variation |
+
+### Official and our choice
+
+- **Official:** colors, type, buttons, corners when pressed, springs.
+- **Our choice:** the shape and its size (200 to 288px), the wording, and the order of the actions.
+
+### Worth knowing
+
+- **`offline.html` holds copies,** because it may not load anything. If a default color or size changes, a unit test fails and says which one.
+- **Its fonts only hold its own letters.** A new sentence there can need letters that are missing. They then show in the system font until the fonts are cut again. They were cut with fontTools from the two `@fontsource-variable` files: Manrope at weight 750, DM Sans from 400 to 600.
+
+### Screenshots
+
+`M3E_EVIDENCE/no-such-page` and `M3E_EVIDENCE/offline`, each with `before` and `after`, 18 each.
+
+## Resume (23 December 2026)
+
+Only `/resume` was reworked. "Before" is the site after the Home pass.
+
+**Hero moment:** none, on purpose. It has the least expression of all pages: no containers, no shapes, one filled button.
+
+### What changed
+
+| Part | Before | Now |
+| --- | --- | --- |
+| Layout | One long column in a card, with cards inside it | No cards. Headings on the left, content on the right, thin lines between. Projects and certifications use two columns from 1200px |
+| Length | 2,824px at 1440px wide, 4,412px on a phone | 2,157px and 3,998px, with the same content |
+| Actions | Copy ATS Text, Print / Save PDF, a back link | Download PDF, Print and Copy text. The site navigation already leads back |
+| Download | There was none | A real PDF, made in the browser from the content layer: 2 pages, text that can be selected, links that work. The code for it (2 KB) loads only when it is asked for |
+| Copied text | Fewer project details than the page | Everything the page says, plus the addresses |
+| Tags and number cards | Tags for tools, three cards for coding numbers | One line of text each |
+| Certifications | Two "Credential IDs" were really the certificates' names | Only the real ID is shown, as on Achievements |
+| Print | 3 pages, with grey tags and outlined boxes, always US Letter | 2 pages, black on white to the edge of the paper, from any theme, on the paper size that is chosen |
+
+Page, print, PDF and copied text come from one place, `lib/resume.ts`, so they cannot disagree. A unit test compares them.
+
+### Changes that reach other pages
+
+- `isRealCredentialId` moved to `lib/achievements.ts`.
+- `print` is a new icon.
+- Removed: the `actionButton` style and its three selectors in the touch and pointer styles.
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck, build | Pass |
+| Unit tests | 143 of 143 pass. Three are new, for the content, the four versions and the PDF file |
+| Responsive suite, all 15 parts | Pass |
+| Behavior, 51 checks | Pass. 16 widths from 320 to 1920px, all actions by mouse, touch and keyboard, a failed copy and a failed download, printing from 4 widths and both themes, no script |
+| Print and PDF, read back with a PDF reader | No color at all, white corners, no pictures, 2 pages each |
+| axe, 12 runs over palettes, themes, 390 and 1440px | No problems |
+| Lighthouse Accessibility | 100 |
+| Layout shift | 0, also with HTML delivered in slow pieces, 8 loads. The first build shifted by up to 0.012 there; it is fixed |
+| Largest Contentful Paint at 390px, 5 pairs | 276 ms, before 312 ms. Faster in 4 of 5 |
+| Main-thread work, 5 visits | 923 ms, before 948 ms |
+
+### Official and our choice
+
+- **Official:** colors, type scale, buttons and 48px targets.
+- **Our choice:** the layout, the point sizes on paper, and Helvetica in the PDF. Every PDF reader has that font, so the file needs none of its own.
+
+### Worth knowing
+
+- **No resume PDF was in the project,** so the download is made from the content. The "View Resume" link to `miniresumemeet.vercel.app` was not touched.
+- The PDF writer knows the Latin letters and signs that the resume uses. A unit test fails if the content gets a sign it cannot write.
+
+### Screenshots
+
+`M3E_EVIDENCE/resume/before` and `after`, 18 each.
+
+## Contact (23 December 2026)
+
+Only `/contact` was reworked. "Before" is the site after the Home pass. **No message was sent:** every answer in the tests was made up inside the browser.
+
+**Hero moment:** the form, in a large tonal container beside a short invitation.
+
+### What changed
+
+| Part | Before | Now |
+| --- | --- | --- |
+| Layout | A large headline, then four cards beside the form, all of similar weight | Invitation on the left, form on the right. On phones the form comes right after the invitation |
+| Fields | Labels above boxes with a border on every side, and a count that was read aloud with every letter | `<TextField>`: 56px, floating label, supporting text, error text, and a character count that is read aloud only near the limit |
+| Errors | After sending | An address is also checked when its field is left. Sending with errors moves to the first one |
+| Topics | Five cards inside a card inside a card | Chips. A topic never replaces a subject that somebody typed. Links such as `?topic=` still work |
+| Send button | A small spinner | A 96px button that becomes the loading indicator. On success the indicator travels to the result and turns into its shape |
+| Success | A panel in place of the form | The same rule as before: only when the server answers that it worked. Every other answer keeps the draft and offers the email app |
+| Links | A card for email, one for four profiles and one for the resume, whose label was almost invisible in seed palettes | Email with a copy button, GitHub and LinkedIn as one group. The resume is a text link |
+| Availability | A large card with a clock, above the other cards | One quiet line with status and local time |
+
+### Changes that reach other pages
+
+- `<TextField>` and `<LoadingIndicator>` are new shared parts.
+- `send`, `alert` and `refresh` are new icons.
+- Removed because nothing uses them any more: `live-status-card.tsx` and its styles, `highlight-text.tsx`, and five contact type tokens.
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck, build | Pass |
+| Unit tests | 143 of 143 pass |
+| Responsive suite, all 15 parts | Pass. The first run found that the copy button lay on top of the email link; they are now side by side. The suite has a new test for the form: an empty form is not sent, a failure keeps the draft, and success waits for the server |
+| Behavior, 313 checks | Pass. 16 widths from 320 to 1920px, every error, topics, sending by mouse, touch and keyboard, 8 answers that are not a success, a timeout, reduced motion, copying the address |
+| axe, 60 runs over palettes, themes, widths and five states of the form | No problems |
+| Lighthouse Accessibility | 100 |
+| Layout shift | 0, also with HTML delivered in slow pieces, 8 loads |
+| Largest Contentful Paint at 390px, 9 pairs | 248 ms, before 344 ms. Faster in 9 of 9 |
+| Largest Contentful Paint at 1440px, 5 pairs | 56 ms faster in the middle, faster in 4 of 5 |
+| Long tasks, 13 visits | 271 ms [211–437], before 336 ms [270–623] |
+| CSS, whole site | 169 KB, before 286 KB |
+
+### Official and our choice
+
+- **Official:** the text field's height, label and lines; the loading indicator's 48px container and 38px shape; the large button; chips; springs.
+- **Our choice:** white fields on the tonal container, the indicator's timing, its 60px size inside the button, and the way it travels to the result.
+
+### Worth knowing
+
+- **LeetCode and CodeChef are no longer linked from Contact,** because the group is email, GitHub and LinkedIn. Achievements still has them.
+- **Real delivery was not tried.** It needs the key on the server, and no message was to be sent.
+- Error text is unreadable on `primary-container` and `secondary-container` in seed palettes (1.7 to 2.3). The form therefore uses `surface-container`.
+
+### Screenshots
+
+`M3E_EVIDENCE/contact/before` and `after`, 18 each.
+
+## Achievements (23 December 2026)
+
+Only `/achievements` was reworked. "Before" is the site after the Home pass.
+
+**Hero moment:** the LeetCode panel. Its total, 787, is the largest number on the page and sits inside the ring.
+
+### What changed
+
+| Part | Before | Now |
+| --- | --- | --- |
+| Order | LeetCode came fourth, about two screens down | "Coding profiles and problem solving" is first, because the hero moment is in it. Addresses such as `#achievement-github` are the same |
+| Section navigation | A page-only bar with its own indicator | `<SectionNav>` as one floating pill, with the shared indicator and scroll-spy. It scrolls sideways on phones |
+| LeetCode panel | A small ring, clickable bar cards inside a card, a pill group, and lines such as "Interview Sweet Spot" | Three separated ring segments with round ends, three 16px round bars, and a connected button group for the difficulty. The marketing lines are gone |
+| Totals | The ring, the bars and the cards each got their own number | All are added up from the one stats source, also when an old cached copy does not add up |
+| Platform cards | Outlined cards with an arrow button inside | Each card is one link in its platform's fixed colors, with its own shape: cookie, diamond and clover. One number leads, one supports it |
+| Experience, hackathons, certifications | Three card designs with dividers, category labels and date pills | One card. The date, title, description, tags and documents line up across a row |
+| Documents | Pills, also for documents that cannot be opened | A chip with an icon when there is a link. Otherwise only an icon and the name |
+| Certificate dialog | Repeated the card and called every certificate "Verified Credential" | Removed. The only real credential ID is a chip that copies it. Two "IDs" that were really names are not shown |
+| GitHub | Boxes inside a box, four equal tiles, commits and contributions mixed up | The contributions lead, then three small tiles, the calendar, and two plain lists |
+| Update labels | "Updated just now" and "Live" | "Updated Dec 23, 2026, 3:03 AM IST" and "Refreshes every 60 minutes". CodeChef says "Checked by hand on Nov 11, 2026" and "Not refreshed automatically". A copy from an earlier visit says "Cached copy from" |
+| Text alternatives | The ring had a table. The calendar had none | The ring has one sentence with all four numbers. The calendar has a table with the contributions of each month |
+
+### Changes that reach other pages
+
+- **`--m3-selected-container` inside a platform scheme** now mixes the platform's own colors. It used the page's palette.
+- `<EmptyState>` can be shown without buttons.
+- Removed because nothing uses them any more: the last `--default-*` tokens and their two theme blocks, 15 type tokens, 4 motion tokens, `useCountUp`, `animateSlidingIndicator`, and the old selectors in `pointer.css`, `touch-effects.ts` and `globals.css`.
+
+### New shared parts
+
+`next-frame`, for what is always below the first screen of a phone, and `--type-hero-number`. They are in `M3E_RULES.md`. Deleted: `achievements-scroll-nav.tsx`, `certificate-modal.tsx`, `certifications-list.tsx`, `document-chips.tsx`.
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck, build | Pass |
+| Unit tests | 133 of 133 pass |
+| Responsive suite, all 15 parts | Pass. The first run found three real faults, now fixed: at 320px the header shape made the page 29px too wide, the ring faded in too slowly to read, and one test looked for the fade in the wrong place. A contrast finding on the section links was a false alarm: it was measured while the selection was still moving |
+| Behavior, 250 checks | Pass. 16 widths from 320 to 1920px: no overflow, no clipped text, 48px targets, the text fits the ring, the parts of the cards line up. Also every section link, scroll-spy both ways, the difficulty by mouse and keyboard, copying the ID, the calendar by mouse and touch, new numbers, a failed refresh, offline and online, forced colors, no script |
+| axe, 12 runs over palettes, themes, 390 and 1440px | No problems |
+| Lighthouse Accessibility | 100 |
+| Layout shift | 0, also with HTML delivered in slow pieces, 8 loads. The section navigation used to jump: 0.029 at 1024px, 0.015 at 1440px |
+| Largest Contentful Paint at 390px, 9 pairs | Equal: 4 ms faster in the middle, faster in 5 of 9. Two other rounds: 232 ms, before 260 ms; and 220 ms, before 260 ms |
+| Largest Contentful Paint at 1440px, 7 pairs | 460 ms, before 508 ms |
+| Long tasks | 9 visits: 322 ms [234–403], before 334 ms [204–379]. 5 more: 282 ms [209–324], before 358 ms [341–438] |
+| CSS, whole site | 176 KB, before 286 KB |
+
+### Official and our choice
+
+- **Official:** the tonal containers, the connected button group, chips, lists, corners, springs and 48px targets.
+- **Our choice:** the order of the sections, the ring's thickness and gaps, the number's size, the 48 and 28px corners of the hero panel, the shape of each platform, and the shadow under the floating navigation.
+
+### Worth knowing
+
+- **Moving LeetCode to the top is easy to undo:** it is one block in `achievements-page.tsx`.
+- **The list of recent LeetCode submissions never appeared.** The page looked for `recentSubmissions`, but the data calls it `recent`. The content had to stay the same, so the list was left out. The data is still fetched.
+- **The GitHub section was invisible without a script,** because it waited for data that was already there. It is now part of the page from the start.
+- A phone lays out the platform cards one frame after the first paint, and the lower sections when they come near. Without that, the first paint was 92 ms later than before.
+
+### Screenshots
+
+`M3E_EVIDENCE/achievements/before` and `after`, 18 each.
+
+## Skills (23 December 2026)
+
+Only `/skills` was reworked. "Before" is the site after the Home pass.
+
+**Hero moment:** the skill groups themselves, in tonal containers whose width follows how many skills they hold.
+
+### What changed
+
+| Part | Before | Now |
+| --- | --- | --- |
+| Skill groups | One full-width row for each group, whether it held 4 skills or 8 | Containers of different widths, each with its shape, name and count. No row leaves a gap, also after filtering |
+| Controls | Search, "All Skills / Production Stacks / Theoretical Foundations" and category pills in one large box | The M3 search bar, a connected button group ("All", "Hands-on", "Learning and study") and filter chips for the category, all with one selected style. Phones use the shared filter sheet |
+| Skills | Pills. The two kinds differed in color and in one label for the whole group | Chips with 8px corners. "Hands-on", "Currently learning" and "Study topics" each have a label and an icon on every item |
+| Clicking a skill | Every skill looked clickable | A skill with projects is a button with a count, and it opens the list of those projects. The others are plain text with an icon |
+| Learning roadmap | Cards with a progress bar and two status words each, such as "Exploring · Practice" | One path with three stages and no bars. The level comes from the skills data, so the two cannot disagree. Go is "Basic to intermediate" |
+| Code showcase | "Real, production-grade architectural snippets", with its own tabs and a collapse button | "Illustrative sample" on every sample, because they are not from a repository. `<Tabs>` with the shared indicator, readable code and a copy button |
+| Filtering | Items appeared and disappeared | Items travel to their new place, and a shape with one sentence shows when nothing matches |
+
+Filters and search are kept in the address, so a filtered view can be shared.
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck, build | Pass |
+| Unit tests | 133 of 133 pass |
+| Responsive suite, all 15 parts | Pass |
+| Behavior, 70 checks together with About | Pass. 16 widths from 320 to 1920px, filters by mouse, touch and reduced motion, the dialog, the sheet, the address, the samples, no script |
+| axe, 42 runs together with About | No problems. The first run found that a chip's name did not contain its visible text; it is fixed |
+| Lighthouse Accessibility | 100 |
+| Layout shift | 0, also with HTML delivered in slow pieces, 8 loads. The first build shifted by 0.0058 there; it is fixed |
+| Largest Contentful Paint, 9 pairs | 248 ms, before 504 ms. Faster in 8 of 9 |
+| Long tasks, 13 visits | 237 ms [160–491], before 221 ms [153–629]. The difference is within the noise |
+| Total work | 1214 ms, before 1406 ms. Layout 163 ms in 7 passes, before 335 ms in 17 |
+| Nodes | 1376, before 1512 |
+
+### Official and our choice
+
+- **Official:** the search bar, connected button group, filter chips, tabs, corners and springs.
+- **Our choice:** the widths of the groups, 48px high chips, the 28px corners of the containers, the shapes and the stages of the path.
+
+### Worth knowing
+
+- **The section navigation on phones is gone.** The category chips do the same job.
+- **Descriptions of skills without a project cannot be opened any more,** because those skills must not look clickable. The texts are still in `portfolio/lib/skill-projects.ts`.
+
+### Screenshots
+
+`M3E_EVIDENCE/skills/before` and `after`, 18 each.
+
+## About (23 December 2026)
+
+Only `/about` was reworked. "Before" is the site after the Home pass. No claims were added.
+
+**Hero moment:** the bio, in a large tonal panel. Its first sentence is set in emphasized type, beside the page's clover.
+
+### What changed
+
+| Part | Before | Now |
+| --- | --- | --- |
+| Bio | A card with the four "How I Build" cards inside it | One panel with the bio only |
+| Education | Three cards of the same size, each mostly empty | The degree is the large entry. The two schools are smaller, with their scores at the end of the line. "How I build" fills the rest of the column, so there is no gap beside the timeline |
+| Experience | Small colored marks on a gradient line, and cards with a category pill, a date pill and dividers | One timeline. Every entry has a shape from the library with an icon, and the same card. The current entry has the largest, filled shape |
+| Heading | "Experience and milestones" | Unchanged. It already covers the internship, the hackathon and the projects |
+| Campus communities | Three cards with a category pill and a date pill | Three equal cards with a meaningful icon, name, period and description. Membership wording only |
+| Learning and exploring | Outlined rows inside outlined cards, and one "Core Focus" chip | Two tonal panels with M3 lists. The status is said once, under the title |
+| "How I build" and tools | Four cards inside the bio card | A compact list and one row of tags |
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck, build, unit tests, responsive suite | Pass, in the same runs as Skills |
+| Behavior, axe | Pass, in the same runs as Skills |
+| Lighthouse Accessibility | 100 |
+| Layout shift | 0, also with HTML delivered in slow pieces, 8 loads. The first build shifted by 0.020 there; it is fixed |
+| Largest Contentful Paint, 9 pairs | 292 ms, before 348 ms. Faster in 9 of 9 |
+| Long tasks, 13 visits | 183 ms [147–523], before 190 ms [155–416] |
+| Total work | 1030 ms, before 1120 ms |
+| Nodes | 821, before 874 |
+
+### Official and our choice
+
+- **Official:** the tonal containers, lists, tags, corners and springs.
+- **Our choice:** the large first sentence, the 48 and 28px corners of the hero panel, the shapes, and where "How I build" stands.
+
+### New shared parts for About and Skills
+
+`<Tabs>`, `--type-headline-medium-emphasized` and `--type-code`. `useItemMotion` now also moves items inside a group that moves itself. `code-craftsmanship-showcase.tsx`, `skills-interactive-view.tsx` and `skills-page.module.css` were deleted.
+
+### Screenshots
+
+`M3E_EVIDENCE/about/before` and `after`, 18 each.
+
+## Project pages (23 December 2026)
+
+Only `/projects/[slug]` was reworked, for all 16 public projects. "Before" is the site after the Home pass.
+
+**Hero moment:** the main screenshot in a large tonal panel (48px corner, 28px on a phone), with the project's shape showing behind it and the project name in the emphasized display style. The nine projects without a screenshot show their shape and icon in the same panel.
+
+### What changed
+
+| Part | Before | Now |
+| --- | --- | --- |
+| Opening | A title, a word-by-word line and a row of buttons. Status, role and stack were separate cards further down | Status, actions, role and stack beside the hero. Role and stack are shown once, here |
+| Actions | "Visit website", "Repository" | "Visit live site" and "View code", only with a real address. BD Buildcon and Bhumi Developers each get a button with their own name |
+| Body | Outlined cards | Text of at most 68 characters a line. The problem, the challenges and the lists sit on tonal surfaces. Empty sections are not rendered |
+| Features | A grid of equal cards | One M3 list. Every feature has its own icon |
+| Gallery | Browser and phone mock-ups | Plain 12px frames. Desktop and mobile stand side by side at one height, stacked on a phone |
+| Image viewer | Opened small and jumped to full size | Its size comes from the window, so nothing moves when a picture arrives. Arrows, swipe, Escape, and focus returns to the picture |
+| Contents | A list on wide screens only, with its own highlight | `<SectionNav>`: a sticky column from 840px, a sticky scrolling row below it, with the shared sliding indicator |
+| Previous and next | Two small links | Two large tonal cards with the project's name and shape |
+| Card to page | The whole page grew out of the card | The card becomes the hero panel, and the panel becomes the card again on the way back, at the same scroll position |
+
+**Not shown twice:** Hindsight and MeetOS have one screenshot. It is the hero, so they have no gallery.
+
+**A section title follows its content.** MeetOS has challenges and no lessons, so that section is called "Challenges".
+
+### Changes that reach other pages
+
+- **Jumping to a section.** When something scrolled to a contents link and pressed it in the same moment, as a screen reader does, the page stopped short by the distance it had just scrolled. Fixed for every page in `motion-runtime.tsx`.
+- **A project's fifth shape** is now the diamond. It was the blob, which looks torn at hero size. Some cards on Home and Projects changed shape; their pictures were retaken.
+- **"Repository"** in the quick preview now also reads "View code".
+- `m3-state` surfaces get the touch ripple, and list rows that are not links no longer do.
+
+### New shared parts
+
+`<SectionNav>`, `<ProjectPictures>` with `<ProjectPicture>`, and `--type-lead`. They are in `M3E_RULES.md`. `project-detail-gallery.tsx` and the unused `text-generate-effect.tsx` were deleted.
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck, build | Pass |
+| Unit tests | 126 of 126 pass, 4 of them new |
+| Responsive suite, all 15 parts | Pass |
+| Behavior, 114 checks | Pass. All 16 pages at 320, 390, 768 and 1440px and three pages at 12 more widths: no overflow, no clipped or wrapped labels, 48px targets, no empty section, headings in order. Also contents by mouse, touch and reduced motion, old addresses such as `#project-role`, the viewer with a slow picture, the transition both ways, keyboard, no script |
+| axe, 60 runs over palettes, themes, 390 and 1440px | No problems. The first run found the "Previous project" label at 4.01:1; it is fixed |
+| Lighthouse Accessibility | 100 on RepoGrade and Receipt Scanner |
+| Layout shift | 0, also with HTML delivered in slow pieces, 32 loads. Before: 0.073 to 0.094 at 390 and 768px |
+| Largest Contentful Paint, RepoGrade, 7 visits | 252 ms [236–264], before 300 ms [196–460] |
+| Largest Contentful Paint, Receipt Scanner, 12 pairs | 220 ms [172–244], before 232 ms [188–272] |
+| Long tasks, RepoGrade, 7 visits | 261 ms [152–328], before 320 ms [151–487] |
+| CSS, whole site | 265 KB, before 286 KB |
+| Transition | Longest gap between frames 37 ms |
+| Loader test | Passed twice, run in turns with the original and nothing else running. Dropped frames at 4× slower CPU: loader 12.79% and 13.79%, cards 1.75% and 1.75%. The original passed once and failed once: loader 13.64% and 12.79%, cards 3.45% and 5.08% (limit 5%) |
+
+### Official and our choice
+
+- **Official:** the tonal containers, the list, button and tag parts, 12px picture corners, the springs, 48px targets.
+- **Our choice:** the hero panel's 48 and 28px corners, the shape behind the screenshot, the 68-character line, the opening's 8:4 columns, the 76% scrim behind the viewer, and the contents row that stays on screen.
+
+### Worth knowing
+
+- **Seven concept pages hold only a name** (one also has a tagline and one a stack). They show the hero, "This is a concept, not a finished product." and the two neighbours. More needs content, not design.
+- **Role is missing** on RepoGrade, PlayHub, Mann Beauty Studio and WanderStay, so it is not shown there.
+
+### Screenshots
+
+`M3E_EVIDENCE/project-pages/before` and `after`: RepoGrade, BD Buildcon, LearnFlex and Receipt Scanner in all 18 combinations, and the other twelve pages at 390 and 1440px.
+
+## Projects (23 December 2026)
+
+Only `/projects` was reworked. "Before" is the site after the Home pass. Three things outside the page changed too; they are listed under "Changes that reach other pages".
+
+**Hero moment:** the first featured card, RepoGrade. It takes the full width with a 28px corner, a large screenshot, the only emphasized card title and the only filled button in the list.
+
+### What changed
+
+| Part | Before | Now |
+| --- | --- | --- |
+| Header | An overline, a title and a line that appeared word by word | An emphasized title, one still line and a scalloped shape |
+| Search and filters | A text field, quick chips and native selects | M3 search bar, one category menu and status chips. Below 600px one filter button with a count opens the shared filter sheet, and applied filters show as chips that can be removed |
+| Featured | Seven cards of one size, each with up to four links | One hero card, then three rows of two. Status, title, summary, four stack chips and the button sit at the same height across a row |
+| More Projects | Same card as Featured | A medium card with the picture beside the text, next to its heading |
+| Explorations & Ideas | 13 full cards | Two compact lists, Prototypes and Concepts, each marked "not a finished product" |
+| Status | A colored label | An outlined tag with an icon and a word: check, clock, flask, lightbulb |
+| Filtering | Cards were removed and added again | Every card stays in the page and travels to its new place on the spatial spring. Leaving cards fade out |
+| No results | A line of text and a button | A large shape, one sentence and "Clear filters" |
+| Quick preview | A one-off expanding card | The shared dialog, a sheet below 600px |
+
+The page is 4375px tall at 1440px, before 6689px.
+
+**Moved, not removed:** live site, repository and status detail are no longer on the cards. They are in the quick preview and on the project's page. The line "Built, building, and imagining." and the "Projects" overline are not shown any more; both are still in `portfolio/content/projects.ts`.
+
+### Changes that reach other pages
+
+- **Going back.** In the original, "back" froze every page for about 1.5 seconds and lost the reader's place. Next.js draws the new page inside its own history handler, before the page transition could start, so the transition waited for a change that had already happened. A one-line script in the head now announces it first. The longest gap is 26 to 49 ms, and the scroll position is right in the first frame. This was measured on About, Projects and Home, with a mouse, with touch and with reduced motion.
+- **Shapes.** `scalloped` has 16 pointed lobes and breaks the "no sharp tips" rule at any large size. Projects, Home's cards and the default press shape use `cookie` instead.
+- **Home's cards** take their shape, icon and status from the same place as Projects. Its 32 behavior checks pass again and its pictures were retaken.
+
+### New shared parts
+
+`<PageHeader>`, `<SearchField>`, `<EmptyState>`, `<ProjectStatus>`, `useItemMotion`, `m3-badge` and `m3-tag--inset`. `<MaterialSelect>` is now an M3 menu without a native select. They are in the table in `M3E_RULES.md`. `expandable-card.tsx` and the old select's styles were deleted, and 28 color tokens that only the old page used are gone.
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck, build | Pass |
+| Unit tests | 122 of 122 pass, 5 of them new, in `portfolio/tests/projects-page.test.tsx` |
+| Responsive suite, all 15 parts | Pass, on the final build |
+| Projects behavior, 53 checks at 16 widths from 320 to 1920px | Pass: slots aligned in every row, 48px targets, no clipped or wrapped text, menu and dialog by keyboard, focus rings, address and back, travel and interruption, no picture loaded twice, reduced motion, no script |
+| axe, 30 runs over palettes, themes, 390 and 1440px | No problems |
+| Lighthouse Accessibility | 100 |
+| Layout shift | 0, also with HTML delivered in slow pieces at 7 widths. Before: up to 0.036 |
+| Largest Contentful Paint, 32 pairs, 4× slower CPU | Median 256 ms, before 260 ms. The median difference within a pair is 4 ms, the new page being faster in 13 of 32 |
+| Long tasks, 9 visits each | 223 ms [150–407], before 264 ms [211–364]. Measured before the last containment change |
+| Main-thread work, 4 visits each | 1134 ms, before 1346 ms. Measured before the last containment change |
+| Page size | 1119 elements, before 1498. HTML 149 KB, before 169 KB. CSS 270 KB, before 286 KB, whole site |
+| Pictures | 177 KB of the 400 KB budget |
+| Loader test | Not run on this build alone. See "Project pages": it passed twice on the build that also holds this page |
+
+### Official and our choice
+
+- **Official:** the search bar's 56px height and full corners, the menu's color, elevation and 48px rows, 12px card corners, button and chip states, springs.
+- **Our choice:** the hero card's 28px corner, the menu's 16px corner and its place in the chip row, travel limited to one screen height, the estimates for skipped cards, and the shape each project gets from its order.
+
+### Worth knowing
+
+- **"In progress" has no projects.** The chip appears only when an address asks for it, and the page then shows the empty state.
+- **Eleven categories for 21 projects.** Most categories hold one project. Grouping them is a content decision.
+- **Five prototypes have no page.** They are marked "Unverified · Needs review" in the content, so their rows open the preview.
+
+### Screenshots
+
+`M3E_EVIDENCE/projects/before` and `M3E_EVIDENCE/projects/after`: 18 images each, the whole page at 390, 768 and 1440px, light and dark, Default, Lagoon and Berry.
+
+## Home (23 December 2026)
+
+Only `/` was reworked. "Before" is the site after the shell pass.
+
+**Hero moment:** the "Make it thoughtful" shape. It is the largest thing on the page and the only large area in `primary`. It morphs on hover, focus and press, and a click or the Space key switches it between two shapes.
+
+### What changed
+
+| Part | Before | Now |
+| --- | --- | --- |
+| Hero shape | A 32-line flower on a tinted panel, with an orbit, two stars, two captions, a code badge and an asterisk | One shape, up to 580px, with the words inside. Nothing around it |
+| Hero text | Name, headline, paragraph that appeared word by word, and labels that looked like chips, one of them selected | Name at an emphasized weight, one headline, one still paragraph, and four quiet labels: filled, square, no outline |
+| Actions | Four buttons of nearly equal weight | One large button (96px), two outlined medium buttons (56px) and two icon links. They press into a squarer shape |
+| Availability | The full status card from Contact, with a schedule line | One status, one time, one supporting line, all from `profile.availability` |
+| Key numbers | Separate cards | One connected group of three. Each number sits on its own shape |
+| Projects | Eight cards of the same size with an icon panel above each picture | One wide card, then rows of two, three and two. The project shape is a 40px badge |
+| Skills | A list with dividers and an asterisk | A quiet tonal section with two columns and one button |
+| Statement | A card with outlined text | Words only, no surface. A pointer still reveals the second layer |
+| Contact | Three actions | A strong tonal section with one action, "Say hello" |
+
+The rhythm is now: split, band of two, wide, pairs, trio, pairs, split, words, split.
+
+### How it adapts
+
+- **Expanded:** words on the left, shape on the right.
+- **Medium, from 720px:** shape beside the buttons. Below 720px the large button does not fit there, so the hero stacks (our choice).
+- **Compact:** the shape follows the screen height, 200 to 320px, so the large button stays above the bottom bar on the phones tested.
+- **Project rows** come from the number of projects (`portfolio/lib/project-grid.ts`). No card is left alone in a row on expanded, for any number from 1 to 20.
+
+### Numbers come from data
+
+`portfolio/lib/home-stats.ts` builds the three tiles from the LeetCode data, the featured projects and the education entry. A tile without data is left out.
+
+### Changes to the shared kit
+
+- Official button sizes `button--small`, `--medium` and `--large`, `button-text`, a 56px icon button and `<IconLink>`.
+- `m3-tag--quiet` and `m3-tag--outline`.
+- A selected filter chip now uses the quiet selected color. In Default, `secondary-container` is 1.03:1 against the page, so the selection could not be seen.
+- `cookie`, a soft eight-lobed shape, joined the shape library. `--shape-curve-cookie` and `--shape-curve-clover` draw the exact curve before the script starts.
+- `data-whole`, for a part that must not be painted until all its HTML has arrived. See "Slow connections" below.
+- 135 color declarations that only the old Home used were removed from `portfolio/styles/themes.css`.
+
+### Slow connections
+
+A new test delivers the HTML in up to 50 slow pieces and records every shift, at six widths. It found jumps that a fast local server hides:
+
+| Where | Before | Now |
+| --- | ---: | ---: |
+| Home | Up to 0.0126 | 0 |
+| Navigation, every page | Up to 0.0003 | 0 |
+| Header, every page | Up to 0.0001 | 0 |
+
+The hero waits for 1.4 KB of compressed HTML, about one network packet, before it is painted. The shape and the page shell are not deferred.
+
+Other pages have such jumps too, up to 0.094 on the project pages. They are fixed in each page's pass.
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck, build | Pass |
+| Unit tests | 117 of 117 pass, 6 of them new, in `portfolio/tests/home.test.tsx` |
+| Responsive suite, all 15 parts | Pass. After it, only the button rows, the tile rows, the header height and the slow-connection fix changed. The checks below ran on the final build unless they say otherwise |
+| Home behavior, 32 checks at 15 widths from 320 to 1920px | Pass: focus order and rings, keyboard, filters, 3D pass, card links and transition, touch targets, press shapes, no wrapped buttons, no clipped text |
+| axe, 3 palettes, light and dark, 390 and 1440px | 12 runs, no problems. The two known contrast problems on Home are fixed. Ran just before the last layout fixes |
+| Lighthouse Accessibility | 100. Ran just before the last layout fixes |
+| Layout shift | 0 with late fonts at 6 widths, during the intro, and with slow HTML |
+| Largest Contentful Paint, 9 visits each, 4× slower CPU | 352 ms [328–832], before 408 ms [340–684]. The ranges overlap |
+| Long tasks, same visits | 471 ms [303–1571], before 393 ms [143–1381]. The ranges overlap |
+| Main-thread work, 7 visits each | 1324 ms [1322–1610], before 1619 ms [1588–1725] |
+| Page size | 1132 elements, before 1429. CSS 286 KB, before 302 KB. JavaScript 2127 KB, before 2130 KB, uncompressed, whole site |
+| Pictures | 148 KB of the 300 KB budget |
+| Loader test | Passed twice on the new build. Dropped frames at 4× slower CPU: loader 12.6%, before 14.0%; card motion 1.7% on both. The build from before the pass is close to the card limit of 5%: in five runs it passed twice and failed three times, at 5.08% to 5.17% |
+
+### Official and our choice
+
+- **Official:** button sizes, sides, icons and pressed corners; the 56px icon button; corners; springs; state layers; the wide, medium and compact breakpoints.
+- **Our choice:** the shape's outline and size, the 720px switch, one large button per page, the order of card rows, the tones of the three number shapes, and the quiet selected chip.
+
+### Worth knowing
+
+- **Two projects have no picture.** API Traffic Optimizer and LearnFlex are shown as text cards. `portfolio/content/project-capture-status.json` says their pages were behind a login, so an approved screenshot is needed. No picture was made up.
+- **Eight filters with one project each.** Every featured project has its own category, so a filter always shows one card. They still work, but group categories would be more useful. That is a content decision.
+- **The hero paragraph is unchanged.** At 4 lines it is longer than "one short paragraph" suggests. Shortening it is a copy decision.
+- **Two captions are no longer shown:** "Curiosity, in progress" and "Learning by building". They are still in `portfolio/content/profile.ts`.
+
+### Screenshots
+
+`M3E_EVIDENCE/home/before` and `M3E_EVIDENCE/home/after`: 18 images each, the whole page at 390, 768 and 1440px, light and dark, Default, Lagoon and Berry. The clock is fixed at 11:30 so the pictures can be compared.
+
+## Shared shell (22 December 2026)
+
+Only the shell changed: header, navigation, theme control, search, color picker, More sheet, shortcuts dialog, toasts and footer. "Before" and "original" mean the site before the preparation step below, unless a line says otherwise.
+
+**Hero moment:** the navigation indicator. It is the only shell part in `primary`.
+
+### What changed
+
+| Part | Before | Now |
+| --- | --- | --- |
+| Header height | 314px at 840px wide, 190px at 1024px, 110px at 1440px, because it wrapped | 80px from 840px up, on one line |
+| Header controls | Outlined, different heights and gaps | 48px high on one baseline, tonal, no outlines |
+| Navigation | Two components. The header had text only. The bar and rail had icons, and some other names | One component and one list of destinations, as a bar, rail or header row |
+| Indicator | A fixed shape that slid from item to item, built twice | One indicator that slides and morphs. The front edge leads and the back edge follows, so it stretches on the way |
+| Theme control | One outlined pill, with the selected option in `primary` like the navigation | Connected group. The selected option turns round, in a quiet color |
+| Search, picker, More, shortcuts, toast | Different corners and entrances, and they vanished at once on closing | One scale, and the same opening and closing motion |
+| Footer | A line across the page, one row of links and a colored asterisk | Tonal surface, two groups of links, no line or asterisk |
+
+Page content did not change, but every page starts higher from 840px up because the header is shorter. From 600 to 839px, pages are 16px narrower, because the rail went from 80px to the official 96px. "Achievements" did not fit in 80px.
+
+**Two labels changed**, so each destination has one name everywhere: "Trophies" is now "Achievements" in the bottom bar, and "Skills & Craft" is now "Skills" in the More sheet.
+
+### Overlay scale
+
+| Part | Surface | Corner | Level |
+| --- | --- | --- | ---: |
+| Search, shortcuts | `surface-container-high` | 28px, full screen on compact | 3 |
+| More sheet | `surface-container-low` | 28px at the top | 1 |
+| Color picker | `surface-container` | 16px (our choice) | 2 |
+| Toast | `inverse-surface` | 16px (our choice) | 3 |
+
+All of them open on `spatial-default` with `effects-default`, and close on `spatial-fast` with `effects-fast`. Every one can be reversed partway.
+
+### Sticky elements and headings
+
+Checked at 390×844, 599×360, 640×480, 768×1024, 840×700, 1024×768, 1440×900 and 1440×600. Every in-page link and every section address was opened on Skills, Achievements, Projects and RepoGrade, with normal motion. Keyboard focus was moved through 1879 links, buttons and fields on 8 pages.
+
+**Result: nothing covers a heading or a focused control.** Before this, all 8 Skills section addresses failed at 1440px. Three causes, all fixed:
+
+- The Skills filter bar sticks to the top, but its sections did not leave room for it.
+- Sections that are skipped until needed only have estimated heights, so a jump missed by up to 664px. A page opened at a section now lays out all of them.
+- The section navigation scrolled again after the browser had already started, and Chrome added the two moves together. It now corrects its landing. On desktop it is hidden and no longer scrolls at all.
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck, build | Pass |
+| Unit tests | 111 of 111 pass, 5 of them new, in `portfolio/tests/shell.test.tsx` |
+| Responsive suite | Everything passes except the intro check at 320px that was already known. It passed 39 of 40 on this build and 39 of 40 on the original |
+| axe, 180 runs on 8 pages and their dialogs, 3 palettes, light and dark | Nothing in the shell. The three page contrast problems listed further down are still there |
+| Lighthouse Accessibility | 100 on all 8 pages |
+| Dialogs and sheets | 6 tested, each closed by Escape, button and backdrop, with focus returned. Search closes by Escape and returns focus when opened from the More sheet |
+| Largest Contentful Paint, 8 pages, 5 visits each, 4× slower CPU | The ranges overlap on every page |
+| Long tasks, same visits | The ranges overlap, but the middle value was higher on 7 of 8 pages. Total main-thread work was then measured on two of them and was not higher: Skills 3379 ms against 3508, RepoGrade 1236 ms against 1607 |
+| CSS and JavaScript, uncompressed | 302 KB and 2130 KB. The original has 323 KB and 2133 KB |
+| Loader test | **Fails, as the original does.** With little free memory, run in turns: the original failed two of four limits, this build one. See the table below |
+
+Loader test, median dropped frames with the range in brackets. Each build ran twice, but one run per build stopped with a browser error because the computer was low on memory:
+
+| Case | Limit | Original | Now |
+| --- | ---: | ---: | ---: |
+| Loader, normal CPU | 10% | 16.28% [12.94–21.43] | 4.55% [2.30–18.07] |
+| Card, normal CPU | 2% | 0.00% [0.00–5.00] | 0.00% [0.00–3.64] |
+| Loader, 4× slower CPU | 35% | 14.94% [5.43–63.25] | 13.79% [10.08–21.51] |
+| Card, 4× slower CPU | 5% | 21.88% [16.39–28.13] | 19.35% [3.45–25.40] |
+
+The ranges overlap, so this shows no slowdown and no proven gain.
+
+The responsive suite ran in full once. After the last small edits, only the parts they touch ran again. The sticky checks ran before those edits, which change nothing vertical.
+
+### Our choice, not official
+
+- Indicator color: `primary` with `on-primary`. The official role is `secondary-container`, which is 1.06:1 against the bar in Default light, so it could not be seen.
+- Quiet selected surface for the theme control, swatches and search results: a 16% `primary` tint. In the seed palettes every container role stands out about 5:1, as loud as the indicator.
+- The stretch, corner morph and 3px squash of the indicator. The springs are the official 0.8 / 380 and 0.8 / 200.
+- Navigation inside the header on expanded. M3 has no such component. Icons sit above labels from 840px, and beside them from 1200px.
+- The points where the header drops the name (below 920px) and shows the search shortcut (from 1320px).
+
+### Screenshots
+
+`M3E_EVIDENCE/shell/before` and `M3E_EVIDENCE/shell/after` hold 126 images each, with matching names: Home, Projects and Contact in full, plus search, shortcuts, toast, More sheet and color picker. 390, 768 and 1440px, light and dark, Default, Lagoon and Berry. The More sheet is at 390 and 768px, and the picker at 1440px. "Before" is the original. In the full-page pictures, sections below the first screens can be blank, because the browser skips them until someone scrolls there.
+
+### Left for the page passes
+
+- **Contact, live status card.** Its schedule line is replaced once the page starts, and can wrap to a second line. That moves the card by 21px, a shift of 0.0014 at 840px. The original does the same, but there the card was below the window. No other page or width shifted. **Fixed in its pass:** the card is gone.
+- **Achievements.** Right after a server start without the GitHub data, the first visit holds two contribution calendars for about 0.1 seconds. The original does the same. It makes the contrast part of the responsive suite fail unless the page was opened once before. **Fixed in its pass:** there is only one calendar in the page now.
+
+## Late web fonts (22 December 2026)
+
+**Fixed.** Text that is already visible no longer changes font, so late fonts move nothing.
+
+| Test | Original | Now |
+| --- | --- | --- |
+| Fonts 1.2 seconds late, 9 pages at 6 widths | 54 of 54 shift, up to 0.2133 (Home, 1440px) | 53 of 54 are exactly 0. The other is the Contact card above, not a font |
+| Fonts arrive on time | Shifts now and then | 0, with the real fonts |
+| Fonts arrive during the intro | Not measured | 0, and the real fonts show when the intro ends |
+
+How it works:
+
+- The fonts use `font-display: optional`. A font that misses the first moment is not swapped in on that page.
+- Stand-ins in `portfolio/styles/font-fallbacks.css` match the width of each weight, so the page looks close to normal without them.
+- `portfolio/lib/late-fonts.ts` keeps a late font ready. It switches while the intro still covers the page, or when the next page opens.
+
+**The trade-off:** on a slow first visit to a page without the intro, that page keeps the stand-in font until the visitor opens another page. That is rare: on 36 first visits without a cache, with no limit, at fast 4G and at slow 4G speed, the real font showed every time.
+
+Not tested: the Android stand-ins. Their sizes were calculated, not measured on a device.
+
+## Preparation: shared kit (22 December 2026)
+
+No page was restyled. The shared parts now follow Material 3 Expressive (M3E), and duplicates are merged into one kit. The rules for every later prompt are in `M3E_RULES.md`.
+
+## Results
+
+"Before" is the working tree just before this work, including changes that were not committed yet.
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck, build | Pass |
+| Unit tests | 106 of 106 pass, 4 of them new, in `portfolio/tests/m3e-kit.test.tsx` |
+| Responsive suite | Everything passes except one intro check that fails now and then, on the old build too. See below |
+| Responsive suite, `--audit` | Pass |
+| Page layout | On 10 pages at 390, 768 and 1440px (Default, light), no visible page element moved or changed style because of this work |
+| Dialogs and sheets | All 7 tested close by Escape, button and backdrop, and return focus |
+| Lighthouse Accessibility | 100 on all 8 pages tested (Default, light, mobile) |
+| axe, 8 pages and their dialogs, 3 palettes, light and dark | No problems in the kit. Three contrast problems on pages, all older than this work |
+| Loader test | **Fails, as it did before** |
+| Layout shift (CLS 0) | **Not always met, on either build.** Fixed since: see "Late web fonts" above |
+
+### Speed
+
+Lighthouse mobile, median of 5 runs, with the range in brackets:
+
+| Page | LCP before | LCP after | Blocking time before | Blocking time after |
+| --- | ---: | ---: | ---: | ---: |
+| Home | 1278 ms [1096–1985] | 1183 ms [1150–1538] | 3550 ms [2807–4917] | 1499 ms [1250–7213] |
+| RepoGrade | 1252 ms [1219–1300] | 1244 ms [1215–1313] | 2424 ms [43–3286] | 2370 ms [221–3722] |
+| Contact | 1632 ms [1249–1941] | 1678 ms [1216–2104] | 1682 ms [1170–3147] | 1510 ms [350–3374] |
+
+The ranges overlap everywhere, so this shows no slowdown and no real speed-up. All 8 pages were also measured with a 4× CPU slowdown. That gave the same answer, with a wide spread. CSS files went from 323 KB to 301 KB, and JavaScript from 2133 KB to 2128 KB, uncompressed.
+
+### What still fails or varies
+
+- **Loader test.** Dropped frames are over the limit in two of four cases. Both were over it before this work, and the first also fails on the last commit.
+
+  | Case | Limit | Before, two runs | After |
+  | --- | ---: | ---: | ---: |
+  | Loader, normal CPU | 10% | 12.94%, 13.95% | 11.76% |
+  | Card, 4× slower CPU | 5% | 13.11%, 12.07% | 11.29% |
+
+- **Intro check in the responsive suite.** On a busy computer the intro can close by itself before the test presses "Skip intro". 4 of 40 cases failed that way with three test processes running. With only the two builds under test, the new build passed 40 of 40 and the old build 39 of 40.
+- **Layout shift from late web fonts.** When the fonts arrive after the first paint, text rewraps and content moves:
+
+  | Where | Shift | What moves |
+  | --- | ---: | --- |
+  | Home, 1440px | 0.028 | The hero title loses a line |
+  | Home and Skills, 1440px | 0.016 | The top navigation gets wider. Seen on both builds. The cause turned out to be the header being painted before its last part arrived. Fixed in the shell pass |
+  | RepoGrade, phone | 0.008 | A paragraph loses a line |
+
+  With fonts delayed on purpose, both builds shift by the same amount every time: Home on 5 of 5 visits, RepoGrade on 4 of 4. Without a delay it is occasional. On desktop Home and Skills, 4 of 16 visits shifted on the old build and 3 of 16 on the new. On RepoGrade it was 0 of 20 and 1 of 20.
+
+### Not checked
+
+- The extra `--landscape` run was stopped partway, with no failures up to then. The landscape sweep in the normal suite did finish and passes.
+- No real phone, no Safari or Firefox, and no screen reader.
+- The command palette fix came after the full responsive suite, the `--audit` run and the layout comparison. Those were not repeated in full, only the parts that open the palette. Everything else ran again on the final build.
+
+### Screenshots
+
+`M3E_EVIDENCE/before` and `M3E_EVIDENCE/after` hold 318 images each, with matching names: 10 pages and 9 dialogs or sheets, at 390, 768 and 1440px, light and dark, in Default, Lagoon and Berry. The filter and More sheets are captured at 390px only.
+
+## Decisions to make first
+
+1. **Default palette tones.** In light, every container from `surface-container-low` to `surface-container-highest` is `#F0EDE6`. In dark, all of them are `#2D2935`. Rule 6 asks for tonal surfaces instead of outlines, but these steps cannot be seen. The seed palettes do have steps. Until this changes, Default needs its outlines, so tags and close buttons keep one.
+2. **Button height.** Decided in the Home pass: the official 40, 56 and 96px sizes are in the kit. A button without a size is still 52px, until its page gets its own pass.
+3. **Late web fonts.** Done. See "Late web fonts" above.
+
+## Sources
+
+Read on 22 December 2026 at m3.material.io (site build 2026-12-17):
+
+- Styles: shape corner scale, shape morph, motion overview and specs, type scale, color roles.
+- Layout: breakpoints.
+- Components: buttons, icon buttons, button groups, chips, cards, lists, text fields, tabs, navigation bar, navigation rail, dialogs, bottom sheets, snackbar, tooltips, progress indicators, loading indicator.
+
+| What | Source | Status |
+| --- | --- | --- |
+| Corner scale, springs, state-layer opacities | Site token files, checked live | Official |
+| Web motion curves and durations | Motion specs page | Official |
+| Component sizes and colors | Site token files saved in `knowledge-base/` in October 2026 | Official, but not checked again live, because the token tables do not render as text |
+| Scrim 32% | m3.material.io tokens and Compose Material 3 | Official |
+| Elevation shadows | Material Web source. The first shadow (30%) was read there; the second (15%) was not visible in the part read | 30% official, 15% **our choice** |
+| Menus and switch | Token files only. Their pages were not opened | Official values |
+| Button sizes (40, 56 and 96px) and the 56px icon button, with their corners when pressed | Compose Material 3 token files `ButtonSmallTokens`, `ButtonMediumTokens`, `ButtonLargeTokens` and `IconButtonMediumTokens`, read on 23 December 2026 | Official |
+| Side sheets and search | Not read | Read them before using either |
+
+**Our choice, never official:** 48px icon button container, 48px chip height, 52px buttons, primary focus ring, 56px of backdrop above sheets, 76% lightbox scrim, 640px and 780px dialog widths, toast corner 16px, all of this site's type sizes and weights, and the `frequency` numbers in `portfolio/lib/shapes/spring-driver.ts`.
+
+## Audit
+
+Counted before the change, across `portfolio/app`, `styles` and `components`.
+
+### Duplicates
+
+| Part | Found | Now |
+| --- | --- | --- |
+| Close and clear buttons | 11 versions: declared at 38 to 48px, three drawn as "×" and one as "✕", three with their own SVG, one turning 90° on hover | One `IconButton` |
+| Dialog behavior | The same open, Escape, outside-click and focus code in 5 places | One `Modal` |
+| Dialog looks | Corners 28, 30 and 36px (26px on small screens); three surface roles; scrims at 45, 50, 52, 65 and 76%; five shadows; five entrance animations | One look, plus the lightbox scrim |
+| Sheet drag handle | 2 copies | One `SheetDragHandle` |
+| Switch | 2 copies of the same CSS | One `Switch` |
+| Filter chips | 4 versions, two selected colors | One `FilterChip` |
+| Static tags and badges | 12 versions | One `m3-tag` |
+| Button copies | Credential links, lightbox previous and next, skills reset | `.button`, with a new `button-tonal` |
+| Tabs and segmented groups | Already share one spring indicator | Kept |
+| Progress and loading | A spinner on Contact, a GitHub skeleton and the intro loader | Kept. Contact got `<LoadingIndicator>` in its pass |
+| Toast, select, filter sheet, scroll fade | One of each | Kept, moved to shared tokens |
+
+### Bugs found and fixed
+
+- **The More sheet ignored the drag.** Its handle set `--sheet-drag`, but the sheet never read it. It now follows the finger, springs back, or closes.
+- **Effects springs overshot.** Their damping ratio was 0.84 and 0.87. Both are now 1, so color and opacity never bounce. The spatial ratio went from 0.72 to the official 0.8.
+- **The select menu had no animation.** It used a duration token that was never defined.
+- **Two badges used the wrong text color:** `primary` on `primary-container`, and `tertiary` on `tertiary-container`. They now use the matching on-colors.
+- **The More sheet covered the whole phone screen,** so there was no backdrop to tap. Sheets now leave 56px.
+
+- **The command palette's list was not valid for screen readers.** It held headings where only options are allowed, and its scrolling area was not part of the list. The list now scrolls itself and the headings are marked as decoration. It looks the same.
+
+### Accessibility problems found on pages, not fixed
+
+All of these were there before this work. They are page colors, so they belong to the page passes. Fix them first in each one. All of them appear in the seed palettes only.
+
+| Page | Text | Contrast (4.5 needed) | Cause |
+| --- | --- | --- | --- |
+| Contact, **fixed in its pass** | "Resume" card label | 1.1 light, 1.24 dark: almost invisible | `.cardLabel` uses `on-primary-container`, but the card is `surface-container-low` |
+| Home, **fixed in its pass** | Live link on project cards | 4.09 Lagoon light, 4.18 Berry light | `.project-action-live` mixed `tertiary-container` with transparency |
+| Home, **fixed in its pass** | LinkedIn button in the contact panel | 2.31 Lagoon dark, 2.29 Berry dark | `.button-secondary` uses `primary`, but the panel is `primary-container` |
+
+### Hardcoded values
+
+| Kind | Before | After |
+| --- | ---: | ---: |
+| Raw hex and rgba colors | 55 | 49 |
+| Literal corner radii | 266 | 228 |
+| Raw easing curves | 60 | 46 |
+| Raw durations | 29 | 21 |
+| `transition: all` | 18 | 10 |
+| Pixel font sizes | 89 | 81 |
+| Font weight declarations | 166 | 140 |
+| Box shadows | 76 | 71 |
+| Backdrop blurs | 11 | 7 |
+| Borders | 224 | 184 |
+
+The rest are in page styles and go with each page's pass. 18 of the raw colors are the resume's print styles and should stay.
+
+### Off-spec parts that stay for now
+
+- Tooltips: no component. A few native `title` attributes are left, for example on the theme control and in the time zone label. They do not work on touch.
+- Buttons without a size: 52px high.
+
+## What changed
+
+**New shared parts:** `styles/kit.css`, and in `components/ui/`: `icon-button.tsx`, `filter-chip.tsx`, `switch.tsx`, `modal.tsx`, `sheet-drag-handle.tsx`.
+
+**Reused, not rebuilt:** the shape library, the spring engine, the touch ripple, `ScrollFade` and `FilterSheet`. The ripple now targets two kit classes instead of 13 old selectors.
+
+**Visible changes, all in dialogs, sheets and menus:**
+
+- Dialogs share one surface, corner, shadow and 32% scrim. The project preview no longer blurs the page behind it.
+- Close buttons look the same everywhere, with a 24px icon.
+- Filter sheet chips have 8px corners and turn round when selected.
+- Credential and lightbox buttons use the site's normal button.
+- Entrances are transitions, so they can be interrupted. Opacity no longer follows a bouncing curve.
+
+**Small state changes on pages:** chips show an 8% state layer on hover instead of each page's own color change. The search clear buttons and the Skills "Clear Search" button use the shared look.
+
+**Kept separate on purpose:**
+
+- Command palette: it follows the on-screen keyboard's viewport.
+- Image lightbox: it handles swipes and needs a darker backdrop.
+- Project preview: it grows out of its card.
+
+All three use the shared icon button and tokens.
+
+**Removed:** the replaced styles, plus old class names that no source file mentions, such as `honors-*`, `hero-status-*`, `placeholder-panel` and `activity-chart`.
+
+## Migration table
+
+All pages are done. No page overrides are left.
+
+## Left for the page passes
+
+All page passes are done. What is left:
+
+- **A tooltip component.** A few native `title` attributes are left. They do not work on touch.
+- **The color picker's reset** still has its own button style.

@@ -1,9 +1,7 @@
 import { AchievementsPage } from "@/components/achievements/achievements-page";
-import { Suspense } from "react";
-import { GitHubSection, GitHubSkeleton } from "@/components/achievements/github-section";
+import { GitHubSection } from "@/components/achievements/github-section";
 import { achievementsPageCopy } from "@/content/achievements";
 import { buildAchievementsJsonLd, getCodingStats } from "@/lib/coding-stats";
-import styles from "@/components/achievements/achievements-page.module.css";
 
 export const revalidate = 3600;
 
@@ -23,10 +21,8 @@ export default async function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <AchievementsPage className={styles.page} codingStats={codingStats}>
-        <Suspense fallback={<GitHubSkeleton />}>
-          <GitHubSection codingStats={codingStats} />
-        </Suspense>
+      <AchievementsPage codingStats={codingStats}>
+        <GitHubSection codingStats={codingStats} />
       </AchievementsPage>
     </>
   );

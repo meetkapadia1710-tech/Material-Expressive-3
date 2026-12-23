@@ -1,3 +1,4 @@
+import "./css-modules";
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
@@ -13,7 +14,6 @@ import { clearCodingStatsCacheForTests } from "../lib/coding-stats-cache";
 import {
   assertDevCodingStatProvenance,
   CODING_STATS_REVALIDATE_SECONDS,
-  formatRelativeAge,
   resetDevProvenanceWarningsForTests,
 } from "../lib/coding-stats-core";
 import { buildLeetCodeStats, getCachedLeetCodeStats } from "../lib/leetcode";
@@ -28,16 +28,15 @@ import {
   stampCodingStatsBundle,
 } from "../lib/coding-stats";
 import { getSkillDetail } from "../lib/skill-projects";
-import { achievementsPageCopy as copy, codingProfiles } from "../content/achievements";
+import { codingProfiles } from "../content/achievements";
 
-test("LeetCode status shows data age and actual revalidation interval without a refresh button", () => {
+test("LeetCode says when its numbers were fetched and how often that happens, without a refresh button", () => {
   const fetchedAt = "2026-01-01T00:00:00.000Z";
   const stats = buildLeetCodeStats({ username: "fixture", easy: 1, medium: 1, hard: 1, recent: [], fetchedAt });
   const html = renderToStaticMarkup(<LeetCodeWidget stats={stats} />);
-  assert.match(html, /Updated · As of/);
-  assert.match(html, new RegExp(`Revalidation interval: ${CODING_STATS_REVALIDATE_SECONDS / 60} min`));
+  assert.match(html, /Updated <time dateTime="2026-01-01T00:00:00.000Z">Jan 1, 2026, 5:30.AM IST<\/time>/);
+  assert.match(html, new RegExp(`Refreshes every ${CODING_STATS_REVALIDATE_SECONDS / 60} minutes`));
   assert.doesNotMatch(html, /Refresh coding statistics|>Refresh</);
-  assert.equal(formatRelativeAge(fetchedAt, Date.parse(fetchedAt) + 12 * 60_000), "Updated 12 min ago");
 });
 
 function mockUpstreamFetch(options: {
@@ -141,12 +140,11 @@ test("all coding stats consumers display identical single-source values without 
     </AchievementsPage>,
   ).replace(/<!--.*?-->/g, "");
 
-  // Card, donut ring, filter chips, progress bars, SR table all agree on 768 = 372 + 340 + 56
+  // The card, the ring, its description and the bars all agree on 768 = 372 + 340 + 56
   assert.ok(achievementsHtml.includes(">768</dd>"));
-  assert.ok(achievementsHtml.includes('All (768)'));
-  assert.ok(achievementsHtml.includes('Easy (372)'));
-  assert.ok(achievementsHtml.includes('Med (340)'));
-  assert.ok(achievementsHtml.includes('Hard (56)'));
+  assert.ok(achievementsHtml.includes("<strong>768</strong>"));
+  assert.ok(achievementsHtml.includes("768 problems solved: 372 easy, 340 medium and 56 hard"));
+  for (const count of [372, 340, 56]) assert.ok(achievementsHtml.includes(`<strong>${count}</strong>`));
   assert.ok(achievementsHtml.includes('709'));
   assert.ok(!/\b763\b/.test(achievementsHtml) && !/\b767\b/.test(achievementsHtml) && !achievementsHtml.includes("111+"));
 
@@ -243,9 +241,8 @@ test("failed upstream fetch serves last good cached value with As of date, and e
       {cachedGithubEl}
     </AchievementsPage>,
   );
-  assert.ok(cachedHtml.includes("Cached"));
-  assert.ok(cachedHtml.includes("As of"));
-  assert.ok(!cachedHtml.includes("Repository data from GitHub"));
+  assert.equal(cachedHtml.match(/cached copy from/gi)?.length, 5);
+  assert.ok(!/updated <time/i.test(cachedHtml));
 
   // 3. Complete cold outage with empty cache hides dynamic stats cleanly (no hardcoded fallback numbers)
   clearCodingStatsCacheForTests(true);
@@ -263,7 +260,7 @@ test("failed upstream fetch serves last good cached value with As of date, and e
       {outageGithubEl}
     </AchievementsPage>,
   );
-  assert.ok(!outageHtml.includes("leetcode-widget"));
+  assert.ok(!outageHtml.includes("data-leetcode"));
   assert.ok(outageHtml.includes("Stats temporarily unavailable"));
   assert.ok(outageHtml.includes("GitHub contribution data is currently unavailable."));
   assert.ok(!outageHtml.includes("763") && !outageHtml.includes("650+") && !outageHtml.includes("Material-Expressive-3"));
@@ -280,19 +277,12 @@ test("PlatformProfileCard renders a single top-level link and a single trailing 
         fetchedAt: "2026-11-11T10:00:00.000Z",
         source: "live",
       }}
-      labels={{
-        problemsLabel: copy.problemsLabel,
-        ratingLabel: copy.ratingLabel,
-        scoreLabel: copy.scoreLabel,
-        updatedLabel: copy.updatedLabel,
-      }}
     />,
   );
 
   assert.equal((html.match(/<a\b/g) ?? []).length, 1);
   assert.equal((html.match(/<svg\b/g) ?? []).length, 1);
   assert.doesNotMatch(html, /<h3[^>]*>[\s\S]*?<a\b/);
-  assert.equal((html.match(/platform-action-button/g) ?? []).length, 1);
 });
 
 test("development runtime guard warns when a UI component receives unbranded hardcoded coding stats", (t) => {

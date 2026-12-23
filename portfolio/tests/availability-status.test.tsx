@@ -1,8 +1,9 @@
+import "./css-modules";
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { LiveStatusCard } from "../components/ui/live-status-card";
+import { Availability } from "../components/contact/contact-details";
 import { profile } from "../content/profile";
 import {
   computeAvailabilityTime,
@@ -162,34 +163,21 @@ test("fake timers schedule updates aligned to exact minute boundaries across mid
   assert.deepEqual(ticks, ["11:59 PM", "12:00 AM", "12:01 AM"]);
 });
 
-test("LiveStatusCard SSR renders neutral state, content-layer strings, and respects open=false and href modes", () => {
-  const html = renderToStaticMarkup(<LiveStatusCard />);
-  const decoded = html.replaceAll("&amp;", "&");
-  assert.ok(decoded.includes('aria-label="Availability and local time"'));
-  assert.ok(decoded.includes(profile.availability.statusLabel));
-  assert.ok(decoded.includes(profile.availability.period));
-  assert.ok(decoded.includes(profile.availability.periodAccessibleLabel));
-  assert.ok(decoded.includes(profile.location.label));
-  assert.ok(decoded.includes(profile.availability.responseCommitment));
-  assert.ok(decoded.includes(profile.availability.regionLabel));
-  // Neutral server state placeholder prevents baking stale build time
-  assert.ok(decoded.includes("--:-- --"));
-  assert.ok(decoded.includes("<time "));
-  assert.ok(!decoded.includes("<a "), "Informational card should not render anchor links");
+test("Availability renders a neutral state on the server, the content-layer strings, and respects open=false", () => {
+  const html = renderToStaticMarkup(<Availability />).replaceAll("&amp;", "&");
+  assert.ok(html.includes('aria-label="Availability and local time"'));
+  for (const text of [
+    profile.availability.statusLabel, profile.availability.period, profile.availability.periodAccessibleLabel,
+    profile.location.label, profile.availability.responseCommitment, profile.availability.regionLabel,
+  ]) assert.ok(html.includes(text), text);
+  // A placeholder, so the page never shows the time of its build.
+  assert.ok(html.includes("--:-- --"));
+  assert.ok(html.includes("<time"));
+  assert.ok(!html.includes("<a "));
 
-  // When open is false, status chip and period disappear gracefully
-  const closedHtml = renderToStaticMarkup(
-    <LiveStatusCard availability={{ ...profile.availability, open: false }} />,
-  ).replaceAll("&amp;", "&");
-  assert.ok(!closedHtml.includes(profile.availability.statusLabel));
-  assert.ok(!closedHtml.includes(profile.availability.period));
-  assert.ok(closedHtml.includes(profile.location.label));
-  assert.ok(closedHtml.includes(profile.availability.responseCommitment));
-
-  // Optional link mode renders the whole surface as a single accessible anchor
-  const linkedHtml = renderToStaticMarkup(
-    <LiveStatusCard href="/contact" linkLabel="Open contact page and availability" />,
-  );
-  assert.ok(linkedHtml.includes('href="/contact"'));
-  assert.ok(linkedHtml.includes('aria-label="Open contact page and availability"'));
+  const closed = renderToStaticMarkup(<Availability availability={{ ...profile.availability, open: false }} />).replaceAll("&amp;", "&");
+  assert.ok(!closed.includes(profile.availability.statusLabel));
+  assert.ok(!closed.includes(profile.availability.period));
+  assert.ok(closed.includes(profile.location.label));
+  assert.ok(closed.includes(profile.availability.responseCommitment));
 });

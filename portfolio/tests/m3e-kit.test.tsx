@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { renderToStaticMarkup } from "react-dom/server";
+import { FilterChip } from "../components/ui/filter-chip";
+import { IconButton } from "../components/ui/icon-button";
+import { Switch } from "../components/ui/switch";
+import { SPRING_PRESETS } from "../lib/shapes/spring-driver";
+
+const kit = ["styles/kit.css", "styles/shell.css", "styles/home.css", "styles/project-card.css", "components/projects/project-catalog.module.css", "components/projects/project-preview.module.css", "components/projects/project-detail.module.css", "components/projects/project-gallery.module.css", "components/projects/project-pictures.module.css", "components/ui/section-nav.module.css", "components/about/about-page.module.css", "components/skills/skills-explorer.module.css", "components/skills/skill-dialog.module.css", "components/skills/learning-roadmap.module.css", "components/skills/code-samples.module.css", "components/achievements/achievements-page.module.css", "components/achievements/coding-profiles.module.css", "components/achievements/github.module.css", "components/shell/destination-nav.module.css", "components/shell/more-bottom-sheet.module.css", "components/color-seed-picker.module.css", "components/command-palette.module.css"]
+  .map((file) => readFileSync(file, "utf8")).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+
+test("springs match the M3 Expressive damping ratios, and effects never overshoot", () => {
+  const ratio = ({ stiffness, damping, mass }: { stiffness: number; damping: number; mass: number }) => damping / (2 * Math.sqrt(stiffness * mass));
+  assert.equal(ratio(SPRING_PRESETS.spatial).toFixed(2), "0.80");
+  assert.equal(ratio(SPRING_PRESETS.effects).toFixed(2), "1.00");
+  assert.equal(ratio(SPRING_PRESETS.micro).toFixed(2), "1.00");
+});
+
+test("the kit uses roles and tokens that exist", () => {
+  const css = ["app/globals.css", ...readdirSync("styles").map((file) => `styles/${file}`)].map((file) => readFileSync(file, "utf8")).join("\n");
+  // Set inline: the color picker's swatches, the number of tiles on Home, a screenshot's shape, what a shape turns into, the width of a skill group and the length of a progress bar.
+  const inline = ["--seed-color", "--seed-on-color", "--stat-count", "--ratio", "--morph-view", "--morph-hover", "--columns", "--share"];
+  const defined = new Set([...inline, ...[...(css + kit).matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1])]);
+  const missing = [...kit.matchAll(/var\((--[\w-]+)\)/g)].map((match) => match[1]).filter((name) => !defined.has(name));
+  assert.deepEqual([...new Set(missing)], []);
+  assert.doesNotMatch(kit, /#[\da-f]{3,8}\b|rgba?\(|transition:\s*all/i);
+});
+
+test("spatial curves never drive color or opacity in the kit", () => {
+  assert.doesNotMatch(kit, /(?:opacity|color|shadow) var\(--m3-spatial/);
+  assert.doesNotMatch(kit, /(?:transform|translate|scale|radius) var\(--m3-effects/);
+});
+
+test("kit controls expose their name and state", () => {
+  const icon = renderToStaticMarkup(<IconButton icon="close" aria-label="Close" />);
+  assert.match(icon, /type="button"/);
+  assert.match(icon, /aria-label="Close"/);
+  assert.match(renderToStaticMarkup(<FilterChip selected>All</FilterChip>), /aria-pressed="true"/);
+  assert.doesNotMatch(renderToStaticMarkup(<FilterChip>Remove</FilterChip>), /aria-pressed/);
+  assert.match(renderToStaticMarkup(<Switch checked={false} onChange={() => {}} aria-label="Sound" />), /<label[^>]*><input type="checkbox" aria-label="Sound"/);
+});

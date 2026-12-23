@@ -11,8 +11,10 @@ const shapes: Record<ShapeName, string> = {
   roundedSquare: "var(--shape-polygon-rounded-square)",
   circle: "var(--shape-polygon-circle)",
   scalloped: "var(--shape-polygon-scalloped)",
+  // The exact curves: these two are also used large, where 32 straight lines would show.
+  cookie: "var(--shape-curve-cookie)",
   blob: "var(--shape-polygon-blob)",
-  clover: "var(--shape-polygon-clover)",
+  clover: "var(--shape-curve-clover)",
   diamond: "var(--shape-polygon-diamond)",
 };
 
@@ -35,10 +37,10 @@ export function MorphingShape({
   children,
   className = "",
   shape = "roundedSquare",
-  viewShape = "scalloped",
+  viewShape = "cookie",
   hoverShape = "circle",
   focusShape = "blob",
-  pressShape = "scalloped",
+  pressShape = "cookie",
   selectedShape = "blob",
   morphOnView = false,
   morphed = false,
@@ -60,7 +62,7 @@ export function MorphingShape({
       if (connected || !element.isConnected) return;
       connected = true;
       observer?.disconnect();
-      const scope = element.closest<HTMLElement>(".brand, .project-card, [data-project-slug], .headerArt, .hero-building-banner, .live-status-card--interactive") ?? element;
+      const scope = element.closest<HTMLElement>(".brand, .project-card, [data-project-slug], .headerArt, .hero-building-banner") ?? element;
       disconnect = connectShape(element, scope, {
         rest: shape, view: viewShape, hover: hoverShape,
         focus: focusShape, press: pressShape, selected: selectedShape,

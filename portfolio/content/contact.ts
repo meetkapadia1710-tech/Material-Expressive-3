@@ -1,23 +1,72 @@
-export const contactCopy = {
-  eyebrow: "Let's connect",
-  title: "Have an Interesting Idea?",
-  description: "I'm always interested in building useful software, exploring challenging technical problems, and collaborating on meaningful projects. If you're working on an interesting idea, want to discuss technology, or see an opportunity to collaborate, I'd be glad to connect.",
-  formTitle: "Start a conversation",
-  socialTitle: "Find me online",
-  formDescription: "Your message will be prepared in your email app. Nothing is sent from this website.",
-  name: "Your name",
-  namePlaceholder: "Meet",
-  subject: "Subject",
-  subjectPlaceholder: "What would you like to discuss?",
-  message: "Message",
-  messagePlaceholder: "Tell me a little about your idea...",
-  submit: "Open email app",
-  opening: "Opening your email app",
-  resumeCard: {
-    label: "Resume",
-    summary: "View coursework, credentials, and coding metrics, or print an ATS-ready copy.",
-    cta: "View Digital Resume",
+import type { IconName } from "@/components/icon";
+
+export type ContactTopic = { id: string; icon: IconName; label: string; subject: string; hint: string };
+
+export const contactTopics: readonly ContactTopic[] = [
+  {
+    id: "internship",
+    icon: "briefcase",
+    label: "SDE / Internship Opportunity",
+    subject: "SDE / Internship Opportunity Discussion",
+    hint: "Tell me about the role, company/team, tech stack, and location (remote or on-site)...",
   },
+  {
+    id: "collaboration",
+    icon: "rocket",
+    label: "Project Collaboration",
+    subject: "Project Collaboration Proposal",
+    hint: "Tell me about your project idea, goals, timeline, and how we could build it together...",
+  },
+  {
+    id: "chat",
+    icon: "coffee",
+    label: "Tech Chat / Coffee",
+    subject: "Informal Tech Chat & Discussion",
+    hint: "What topics would you like to explore? (e.g. system design, full-stack architectures, AI)...",
+  },
+  {
+    id: "repograde",
+    icon: "lightbulb",
+    label: "Feedback on RepoGrade",
+    subject: "Feedback & Ideas for RepoGrade",
+    hint: "Share your thoughts, suggestions, feature ideas, or issues with RepoGrade AST code scoring...",
+  },
+  {
+    id: "meetos",
+    icon: "lightbulb",
+    label: "Feedback on MeetOS",
+    subject: "Feedback & Ideas for MeetOS",
+    hint: "Tell me what worked well on the MeetOS desktop and where you got stuck.",
+  },
+];
+
+export const contactCopy = {
+  title: "Have an Interesting Idea?",
+  /** The title again, split where the weight changes. */
+  titleParts: ["Have an", "Interesting Idea?"],
+  description: "I'm always interested in building useful software, exploring challenging technical problems, and collaborating on meaningful projects. If you're working on an interesting idea, want to discuss technology, or see an opportunity to collaborate, I'd be glad to connect.",
+  invitation: "If you're working on an interesting idea, want to discuss technology, or see an opportunity to collaborate, I'd be glad to connect.",
+  formTitle: "Start a conversation",
+  topicTitle: "What would you like to discuss?",
+  topicHint: "Select a topic to auto-fill details, or leave unselected to write your own",
+  allRequired: "All fields are required.",
+  name: "Your name",
+  email: "Your email",
+  emailPlaceholder: "you@example.com",
+  subject: "Subject",
+  message: "Message",
+  messageHint: "Tell me a little about your idea...",
+  send: "Send Message",
+  sending: "Sending...",
+  retry: "Try again",
+  emailApp: "Or open email app",
+  emailAppHint: "Your email app opens with this message in it.",
+  defaultSubject: "Portfolio Inquiry",
+  sentTitle: "Message Sent Directly!",
+  sentText: "Thank you for reaching out. Your message has been routed to Meet's inbox and you'll receive a response shortly.",
+  sendAnother: "Send Another Message",
+  linksTitle: "Find me online",
+  resume: "View Digital Resume",
   errors: {
     nameRequired: "Enter your name.",
     nameTooLong: "Keep your name under 100 characters.",
@@ -25,5 +74,10 @@ export const contactCopy = {
     subjectTooLong: "Keep the subject under 160 characters.",
     messageRequired: "Enter a message.",
     messageTooLong: "Keep your message under 5,000 characters.",
+  },
+  failures: {
+    unavailable: "Online delivery is currently unavailable. Your draft is still here. You can open it in your email app below.",
+    rejected: "Your message could not be sent. Try again or open your draft in your email app below.",
+    offline: "Unable to connect. Your draft is still here. Try again or open it in your email app below.",
   },
 } as const;

@@ -1,9 +1,11 @@
 "use client";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { interfaceCopy as copy } from "@/content/interface";
-import { Icon } from "./icon";
+import { Icon, type IconName } from "./icon";
+import { IconButton } from "./ui/icon-button";
 import { registerViewTransition, skipActiveViewTransition } from "./motion/view-transition-coordinator";
 import { applyStoredColorScheme } from "@/lib/dynamic-color-state";
+import { afterExit } from "@/lib/after-exit";
 import { copyToClipboard } from "@/lib/clipboard";
 import { playTactileSound, triggerFeedback, triggerHaptic } from "@/lib/sound-engine";
 const ToastContext = createContext<(message: string) => void>(() => {});
@@ -82,13 +84,36 @@ export function toggleThemeChoice() {
   const value: ThemeChoice = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   setThemeChoice(value);
 }
+const TOAST_MS = 7000;
+
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toast, setToast] = useState<{message: string; id: number} | null>(null);
-  useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(null), 7000); const dismiss = (event: KeyboardEvent) => { if (event.key === "Escape") setToast(null); }; window.addEventListener("keydown", dismiss); return () => { clearTimeout(timer); window.removeEventListener("keydown", dismiss); }; }, [toast]);
-  return <ToastContext.Provider value={(message) => setToast({ message, id: Date.now() })}>{children}<div className="toast-region" role="status" aria-live="polite" aria-atomic="true">{toast ? <div className="toast" key={toast.id}><span>{toast.message}</span><button type="button" onClick={() => setToast(null)} aria-label={copy.dismiss}>×</button></div> : null}</div></ToastContext.Provider>;
+  const [toast, setToast] = useState<{ message: string; id: number; open: boolean } | null>(null);
+  const element = useRef<HTMLDivElement>(null);
+  const notify = useCallback((message: string) => setToast({ message, id: Date.now(), open: true }), []);
+  const dismiss = useCallback(() => setToast((current) => current && { ...current, open: false }), []);
+  useEffect(() => {
+    if (!toast) return;
+    if (!toast.open) return element.current ? afterExit(element.current, () => setToast(null)) : undefined;
+    const timer = setTimeout(dismiss, TOAST_MS);
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") dismiss(); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => { clearTimeout(timer); window.removeEventListener("keydown", onKeyDown); };
+  }, [toast, dismiss]);
+  return <ToastContext.Provider value={notify}>
+    {children}
+    <div className="toast-region" role="status" aria-live="polite" aria-atomic="true">
+      {toast ? <div ref={element} className="toast" key={toast.id} data-open={toast.open || undefined}>
+        <span>{toast.message}</span>
+        <IconButton icon="close" onClick={dismiss} aria-label={copy.dismiss} />
+      </div> : null}
+    </div>
+  </ToastContext.Provider>;
 }
+
 export function ThemeToggle() {
   const [choice, setChoice] = useState<ThemeChoice>("system");
+  // The header and the More sheet can both be mounted, and one name would make them one radio group.
+  const name = useId();
   useEffect(() => {
     setChoice(document.documentElement.dataset.preference as ThemeChoice || "system");
     const media = matchMedia("(prefers-color-scheme: dark)");
@@ -110,9 +135,28 @@ export function ThemeToggle() {
     };
   }, []);
   const options = [{ value: "light", label: copy.light, icon: "sun" }, { value: "dark", label: copy.dark, icon: "moon" }, { value: "system", label: copy.system, icon: "monitor" }] as const;
-  return <fieldset className="theme-control"><legend className="sr-only">{copy.theme}</legend>{options.map((option) => <label className="theme-option" key={option.value} title={option.label}><input className="sr-only" type="radio" name="appearance" value={option.value} checked={choice === option.value} onChange={(event) => { triggerFeedback("toggle"); setChoice(option.value); setThemeChoice(option.value, event.currentTarget.closest(".theme-option") as HTMLElement | null); }} /><span className="theme-icon"><Icon name={option.icon} /></span><span className="sr-only">{option.label}</span></label>)}</fieldset>;
+  return <fieldset className="theme-control m3-connected">
+    <legend className="sr-only">{copy.theme}</legend>
+    {options.map((option) => <label className="theme-option m3-connected-item m3-state" key={option.value} title={option.label}>
+      <input
+        className="sr-only"
+        type="radio"
+        name={name}
+        value={option.value}
+        checked={choice === option.value}
+        onChange={(event) => {
+          triggerFeedback("toggle");
+          setChoice(option.value);
+          setThemeChoice(option.value, event.currentTarget.closest<HTMLElement>(".theme-option"));
+        }}
+      />
+      <Icon name={option.icon} />
+      <span className="sr-only">{option.label}</span>
+    </label>)}
+  </fieldset>;
 }
-export function CopyEmail({ email }: { email: string }) {
+
+export function CopyEmail({ email, className = "button button-secondary", icon }: { email: string; className?: string; icon?: IconName }) {
   const notify = useContext(ToastContext);
   const [fallback, setFallback] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -132,5 +176,5 @@ export function CopyEmail({ email }: { email: string }) {
       setTimeout(() => setCopied(false), 2000);
     }
   }
-  return <span className="copy-email"><button className="button button-secondary" type="button" onClick={copyAddress}>{copied ? copy.copied : copy.copyEmail}</button>{fallback ? <input ref={input} readOnly value={email} aria-label={copy.copyEmail} onFocus={(event) => event.target.select()} /> : null}</span>;
+  return <span className="copy-email"><button className={className} type="button" onClick={copyAddress}>{icon ? <Icon name={copied ? "check" : icon} /> : null}{copied ? copy.copied : copy.copyEmail}</button>{fallback ? <input ref={input} readOnly value={email} aria-label={copy.copyEmail} onFocus={(event) => event.target.select()} /> : null}</span>;
 }

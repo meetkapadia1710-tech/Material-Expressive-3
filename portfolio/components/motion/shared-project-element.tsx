@@ -43,26 +43,29 @@ type SharedProjectElementProps = {
   as?: "div" | "article" | "span";
   className?: string;
   style?: CSSProperties;
+  hidden?: boolean;
+  /** For an item that something else moves: only a page change animates it here. */
+  "data-motion-item"?: true;
   "data-project-accent"?: string;
   ariaHidden?: boolean;
   children: ReactNode;
 };
 
-export function SharedProjectElement({ slug, scope, element, as = "div", className, style, "data-project-accent": projectAccent, ariaHidden, children }: SharedProjectElementProps) {
+export function SharedProjectElement({ slug, scope, element, as = "div", ariaHidden, children, ...rest }: SharedProjectElementProps) {
   const enabled = useSharedProjectTransitionEnabled();
-  const attributes = {
-    className,
-    style,
-    "data-project-accent": projectAccent,
-    "aria-hidden": ariaHidden || undefined,
-  };
-  if (!enabled) {
+  const attributes = { ...rest, "aria-hidden": ariaHidden || undefined };
+  const layoutId = sharedProjectLayoutId(scope, slug, element, enabled);
+  // A page that was opened directly has nothing to share. Staying plain means its
+  // content is not built a second time once motion is ready.
+  if (!layoutId) {
     const Element = as;
     return <Element {...attributes}>{children}</Element>;
   }
   const sharedProps = {
     ...attributes,
-    layoutId: sharedProjectLayoutId(scope, slug, element, enabled),
+    layoutId,
+    // A constant: without it every render of the list would start this animation too.
+    layoutDependency: scope === "catalog" ? 0 : undefined,
     transition: {
       layout: {
         duration: readMotionMilliseconds("--motion-duration-card", 400) / 1000,

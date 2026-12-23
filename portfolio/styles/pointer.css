@@ -9,12 +9,11 @@
     transition: opacity var(--motion-duration-fast) var(--motion-project-effects-easing);
   }
   [data-pointer-effect="card"][data-pointer-active]::after { opacity: .16; }
-  [data-pointer-effect="magnetic"].button, [data-pointer-effect="magnetic"].nav-link { translate: var(--pointer-x, 0px) var(--pointer-y, 0px); transition: translate var(--motion-duration-fast) var(--motion-project-effects-easing), transform var(--motion-duration-navigation) var(--spring); }
+  [data-pointer-effect="magnetic"].button { translate: var(--pointer-x, 0px) var(--pointer-y, 0px); transition: translate var(--motion-duration-fast) var(--motion-project-effects-easing), transform var(--motion-duration-navigation) var(--spring); }
   [data-pointer-effect="hero"] .bloom { translate: var(--pointer-x, 0px) var(--pointer-y, 0px); transition: translate var(--motion-duration-pointer) var(--motion-project-effects-easing); }
   [data-pointer-reset], [data-pointer-reset]::after, [data-pointer-reset] .bloom { transition: none !important; }
 }
 /* Keyboard focus communicates the same affordance, without pointer-dependent motion. */
-.nav-link:focus-visible:not(.active) { background: var(--color-surface-container-high); }
 .button-primary:focus-visible { background: var(--color-primary-container); color: var(--color-on-primary-container); }
 .button-dark:focus-visible { background: var(--color-surface-container-highest); color: var(--color-on-surface); }
 [data-project-slug]:focus-visible,
@@ -41,32 +40,17 @@
     button[aria-pressed],
     button[role="tab"],
     [data-mobile-destination],
-    .nav-link,
-    .nav-segment-button,
-    .filter-sheet-chip,
-    .about-doc-chip.is-link,
-    .achievement-doc-chip.is-link,
+    [data-nav-item],
+    .m3-chip,
     .project-title-link,
     [data-project-slug] [data-project-transition],
     .project-card,
     article[data-project-slug],
-    .achievement-card,
-    .achievement-entry,
-    .hero-badge-trigger,
     .hero-building-banner,
-    .detail-pagination > a,
-    .detail-aside a,
-    .skill-chip-card,
-    .skill-item-interactive,
-    .skill-modal-project-card,
+    .m3-state,
     .theme-option,
-    a[class*="sheetNavLink"],
-    [class*="actionChip"],
-    a[class*="actionButton"],
-    a.actionButton,
-    a.github-link,
-    a.project-action-link,
-    a.credential-view-btn
+    .m3-list-item,
+    .footer-link
   ) {
     -webkit-tap-highlight-color: transparent;
   }
@@ -77,8 +61,7 @@
     [data-mobile-destination],
     .project-title-link,
     [data-project-slug] [data-project-transition],
-    .nav-segment-button,
-    .filter-sheet-chip
+    .m3-chip
   ):not(.button) {
     transition: scale var(--motion-duration-fast) var(--motion-project-spatial-easing);
   }
@@ -90,8 +73,7 @@
       [data-mobile-destination],
       .project-title-link,
       [data-project-slug] [data-project-transition],
-      .nav-segment-button,
-      .filter-sheet-chip
+      .m3-chip
     ):not(.button):not([data-touch-morph="true"]):active {
       scale: .97;
     }
@@ -118,32 +100,17 @@
     button[aria-pressed],
     button[role="tab"],
     [data-mobile-destination],
-    .nav-link,
-    .nav-segment-button,
-    .filter-sheet-chip,
-    .about-doc-chip.is-link,
-    .achievement-doc-chip.is-link,
+    [data-nav-item],
+    .m3-chip,
     .project-title-link,
     [data-project-slug] [data-project-transition],
     .project-card,
     article[data-project-slug],
-    .achievement-card,
-    .achievement-entry,
-    .hero-badge-trigger,
     .hero-building-banner,
-    .detail-pagination > a,
-    .detail-aside a,
-    .skill-chip-card,
-    .skill-item-interactive,
-    .skill-modal-project-card,
+    .m3-state,
     .theme-option,
-    a[class*="sheetNavLink"],
-    [class*="actionChip"],
-    a[class*="actionButton"],
-    a.actionButton,
-    a.github-link,
-    a.project-action-link,
-    a.credential-view-btn
+    .m3-list-item,
+    .footer-link
   ):where(:active, [data-touch-pressed="true"]):not([data-touch-ripple-active="true"]) {
     box-shadow: inset 0 0 0 999px color-mix(in srgb, currentColor 10%, transparent);
   }

@@ -151,12 +151,6 @@ export const problemSolvingTopics: readonly string[] = [
   "Subnetting",
 ];
 
-export interface LeetCodeSubmissionItem {
-  title: string;
-  titleSlug: string;
-  timestamp: string;
-}
-
 export interface LeetCodePatternItem {
   title: string;
   subtitle: string;
@@ -170,7 +164,6 @@ export interface LeetCodeBreakdown {
   medium: { count: number; percentage: number; tagLabel: string; highlight?: string };
   hard: { count: number; percentage: number };
   patterns: readonly LeetCodePatternItem[];
-  recentSubmissions?: readonly LeetCodeSubmissionItem[];
   fetchedAt?: string;
   source?: "live" | "cache";
   provenance?: string;
@@ -220,22 +213,64 @@ export const academicHonorsAndLeadership: readonly HonorItem[] = [
 ];
 
 export const achievementsPageCopy = {
-  eyebrow: "Along the way",
   title: "Achievements.",
   description: "Experience, learning, and problem solving.",
+  navigation: { label: "Achievements sections", coding: "Coding profiles", github: "GitHub" },
   experienceTitle: "Experience",
   hackathonsTitle: "Hackathons",
   certificationsTitle: "Certifications",
-  codingTitle: "Coding Profiles and Problem Solving",
+  codingTitle: "Coding profiles and problem solving",
   topicsTitle: "DSA and systems topics",
+  patternsTitle: "Patterns in practice",
   documentsLabel: "Documents",
+  tagsLabel: "Skills and technologies",
   entryLinkLabel: "View details",
+  newTab: "opens in a new tab",
+  copyId: "Copy credential",
+  idCopied: "Credential ID copied",
+  idNotCopied: "The credential ID could not be copied",
   problemsLabel: "Problems solved",
+  mediumLabel: "Medium problems",
   ratingLabel: "Rating",
+  highestRatingLabel: "Highest rating",
   scoreLabel: "Coding score",
-  updatedLabel: "Updated",
-  honorsTitle: "Academic Honors & Leadership",
-  honorsEyebrow: "Campus & Community",
-  leetcodeBreakdownTitle: "LeetCode Breakdown & Algorithmic Patterns",
+  leetCode: {
+    title: "LeetCode",
+    solved: "problems solved",
+    difficulty: "Difficulty",
+    levels: { all: "All", easy: "Easy", medium: "Medium", hard: "Hard" },
+    ringLabel: (total: number, easy: number, medium: number, hard: number) => `${total} problems solved: ${easy} easy, ${medium} medium and ${hard} hard`,
+  },
+  sync: {
+    live: "Updated",
+    cache: "Cached copy from",
+    manual: "Checked by hand on",
+    interval: (minutes: number) => `Refreshes every ${minutes} minutes`,
+    manualInterval: "Not refreshed automatically",
+    unknownTime: "at an unknown time",
+    unavailable: "Stats temporarily unavailable",
+  },
+  github: {
+    contributions: "Contributions in the last year",
+    currentStreak: "Current streak",
+    longestStreak: "Longest streak",
+    busiestDay: (date: string) => `Most in one day, ${date}`,
+    days: (count: number) => `${count} ${count === 1 ? "day" : "days"}`,
+    calendar: "Contributions by day",
+    calendarRegion: "Contribution calendar",
+    scrollHint: "Scroll sideways to see earlier weeks.",
+    calendarUnavailable: "GitHub contribution data is currently unavailable.",
+    less: "Less",
+    more: "More",
+    perMonth: "Contributions per month",
+    month: "Month",
+    count: "Contributions",
+    contributionCount: (count: number) => count === 0 ? "No contributions" : `${count} ${count === 1 ? "contribution" : "contributions"}`,
+    languages: "Top languages",
+    repositoryCount: (count: number) => `${count} ${count === 1 ? "repository" : "repositories"}`,
+    recent: "Recently updated repositories",
+    repositories: "Repositories",
+    repositoriesUnavailable: "GitHub repository data is currently unavailable.",
+  },
   empty: { title: "Nothing to share here yet.", description: "Updates will appear here as this collection grows." },
 };

@@ -15,7 +15,7 @@ export function createPointerTracker(env: PointerEnvironment) {
   const subscribers = new Map<Element, { callback: Subscriber; visible: boolean; active: boolean }>();
   let enabled = false;
   let queued = false;
-  let position: { x: number; y: number } | null = null;
+  let position: { x: number; y: number; hitPath: Set<EventTarget> | null } | null = null;
   const reset = (immediate = false) => {
     env.cancel(flush); queued = false; position = null;
     subscribers.forEach((subscriber) => { if (subscriber.active) subscriber.callback(null, immediate); subscriber.active = false; });
@@ -23,12 +23,17 @@ export function createPointerTracker(env: PointerEnvironment) {
   const flush = () => {
     queued = false;
     if (!enabled || !position) return;
+    const { x: pointerX, y: pointerY, hitPath } = position;
     // Batch all geometry reads before subscriber callbacks write styles.
     const updates: { subscriber: { callback: Subscriber; visible: boolean; active: boolean }; sample: PointerSample | null }[] = [];
     subscribers.forEach((subscriber, element) => {
       if (!subscriber.visible || !element.isConnected) return;
+      if (hitPath && !hitPath.has(element)) {
+        if (subscriber.active) updates.push({ subscriber, sample: null });
+        return;
+      }
       const rect = element.getBoundingClientRect();
-      const x = position!.x - rect.left, y = position!.y - rect.top;
+      const x = pointerX - rect.left, y = pointerY - rect.top;
       const inside = rect.width > 0 && rect.height > 0 && x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
       updates.push({ subscriber, sample: inside ? { x, y, width: rect.width, height: rect.height } : null });
     });
@@ -40,7 +45,11 @@ export function createPointerTracker(env: PointerEnvironment) {
   const move = (event: PointerEvent) => {
     if (event.pointerType !== "mouse" && event.pointerType !== "pen") { reset(true); return; }
     if (![...subscribers.values()].some((subscriber) => subscriber.visible)) return;
-    position = { x: event.clientX, y: event.clientY };
+    // A trusted pointer event has already been hit-tested by the browser.
+    // Keep the geometry fallback for synthetic events dispatched on window.
+    const hitPath = event.isTrusted && event.target instanceof Element && !event.target.hasPointerCapture?.(event.pointerId)
+      ? new Set(event.composedPath()) : null;
+    position = { x: event.clientX, y: event.clientY, hitPath };
     if (!queued) { queued = true; env.schedule(flush); }
   };
   const leave = (event: PointerEvent) => { if (!event.relatedTarget) reset(); };

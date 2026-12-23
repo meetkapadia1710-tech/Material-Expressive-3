@@ -80,7 +80,7 @@ function Reveal({ pathname }: { pathname: string }) {
       }
     }, { threshold: 0.08 });
     const main = document.querySelector("main");
-    const selector = "section, .project-card, [data-project-slug], .achievement-entry, .coding-profile, .about-timeline-item, .about-campus-card, .about-topic-item, [data-morph-in-view]";
+    const selector = "section, .project-card, [data-project-slug], [data-morph-in-view]";
     const watch = (element: Element) => {
       if (seen.has(element) || reduced.matches) return;
       observer.observe(element);
@@ -125,6 +125,7 @@ export function MotionRuntime() {
   const initialPath = useRef(pathname);
   const activePath = useRef(pathname);
   const historyNavigation = useRef(false);
+  const enterFromHistory = useRef(false);
   const pendingPath = useRef<{ pathname: string; resolve: () => void } | null>(null);
   const activeRouteTransition = useRef<RouteViewTransition | null>(null);
   const routeScrollPositions = useRef(new Map<string, number>());
@@ -291,7 +292,7 @@ export function MotionRuntime() {
       if (typeof href === "string") pushRoute(href);
     };
 
-    const onPopState = () => {
+    const onHistory = () => {
       const from = activePath.current;
       const to = window.location.pathname;
       routeScrollPositions.current.set(from, window.scrollY);
@@ -302,9 +303,9 @@ export function MotionRuntime() {
       if (canShare && enteringDetail) routeRoot.dataset.projectOrigin = projectCollectionOrigin(from) ?? "";
       const sharedProjectNavigation = canShare && pair && (enteringDetail || routeRoot.dataset.projectOrigin === projectCollectionOrigin(to));
       sendIntent(from, to, sharedProjectNavigation);
-      if (sharedProjectNavigation || matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches || !supportsViewTransitions()) return;
-      const pathChange = waitForPath(to);
-      runNativeTransition(() => pathChange);
+      // The new page is drawn as soon as this returns, too early for a view
+      // transition to keep a picture of the old one: only the new page moves.
+      enterFromHistory.current = from !== to && !sharedProjectNavigation && !matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches;
     };
 
     const onUnhandledRejection = (event: PromiseRejectionEvent) => {
@@ -321,12 +322,12 @@ export function MotionRuntime() {
     window.addEventListener("unhandledrejection", onUnhandledRejection, true);
     document.addEventListener("click", onNavigation, true);
     window.addEventListener("portfolio:route-request", onRouteRequest);
-    window.addEventListener("popstate", onPopState, true);
+    window.addEventListener("portfolio:history", onHistory);
     return () => {
       window.removeEventListener("unhandledrejection", onUnhandledRejection, true);
       document.removeEventListener("click", onNavigation, true);
       window.removeEventListener("portfolio:route-request", onRouteRequest);
-      window.removeEventListener("popstate", onPopState, true);
+      window.removeEventListener("portfolio:history", onHistory);
       pendingPath.current?.resolve();
       try {
         activeRouteTransition.current?.skipTransition();
@@ -359,6 +360,9 @@ export function MotionRuntime() {
         if (!target) return;
         event.preventDefault();
         history.pushState(null, "", link.hash);
+        // A screen reader scrolls to a link and presses it at once. Start from where the
+        // page is now, not from where it was before that.
+        instance.scrollTo(window.scrollY, { immediate: true, force: true });
         instance.scrollTo(target, { offset: -36 });
         target.setAttribute("tabindex", "-1");
         target.focus({ preventScroll: true });
@@ -413,7 +417,21 @@ export function MotionRuntime() {
       }
     };
 
+    // Back where the reader was in the first frame; the second pass corrects it
+    // once sections that were skipped have their real height.
+    if (restoringHistory && !hash) finish();
     requestAnimationFrame(() => requestAnimationFrame(finish));
+
+    if (enterFromHistory.current) {
+      enterFromHistory.current = false;
+      const surface = document.querySelector(".route-transition-surface");
+      const enter = (frames: PropertyIndexedKeyframes, token: string) => {
+        const [duration, ...curve] = readMotionValue(token, "300ms ease-out").split(" ");
+        surface?.animate(frames, { duration: Number.parseFloat(duration), easing: curve.join(" ") });
+      };
+      enter({ opacity: [0, 1] }, "--m3-effects-default");
+      enter({ translate: ["-14px 0px", "0px 0px"] }, "--m3-spatial-default");
+    }
   }, [pathname]);
 
   // Idle prefetcher for main routes: respects Save-Data and 2G connections

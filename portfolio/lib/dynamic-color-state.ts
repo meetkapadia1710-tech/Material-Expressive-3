@@ -45,11 +45,6 @@ export function readStoredPaletteChoice(): StoredPaletteChoice {
   return DEFAULT_COLOR_PALETTE_CHOICE;
 }
 
-export function readStoredColorRecord(): StoredDynamicColorRecord | null {
-  const choice = readStoredPaletteChoice();
-  return choice.mode === "seed" ? choice.record : null;
-}
-
 export function applyColorRecordToDocument(record: StoredDynamicColorRecord, theme: "light" | "dark") {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
@@ -71,14 +66,6 @@ export function clearColorRecordFromDocument() {
   delete root.dataset.colorSource;
   root.style.removeProperty("--color-seed");
   root.dataset.colorPalette = "default";
-}
-
-export function persistDefaultColorChoice() {
-  try {
-    localStorage.setItem(DYNAMIC_COLOR_STORAGE_KEY, JSON.stringify(DEFAULT_COLOR_PALETTE_CHOICE));
-    localStorage.removeItem("portfolio-color-seed");
-  } catch { /* The static Default palette remains active if storage is unavailable. */ }
-  clearColorRecordFromDocument();
 }
 
 export function applyStoredColorScheme(theme: "light" | "dark") {

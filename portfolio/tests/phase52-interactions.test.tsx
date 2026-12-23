@@ -12,7 +12,6 @@ import {
 import { computeScrollFadeState } from "../components/ui/scroll-fade";
 import {
   SPRING_PRESETS,
-  animateSlidingIndicator,
   getFramerSpring,
   sampleSpringValues,
 } from "../lib/shapes/spring-driver";
@@ -150,10 +149,4 @@ test("shared spring driver computes monotonic curves, aligns Framer spring param
   const framerSpatial = getFramerSpring("spatial");
   assert.equal(framerSpatial.type, "spring");
   assert.equal(framerSpatial.stiffness, SPRING_PRESETS.spatial.stiffness);
-
-  const mockMarker = { style: { transform: "", width: "", opacity: "" } } as unknown as HTMLElement;
-  animateSlidingIndicator(mockMarker, 88, 64, { animate: false, opacity: 1 });
-  assert.equal(mockMarker.style.transform, "translateX(88px)");
-  assert.equal(mockMarker.style.width, "64px");
-  assert.equal(mockMarker.style.opacity, "1");
 });

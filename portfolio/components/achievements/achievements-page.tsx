@@ -1,263 +1,52 @@
 import type { ReactNode } from "react";
-import type { Achievement } from "@/content/types";
+import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SectionNav, type PageSection } from "@/components/ui/section-nav";
 import { achievementsPageCopy as copy } from "@/content/achievements";
 import { achievementsData, getAchievementsContent, type AchievementsData } from "@/lib/achievements";
-import { Icon } from "@/components/icon";
-import { MorphingShape } from "@/components/motion/morphing-shape";
-import { CertificationsList } from "./certifications-list";
 import type { CodingStatsBundle } from "@/lib/coding-stats";
+import { AchievementCards, AchievementSection } from "./achievement-card";
+import styles from "./achievements-page.module.css";
 import { CodingProfilesSection } from "./coding-profiles-section";
-import { DocumentChips } from "./document-chips";
-import { AchievementsScrollNav } from "./achievements-scroll-nav";
-import { AchievementCard } from "./achievement-card";
 
-function AchievementTimelineEntry({
-  entry,
-  isLast = false,
-  toneRole = "secondary",
-  categoryLabel,
-}: {
-  entry: Achievement;
-  isLast?: boolean;
-  toneRole?: "primary" | "secondary" | "tertiary";
-  categoryLabel?: string;
-}) {
-  const shape = toneRole === "primary" ? "scalloped" : toneRole === "secondary" ? "roundedSquare" : "blob";
-  return (
-    <li className={`about-timeline-item tone-${toneRole}`}>
-      <div className="about-timeline-node-col" aria-hidden="true">
-        <MorphingShape
-          className="about-timeline-node-shape"
-          shape={shape}
-          hoverShape="circle"
-          pressShape="scalloped"
-          morphOnView={true}
-        >
-          <span className="about-timeline-node-fill" />
-        </MorphingShape>
-        {!isLast ? (
-          <div className="about-timeline-track">
-            <div className="about-timeline-track-fill" />
-          </div>
-        ) : null}
-      </div>
-
-      <article className="about-timeline-card achievement-entry" tabIndex={0}>
-        <div className="about-timeline-card-header">
-          <div className="about-timeline-chip-group">
-            {categoryLabel ? (
-              <span className="about-category-chip">{categoryLabel}</span>
-            ) : null}
-            {entry.dateLabel ? (
-              <span className="about-date-chip">{entry.dateLabel}</span>
-            ) : null}
-            {entry.timeConstraint ? (
-              <span className="spotlight-constraint-badge">{entry.timeConstraint}</span>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="about-timeline-card-body">
-          <h3>{entry.title}</h3>
-          {entry.organization ? (
-            <p className="about-organization achievement-organization">{entry.organization}</p>
-          ) : null}
-          {entry.description ? (
-            <p className="about-internship-description achievement-description">{entry.description}</p>
-          ) : null}
-
-          {entry.technologies?.length ? (
-            <div className="spotlight-tech-row about-timeline-tags" aria-label="Technologies used">
-              {entry.technologies.map((tech) => (
-                <span key={tech} className="spotlight-tech-tag about-timeline-tag">
-                  {tech}
-                </span>
-              ))}
-            </div>
-          ) : null}
-
-          {entry.documents?.length ? (
-            <DocumentChips documents={entry.documents} />
-          ) : null}
-
-          {entry.url ? (
-            <div className="achievement-entry-link-wrapper">
-              <a
-                className="text-link achievement-entry-link about-doc-chip is-link"
-                href={entry.url}
-                target={entry.url.startsWith("http") ? "_blank" : undefined}
-                rel={entry.url.startsWith("http") ? "noopener noreferrer" : undefined}
-                aria-label={`${copy.entryLinkLabel} for ${entry.title}, opens in a new tab`}
-              >
-                <span>{copy.entryLinkLabel}</span>
-                <Icon name="arrow-up-right" />
-              </a>
-            </div>
-          ) : null}
-        </div>
-      </article>
-    </li>
-  );
-}
-
-function AchievementSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section className="achievement-section" id={id} aria-labelledby={`${id}-heading`}>
-      <div className="achievement-section-header">
-        <h2 id={`${id}-heading`}>{title}</h2>
-      </div>
-      {children}
-    </section>
-  );
-}
-
-export function AchievementsPage({
-  data = achievementsData,
-  codingStats,
-  className = "",
-  children,
-}: {
+export function AchievementsPage({ data = achievementsData, codingStats, children }: {
   data?: AchievementsData;
   codingStats?: CodingStatsBundle | null;
-  className?: string;
+  /** The GitHub section. */
   children?: ReactNode;
 }) {
   const content = getAchievementsContent(data, codingStats);
-  const hasContent =
-    content.experience.length ||
-    content.hackathons.length ||
-    content.certifications.length ||
-    content.profiles.length ||
-    content.topics.length;
-  const sectionIds = [
-    content.experience.length && "achievement-experience",
-    content.hackathons.length && "achievement-hackathons",
-    content.certifications.length && "achievement-certifications",
-    (content.profiles.length || content.topics.length) && "achievement-coding",
-    children && "achievement-github",
-  ].filter((id): id is string => typeof id === "string");
+  const hasCoding = content.profiles.length > 0 || content.topics.length > 0;
+  const hasContent = hasCoding || content.experience.length > 0 || content.hackathons.length > 0 || content.certifications.length > 0;
+  const sections: PageSection[] = [
+    ...(hasCoding ? [{ id: "achievement-coding", title: copy.navigation.coding, icon: "code" } as const] : []),
+    ...(content.experience.length ? [{ id: "achievement-experience", title: copy.experienceTitle, icon: "briefcase" } as const] : []),
+    ...(content.hackathons.length ? [{ id: "achievement-hackathons", title: copy.hackathonsTitle, icon: "rocket" } as const] : []),
+    ...(content.certifications.length ? [{ id: "achievement-certifications", title: copy.certificationsTitle, icon: "school" } as const] : []),
+    ...(children ? [{ id: "achievement-github", title: copy.navigation.github, icon: "github" } as const] : []),
+  ];
 
   return (
-    <article className={`page-width ${className}`}>
-      {/* Material 3 Expressive Header with Header Art Morph */}
-      <header className="achievements-header">
-        <div className="achievements-header-content">
-          <p className="eyebrow">{copy.eyebrow}</p>
-          <h1>{copy.title}</h1>
-          <p className="achievements-description">{copy.description}</p>
-        </div>
-        <div className="achievements-header-art-container" aria-hidden="true">
-          <MorphingShape
-            className="achievements-header-art"
-            shape="scalloped"
-            viewShape="blob"
-            hoverShape="circle"
-            pressShape="roundedSquare"
-            morphOnView={true}
-          >
-            <Icon name="spark" />
-          </MorphingShape>
-        </div>
-      </header>
+    <article className="page-width">
+      <PageHeader title={copy.title} text={copy.description} icon="trophy" shape="cookie" activeShape="clover" />
+      {sections.length > 1 ? <SectionNav className={styles.nav} sections={sections} label={copy.navigation.label} /> : null}
 
-      {/* Sticky Section Navigation & Fluid Scroll Progress Indicator */}
-      {sectionIds.length > 1 ? <AchievementsScrollNav sectionIds={sectionIds} /> : null}
-
-      {/* 1. Experience Timeline Section */}
-      {content.experience.length ? (
-        <AchievementSection id="achievement-experience" title={copy.experienceTitle}>
-          <div className="achievement-experience-list">
-            <ol className="about-timeline-stream">
-              {content.experience.map((entry, idx) => (
-                <AchievementTimelineEntry
-                  key={entry.id}
-                  entry={entry}
-                  isLast={idx === content.experience.length - 1}
-                  toneRole="primary"
-                  categoryLabel="Corporate Internship"
-                />
-              ))}
-            </ol>
-          </div>
-        </AchievementSection>
-      ) : null}
-
-      {/* 2. Hackathons Section */}
-      {content.hackathons.length ? (
-        <AchievementSection id="achievement-hackathons" title={copy.hackathonsTitle}>
-          <div className="achievement-hackathons-grid">
-            {content.hackathons.map((entry, idx) => (
-              <AchievementCard
-                key={entry.id}
-                entry={entry}
-                index={idx}
-                categoryLabel={entry.id === "supermemory" ? "Hackathon Solo Build" : "Idea Stage Submission"}
-                shape={idx % 2 === 0 ? "diamond" : "blob"}
-                iconName={idx % 2 === 0 ? "trophy" : "spark"}
-                tone={idx % 2 === 0 ? "secondary" : "tertiary"}
-              />
-            ))}
-          </div>
-        </AchievementSection>
-      ) : null}
-
-      {/* 3. Certifications Section */}
-      {content.certifications.length ? (
-        <AchievementSection id="achievement-certifications" title={copy.certificationsTitle}>
-          <CertificationsList certifications={content.certifications} />
-        </AchievementSection>
-      ) : null}
-
-      {/* 4. Coding Profiles and Problem Solving */}
-      {content.profiles.length || content.topics.length ? (
-        <AchievementSection id="achievement-coding" title={copy.codingTitle}>
-          {/* Synchronized Coding Profiles & LeetCode Breakdown Widget */}
-          <CodingProfilesSection
-            codingProfiles={data.codingProfiles}
-            links={data.links}
-            initialCodingStats={codingStats}
-            labels={{
-              problemsLabel: copy.problemsLabel,
-              ratingLabel: copy.ratingLabel,
-              scoreLabel: copy.scoreLabel,
-              updatedLabel: copy.updatedLabel,
-            }}
-            enableClientSync={codingStats !== undefined}
-          />
-
-          {/* DSA and Systems Topics Chips */}
-          {content.topics.length ? (
-            <div className="problem-solving-topics">
-              <div className="topics-heading-group">
-                <span className="topics-eyebrow">Curated Focus</span>
+      {hasCoding ? (
+        <AchievementSection id="achievement-coding" title={copy.codingTitle} first>
+          <CodingProfilesSection codingProfiles={data.codingProfiles} links={data.links} initialCodingStats={codingStats}>
+            {content.topics.length ? (
+              <div className={styles.panel}>
                 <h3>{copy.topicsTitle}</h3>
+                <ul className={styles.tags}>{content.topics.map((topic) => <li key={topic} className="m3-tag m3-tag--inset">{topic}</li>)}</ul>
               </div>
-              <ul className="topics-pill-grid">
-                {content.topics.map((topic, index) => (
-                  <li key={`${topic}-${index}`}>{topic}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
+            ) : null}
+          </CodingProfilesSection>
         </AchievementSection>
       ) : null}
-
-      {/* Empty State */}
-      {!hasContent ? (
-        <div className="achievements-empty">
-          <MorphingShape
-            className="empty-shape-art"
-            shape="blob"
-            hoverShape="circle"
-            pressShape="scalloped"
-            morphOnView={true}
-          >
-            <Icon name="spark" />
-          </MorphingShape>
-          <h2>{copy.empty.title}</h2>
-          <p>{copy.empty.description}</p>
-        </div>
-      ) : null}
+      {content.experience.length ? <AchievementSection id="achievement-experience" title={copy.experienceTitle}><AchievementCards entries={content.experience} icon="briefcase" shape="roundedSquare" /></AchievementSection> : null}
+      {content.hackathons.length ? <AchievementSection id="achievement-hackathons" title={copy.hackathonsTitle}><AchievementCards entries={content.hackathons} icon="rocket" shape="diamond" /></AchievementSection> : null}
+      {content.certifications.length ? <AchievementSection id="achievement-certifications" title={copy.certificationsTitle}><AchievementCards entries={content.certifications} icon="school" shape="cookie" /></AchievementSection> : null}
+      {hasContent ? null : <EmptyState icon="spark" title={copy.empty.title} text={copy.empty.description} />}
       {children}
     </article>
   );

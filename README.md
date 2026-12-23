@@ -43,7 +43,7 @@ The project goes beyond typical static portfolios by treating the developer port
 
 ### 3. Digital Resume (`/resume`)
 
-- **Dual Format Presentation**: Human-readable interactive digital resume paired with an instant **"Copy ATS Plaintext"** fast-path (<1ms execution) and print stylesheet.
+- **Dual Format Presentation**: Human-readable digital resume with **Download PDF**, **Print** and **Copy text**, all made from the same content.
 - **Tactile Audio & Optional Haptics**: Subtle Web Audio API feedback alongside an optional, default-off **Haptic feedback** switch (`navigator.vibrate`, persisted in `localStorage`) in the More sheet, Shortcuts Settings, and Command Palette.
 
 ### 4. Interactive Contact Experience (`/contact`)
@@ -52,15 +52,14 @@ The project goes beyond typical static portfolios by treating the developer port
   - Live ticking Indian Standard Time clock (`Asia/Kolkata` • UTC+5:30) with tabular numerals to eliminate layout shift.
   - Context-aware daytime/nighttime availability indicator (_Active hours_ vs _Resting hours_).
   - Prominent availability signal: `Open to SDE & Full-Stack Internships (2026–2027)`.
-- **💼 Material 3 Expressive Inquiry Topic Cards**:
-  - Topic cards for internships, collaboration, tech chats, and feedback on RepoGrade and MeetOS.
+- **💼 Inquiry Topic Chips**:
+  - Topics for internships, collaboration, tech chats, and feedback on RepoGrade and MeetOS.
   - One-tap auto-fill: sets the subject line and tailors the message placeholder guide.
   - URL query parameter pre-fill support (`/contact?topic=internship` or `/contact?project=repograde`).
 - **✉️ Direct Web Form Delivery**:
   - Seamless browser form submission powered by **Web3Forms** with invisible bot suppression honeypot (`botcheck`).
-  - Inline loading spinner and Material 3 confirmation state.
+  - The send button becomes the loading indicator, then the confirmation. Success shows only after the server confirms.
   - Built-in graceful fallback to local desktop email clients (`mailto:`) if connectivity fails.
-- **Harmonious Baseline Geometry**: Symmetrically balanced grid alignment ensuring both the contact aside and form cards terminate on the exact same horizontal baseline (`0px delta`).
 
 ### 5. About & Background (`/about`)
 
@@ -107,7 +106,7 @@ The project goes beyond typical static portfolios by treating the developer port
 │   │   ├── globals.css              # M3 Expressive design tokens, colors & typography
 │   │   └── layout.tsx               # Root layout with skip-links, navbar & footer
 │   ├── components/                  # Reusable UI component library
-│   │   ├── contact/                 # Contact page, LiveStatusCard, and M3 Topic Cards
+│   │   ├── contact/                 # Contact page: form, links and availability
 │   │   ├── motion/                  # MorphingShape runtime, spring engine, and touch ripple layer
 │   │   ├── ui/                      # MaterialSelect, HighlightText, ScrollFade, CommandPalette
 │   │   └── shell/                   # Navigation, BottomBar/Rail, FilterSheet, ThemeSelector, Audio/Haptics
@@ -209,7 +208,7 @@ CI (`.github/workflows/responsive.yml`) runs `lint`, `typecheck`, `npm test`, `n
 
 ## 📄 License & Contact
 
-Developed by **Meet Kapadia**
+Developed by **Meet Kapadia** in Gujarat, India.
 
 - **Portfolio**: [https://meet-material-portfolio.vercel.app/](https://meet-material-portfolio.vercel.app/)
 - **Email**: [meetkapadia1710@gmail.com](mailto:meetkapadia1710@gmail.com)

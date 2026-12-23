@@ -1,43 +1,20 @@
-import { skillCategories, skillsPageCopy } from "@/content/skills";
+import { PageHeader } from "@/components/ui/page-header";
+import { skillCategories, skillsPageCopy as copy } from "@/content/skills";
 import type { SkillCategory } from "@/content/types";
 import type { LeetCodeStats } from "@/lib/leetcode";
-import { SkillsInteractiveView } from "./skills-interactive-view";
-import { CodeCraftsmanshipShowcase } from "./code-craftsmanship-showcase";
+import { CodeSamples } from "./code-samples";
 import { LearningRoadmap } from "./learning-roadmap";
+import { SkillsExplorer } from "./skills-explorer";
 
-export function SkillsPage({
-  categories = skillCategories,
-  className = "",
-  leetCodeStats = null,
-}: {
+export function SkillsPage({ categories = skillCategories, leetCodeStats = null }: {
   categories?: readonly SkillCategory[];
-  className?: string;
   leetCodeStats?: LeetCodeStats | null;
 }) {
-  const isCustomCategories = categories !== skillCategories;
-
   return (
-    <article className={`page-width ${className}`}>
-      <header className="skills-page-header">
-        <p className="eyebrow">{skillsPageCopy.eyebrow}</p>
-        <h1>{skillsPageCopy.title}</h1>
-        <p>{skillsPageCopy.description}</p>
-      </header>
-
-      {/* Main Interactive Skills Explorer */}
-      <SkillsInteractiveView
-        categories={categories}
-        groupLabels={skillsPageCopy.groupLabels}
-        leetCodeStats={leetCodeStats}
-      />
-
-      {/* When viewing the full portfolio, render Code Craftsmanship and Systems Roadmap */}
-      {!isCustomCategories ? (
-        <>
-          <CodeCraftsmanshipShowcase />
-          <LearningRoadmap />
-        </>
-      ) : null}
+    <article className="page-width">
+      <PageHeader title={copy.title} text={copy.description} icon="code" shape="diamond" activeShape="cookie" />
+      <SkillsExplorer categories={categories} leetCodeStats={leetCodeStats} />
+      {categories === skillCategories ? <><LearningRoadmap /><CodeSamples /></> : null}
     </article>
   );
 }

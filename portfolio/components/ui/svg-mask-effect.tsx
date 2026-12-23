@@ -9,6 +9,7 @@ import {
   animate,
   useReducedMotion,
 } from "framer-motion";
+import { getFramerSpring } from "@/lib/shapes/spring-driver";
 
 export interface MaskContainerProps {
   children?: ReactNode;
@@ -49,6 +50,8 @@ export function MaskContainer({
     const el = containerRef.current;
     if (!el || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
+    const spatial = shouldReduceMotion ? { duration: 0 } : getFramerSpring("spatial");
+    const effects = shouldReduceMotion ? { duration: 0 } : getFramerSpring("effects");
     let animRadius: ReturnType<typeof animate> | null = null;
     let animOpacity: ReturnType<typeof animate> | null = null;
     let isInside = false;
@@ -69,14 +72,8 @@ export function MaskContainer({
       animRadius?.stop();
       animOpacity?.stop();
 
-      animRadius = animate(radius, revealSize / 2, {
-        duration: shouldReduceMotion ? 0.01 : 0.36,
-        ease: [0.38, 1.21, 0.22, 1], // Material 3 Expressive spring on entrance
-      });
-      animOpacity = animate(opacity, 1, {
-        duration: shouldReduceMotion ? 0.01 : 0.2,
-        ease: "easeOut",
-      });
+      animRadius = animate(radius, revealSize / 2, spatial);
+      animOpacity = animate(opacity, 1, effects);
     };
 
     const onLeave = () => {
@@ -86,14 +83,8 @@ export function MaskContainer({
       animRadius?.stop();
       animOpacity?.stop();
 
-      animRadius = animate(radius, size / 2, {
-        duration: shouldReduceMotion ? 0.01 : 0.28,
-        ease: [0.2, 0.75, 0.2, 1], // Material 3 decelerate exit without negative overshoot
-      });
-      animOpacity = animate(opacity, 0, {
-        duration: shouldReduceMotion ? 0.01 : 0.24,
-        ease: "easeOut",
-      });
+      animRadius = animate(radius, size / 2, spatial);
+      animOpacity = animate(opacity, 0, effects);
     };
 
     const handlePointerMove = (e: PointerEvent) => onMove(e);
@@ -167,43 +158,21 @@ export function MaskContainer({
   );
 }
 
-export function SVGMaskEffectDemo({
-  className = "",
-}: {
-  className?: string;
-}) {
+export function SVGMaskEffectDemo() {
   return (
-    <div className={`m3-mask-demo-wrapper ${className}`.trim()}>
-      <MaskContainer
-        revealSize={380}
-        revealText={
-          <div className="m3-mask-demo-text m3-mask-demo-reveal">
-            <span className="m3-mask-spark" aria-hidden="true">
-              <svg className="glyph-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8L12 2Z" /></svg>
-            </span>
-            <p>
-              Crafting interfaces that feel{" "}
-              <span className="m3-mask-highlight">natural</span>, responsive, and
-              unmistakably <span className="m3-mask-highlight">expressive</span>.
-              Engineered with{" "}
-              <span className="m3-mask-highlight">Material 3 Expressive</span>{" "}
-              tokens, fluid springs, and dynamic seed color harmony.
-            </p>
-          </div>
-        }
-        className="m3-mask-demo-card"
-      >
-        <div className="m3-mask-demo-text m3-mask-demo-base">
-          <span className="m3-mask-spark" aria-hidden="true">
-            <svg className="glyph-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5 4.2 16.5" /></svg>
-          </span>
-          <p>
-            Crafting interfaces that feel natural, responsive, and unmistakably{" "}
-            expressive. Engineered with Material 3 Expressive tokens, fluid
-            springs, and dynamic seed color harmony.
-          </p>
-        </div>
-      </MaskContainer>
-    </div>
+    <MaskContainer
+      revealSize={380}
+      revealText={
+        <p className="statement">
+          Crafting interfaces that feel <em>natural</em>, responsive, and unmistakably <em>expressive</em>.
+          Engineered with <em>Material&nbsp;3 Expressive</em> tokens, fluid springs, and dynamic seed color harmony.
+        </p>
+      }
+    >
+      <p className="statement">
+        Crafting interfaces that feel natural, responsive, and unmistakably expressive.
+        Engineered with Material&nbsp;3 Expressive tokens, fluid springs, and dynamic seed color harmony.
+      </p>
+    </MaskContainer>
   );
 }

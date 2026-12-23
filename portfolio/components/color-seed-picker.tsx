@@ -113,7 +113,7 @@ export function ColorSeedPicker({ inline = false }: { inline?: boolean } = {}) {
   const selectDefault = () => void reset();
 
   return <details ref={rootRef} className={inline ? `${styles.control} ${styles.inline}` : styles.control}>
-    <summary className={styles.trigger} aria-label={`${interfaceCopy.colors.label}: ${paletteMode === "default" ? interfaceCopy.colors.default : seed}`} title={`${interfaceCopy.colors.label}: ${paletteMode === "default" ? interfaceCopy.colors.default : seed}`}>
+    <summary className={`m3-icon-button m3-icon-button--tonal ${styles.trigger}`} aria-label={`${interfaceCopy.colors.label}: ${paletteMode === "default" ? interfaceCopy.colors.default : seed}`} title={`${interfaceCopy.colors.label}: ${paletteMode === "default" ? interfaceCopy.colors.default : seed}`}>
       <Icon name="palette" />
     </summary>
     <div className={styles.popover} aria-busy={busy}>
@@ -124,7 +124,7 @@ export function ColorSeedPicker({ inline = false }: { inline?: boolean } = {}) {
           type="button"
           role="radio"
           tabIndex={firstRadioIndex === 0 ? 0 : -1}
-          className={`${styles.swatch} ${styles.defaultSwatch}`}
+          className={`m3-state ${styles.swatch}`}
           aria-label={interfaceCopy.colors.default}
           aria-checked={paletteMode === "default"}
           disabled={busy}
@@ -137,7 +137,7 @@ export function ColorSeedPicker({ inline = false }: { inline?: boolean } = {}) {
           type="button"
           role="radio"
           tabIndex={firstRadioIndex === index + 1 ? 0 : -1}
-          className={styles.swatch}
+          className={`m3-state ${styles.swatch}`}
           style={{ "--seed-color": preset.seed, "--seed-on-color": onSeedColor(preset.seed) } as CSSProperties}
           aria-label={`${preset.label}, ${preset.seed}`}
           aria-checked={paletteMode === "seed" && seed.toUpperCase() === preset.seed}
@@ -150,7 +150,7 @@ export function ColorSeedPicker({ inline = false }: { inline?: boolean } = {}) {
         <span>{interfaceCopy.colors.custom}</span>
         <input type="color" value={seed} disabled={busy} onChange={(event) => void chooseSeed(event.currentTarget.value.toUpperCase())} />
       </label>
-      <button className={styles.reset} type="button" onClick={() => void reset()} disabled={busy || paletteMode === "default"}>{interfaceCopy.colors.reset}</button>
+      <button className={`button button-tonal ${styles.reset}`} type="button" onClick={() => void reset()} disabled={busy || paletteMode === "default"}>{interfaceCopy.colors.reset}</button>
       <p className={styles.status} aria-live="polite" aria-atomic="true">{busy ? interfaceCopy.colors.generating : ""}</p>
     </div>
   </details>;

@@ -1,0 +1,48 @@
+/* Links to the sections of a page, or tabs, in one floating pill. The site's navigation
+   indicator travels between them (navigation-indicator.ts). */
+.nav {
+  border-radius: 32px;
+  background: var(--color-surface-container);
+}
+/* The room around the list is what the indicator needs when it overshoots. */
+.scroller.scroller { margin: 0; padding: 8px; overflow-x: auto; border-radius: inherit; }
+.list { position: relative; isolation: isolate; display: flex; gap: 4px; width: max-content; margin: 0; padding: 0; list-style: none; }
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch-target);
+  padding: 0 16px;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  font: var(--type-label-large);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--m3-effects-default);
+}
+.link svg { flex: none; width: 20px; height: 20px; }
+.link:focus-visible { outline-offset: -3px; }
+/* The hidden bold copy keeps the width when the label turns bold. */
+.label { display: grid; }
+.label::after { content: attr(data-label); block-size: 0; overflow: hidden; visibility: hidden; font-weight: 750; }
+
+.link:is([aria-current], [aria-selected="true"]) { background: var(--m3-selected-container); color: var(--color-primary); }
+.link:is([aria-current], [aria-selected="true"]) .label { font-weight: 750; }
+
+.indicator { position: absolute; inset: -8px; z-index: -1; display: none; background: var(--m3-selected-container); pointer-events: none; }
+.list[data-moving] .indicator { display: block; }
+.list[data-moving] .link:is([aria-current], [aria-selected="true"]) { background: transparent; }
+
+@media (--expanded) {
+  .nav[data-variant="side"] { border-radius: var(--shape-extra-large); }
+  .nav[data-variant="side"] .scroller { overflow: visible; mask-image: none; }
+  .nav[data-variant="side"] .list { display: grid; gap: 2px; width: auto; }
+}
+
+@media (forced-colors: active) {
+  .link:is([aria-current], [aria-selected="true"]), .indicator { forced-color-adjust: none; background: Highlight; }
+  .link:is([aria-current], [aria-selected="true"]) { color: HighlightText; }
+}

@@ -20,14 +20,6 @@ function parseRoles(block: string) {
   return Object.fromEntries(Array.from(block.matchAll(/--color-([\da-z-]+):\s*(#[\da-f]{6})/gi), (match) => [match[1], match[2]]));
 }
 
-function parseDefaultColors(block: string) {
-  return Object.fromEntries(Array.from(block.matchAll(/--(default-[\da-z-]+):\s*(#[\da-f]{6})/gi), (match) => [match[1], match[2]]));
-}
-
-function defaultBlock(selector: string) {
-  return css.match(new RegExp(`${selector}\\s*\\{([\\s\\S]*?)\\n\\}`))?.[1];
-}
-
 test("hand-designed Default light and dark themes keep accessible text and icon pairs", () => {
   const lightBlock = css.match(/:root\s*\{([\s\S]*?)\n\}/)?.[1];
   const darkBlock = css.match(/:root\[data-theme="dark"\]\s*\{([\s\S]*?)\n\}/)?.[1];
@@ -78,51 +70,6 @@ test("Default restores the historical hand-designed roles while generated seeds 
   for (const theme of ["light", "dark"] as const) {
     for (const role of Object.keys(generated[theme])) {
       assert.ok(projectMapping.includes(`--color-${role}: var(--project-${theme}-${role})`), `${theme} ${role} should be project-scoped`);
-    }
-  }
-  for (const token of [
-    "default-home-status-foreground", "default-home-stack-background", "default-project-card-outline",
-    "default-project-chip-background", "default-project-exploration-background", "default-project-tone-0-panel",
-  ]) assert.ok(projectMapping.includes(`--${token}: initial`), `${token} should not leak into a project accent`);
-});
-
-test("Default's restored component accents retain readable foreground/background pairs", () => {
-  const lightBlock = defaultBlock(":root\\[data-color-palette=\\\"default\\\"\\]");
-  const darkBlock = defaultBlock(":root\\[data-theme=\\\"dark\\\"\\]\\[data-color-palette=\\\"default\\\"\\]");
-  assert.ok(lightBlock && darkBlock);
-
-  const themes = {
-    light: parseDefaultColors(lightBlock),
-    dark: parseDefaultColors(darkBlock),
-  };
-  const pairs = [
-    ["default-hero-label-selected-foreground", "default-hero-label-selected-background"],
-    ["default-hero-caption", "default-hero-art-background"],
-    ["default-hero-message", "default-hero-bloom"],
-    ["default-about-bio-copy", "default-about-bio-background"],
-    ["default-about-bio-heading", "default-about-bio-background"],
-    ["default-about-year-foreground", "default-about-year-background"],
-    ["default-about-learning-foreground", "default-about-learning-background"],
-    ["default-about-next-foreground", "default-about-next-background"],
-    ["default-project-filter-label", "default-project-filter-background"],
-    ["default-project-filter-hover-foreground", "default-project-filter-hover"],
-    ["default-project-count-foreground", "default-project-count-background"],
-    ["default-project-chip-foreground", "default-project-chip-background"],
-    ["default-project-exploration-foreground", "default-project-exploration-background"],
-    ["default-achievement-profile-foreground", "default-achievement-profile-background"],
-    ["default-achievement-profile-metric", "default-achievement-profile-background"],
-    ["default-contact-foreground", "default-contact-background"],
-  ];
-
-  for (const [theme, colors] of Object.entries(themes)) {
-    for (const [foreground, background] of pairs) {
-      assert.ok(contrast(colors[background], colors[foreground]) >= 4.5, `${theme} ${foreground}/${background}`);
-    }
-    for (let index = 0; index < 5; index += 1) {
-      const prefix = `default-project-tone-${index}`;
-      assert.ok(contrast(colors[`${prefix}-icon`], colors[`${prefix}-icon-foreground`]) >= 4.5, `${theme} ${prefix} icon pair`);
-      assert.ok(contrast(colors[`${prefix}-panel`], colors[`${prefix}-number`]) >= 4.5, `${theme} ${prefix} number pair`);
-      assert.ok(contrast(colors[`${prefix}-panel`], colors["default-project-tag"]) >= 4.5, `${theme} ${prefix} tag pair`);
     }
   }
 });
