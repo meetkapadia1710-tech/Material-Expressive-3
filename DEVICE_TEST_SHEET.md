@@ -32,7 +32,7 @@ The motions were tested on a computer, in Chrome and in the engines of Safari an
 
 | # | URL Path | Check & What to Look For | iPhone (Safari) — Pass / Fail | Android (Chrome) — Pass / Fail | Screenshot |
 | --- | --- | --- | --- | --- | --- |
-| 12 | `/` | **Hero shape:** Press and hold "Make it thoughtful.": the outline changes at once. Let go: it keeps a new shape. Tap again: it has the first one back. Scroll down slowly and up again: it turns and changes its outline, and the words stay upright. *Before iOS 26 it stands still while you scroll.* | | | |
+| 12 | `/` | **Hero shape:** Press and hold "Make it thoughtful.": the outline changes at once. Let go: it keeps a new shape. Tap again: it has the first one back. Scroll down slowly and up again: it turns and changes its outline, and the words do not turn with it. *Before iOS 26 it stands still while you scroll.* | | | |
 | 13 | `/` | **Scrolling down, first slowly, then with a hard flick:** Everything below the first screen rises into place once. Nothing is ever blank. The shapes behind the numbers change once, and the numbers are right from the start. Scroll up and down again: nothing plays a second time. | | | |
 | 14 | Bottom bar, on any page | **Page change:** The selection leaves first, then the page follows in the same direction. Tap two tabs quickly: the last one wins. The bar itself never moves. | | | |
 | 15 | `/projects` -> a card -> back | **Card to page:** Tap a card. It grows into the panel at the top of its page. **On the iPhone, watch that the page does not load again** (a white flash). Go back with the button, then once more with a swipe from the edge: the list is where you left it, the card returns to its place, and nothing plays twice. | | | |

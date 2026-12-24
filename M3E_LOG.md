@@ -92,7 +92,7 @@ Found and fixed:
 Found and fixed, all of it older than this branch:
 
 - **"Back" to an entry made by a section link** changed the address but not the page, on phones. On the live site too.
-- **"Back" could open another place:** 999px off on Home on a phone, 1212px at 768px. Sections that nobody has seen yet only have a guessed height. Now the place is a card or a section, and it is right to the pixel (90 checks, commit `218bdc9`).
+- **"Back" could open another place:** 999px off on Home on a phone, 1212px at 768px. Sections that nobody has seen yet only have a guessed height. Now the place is a card or a section, and it is right to the pixel (90 checks, commit `218bdc9`). The live version always opens the top of the page.
 - **Vibration and sound for changing tabs** never played. On the live site too.
 - The footer counted as a layout shift of 0.17 on "back".
 - After a page was chosen in the More sheet, the focus stayed on "More".
