@@ -1816,6 +1816,31 @@ async function verifyLandscapeSweep() {
 }
 
 const server = process.env.MOBILE_URL ? null : spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '4382'], { stdio: 'inherit' });
+/** On a phone, everything fixed to the screen jumps while the page is wider than the screen, even for a moment. No event tells. */
+function watchWidth(browser) {
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (options) => {
+    const context = await newContext(options);
+    if (!options?.isMobile) return context;
+    const told = new Set();
+    await context.exposeBinding('tooWide', ({ page }, width, screenWidth) => {
+      const { pathname } = new URL(page.url());
+      if (!told.has(pathname)) failures.push(`${pathname}: the page was ${width}px wide on a screen of ${screenWidth}px`);
+      told.add(pathname);
+    });
+    await context.addInitScript(() => {
+      const look = () => {
+        // Without its viewport setting, a page is 980px wide.
+        const parsed = document.readyState !== 'loading' && document.querySelector('meta[name=viewport]');
+        if (parsed && innerWidth > screen.width) tooWide(innerWidth, screen.width);
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    return context;
+  };
+}
+
 let browser;
 try {
   for (let attempt = 0; ; attempt += 1) {
@@ -1825,6 +1850,7 @@ try {
   }
   await mkdir(output, { recursive: true });
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  watchWidth(browser);
   if (process.argv.includes('--phase52-only')) {
     await verifyPhase52Features();
   } else if (process.argv.includes('--phase53-only')) {

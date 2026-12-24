@@ -377,9 +377,9 @@
 /* ---- A number that rolls over (rolling-text.tsx) ---------------------------- */
 .m3-roll { display: inline-block; }
 .m3-roll > span { position: relative; display: inline-block; }
-/* The number before is one line above or below the new one and leaves with its movement. It may be wider, on the same middle. It is not read out. */
+/* The number before is one line above or below the new one and leaves with its movement. It may be wider, on the same middle, but takes no more room than its digits: a wide box would make a phone's page wider for that moment, and the bottom bar would jump. It is not read out. */
 .m3-roll[data-roll] { clip-path: inset(0 -200%); }
-.m3-roll[data-roll] > span::after { content: attr(data-before) / ""; position: absolute; inset: -100% -200% auto; text-align: center; }
+.m3-roll[data-roll] > span::after { content: attr(data-before) / ""; position: absolute; inset: -100% 0 auto; display: flex; justify-content: center; white-space: nowrap; }
 .m3-roll[data-roll="down"] > span::after { top: 100%; }
 
 /* ---- An icon that turns into another one (icon-swap.tsx) ------------------- */
