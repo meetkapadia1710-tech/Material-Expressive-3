@@ -148,6 +148,9 @@ svg { flex-shrink: 0; }
 .copy-email { display: inline-flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 @media (--compact) {
   :root { --layout-margin: 16px; --layout-section-gap: 48px; --bottom-bar-height: 64px; }
+  /* A page with a toolbar (project-toolbar.tsx) has that instead of the navigation bar. M3 never shows both. */
+  :root:has([data-page-toolbar]) { --bottom-bar-height: 96px; }
+  :root:has([data-page-toolbar]) nav[data-fixed-ui] { display: none; }
 }
 :root[data-color-transitioning="true"] *,
 :root[data-color-transitioning="true"] *::before,
@@ -202,9 +205,13 @@ main:focus, main:focus-visible, #main-content:focus, #main-content:focus-visible
 /* What floats above the page stays above it, and keeps moving. */
 :root[data-route-transition] [data-fixed-ui] { view-transition-name: shell-navigation; }
 :root[data-route-transition] .toast-region { view-transition-name: shell-toasts; }
-::view-transition-group(shell-navigation), ::view-transition-group(shell-toasts) { z-index: 5; animation: none; }
-::view-transition-old(shell-navigation), ::view-transition-old(shell-toasts) { display: none; }
-::view-transition-new(shell-navigation), ::view-transition-new(shell-toasts) { animation: none; }
+:root[data-route-transition] [data-page-toolbar] { view-transition-name: page-toolbar; }
+::view-transition-group(shell-navigation), ::view-transition-group(page-toolbar), ::view-transition-group(shell-toasts) { z-index: 5; animation: none; }
+::view-transition-old(shell-navigation), ::view-transition-old(page-toolbar), ::view-transition-old(shell-toasts) { display: none; }
+::view-transition-new(shell-navigation), ::view-transition-new(page-toolbar), ::view-transition-new(shell-toasts) { animation: none; }
+/* On a phone the bar and the toolbar take turns: one leaves below the screen, the other comes up from there. */
+::view-transition-old(shell-navigation):only-child, ::view-transition-old(page-toolbar):only-child { display: block; animation: sink-below var(--m3-spatial-fast) both; }
+::view-transition-new(shell-navigation):only-child, ::view-transition-new(page-toolbar):only-child { animation: rise-from-below var(--m3-spatial-default) both; }
 :root[data-route-transition]::view-transition-old(root), :root[data-route-transition]::view-transition-new(root) { animation: none; }
 ::view-transition-old(route-leave) { animation: disappear var(--m3-effects-fast) both, route-leave var(--m3-spatial-fast) both; }
 ::view-transition-new(route-enter) { animation: appear var(--m3-effects-default) 90ms both, route-enter var(--m3-spatial-default) 90ms both; }
@@ -213,6 +220,8 @@ main:focus, main:focus-visible, #main-content:focus, #main-content:focus-visible
 :root[data-route-dimmed]::view-transition-old(root) { z-index: 1; animation: disappear var(--m3-effects-default) both; }
 :root[data-route-dimmed]::view-transition-new(shell-navigation) { animation: appear var(--m3-effects-default) both; }
 @keyframes disappear { to { opacity: 0; } }
+@keyframes sink-below { to { translate: 0 calc(100% + 32px); } }
+@keyframes rise-from-below { from { translate: 0 calc(100% + 32px); } }
 @keyframes route-leave { to { translate: var(--route-to); } }
 @keyframes route-enter { from { translate: var(--route-from); } }
 

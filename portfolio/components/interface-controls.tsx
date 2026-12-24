@@ -35,7 +35,7 @@ function applyThemeChoice(value: ThemeChoice) {
 
 /** Where the theme is set: the control itself, or the button that leads to it on small windows. */
 function themeControl() {
-  const candidates = document.querySelectorAll<HTMLElement>(".theme-control, [data-fixed-ui] [aria-haspopup]");
+  const candidates = document.querySelectorAll<HTMLElement>(".theme-control, nav[data-fixed-ui] [aria-haspopup]");
   return Array.from(candidates).find((element) => element.offsetWidth > 0) ?? null;
 }
 

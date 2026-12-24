@@ -132,7 +132,7 @@ async function capture(page, route, width, scheme, seed, screenshot) {
       window.scrollTo(0, document.scrollingElement.scrollHeight);
     });
     const footerClear = await page.evaluate(() => {
-      const bar = document.querySelector('[data-fixed-ui]');
+      const bar = [...document.querySelectorAll('[data-fixed-ui]')].find((element) => element.offsetWidth);
       const last = document.querySelector('.site-footer button');
       return !bar || !last || last.getBoundingClientRect().bottom <= bar.getBoundingClientRect().top;
     });
@@ -1290,7 +1290,7 @@ async function verifyProjectPages() {
       await open('/projects/hindsight');
       await press(page.locator('main a[href="#project-features"]'));
       await page.locator('main a[href="#project-features"][aria-current]').waitFor();
-      const next = page.locator('main a[rel=next]');
+      const next = page.locator('main nav a[rel=next]');
       const nextPath = await next.getAttribute('href');
       assert.notEqual(await colorOf(next), await colorOf(panel('hindsight')), 'The next project has its own color');
       await next.scrollIntoViewIfNeeded();
@@ -1310,6 +1310,165 @@ async function verifyProjectPages() {
 }
 
 /** The line fills down to 60% of the screen, and every shape it reaches is filled too. Scrolling up empties both again. */
+/** The toolbar of a project page on a phone. */
+async function verifyProjectToolbar() {
+  const open = async (path, options) => {
+    const context = await browser.newContext({ isMobile: true, hasTouch: true, ...options });
+    await context.addInitScript((key) => {
+      try { sessionStorage.setItem(key, 'true'); } catch { /* a page without scripts */ }
+      window.shifts = [];
+      new PerformanceObserver((list) => list.getEntries().forEach((entry) => window.shifts.push(entry.value))).observe({ type: 'layout-shift' });
+    }, introKey);
+    const page = await context.newPage();
+    page.setDefaultTimeout(10_000);
+    page.on('pageerror', (error) => failures.push(`The toolbar: ${error.message}`));
+    await page.goto(base + path, { waitUntil: 'load' });
+    if (options.javaScriptEnabled !== false) await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
+    await page.waitForTimeout(300);
+    return page;
+  };
+  /** Scrolls in small steps, as a finger does, and waits until the toolbar has settled. */
+  const scroll = async (page, by) => {
+    for (let step = 0; step < 6; step += 1) { await page.evaluate((top) => window.scrollBy({ top, behavior: 'instant' }), by / 6); await page.waitForTimeout(30); }
+    await page.waitForTimeout(750);
+  };
+  const toolbar = (page) => page.getByRole('toolbar', { name: 'Project actions' });
+  // What can be seen and pressed, and what is wrong with it.
+  const look = (page) => page.locator('[data-page-toolbar]').evaluate((bar) => {
+    const parts = [...bar.children].map((part) => ({ part, box: (part.matches('[class*=action]') ? part.firstElementChild : part).getBoundingClientRect(), shown: getComputedStyle(part).opacity === '1' && getComputedStyle(part).visibility === 'visible' }));
+    const shown = parts.filter((entry) => entry.shown);
+    const wrong = [];
+    for (const { box } of shown) if (box.left < 16 || box.right > innerWidth - 16 || box.bottom > innerHeight - 15.5) wrong.push(`too near to the edge: ${box.left} ${box.right} ${box.bottom}`);
+    if (shown.length > 1 && Math.abs(shown[1].box.left - shown[0].box.right - 8) > .6) wrong.push(`${shown[1].box.left - shown[0].box.right}px between bar and button`);
+    if (shown.length > 1 && Math.abs(shown[0].box.top + shown[0].box.bottom - shown[1].box.top - shown[1].box.bottom) > 1) wrong.push('bar and button are not on one line');
+    for (const { part } of shown) for (const control of part.querySelectorAll('a, button')) {
+      const { left, top, width, height } = control.getBoundingClientRect();
+      if (Math.min(width, height) < 47.5) wrong.push(`${control.ariaLabel}: ${width}x${height}`);
+      if (!control.contains(document.elementFromPoint(left + width / 2, top + height / 2))) wrong.push(`${control.ariaLabel} cannot be pressed`);
+    }
+    // Beside and between the two, a finger means the page.
+    if (bar.contains(document.elementFromPoint(18, innerHeight - 40))) wrong.push('the page cannot be pressed beside it');
+    if (shown.length > 1 && Math.abs(innerWidth - shown[1].box.right - 16) > .6) wrong.push('the two do not stand on the right');
+    return { bar: parts[0].shown ? Math.round(parts[0].box.height) : 0, button: parts[1]?.shown ? Math.round(parts[1].box.height) : 0, center: shown.length === 1 && Math.abs(shown[0].box.left + shown[0].box.right - innerWidth) < 1, navigation: document.querySelector('nav[data-fixed-ui]').offsetWidth, wrong };
+  });
+
+  for (const [width, height, button] of [[320, 640, 56], [360, 780, 80], [390, 844, 80], [568, 320, 80]]) {
+    const at = `${width}x${height}`;
+    const page = await open('/projects/repograde', { viewport: { width, height } });
+    await page.locator('#project-links').evaluate((links) => links.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await scroll(page, -60);
+    // The page's own button is there, so the bar is alone and in the middle.
+    assert.deepEqual(await look(page), { bar: 64, button: 0, center: true, navigation: 0, wrong: [] }, `${at}: beside the button of the page`);
+    await page.locator('#project-features').evaluate((part) => part.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    for (const by of [120, -60]) {
+      await scroll(page, by);
+      assert.deepEqual(await look(page), { bar: 64, button, center: false, navigation: 0, wrong: [] }, `${at}: further down the page`);
+    }
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await page.waitForTimeout(900);
+    const end = await look(page);
+    assert.deepEqual([end.bar, end.button, end.wrong], [64, button, []], `${at}: everything is there at the end of the page`);
+    const covered = await page.evaluate(() => {
+      const top = Math.min(...[...document.querySelectorAll('[data-page-toolbar] :is(a, button)')].map((control) => control.getBoundingClientRect().top));
+      return [...document.querySelectorAll('.site-footer :is(a, button)')].filter((control) => control.getBoundingClientRect().bottom > top).map((control) => control.textContent);
+    });
+    assert.deepEqual(covered, [], `${at}: it covers the end of the page`);
+    assert.deepEqual(await page.evaluate(() => window.shifts), [], `${at}: something on the page jumped`);
+    await page.context().close();
+  }
+
+  // Without anything to open, the bar is alone all the way.
+  const alone = await open('/projects/wanderstay', { viewport: { width: 390, height: 640 } });
+  for (const by of [0, 240, -60]) {
+    await scroll(alone, by);
+    assert.deepEqual(await look(alone), { bar: 64, button: 0, center: true, navigation: 0, wrong: [] }, 'a project without links');
+  }
+  await alone.context().close();
+
+  // Several sites: the button leads to those with the names.
+  const several = await open('/projects/bd-buildcon-bhumi-developers', { viewport: { width: 390, height: 844 } });
+  await several.locator('#project-features').evaluate((part) => part.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await several.waitForTimeout(750);
+  await toolbar(several).getByRole('link', { name: 'Explore the project' }).tap();
+  await several.waitForFunction(() => { const { top, bottom } = document.querySelector('#project-links').getBoundingClientRect(); return top >= 0 && bottom <= innerHeight - 96; });
+  await several.waitForTimeout(400);
+  assert.equal((await look(several)).button, 0, 'the button is gone where it leads');
+  await several.context().close();
+
+  // Every button does what it says.
+  const page = await open('/projects/repograde', { viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });
+  const share = toolbar(page).getByRole('button', { name: 'Share project' });
+  await page.evaluate(() => { navigator.share = async (data) => { window.sent = data; }; });
+  await share.tap();
+  assert.deepEqual(await page.evaluate(() => window.sent), { title: await page.title(), url: `${base}/projects/repograde` });
+  await page.evaluate(() => { navigator.share = async () => { throw new DOMException('closed', 'AbortError'); }; });
+  await share.tap();
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.toast-region').innerText(), '', 'closing the share sheet says nothing');
+  await page.evaluate(() => { navigator.share = undefined; });
+  await share.tap();
+  await page.getByText('Link copied').waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), `${base}/projects/repograde`);
+  await page.waitForTimeout(500);
+  const [toast, bar] = await page.evaluate(() => ['.toast-region > *', '[data-page-toolbar] > *'].map((part) => document.querySelector(part).getBoundingClientRect()).map(({ top, bottom }) => ({ top, bottom })));
+  assert(toast.bottom <= bar.top, 'the message lies over the toolbar');
+
+  const pictures = toolbar(page).getByRole('button', { name: 'Screenshots' });
+  await pictures.tap();
+  const viewer = page.locator('dialog.detail-lightbox');
+  await viewer.waitFor();
+  await page.waitForTimeout(700);
+  assert.match(await viewer.innerText(), /1 of 2/);
+  await page.keyboard.press('Escape');
+  await viewer.waitFor({ state: 'hidden' });
+  assert(await pictures.evaluate((button) => button === document.activeElement), 'the focus goes back to the button');
+
+  const settled = (title) => page.waitForFunction((text) => !document.documentElement.dataset.routeTransition && document.activeElement.matches('main h1') && document.activeElement.textContent === text, title);
+  await toolbar(page).getByRole('link', { name: 'Next project, Hindsight' }).tap();
+  await page.waitForURL(`${base}/projects/hindsight`);
+  await settled('Hindsight');
+  assert.equal(await toolbar(page).count(), 1);
+  assert.deepEqual((await look(page)).wrong, []);
+  await toolbar(page).getByRole('link', { name: 'All projects' }).tap();
+  await page.waitForURL(`${base}/projects`);
+  await settled('Projects.');
+  assert.deepEqual(await page.evaluate(() => [document.querySelectorAll('[data-page-toolbar]').length, document.querySelector('nav[data-fixed-ui]').offsetWidth]), [0, 390], 'the list has the navigation bar again');
+  await page.goBack();
+  await page.waitForURL(`${base}/projects/hindsight`);
+  await settled('Hindsight');
+  assert.deepEqual((await look(page)).wrong, []);
+  assert.equal((await look(page)).navigation, 0);
+  await page.context().close();
+
+  // The arrows go along it, and Tab goes through it.
+  const keys = await open('/projects/repograde', { viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await keys.locator('#project-features').evaluate((part) => part.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await scroll(keys, 120);
+  assert.deepEqual(await keys.locator('[data-page-toolbar] > *').evaluateAll((parts) => parts.map((part) => /translate|scale/.test(getComputedStyle(part).transitionProperty))), [false, false], 'with reduced motion it only fades');
+  await keys.locator('nav[aria-label="Previous and next projects"] a').first().focus();
+  await keys.keyboard.press('Shift+Tab');
+  const focused = () => keys.evaluate(() => document.activeElement.ariaLabel);
+  assert.equal(await focused(), 'Visit live site (opens in new tab)');
+  for (const [key, name] of [['ArrowLeft', 'Next project, Hindsight'], ['Home', 'All projects'], ['ArrowLeft', 'All projects'], ['ArrowRight', 'Screenshots'], ['End', 'Visit live site (opens in new tab)'], ['ArrowRight', 'Visit live site (opens in new tab)']]) {
+    await keys.keyboard.press(key);
+    assert.equal(await focused(), name, key);
+  }
+  await keys.context().close();
+
+  // Larger windows keep their navigation, and paper has neither.
+  for (const width of [600, 768, 1440]) {
+    const large = await open('/projects/repograde', { viewport: { width, height: 900 }, isMobile: false, hasTouch: false });
+    assert.equal(await large.locator('[data-page-toolbar]').isVisible(), false, `${width}px: a toolbar`);
+    assert.equal(await large.locator('nav[data-fixed-ui]').isVisible(), width < 840, `${width}px: the navigation rail`);
+    await large.context().close();
+  }
+  const plain = await open('/projects/repograde', { viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+  assert.deepEqual(await toolbar(plain).locator('a:visible, button:visible').evaluateAll((controls) => controls.map((control) => control.ariaLabel)), ['All projects', 'Next project, Hindsight'], 'without scripts');
+  await plain.emulateMedia({ media: 'print' });
+  assert.equal(await plain.locator('[data-page-toolbar]').isVisible(), false, 'on paper');
+  await plain.context().close();
+}
+
 async function verifyTimeline() {
   for (const kind of ['mouse', 'touch', 'reduced']) {
     const touch = kind === 'touch';
@@ -2350,6 +2509,8 @@ try {
       catch (error) { failures.push(`Platform contrast: ${error.message}`); }
       try { await verifyProjectPages(); }
       catch (error) { failures.push(`Project pages: ${error.message}`); }
+      try { await verifyProjectToolbar(); }
+      catch (error) { failures.push(`The toolbar of a project: ${error.message}`); }
       try { await verifyTimeline(); }
       catch (error) { failures.push(`Timeline: ${error.message}`); }
       try { await verifyCarousel(); }

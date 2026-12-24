@@ -12,6 +12,7 @@ import { MorphingShape } from "@/components/motion/morphing-shape";
 import { ProjectGallery } from "@/components/projects/project-gallery";
 import { ProjectPicture, ProjectPictures } from "@/components/projects/project-pictures";
 import { ProjectStatus } from "@/components/projects/project-status";
+import { ProjectToolbar, type ProjectAction } from "@/components/projects/project-toolbar";
 import { SectionNav } from "@/components/ui/section-nav";
 import styles from "./project-detail.module.css";
 
@@ -30,6 +31,13 @@ function Neighbor({ project, rel }: { project: Project; rel: "prev" | "next" }) 
   );
 }
 
+/** Several sites need their names, so then it leads to the buttons that have them. */
+function mainAction({ liveLinks, repoUrl }: ReturnType<typeof getProjectDetailContent>): ProjectAction | null {
+  if (liveLinks.length > 1) return { href: "#project-links", label: copy.links, icon: "link" };
+  if (liveLinks.length) return { href: liveLinks[0].url, label: copy.demo, icon: "arrow-up-right" };
+  return repoUrl ? { href: repoUrl, label: copy.repo, icon: "github" } : null;
+}
+
 export function ProjectDetail({ project, previous, next }: { project: Project; previous: Project | null; next: Project | null }) {
   const content = getProjectDetailContent(project);
   const { hero, gallery, sections } = content;
@@ -37,13 +45,14 @@ export function ProjectDetail({ project, previous, next }: { project: Project; p
   const statusText = [content.statusDetail, note].filter(Boolean).join(" ");
   const category = [project.category, content.clientProject ? copy.clientProjectNote : null].filter(Boolean).join(" · ");
   const hasActions = Boolean(content.liveLinks.length || content.repoUrl);
+  const images = content.media.filter((item) => item.kind === "image");
   const hasFacts = Boolean(content.status || statusText || hasActions || content.role || content.stack.length);
   const shape = <MorphingShape className={styles.shape} shape={projectShape(project)}><Icon name={projectIcon(project)} /></MorphingShape>;
 
   return (
     <article className={`page-width ${styles.page}`} data-project-accent={project.slug}>
       <Link className="button button-text button--small m3-state" href="/projects" prefetch data-returns><Icon name="arrow-right" className={styles.backArrow} />{siteCopy.backToProjects}</Link>
-      <ProjectPictures projectName={project.name} images={content.media.filter((item) => item.kind === "image")}>
+      <ProjectPictures projectName={project.name} images={images}>
         <header className={styles.header}>
           <p>{category}</p>
           <h1><span {...projectPart(project.slug, "title")}>{project.name}</span></h1>
@@ -102,6 +111,7 @@ export function ProjectDetail({ project, previous, next }: { project: Project; p
             </DetailSection> : null}
           </div>
         </div> : null}
+        <ProjectToolbar picture={images[0]?.src} next={next && { slug: next.slug, name: next.name }} action={mainAction(content)} />
       </ProjectPictures>
 
       {previous || next ? <nav className={styles.neighbors} aria-label={copy.projectNavigation}>

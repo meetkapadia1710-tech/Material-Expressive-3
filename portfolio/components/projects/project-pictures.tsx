@@ -12,6 +12,7 @@ import { useDialogSource } from "@/lib/grow-from-source";
 import styles from "./project-pictures.module.css";
 
 const OpenPicture = createContext<(src: string, trigger: HTMLElement) => void>(() => {});
+export const useOpenPicture = () => useContext(OpenPicture);
 
 /** The buttons that show a picture. The main screenshot can stand on the page twice. */
 const triggersOf = (src: string) => Array.from(document.querySelectorAll<HTMLElement>(`[data-picture="${CSS.escape(src)}"]`));
@@ -35,7 +36,8 @@ export function ProjectPictures({ projectName, images, children }: { projectName
 
   const openPicture = useCallback((src: string, trigger: HTMLElement) => {
     pressed.current = trigger;
-    opener.from(trigger);
+    // Pressed somewhere else, such as in the toolbar, the picture itself still opens if it can be seen.
+    opener.from(trigger.dataset.picture ? trigger : triggersOf(src).find(isOnScreen) ?? trigger);
     setPreviews(images.map((item) => triggersOf(item.src)[0]?.querySelector("img")?.currentSrc));
     setIndex(Math.max(0, images.findIndex((item) => item.src === src)));
     setOpen(true);
@@ -70,7 +72,9 @@ export function ProjectPictures({ projectName, images, children }: { projectName
   useLayoutEffect(() => {
     if (!open || !image) return;
     const triggers = triggersOf(image.src);
-    opener.returnTo(triggers.find((trigger) => trigger === pressed.current) ?? triggers.find(isOnScreen) ?? null);
+    const { current: opened } = pressed;
+    // A button that shows no picture itself takes back one that is not on the screen.
+    opener.returnTo(triggers.find((trigger) => trigger === opened) ?? triggers.find(isOnScreen) ?? (opened?.dataset.picture ? null : opened));
   }, [open, image, opener]);
 
   return (
@@ -144,7 +148,7 @@ export function ProjectPicture({ media, label, sizes, priority }: {
   sizes: string;
   priority?: boolean;
 }) {
-  const open = useContext(OpenPicture);
+  const open = useOpenPicture();
   return (
     <button type="button" className={`detail-media-trigger ${styles.trigger} m3-state`} data-picture={media.src} aria-haspopup="dialog" aria-label={`${label}, ${copy.openPicture}`} onClick={(event) => open(media.src, event.currentTarget)}>
       <ProjectMediaThumb media={media} sizes={sizes} priority={priority} className={styles.thumb} />

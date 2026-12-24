@@ -1,0 +1,69 @@
+/* A floating toolbar with a FAB (m3.material.io/components/toolbars), in the colors of the
+   project. app/globals.css brings it in and out with the page, and hides the navigation bar. */
+.toolbar { display: none; }
+
+@media (--compact) {
+  .toolbar {
+    --fab: 80px;
+    --gap: 8px;
+    container-type: inline-size;
+    position: fixed;
+    inset: auto calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--gap);
+    /* The page can be pressed between and beside the buttons. */
+    pointer-events: none;
+  }
+  .toolbar[data-alone] { justify-content: center; }
+  /* Layers of their own. Made only when they start to move, they would cost a frame in the middle of scrolling. */
+  .bar, .action { will-change: translate, scale, opacity; }
+
+  .bar {
+    display: flex;
+    gap: 4px;
+    padding: 8px;
+    border-radius: 32px;
+    background: var(--color-primary-container);
+    color: var(--color-on-primary-container);
+    box-shadow: var(--m3-elevation-3);
+    pointer-events: auto;
+  }
+  .bar > * { color: inherit; }
+  .back svg { rotate: 180deg; }
+
+  .fab {
+    display: grid;
+    place-items: center;
+    width: var(--fab);
+    height: var(--fab);
+    border-radius: var(--shape-large-increased);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    box-shadow: var(--m3-elevation-3);
+    pointer-events: auto;
+  }
+  .fab svg { width: 28px; height: 28px; }
+
+  /* The bar has the row for itself, in the middle, until the big button comes. */
+  .toolbar[data-docked]:not([data-alone]) .bar { translate: calc(50% + var(--fab) + var(--gap) - 50cqi) 0; }
+  .toolbar[data-docked] .action { opacity: 0; visibility: hidden; }
+  .action { transition: opacity var(--m3-effects-fast), visibility var(--m3-effects-fast); }
+  @media (prefers-reduced-motion: no-preference) {
+    .bar { transition: translate var(--m3-spatial-default); }
+    .action { transform-origin: 100% 100%; transition: opacity var(--m3-effects-fast), visibility var(--m3-effects-fast), scale var(--m3-spatial-default); }
+    .toolbar[data-docked] .action { scale: .4; }
+  }
+}
+/* The small official button, so that everything fits. */
+@media (width < 360px) {
+  .toolbar { --fab: 56px; }
+  .bar { gap: 0; }
+  .fab { border-radius: var(--shape-large); }
+  .fab svg { width: 24px; height: 24px; }
+}
+@media (scripting: none) { .scripted { display: none; } }
+@media print { .toolbar { display: none; } }
+@media (forced-colors: active) { .bar, .fab { border: 1px solid; } }

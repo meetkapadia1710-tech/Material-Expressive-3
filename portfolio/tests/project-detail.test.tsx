@@ -12,6 +12,7 @@ import type { Project } from "../content/types";
 import { featureIcons } from "../lib/project-feature-icons";
 import { followJump, sectionAt, sectionStarts } from "../components/ui/section-nav";
 import { readingEasing, wavePath } from "../lib/reading-line";
+import { shareLink } from "../lib/share";
 
 const render = (project: Project) => renderToStaticMarkup(<ProjectDetail project={project} previous={null} next={null} />);
 
@@ -113,6 +114,47 @@ test("the opening shows only actions with an address, and names each of several 
   assert.deepEqual(links("repograde"), ["Visit live site: https://repo-grade-web.vercel.app"]);
   assert.deepEqual(links("hindsight"), ["View code: https://github.com/meetkapadia1710-tech/hindsight"]);
   for (const slug of ["wanderstay", "hydrogen-ecosystem-map"]) assert.deepEqual(links(slug), []);
+});
+
+/** The buttons of the toolbar by their names, with what they open. */
+function toolbarOf(slug: string) {
+  const html = renderToStaticMarkup(<ProjectDetail project={getProjectBySlug(slug)!} {...getAdjacentProjects(slug)} />);
+  const toolbar = html.match(/<div class="[^"]*" role="toolbar".*?(?=<nav|$)/)![0];
+  return { toolbar, controls: Array.from(toolbar.matchAll(/<(a|button)\b[^>]*>/g), ([tag]) => [tag.match(/aria-label="([^"]*)"/)![1], tag.match(/href="([^"]*)"/)?.[1] ?? null]) };
+}
+
+test("the toolbar leads back, shows pictures only where there are some, shares, and goes on to the next project", () => {
+  const { toolbar, controls } = toolbarOf("repograde");
+  assert.deepEqual(controls, [["All projects", "/projects"], ["Screenshots", null], ["Share project", null], ["Next project, Hindsight", "/projects/hindsight"], ["Visit live site (opens in new tab)", getProjectBySlug("repograde")!.liveUrl]]);
+  assert.match(toolbar, /aria-label="Project actions"/);
+  assert.ok(toolbar.includes('data-returns="true"') && toolbar.includes('rel="noopener noreferrer"'), "the way back opens the list where it was left");
+  assert.ok(!toolbarOf("wanderstay").controls.some(([name]) => name === "Screenshots"));
+  // The last project has no next one.
+  assert.ok(!toolbarOf(getProjectPages().at(-1)!.slug).controls.some(([name]) => name!.startsWith("Next project")));
+});
+
+test("the big button of the toolbar is the live site, the buttons with their names where there are several, or else the code", () => {
+  assert.deepEqual(toolbarOf("bd-buildcon-bhumi-developers").controls.at(-1), ["Explore the project", "#project-links"]);
+  assert.deepEqual(toolbarOf("hindsight").controls.at(-1), ["View code (opens in new tab)", "https://github.com/meetkapadia1710-tech/hindsight"]);
+  const { toolbar } = toolbarOf("wanderstay");
+  assert.ok(toolbar.includes('data-alone="true"') && !toolbar.includes("target="), "nothing to open: the bar stands alone");
+});
+
+test("a link goes to the phone's share sheet, and closing that says nothing", async (context) => {
+  const shared: unknown[] = [];
+  const before = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  context.after(() => { if (before) Object.defineProperty(globalThis, "navigator", before); });
+  const phone = (share?: () => Promise<void>) => Object.defineProperty(globalThis, "navigator", { configurable: true, value: { share: share && ((data: unknown) => { shared.push(data); return share(); }) } });
+  phone(async () => {});
+  assert.equal(await shareLink("RepoGrade", "https://example.com/a"), "shared");
+  assert.deepEqual(shared, [{ title: "RepoGrade", url: "https://example.com/a" }]);
+  phone(async () => { throw new DOMException("closed", "AbortError"); });
+  assert.equal(await shareLink("RepoGrade", "https://example.com/a"), null);
+  // Here is no clipboard either. tests/responsive.mjs copies for real.
+  phone(async () => { throw new DOMException("not here", "NotAllowedError"); });
+  assert.equal(await shareLink("RepoGrade", "https://example.com/a"), "failed");
+  phone();
+  assert.equal(await shareLink("RepoGrade", "https://example.com/a"), "failed");
 });
 
 test("an idea with nothing but a name has no page, and its old address goes to the list", async () => {

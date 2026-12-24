@@ -368,6 +368,7 @@ export const projectDetailCopy = {
   nextPicture: "Next screenshot",
   closePicture: "Close image preview",
   projectNavigation: "Previous and next projects",
+  toolbar: { label: "Project actions", pictures: "Screenshots", share: "Share project", copied: "Link copied", failed: "Could not copy the link" },
   previous: "Previous project",
   next: "Next project",
   conceptNote: "This is a concept, not a finished product.",
