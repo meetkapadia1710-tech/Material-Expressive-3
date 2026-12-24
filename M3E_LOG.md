@@ -2,6 +2,244 @@
 
 Newest first.
 
+## Motion (23 and 24 December 2026)
+
+On the branch `m3e-motion`, from `m3e-release` (`63a9cc5`), because `main` did not have the release work yet. Not merged and not deployed to production. The rules, the shared parts and a list of every effect are in `M3E_MOTION.md`. The rows for a real phone are 12 to 26 in `DEVICE_TEST_SHEET.md`; none is filled in yet.
+
+**How frames were counted.** Share of the steps of a 60 Hz screen that wanted a new picture and got none. Processor 4 times slower, idle computer, old and new build in turn, median. Where a cell has two values, the build was measured twice.
+
+### 1. One change that is not motion
+
+Commit `486c54b`. In the redesign, not on the live site, the pictures of 7 of 9 project cards lay over category, title and summary in Chrome below 600px, and in Safari from 768px. A card that the browser may skip cannot use `subgrid` rows, and Safari needs a width on a picture with an aspect ratio. The responsive suite checks it now. `git revert 486c54b` takes it out again.
+
+### 2. Shared parts and the shell
+
+| Motion | Before | Now |
+| --- | --- | --- |
+| Page change with a mouse | 74.6 % | 73.6 % |
+| Page change with a finger | 41.8 | 34.2 |
+| More sheet, open and close | 10.8 | 7.7 |
+| Search, open and close | 28.9 | 28.2 |
+| Theme | 58.6 | 60.7 (mean 62.3 and 62.8) |
+| Palette | 52.6 | 47.2 |
+| Dragging a sheet | 1.1 | 2.8 (mean 2.7 and 2.3) |
+| Header while scrolling | 2.3 | 2.2 |
+
+These were measured without the graphics card, which makes every value higher. With it, see section 10.
+
+Simplified by the stop rule:
+
+- **Dialog that grows:** 5.3 % against 1.8 before. It is measured in the click, and only its box moves.
+- **Page change:** its direction was an inherited value on the root and restyled the whole page. Longest task 312 ms, now 207, before 206.
+- **Dragged sheet:** a script per frame dropped 21 %. The browser plays the spring now.
+- **Theme circle:** 500 ms dropped 63 %. Back to 380 ms.
+
+Found and fixed:
+
+- Safari's engine crashed on every page change when the hidden navigation changed just before it.
+- After a thrown sheet, the next tap was lost. In the build before too.
+- Turning back to the current page while another one loads could still end on the other page.
+- `html:has()` rules restyled 85 elements twice per tap. In the build before too.
+
+### 3. Home
+
+| Motion | Before | Now |
+| --- | --- | --- |
+| Wheel over the whole page | 0.0 % | 0.0 % |
+| Hero shape: press and choose | 0.0 | 0.0 |
+| Mouse over a project card | 1.1 | 1.0 |
+| Swipe on a phone | 0.1 and 0.3 | 0.6 and 0.3 |
+| Category filter | 16.3 and 16.0 | 15.8 and 16.1 |
+| 3D pass, open and close | 60.6 | 59.2 (the 3D drawing itself) |
+
+- **Reveals on a scroll timeline** dropped 23.5 %, because every waiting item is restyled on every frame. They run on time now.
+- **The turning shape** as `rotate` on the element needed 22 layers instead of 5. Now the points of its outline turn.
+- **Number shapes** that morphed during the scroll dropped 9.8 %. They wait until the page rests.
+- **Fixed:** with a mouse, the pressed shape never appeared, and it stayed after a second tap. In the build before too.
+
+### 4. Projects
+
+| Motion | Before | Now |
+| --- | --- | --- |
+| One filter and back | 14.9 % | 12.1 % |
+| Four quick filters | 19.5 | 4.0 |
+| Typing in the search | 26.3 | 4.7 |
+| Preview, open and close | 9.3 | 9.8 |
+| The same on a phone | 7.5 | 6.5 |
+| Mouse over cards and rows | 0.0 | 0.0 |
+| Wheel over the whole page | 0.0 | 0.0 |
+| Swipe on a phone | 0.7 and 0.4 | 0.1 and 0.1 |
+
+- **Row icons** with a script for each shape dropped 2.2 %. With CSS alone: 0.
+- **Fixed:** the build shortens `350ms` to `.35s`, and the filter motion read that as 0.35 ms. So cards jumped, and the entrance after "back" was never seen in the redesign.
+- **Fixed:** Escape and the arrow keys did nothing in the category menu in Safari.
+- **Known, not changed:** opening an address with a filter in it moves the list once after loading (CLS 0.41, before 0.45).
+
+### 5. Project pages
+
+| Motion, missed steps at the start + during it | Before | Now |
+| --- | --- | --- |
+| Card opens into its page | 3.5 + 0 | 0 + 6 |
+| Back to the card | 13.5 + 0 | 12 + 1 |
+| Next project | 7 + 1 | 0.5 + 5.5 |
+| Card opens, phone | 0 + 0 (no motion before) | 0 + 5 |
+| Picture into the viewer and back | 10.4 % | 10.4 % |
+
+- At real speed both builds miss 0 to 2 steps. The card motion on phones is new, so it costs something at a quarter of the speed. It stays.
+- **A page change has two steps now.** React draws the new page first, and only the swap stops the screen.
+- Every page except Home starts with about 47 KB less JavaScript: the old page transition brought a large part of Framer Motion along.
+
+Found and fixed, all of it older than this branch:
+
+- **"Back" to an entry made by a section link** changed the address but not the page, on phones. On the live site too.
+- **"Back" could open another place:** 999px off on Home on a phone, 1212px at 768px. Sections that nobody has seen yet only have a guessed height. Now the place is a card or a section, and it is right to the pixel (90 checks, commit `218bdc9`).
+- **Vibration and sound for changing tabs** never played. On the live site too.
+- The footer counted as a layout shift of 0.17 on "back".
+- After a page was chosen in the More sheet, the focus stayed on "More".
+
+### 6. About, Skills, Achievements
+
+| Motion | Before | Now |
+| --- | --- | --- |
+| About: wheel, down and up | 0.0 % | 0.0 % |
+| About: swipe | 0.0 and 0.0 | 0.0 and 0.1 |
+| Skills: chip opens and closes | 18.9 and 18.5 | 18.6 and 17.8 |
+| The same on a phone | 13.1 and 11.4 | 10.5 and 5.7 |
+| Skills: category and back | 23.0 and 23.3 | 14.1 and 16.3 |
+| Skills: four quick categories | 22.5 and 21.8 | 5.8 and 5.8 |
+| Skills: search | 43.5 and 43.5 | 10.3 and 9.3 |
+| Achievements: the ring grows | 1.2 and 0.0 | 0.9 and 0.0 |
+| Achievements: four difficulties | 10.7 and 10.2 | 8.5 and 7.6 |
+| Achievements: the calendar comes in | 0.0 and 0.0 | 0.0 and 0.0 |
+| Achievements: mouse over the calendar | 26.3 | 0.0 |
+
+- **Timeline:** the line is CSS alone. An observer marks the shapes at the same place of the screen, because in Safari and Firefox a scroll timeline starts no spring.
+- **Color:** the filled line on About and the path on Skills have the primary color. They were gray.
+- **Calendar:** weeks that each move on their own dropped 2 to 8 %. One soft edge moves over the chart instead: 0.
+- **Numbers that change** are pushed out by the new one. Fading them left too little contrast for a moment (1.5 : 1).
+- **There are no language bars** in the redesign, only names and numbers. The three difficulty bars grow.
+- **The roadmap** fills from "practicing" to the current stage and no further.
+- **The arrow keys** move from day to day in the calendar. Before, they only scrolled it.
+
+Found and fixed:
+
+- **A double click on a skill chip** closed the list again or opened a project (8 of 10 chips). The quick preview had the same fault. Older than this branch. Every dialog ignores the second half of a double click now.
+- **A tap on a section link** ran the mark through all sections in between, on phones (8 of 9 taps).
+- The diamond outline started at another point than all other shapes, so every change to or from it turned and shrank on the way.
+- A group on Skills that came back halfway started 15 to 27px too small.
+
+### 7. Contact, Resume, 404 and offline
+
+Tested with made-up answers inside the page. No message was sent.
+
+| Motion | Before | Now |
+| --- | --- | --- |
+| Sending until the result, 1440 and phone | 0.0 % | 0.0 % |
+| A failure, 1440 | 0.0 | 1.2 (one step; the way back to a button is new) |
+| Four errors at once | 2.1 | 1.3 |
+| Five fields one after the other | 3.3 | 3.3 |
+| Six topics | 0.0 and 0.0 | 0.7 and 0.0 |
+| 404 and offline: lean and two presses | 0.0 | 0.0 |
+
+- **The send button** is cut to a circle and does not get narrower, so nothing around it moves. The result starts exactly on that circle.
+- **Resume** needed no change. On paper it is the same as before, except for the new CGPA.
+- **Fixed, older than this branch:** an error made the form up to 83px shorter on phones. "Send Another Message" lost the focus. "Sending..." was cut off at both ends. In high contrast mode the loading indicator could not be seen.
+
+### 8. Everywhere
+
+- **Under a finger** (`4d20934`, `8d511e5`): buttons, cards, section links, buttons in sheets and palette colors jumped to their pressed look or kept their corners. All of them use the springs now.
+- **Reduced motion** (`bbbc522`): the rule for the whole site gave everything a transition of 0.01 ms. So each change came one frame late, and the bottom bar came back in four pieces. There is no transition at all now.
+- **Shapes that lean** (`5fb4e9b`) jumped up to 9px from place to place. They glide now.
+- **CGPA:** 8.5 everywhere (`940b049`).
+
+### 9. Effects taken out at the end
+
+Every effect was listed page by page. These repeated what something beside them already says:
+
+- the arrow on project cards
+- the badge on pictures that grew
+- the arrow on links to a document
+- the change of the large shape at the top of a page under a passing mouse (Home, Projects, project pages, About, Skills, Achievements)
+
+**Found while filming, and fixed:** at every new number, a phone's page was wider than the screen for 350 ms, and the bottom bar jumped down by up to 269px and back. The number that leaves was drawn in a box that is much too wide. It could not be seen, but the page counted it. The same happened on tablets when a filter made a project card wider, there in the build before too. Both are gone, and the responsive suite now watches every phone page for it, frame by frame.
+
+### 10. Final comparison
+
+24 December 2026, the live version (`main`, `eab5fbd`), the build before the motion work (`63a9cc5`) and this branch (`0dba8bc`) in turn, 5 runs per page and build, idle computer, processor 4 times slower, with the graphics card. The first value counts steps with nothing new, the second steps in which some part of the picture came late.
+
+**Frames, in %**
+
+| Motion | Live | Before | Now |
+| --- | --- | --- | --- |
+| Wheel, Home | 1.8 / 4.1 | 0.0 / 0.0 | 0.0 / 1.2 |
+| Wheel, Projects | 0.6 / 1.2 | 0.0 / 0.0 | 0.0 / 0.0 |
+| Wheel, About | 1.3 / 5.7 | 0.0 / 0.0 | 0.0 / 0.0 |
+| Wheel, Achievements | 0.0 / 5.3 | 1.8 / 1.8 | 0.6 / 0.6 |
+| Wheel, RepoGrade, Skills, Contact, Resume | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 / 0.0 |
+| Swipe, Home | 0.6 / 2.2 | 0.0 / 0.0 | 0.0 / 1.7 |
+| Swipe, Projects | 0.0 / 2.1 | 0.0 / 1.4 | 0.0 / 1.9 |
+| Swipe, RepoGrade | 0.0 / 1.7 | 0.8 / 0.8 | 0.0 / 2.9 |
+| Swipe, About | 0.0 / 0.4 | 0.0 / 0.0 | 0.0 / 0.6 |
+| Swipe, Skills | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 / 0.6 |
+| Swipe, Achievements | 0.0 / 3.9 | 0.0 / 1.6 | 0.0 / 1.7 |
+| Swipe, Contact | 0.0 / 1.2 | 0.0 / 0.0 | 0.0 / 0.0 |
+| Swipe, Resume | 0.0 / 0.6 | 0.0 / 0.6 | 0.0 / 0.0 |
+| Four page changes with a mouse | 15.7 / 33.3 | 14.8 / 25.5 | 7.4 / 13.4 |
+| The same with a finger | 48.1 / 63.8 | 60.5 / 68.3 | 49.4 / 57.7 |
+
+No long task while scrolling. In the four page changes there are 5 with a mouse (live 12, before 8) and 13 with a finger (21 and 23). The longest: 105 ms (110 and 85) and 174 ms (171 and 187).
+
+**Lighthouse, mobile.** Live, before, now:
+
+| Page | Performance | LCP, s | TBT, ms | Longest task, ms | Size, KB |
+| --- | --- | --- | --- | --- | --- |
+| Home | 99, 100, 99 | 1.06, 0.91, 0.91 | 126, 75, 105 | 154, 169, 184 | 760, 693, 613 |
+| Projects | 88, 88, 89 | 3.92, 3.91, 3.70 | 58, 55, 102 | 157, 155, 203 | 685, 655, 474 |
+| RepoGrade | 100, 90, 91 | 1.21, 3.62, 3.44 | 54, 56, 58 | 155, 159, 165 | 655, 624, 463 |
+| About | 99, 99, 99 | 1.21, 1.06, 1.06 | 103, 117, 143 | 157, 162, 193 | 558, 546, 417 |
+| Skills | 100, 99, 99 | 1.21, 1.06, 1.06 | 56, 127, 114 | 177, 170, 192 | 608, 590, 550 |
+| Achievements | 99, 99, 100 | 1.21, 1.06, 1.07 | 114, 111, 75 | 161, 161, 200 | 561, 555, 399 |
+| Contact | 100, 99, 99 | 1.21, 1.06, 1.06 | 58, 115, 116 | 157, 161, 198 | 578, 568, 399 |
+| Resume | 100, 99, 99 | 1.21, 1.06, 1.06 | 60, 109, 149 | 160, 156, 202 | 594, 564, 521 |
+| 404 | 99, 99, 100 | 1.06, 0.91, 0.91 | 111, 109, 71 | 159, 155, 160 | 564, 563, 432 |
+
+- **Accessibility:** 100 in all 135 runs. **CLS:** 0.
+- **LCP:** the same as before or faster. Projects and RepoGrade are above 3 s in Lighthouse only, as explained in Phase 54.
+- **"No longer long tasks" is not met in Lighthouse.** The longest task at loading went from about 160 to 200 ms. It is the start of Next.js and React, from the same file in all three builds. Our script is smaller now, so it is often there already when they start, and two steps run as one. None of our modules takes more than 0.25 ms there, and all scripts together take 34 ms on Resume, before 42.
+- Lighthouse only calculates a slow phone. **On a processor that is really 4 times slower** (6 Mbps, 7 loads), the longest task is about as long as on the live site:
+
+| Page, longest task (range) and all long tasks together, ms | Live | Before | Now |
+| --- | --- | --- | --- |
+| Home | 207 (201–219), 419 | 194 (147–242), 373 | 206 (202–229), 434 |
+| Projects | 197 (184–215), 392 | 212 (185–223), 262 | 218 (209–233), 327 |
+| About | 246 (149–447), 343 | 197 (177–368), 295 | 223 (185–385), 239 |
+| Resume | 207 (173–232), 328 | 202 (174–219), 340 | 214 (207–238), 214 |
+
+- **After the last fixes**, three pages and the page changes were measured again against the build before. The computer was in its slow state, so only the comparison counts. Steps with nothing new: page changes 29.9 % (before 31.0), with a finger 50.4 (59.9), scrolling 0 to 2.1 (0 to 2.6). While swiping, some part came late in 1.3 to 3.1 % of the steps (0.4 to 2.1). The longest task of the page changes was longer (316 ms, before 228), but there were fewer (14, before 26). Cutting the app at the edge of the screen makes no difference: 308 ms with it, 293 without. Lighthouse on Home, Projects and Achievements, 3 runs each: Accessibility 100, CLS 0, Performance 73, 67 and 71 (before 71, 55 and 74), LCP 1.19, 4.76 and 1.13 s (before 1.31, 4.98 and 1.11).
+
+### 11. Checks
+
+- 185 unit tests, lint, types, build, the loader's own test.
+- The responsive suite in 18 parts: all pass. New in it: ways back, preview into the page, focus after the More sheet, vibration once per tab, quick filters, the timeline in both directions, skill chips, the ring and the section links, sending as one object, a finger on a button and on a card, no title under its picture, and no page wider than the screen.
+- Accessibility rules (WCAG 2.2 A and AA): 52 checks on 13 pages, light and dark, 390 and 1440px, no finding.
+- Mouse, touch, keyboard, reduced motion, rapid input, back and forward, at 390, 768 and 1440px, in Chromium, Safari's engine and Firefox.
+- Every control on every page and in every dialog under a finger, frame by frame: none jumps.
+- Going back lands on the same place, 0px off at 10 places each in Chromium (390px), Safari's engine (768px) and Firefox (1440px). One run on a busy computer was 20px off on About. Three repeats did not show it again.
+- Videos of each page's standout, page changes, the filter sheet and going back, at 390 and 1440px, are in `SEND/motion-videos` on this computer, not in the repository.
+
+### 12. Our own choices
+
+- **Toasts** may stand on top of each other, two at most, as asked. Material shows one at a time.
+- **Pages move in navigation order**, 12px. Material uses a plain fade.
+- **The theme options and the skill types give way** to each other. In Material only standard groups do that.
+- **Reveals run on time**, not on a scroll timeline, because of the stop rule.
+
+### 13. Open
+
+- No row of the phone sheet is filled in. The motions were only tested with simulated touch. The preview asks for a Vercel login, so sign in on the phone first.
+- In Safari before 26.2 and Firefox before 147, going *forward* has no motion. In browsers without scroll timelines (Safari before 26, Firefox before 159) the hero shape and the clover do not turn, and the timeline is filled from the start.
+- A filter in the address moves the list once after loading (CLS 0.41). Older than this branch.
+
 ## Phase 54: release preparation (23 December 2026)
 
 On the branch `m3e-release`. Not merged and not deployed to production.

@@ -6,7 +6,7 @@ How things move on this site. Read it together with `M3E_RULES.md`: that file ha
 
 ## Phone problems to fix first
 
-Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 7 are about motion and touch: do those first, and copy every failed row here.
+Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 12 to 26 are about these motions, and rows 2, 3, 4 and 7 about touch. Copy every failed row here.
 
 ## The rules
 
@@ -109,6 +109,14 @@ Measured on this site. Each of these was tried and taken out again.
 - **A whole card that changes its corners.** Every frame draws the card again. Its size alone costs nothing.
 - **An outline that a script works out for every frame.** Sending dropped 7% of its frames that way and 3% before. Two outlines with the same number of points are enough, the browser finds what lies between.
 - **Asking the browser once per item**, with `getAnimations()` or by reading a token. Each question makes it work out the styles again. Keep your own list, and read a token once, as `playMotion` does.
+
+## What makes a phone jump
+
+Whatever sticks out of the page makes a phone's page wider for that long, even if `clip-path` hides it. Then everything that is fixed to the screen jumps: the bottom bar moved by up to 269px for 350 ms while a number rolled over. No event tells about it.
+
+- Make a helper no larger than what it shows.
+- The app is cut at the edge of the screen (`#portfolio-app` in `app/globals.css`), so a card may set off from outside.
+- The responsive suite watches every phone page for it, frame by frame.
 
 ## The new parts
 
@@ -233,29 +241,26 @@ The result of the contact form is another element than the button. It looks like
 - `<span data-light />` as the last child of a large card with its own background. The light lies under the content and takes the place of the even hover tint: both together left small text with too little contrast.
 - Both stop when the element leaves the screen, on scroll, on Tab, in a hidden tab and with reduced motion.
 
-## One standout per page
+## Every effect, page by page
 
-A proposal for the page prompts. What is there today, not new effects.
+This is the complete list. An effect that is not in it is a mistake, or belongs in here.
 
-| Page | Standout | Everything else |
-| --- | --- | --- |
-| Home | The hero shape: leans, morphs when pressed, turns and changes with the scroll | Number shapes once, cards (badge, picture, light), items rise in below the first screen |
-| Projects | Filtering: cards travel, shrink away and grow in as one group | Cards as on Home, row icons, the count, the menu out of its chip, the preview out of its card or row |
-| Project page | The card becomes the panel at the top, and returns | The shape behind the screenshot, the contents and their line, feature icons once, pictures out of their place, next and previous |
-| About | The timeline: its line fills with the scroll, and each shape grows from a ring into its full form when the line gets there | The clover turns and leans, schools and learning rows rise in, the icons of the community cards |
-| Skills | A chip grows into the list of its projects, and the list returns to the same chip | Filtering: skills travel while their groups change size. Skill types give way, group shapes once, the path up to the current stage once, code samples in the order of their tabs, "copy" into a check |
-| Achievements | The LeetCode ring: its parts grow one after the other, and a choice moves ring, bars and number together | The shapes of the platform cards, the calendar in one wave, its marked day and tooltip, document chips, "copy" into a check |
-| Contact | The send button: a circle with the loading indicator, then the shape that confirms the message, or the button again | Fields, errors, topic chips, "copy" into a check, the shapes behind the icons of the profile links |
-| Resume | None | The buttons answer to a press. Nothing else moves, and paper stays the same |
-| 404, offline | The shape at the top: leans toward the mouse and morphs while it is pressed. What is on it stays still | The buttons answer to a press |
+| Page | Standout | Answers to a mouse, a finger or a key | By itself, or with the scroll |
+| --- | --- | --- | --- |
+| Every page | The selection slides to its new place, and the page follows in the same direction | Ripple and state layer. A pressed control changes its corners, under a finger also its size. The logo changes its shape. Search, More, palette and shortcuts open out of their button and return to it. The theme options give way. A theme spreads from its control, a palette blends in. Sheets follow the finger. Toasts go up | The header gets its surface |
+| Home | The hero shape leans toward the mouse, changes when it is pressed, and turns with the scroll | Project cards: shape, picture, light and shadow. A card opens into its page. The arrow of the main button. The shape on the building banner. The second layer of the statement. The 3D pass opens out of its button | The number shapes, once. What is below the first screen rises in, once |
+| Projects | Filtering: cards travel, grow in and shrink away as one group | Cards as on Home. The icons of the rows. The search bar and the chips. The menu opens out of its chip, the preview out of its card or row | The count rolls after a filter. The shape of the empty list, once |
+| Project page | The card becomes the panel at the top, and returns | The screenshot leans. Pictures open out of their place and can be swiped. Next and previous: the shape, the arrow, and the page comes from that side | The shape behind the screenshot is slower than the page. The mark and the wavy line beside the contents. The feature icons, once |
+| About | The timeline: its line fills, and each shape grows from a ring into its full form | The clover leans. The icons of the community cards | The clover turns with the scroll. Schools and learning rows rise in, once |
+| Skills | A skill chip grows into the list of its projects, and the list returns to it | Filtering: skills travel while their groups change size. The skill types give way. The shape of a group. Code samples come from the side of their tab. "Copy" becomes a check | The count rolls after a filter. The group shapes, once. The path up to the current stage, once |
+| Achievements | The LeetCode ring: its parts grow one after the other, and a choice moves ring, bars and number together | The shapes of the platform cards. The marked day of the calendar and its tooltip. Links to a document get round. "Copy" becomes a check | The calendar comes in as one wave, once. The mark of the section links |
+| Contact | The send button becomes the loading indicator, then the shape that confirms the message, or the button again | The label, line and hint of a field. Errors fade in. The topic chips. "Copy" becomes a check. The shapes behind the icons of the profile links | Nothing |
+| Resume | None | The buttons only. Paper stays the same | Nothing |
+| 404, offline | The shape leans toward the mouse and changes while it is pressed | The buttons only | Nothing |
 
-## What does not follow the rules yet
+Taken out at the end, because something beside them already gives the answer: the arrow on project cards, the badge on pictures that grew, the arrow on document links, and the change of the large shape at the top of Home, Projects, project pages, About, Skills and Achievements under a passing mouse.
 
-Found while reading the code. Each belongs to a page prompt, because fixing it changes a page.
-
-| Where | Problem |
-| --- | --- |
-| The loader's Skip button | It leans toward the pointer, text included. The loader stays as it is |
+One thing does not follow the rules: the loader's Skip button lifts and leans toward the pointer, text included. The loader stays as it is.
 
 ## Checks for every prompt
 
@@ -265,6 +270,7 @@ Found while reading the code. Each belongs to a page prompt, because fixing it c
 - Safari's engine in Playwright draws without the graphics card on Windows, and then crashes in page changes. Safari does not. Start it with `ignoreDefaultArgs: ["--disable-accelerated-compositing"]`.
 - Measure a swipe with real touch events. `Input.synthesizeScrollGesture` with the source "touch" scrolls nothing in headless Chromium, so it always reports a perfect result. Count only the frames in which the page scrolls: at rest, Chromium also counts frames without anything new to show.
 - Measure a press with raw mouse events (`mouse.down`, `mouse.up`). Playwright's `click()` first runs checks inside the page, and at a quarter of the speed those cost more than the page.
+- Film the whole screen once, not only the part that moves, and look at the pictures. The jumping bar was found that way and in no other check.
 - Results in `M3E_LOG.md`.
 
 ## Sources
