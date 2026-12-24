@@ -1,4 +1,6 @@
 import { useState, type RefObject } from "react";
+import { playMotion } from "@/components/motion/motion-tokens";
+import { shapesInBox, type MaterialShapeName } from "@/lib/shapes/material-shapes";
 import { showDialog } from "@/lib/show-dialog";
 
 export interface Box { left: number; top: number; width: number; height: number }
@@ -45,6 +47,8 @@ export class DialogSource {
   element: Element | null = null;
   box: Box | null = null;
   frame?: RefObject<HTMLElement | null>;
+  /** What was pressed is no box: the dialog starts as the first of these forms and closes into the second. */
+  forms?: readonly [MaterialShapeName, MaterialShapeName];
   constructor(frame?: RefObject<HTMLElement | null>) { this.frame = frame; }
   /** `home` is where it returns to, when that is not what was pressed. */
   from(element: Element | null, home = element) {
@@ -61,6 +65,18 @@ export function useDialogSource(frame?: RefObject<HTMLElement | null>) {
   return source;
 }
 
+const unfolding = new WeakMap<HTMLElement, Animation>();
+
+/** The dialog comes out of a form, or goes back into one. Closing halfway goes on from what is on the screen. */
+function unfold(dialog: HTMLDialogElement, forms: NonNullable<DialogSource["forms"]>, open: boolean) {
+  const { forms: [first, last], box } = shapesInBox(...forms);
+  const running = unfolding.get(dialog);
+  const now = running?.playState === "running" ? getComputedStyle(dialog).clipPath : open ? first : box;
+  const animation = playMotion(dialog, { clipPath: [now, open ? box : last] }, open ? "--m3-spatial-slow" : "--m3-spatial-default", { fill: open ? "backwards" : "both" });
+  unfolding.set(dialog, animation);
+  running?.cancel();
+}
+
 /** Opens the dialog out of its source, with the kit's own transitions: closing halfway turns it around. */
 export function openFromSource(dialog: HTMLDialogElement, source: DialogSource) {
   delete dialog.dataset.closing;
@@ -71,6 +87,7 @@ export function openFromSource(dialog: HTMLDialogElement, source: DialogSource) 
   const returns = "grow" in dialog.dataset;
   if (!returns && box) dialog.dataset.grow = frame ? "frame" : "";
   showDialog(dialog);
+  if (source.forms && (returns || box)) unfold(dialog, source.forms, true);
   if (returns || !box) return;
   // It has a size only now. Its transition has begun by then, so its first frame is moved.
   const transform = [firstFrame(box, dialog, frame?.current), "none"];
@@ -86,6 +103,7 @@ export function returnToSource(dialog: HTMLDialogElement, source: DialogSource) 
     if (box) {
       dialog.style.setProperty("--from", firstFrame(box, dialog, source.frame?.current));
       dialog.dataset.grow = source.frame ? "frame" : "";
+      if (source.forms) unfold(dialog, source.forms, false);
     } else delete dialog.dataset.grow;
     // Safari and Firefox take a closed dialog away at once. This keeps it drawn until it is back.
     if (!CSS.supports("overlay: auto") && !matchMedia(REDUCED).matches) dialog.dataset.closing = "";

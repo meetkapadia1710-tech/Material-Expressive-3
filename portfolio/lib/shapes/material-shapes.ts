@@ -200,18 +200,38 @@ const EVEN_RAYS = 96;
 const polygon = (points: readonly Point[]) => `polygon(${points.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(",")})`;
 const changes = new Map<string, readonly [string, string]>();
 
-/** Two outlines with a point on the same rays, at every corner of both: CSS turns one into the other. */
+/** So many outlines with a point on the same rays, at every corner of each: CSS turns one into another. */
+function onSameRays(all: readonly Outline[]) {
+  const rays = [...Array.from({ length: EVEN_RAYS }, (_, index) => index / EVEN_RAYS * TURN), ...all.flatMap(({ keys }) => keys)]
+    .sort((one, other) => one - other)
+    .filter((ray, index, sorted) => !index || ray - sorted[index - 1] > 0.004);
+  return all.map((outline) => polygon(meet(outline, rays)));
+}
+
+/** One form and another it can turn into. */
 export function shapeChange(from: MaterialShapeName, to: MaterialShapeName): readonly [string, string] {
   const pair = `${from}/${to}`;
   const known = changes.get(pair);
   if (known) return known;
-  const [a, b] = [outlineOf(from), outlineOf(to)];
-  const rays = [...Array.from({ length: EVEN_RAYS }, (_, index) => index / EVEN_RAYS * TURN), ...a.keys, ...b.keys]
-    .sort((one, other) => one - other)
-    .filter((ray, index, all) => !index || ray - all[index - 1] > 0.004);
-  const change = [polygon(meet(a, rays)), polygon(meet(b, rays))] as const;
-  changes.set(pair, change);
-  return change;
+  const [a, b] = onSameRays([outlineOf(from), outlineOf(to)]);
+  changes.set(pair, [a, b]);
+  return [a, b];
+}
+
+/** Two forms, and a rectangle around them that cuts nothing off, not even a shadow. */
+export function shapesInBox(one: MaterialShapeName, other: MaterialShapeName) {
+  const [far, near] = [105, -5];
+  const points: Point[] = [[far, near], [far, far], [near, far], [near, near]];
+  const center: Point = [50, 50];
+  const angles = points.map((point) => angleOf(point, center));
+  const [a, b, box] = onSameRays([outlineOf(one), outlineOf(other), { bends: [], points, angles, center, keys: angles }]);
+  return { forms: [a, b] as const, box };
+}
+
+/** How far the outline is from its center on so many rays, clockwise from the top. */
+export function shapeReach(name: MaterialShapeName, rays: number) {
+  const outline = outlineOf(name);
+  return { center: outline.center, reach: meet(outline, Array.from({ length: rays }, (_, index) => index / rays * TURN)).map((point) => between(outline.center, point)) };
 }
 
 /** For tests: the outline as points, and what every ray has to meet once. */

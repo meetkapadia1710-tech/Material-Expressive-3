@@ -258,11 +258,11 @@ async function verifyOverlayStates(page) {
   await page.keyboard.press('Escape');
   assert(await postgres.evaluate((button) => button === document.activeElement));
   await skillSearch.fill('no-such-skill-12345');
-  const skillGroups = page.locator('#skill-groups > section:not([data-leaving])').filter({ visible: true });
+  const skillGroups = page.locator('#skill-groups > section:not([hidden])');
   await page.getByRole('heading', { name: 'No matching skills.' }).waitFor();
   assert.equal(await skillGroups.count(), 0);
   await page.locator('#skill-groups').getByRole('button', { name: 'Clear filters' }).click();
-  await page.waitForFunction(() => document.querySelectorAll('#skill-groups > section:not([hidden], [data-leaving])').length > 1);
+  await page.waitForFunction(() => document.querySelectorAll('#skill-groups > section:not([hidden])').length > 1);
 }
 
 async function verifyShortcutSwitchFocus(page) {
@@ -1432,12 +1432,11 @@ async function verifySkillsMotion() {
         const running = () => document.getAnimations().filter(({ id }) => id === 'item-motion');
         const hold = (time) => running().forEach((animation) => { if (animation.playState !== 'paused' || time) { animation.pause(); animation.currentTime = Math.min(time, animation.effect.getComputedTiming().endTime - 0.01); } });
         const pause = () => new Promise((resolve) => setTimeout(resolve, 30));
-        /** What can be seen, and where. A group is as large as its ground. */
-        const look = () => new Map([...list.querySelectorAll('[data-motion-item]'), ...document.querySelectorAll('#skill-groups ~ *, footer')].flatMap((item) => {
+        /** What can be seen, and where. */
+        const look = () => new Map([...list.querySelectorAll('[data-motion-item]'), ...document.querySelectorAll(':has(> #skill-groups) ~ *, footer')].flatMap((item) => {
           const box = item.getBoundingClientRect();
-          const opacity = Number(getComputedStyle(item).opacity) * Number(getComputedStyle(item.parentElement.closest('[data-motion-item]') ?? list).opacity);
-          if (!box.width || opacity < 0.03 || box.top > innerHeight || box.bottom < 0) return [];
-          return [[item, item.matches('section') ? [box.left, box.top] : [box.left, box.top, box.right, box.bottom]]];
+          if (!box.width || getComputedStyle(item).opacity < 0.03 || box.top > innerHeight || box.bottom < 0) return [];
+          return [[item, [box.left, box.top, box.right, box.bottom]]];
         }));
         let moved = 0;
         let most = 0;
@@ -1497,6 +1496,117 @@ async function verifySkillsMotion() {
     } finally { await context.close(); }
   }
   console.log('Skills motion (chip and dialog, filtering halfway, path, samples) checked');
+}
+
+/** Every skill is a form that its words never leave. It turns under the mouse, with the focus and under a finger, one at a time, and the dialog comes out of it. */
+async function verifySkillWall() {
+  const open = async (options) => {
+    const context = await browser.newContext(options);
+    await context.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+    const page = await context.newPage();
+    await page.goto(base + '/skills', { waitUntil: 'load' });
+    await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
+    return page;
+  };
+  const sizes = async () => {
+    // As high as the wall, because only what is on the screen can be hit.
+    const page = await open({ viewport: { width: 1440, height: 5400 }, reducedMotion: 'reduce' });
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 360, 390, 479, 480, 600, 768, 839, 840, 1024, 1200, 1440]) {
+      await page.setViewportSize({ width, height: 5400 });
+      await page.waitForTimeout(150);
+      const wrong = await page.locator('#skill-groups').evaluate((wall) => [...wall.querySelectorAll('li, header')].flatMap((tile) => {
+        const form = tile.querySelector('[data-form]');
+        const { width, height } = tile.getBoundingClientRect();
+        const texts = document.createTreeWalker(form.nextElementSibling, NodeFilter.SHOW_TEXT);
+        const found = Math.abs(width - height) > 1 ? [`${tile.textContent} is ${width} by ${height}`] : [];
+        while (texts.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(texts.currentNode);
+          const small = parseFloat(getComputedStyle(texts.currentNode.parentElement).fontSize) < 12;
+          const outside = texts.currentNode.data.trim() && [...range.getClientRects()].some(({ left, right, top, height }) => [left, right].some((x) => [0.2, 0.8].some((share) => !document.elementsFromPoint(x, top + height * share).includes(form))));
+          if (small || outside) found.push(`${texts.currentNode.data.trim()} ${small ? 'is too small' : 'leaves its form'}`);
+        }
+        return found;
+      }));
+      if (wrong.length) failures.push(`The wall of skills at ${width}px: ${wrong.join(', ')}`);
+    }
+    await page.context().close();
+  };
+  const motion = async (kind) => {
+    const touch = kind === 'touch';
+    const moves = kind !== 'reduced';
+    const page = await open({ viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: touch, hasTouch: touch, reducedMotion: moves ? 'no-preference' : 'reduce' });
+    const turned = () => page.locator('#skill-groups [data-change]').evaluateAll((forms) => forms.filter((form) => form.getAnimations().length).map((form) => form.closest('button').ariaLabel.split(',')[0]));
+    const rest = () => page.waitForFunction(() => ![...document.querySelectorAll('#skill-groups [data-change]')].some((form) => form.getAnimations().length));
+    const button = (name) => page.locator(`#skill-groups button[aria-label^="${name},"]`);
+    const middle = async (name) => { const { x, y, width, height } = await button(name).boundingBox(); return [x + width / 2, y + height / 2]; };
+    await button('Next.js').evaluate((element) => scrollTo({ top: element.getBoundingClientRect().top + scrollY - innerHeight / 2, behavior: 'instant' }));
+    await page.waitForTimeout(300);
+    if (touch) {
+      const client = await page.context().newCDPSession(page);
+      const [x, y] = await middle('Next.js');
+      await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await page.waitForTimeout(60);
+      assert.deepEqual(await turned(), ['Next.js'], 'a finger turns the form');
+      // The finger scrolls on: nothing opens, and the form comes back.
+      for (let step = 1; step < 8; step += 1) { await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - step * 20 }] }); await page.waitForTimeout(16); }
+      await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await rest();
+      assert.equal(await page.locator('.m3-dialog[open]').count(), 0);
+    } else {
+      const [next, react] = [await middle('Next.js'), await middle('React')];
+      await page.mouse.move(next[0], next[1]);
+      await page.mouse.move(next[0] + 6, next[1], { steps: 2 });
+      assert.deepEqual(await turned(), moves ? ['Next.js'] : [], `${kind}: the mouse on a skill`);
+      await page.mouse.move(react[0], react[1], { steps: 3 });
+      await page.waitForTimeout(700);
+      assert.deepEqual(await turned(), moves ? ['React'] : [], `${kind}: only the one under the mouse`);
+      for (let pass = 0; pass < 8; pass += 1) await page.mouse.move(...(pass % 2 ? react : next), { steps: 2 });
+      await page.mouse.move(4, 300);
+      await rest();
+      await page.mouse.move(next[0], 300);
+      await rest();
+      // The wall scrolls past below a mouse that lies still.
+      await page.evaluate(() => scrollBy({ top: 200, behavior: 'instant' }));
+      await page.waitForTimeout(150);
+      assert.deepEqual(await turned(), [], `${kind}: scrolling alone turns nothing`);
+      await page.evaluate(() => scrollBy({ top: -200, behavior: 'instant' }));
+      await page.mouse.move(4, 300);
+      await button('React').focus();
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(700);
+      assert.deepEqual(await turned(), moves ? ['Next.js'] : [], `${kind}: the focus turns the form`);
+    }
+    // Out of the form, and back into it also when it is closed halfway.
+    const dialog = await button('Next.js').evaluate(async (element) => {
+      const clip = () => { const dialog = document.querySelector('.m3-dialog'); return dialog ? getComputedStyle(dialog).clipPath.slice(0, 7) : 'gone'; };
+      const wait = (time) => new Promise((resolve) => setTimeout(resolve, time));
+      element.click();
+      await null;
+      const seen = [clip()];
+      await wait(900);
+      seen.push(clip());
+      document.querySelector('.m3-dialog .m3-icon-button').click();
+      await null;
+      seen.push(clip());
+      await wait(700);
+      element.click();
+      await wait(80);
+      document.querySelector('.m3-dialog').close();
+      await wait(40);
+      element.click();
+      await wait(1000);
+      seen.push(clip());
+      document.querySelector('.m3-dialog').close();
+      await wait(700);
+      return [...seen, clip()];
+    });
+    assert.deepEqual(dialog, moves ? ['polygon', 'none', 'polygon', 'none', 'gone'] : ['none', 'none', 'none', 'none', 'gone'], `${kind}: the dialog and the form`);
+    await page.context().close();
+  };
+  await Promise.all([sizes(), ...['mouse', 'touch', 'reduced'].map(motion)]);
+  console.log('The wall of skills completed');
 }
 
 /** The ring grows once and in order, new numbers only change it, and a choice moves all of its parts. A tap on a section marks only that one. The calendar comes in once, and a marked day has its tooltip. */
@@ -2029,7 +2139,9 @@ try {
       catch (error) { failures.push(`Project pages: ${error.message}`); }
       try { await verifyTimeline(); }
       catch (error) { failures.push(`Timeline: ${error.message}`); }
-      try { await verifySkillsMotion(); }
+      try { await verifySkillWall(); }
+    catch (error) { failures.push(`The wall of skills: ${error.message}`); }
+    try { await verifySkillsMotion(); }
       catch (error) { failures.push(`Skills motion: ${error.message}`); }
       try { await verifyAchievementsMotion(); }
       catch (error) { failures.push(`Achievements motion: ${error.message}`); }

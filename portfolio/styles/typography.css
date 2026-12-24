@@ -35,13 +35,18 @@
   --type-label-medium-size: 12px;
   --type-label-small: 600 12px/1.5 var(--body);
   --type-label-small-size: 12px;
-  /* For words inside a shape that is a size container. */
   /* The title of a page, on its own color (styles/stage.css). It never breaks. */
   --type-stage-size: clamp(50px, 8.05vw, 116px);
   --type-stage: 750 var(--type-stage-size)/1 var(--display);
   --type-stage-text: 400 21px/1.5 var(--body);
+  /* For words inside a shape that is a size container. */
   --type-hero-shape: 400 13cqi/1.04 var(--display);
   --type-hero-shape-emphasized: 800 13cqi/1.04 var(--display);
+  /* The wall of skills: a group's number and name, a skill's name and what stands below it. Their size follows that of the tiles. */
+  --type-shape-number: 800 1em/.9 var(--display);
+  --type-shape-title: 650 1em/1.12 var(--display);
+  --type-shape-name: 650 1em/1.1 var(--display);
+  --type-shape-label: 650 1em/1.2 var(--body);
   /* The one number that is a hero moment. */
   --type-hero-number: 800 clamp(76px, 7.2vw, 104px)/1 var(--display);
   --type-stat-large: 800 clamp(32px, 3.6vw, 48px)/1.1 var(--display);

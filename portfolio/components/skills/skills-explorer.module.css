@@ -1,5 +1,4 @@
-/* The skill groups are the hero moment of /skills: tonal containers whose width
-   follows how much each one holds (groupColumns in lib/skill-groups.ts). */
+/* The hero moment of /skills: every skill is a form of its own, and all of them are one wall. */
 
 /* ---- Search and filters ----------------------------------------------------- */
 /* The column may be narrower than the text field, whose own width follows the font. */
@@ -17,44 +16,75 @@
 .summary > .legend { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
 .legend svg { width: 18px; height: 18px; color: var(--color-primary); }
 
-/* ---- Groups ------------------------------------------------------------------ */
-.groups { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
-.groups > * { grid-column: 1 / -1; }
-.group { position: relative; isolation: isolate; min-width: 0; padding: 24px; scroll-margin-top: 36px; }
-/* A layer of its own: it stretches while the skills on it travel (use-item-motion.ts). */
-.ground { position: absolute; z-index: -1; inset: 0; border-radius: var(--shape-extra-large); background: var(--group-container, var(--color-surface-container)); }
-.group[data-kind="learning"] { --group-container: var(--m3-selected-container); }
-.group:first-child { --group-container: var(--color-primary-container); color: var(--color-on-primary-container); }
-.group > header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
-.shape { display: grid; flex: none; place-items: center; width: 56px; height: 56px; background: var(--color-primary); color: var(--color-on-primary); }
-.shape svg { width: 26px; height: 26px; }
-.group h2 { flex: 1; min-width: 0; margin: 0; font: var(--type-headline-small); letter-spacing: var(--type-headline-tracking); overflow-wrap: anywhere; }
-.count { max-height: 56px; font: var(--type-stat-large); letter-spacing: var(--type-display-tracking); font-variant-numeric: tabular-nums; }
-.group h3 { width: fit-content; margin: 0 0 4px; font: var(--type-label-large); }
-.group [data-practice] + [data-practice] { margin-top: 16px; }
-.group ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.note { margin: 16px 0 0; font: var(--type-body-medium); }
+/* ---- The wall ---------------------------------------------------------------- */
+/* One grid for all: the big forms go left, right and into the middle, and the small ones
+   fill every place around them. lib/skill-looks.ts says which form and how large the words. */
+.room { container: wall / inline-size; }
+.wall { --columns: 3; --gap: 6px; position: relative; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); grid-auto-flow: dense; gap: var(--gap); }
+@container wall (width < 264px) { .wall { --columns: 2; } }
+@container wall (width >= 440px) { .wall { --columns: 4; --gap: 8px; } }
+@container wall (width >= 552px) { .wall { --columns: 5; } }
+@container wall (width >= 664px) { .wall { --columns: 6; } }
+@container wall (width >= 776px) { .wall { --columns: 7; } }
+@container wall (width >= 888px) { .wall { --columns: 8; } }
+@container wall (width >= 1000px) { .wall { --columns: 9; } }
+/* A hundredth of a tile. Worked out once for each group: a container for each tile would cost a lot whenever a dialog opens. */
+@property --unit { syntax: "<length>"; inherits: true; initial-value: 1px; }
+.group { --unit: calc((100cqi - (var(--columns) - 1) * var(--gap)) / var(--columns) / 100); }
+.wall > * { grid-column: 1 / -1; }
+.group:not([hidden]), .practice:not([hidden]), .group ul { display: contents; }
+.group li, .group h3, .big { position: relative; min-width: 0; margin: 0; aspect-ratio: 1; list-style: none; }
+.big { grid-column: span 2; grid-row: span 2; }
+.group:nth-child(even of :not([hidden])) > .big { grid-column: -3 / span 2; }
+@container wall (width >= 440px) {
+  .group:nth-child(3n + 1 of :not([hidden])) > .big { grid-column: 1 / span 2; }
+  .group:nth-child(3n + 2 of :not([hidden])) > .big { grid-column: -3 / span 2; }
+  .group:nth-child(3n of :not([hidden])) > .big { grid-column: 3 / span 2; }
+}
+.note { grid-column: 1 / -1; margin: 0; font: var(--type-body-medium); }
 
-/* A skill used in a project is a filled chip with a number. One that is not has no
-   container at all, so it cannot pass for a control. */
-.group [class="m3-chip"] { --chip-container: var(--color-surface-container-lowest); --chip-outline: transparent; --chip-content: var(--color-on-surface); }
-/* Its hover tint is the color of the group, so its edge shows. */
-@media (hover: hover) and (pointer: fine) { .group [class="m3-chip"]:hover { --chip-outline: var(--color-outline-variant); } }
-.group li svg { flex: none; width: 18px; height: 18px; }
-/* The chip has turned into the dialog, and is back when that lands on it. */
+/* Strong: the group itself and what was used in a project. Pale: a skill that opens nothing. */
+.tone { --strong: var(--color-primary); --on-strong: var(--color-on-primary); --pale: var(--color-primary-container); --on-pale: var(--color-on-primary-container); }
+.tone[data-tone="1"] { --strong: var(--color-secondary); --on-strong: var(--color-on-secondary); --pale: var(--color-secondary-container); --on-pale: var(--color-on-secondary-container); }
+.tone[data-tone="2"] { --strong: var(--color-tertiary); --on-strong: var(--color-on-tertiary); --pale: var(--color-tertiary-container); --on-pale: var(--color-on-tertiary-container); }
+.tone[data-tone="3"] { --strong: var(--color-inverse-surface); --on-strong: var(--color-inverse-on-surface); --pale: var(--color-surface-container-highest); --on-pale: var(--color-on-surface); }
+/* The light secondary container is almost white. */
+:global(:root:not([data-theme="dark"])) .tone[data-tone="1"] { --pale: color-mix(in srgb, var(--color-secondary) 45%, var(--color-background)); --on-pale: var(--color-on-secondary); }
+/* In a light palette from an own color the containers are the lively ones, and nothing is pale. */
+:global(:root[data-color-palette="seed"]:not([data-theme="dark"])) .tone[data-tone="0"] { --strong: var(--color-primary-container); --on-strong: var(--color-on-primary-container); }
+:global(:root[data-color-palette="seed"]:not([data-theme="dark"])) .tone[data-tone="1"] { --strong: var(--color-secondary-container); --on-strong: var(--color-on-secondary-container); }
+:global(:root[data-color-palette="seed"]:not([data-theme="dark"])) .tone[data-tone="2"] { --strong: var(--color-tertiary-container); --on-strong: var(--color-on-tertiary-container); }
+:global(:root[data-color-palette="seed"]) .tone:not([data-tone="3"]) { --pale: color-mix(in srgb, var(--strong) 20%, var(--color-surface-container)); --on-pale: var(--color-on-surface); }
+
+.tile, .big { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.tile { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: 24%; background: none; color: var(--on-pale); }
+.big, button.tile { color: var(--on-strong); }
+.tile:focus-visible { outline-offset: 0; }
+/* Below the words, but a part of the button. */
+.form { position: absolute; z-index: -1; inset: 0; background: var(--pale); }
+.tile, .big { isolation: isolate; }
+.big > .form, button > .form { background: var(--strong); }
+.form::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity var(--m3-effects-fast); }
+@media (hover: hover) and (pointer: fine) { button:hover > .form::after { opacity: var(--m3-state-hover); } }
+button:focus-visible > .form::after { opacity: var(--m3-state-focus); }
+button:active > .form::after { opacity: var(--m3-state-press); }
+
+.count { font: var(--type-shape-number); font-size: calc(82 * var(--unit)); letter-spacing: var(--type-display-tracking); font-variant-numeric: tabular-nums; }
+.big h2 { max-width: calc(132 * var(--unit)); margin: 0; font: var(--type-shape-title); font-size: calc(19.6 * var(--unit)); letter-spacing: var(--type-title-tracking); text-wrap: balance; }
+.big p { margin: calc(2 * var(--unit)) 0 0; font: var(--type-shape-label); font-size: max(12px, 10.4 * var(--unit)); }
+.name { font: var(--type-shape-name); }
+.tile small { max-width: 7em; font: var(--type-shape-label); font-size: max(12px, 11 * var(--unit)); }
+.projects { display: flex; align-items: center; gap: .25em; font: var(--type-shape-label); font-size: max(12px, 11 * var(--unit)); line-height: 1.36; }
+.projects svg { width: 1.15em; height: 1.15em; }
+.group h3 { display: grid; place-content: center; font: var(--type-shape-label); font-size: max(12px, 11 * var(--unit)); text-align: center; }
+/* The tile has turned into the dialog, and is back when that lands on it. */
 @media (prefers-reduced-motion: no-preference) {
   .group li { transition: opacity 100ms linear 100ms; }
   .group li[data-away] { opacity: 0; transition-delay: 0s; }
 }
-.group li small { font: var(--type-label-medium); }
-.plain { display: flex; align-items: center; gap: 8px; min-height: var(--touch-target); padding-inline: 8px; font: var(--type-label-large); }
-.projects { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: 4px; color: var(--color-primary); }
-
-@media (--expanded) {
-  .groups > .group { grid-column: span var(--columns); }
-  .group { padding: 32px; }
-  .count { font: var(--type-display-small-emphasized); }
-  .group > header { margin-bottom: 28px; }
+@media (forced-colors: active) {
+  .form { background: none; }
+  button.tile { border: 2px solid ButtonText; }
 }
 @media (--below-expanded) {
   .searchRow { flex-wrap: wrap; }
@@ -67,8 +97,5 @@
   .compactFilters { display: inline-grid; }
   .applied { display: flex; gap: 8px; overflow-x: auto; }
   .applied svg { width: 18px; height: 18px; }
-  .group { padding: 20px 16px; }
-  .group [class="m3-chip"] { --chip-padding: 12px; --chip-gap: 6px; }
-  .group li svg { width: 16px; height: 16px; }
   .summary > .legend { flex-basis: 100%; margin-inline-start: 0; }
 }

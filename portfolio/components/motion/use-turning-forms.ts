@@ -1,0 +1,44 @@
+import { useEffect, type RefObject } from "react";
+import { turnBack, turnInto } from "@/lib/shapes/change-form";
+import type { MaterialShapeName } from "@/lib/shapes/material-shapes";
+
+/** A finger lifts before the form has turned. */
+const RELEASE_MS = 200;
+
+/**
+ * Buttons that hold a `<MaterialForm change="…">`: the form turns into the other one under the
+ * mouse, with the keyboard focus and while a finger is on it. One at a time, and one listener
+ * for all of them.
+ */
+export function useTurningForms(root: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const list = root.current;
+    if (!list) return;
+    let turned: HTMLElement | null = null;
+    let timer = 0;
+    const turn = (next: HTMLElement | null) => {
+      window.clearTimeout(timer);
+      if (next === turned) return;
+      for (const [element, way] of [[turned, turnBack], [next, turnInto]] as const) {
+        if (element?.isConnected) way(element, element.dataset.form as MaterialShapeName, element.dataset.change as MaterialShapeName);
+      }
+      turned = next;
+    };
+    const formOf = (target: EventTarget | null) => target instanceof Element ? target.closest("button")?.querySelector<HTMLElement>("[data-change]") ?? null : null;
+    const events: { [Type in keyof HTMLElementEventMap]?: (event: HTMLElementEventMap[Type]) => void } = {
+      // The mouse has to move. A form that only scrolls past below it stays as it is.
+      pointermove: ({ pointerType, target, movementX, movementY }) => { if (pointerType === "mouse" && (movementX || movementY)) turn(formOf(target)); },
+      pointerleave: ({ pointerType }) => { if (pointerType === "mouse") turn(null); },
+      pointerdown: ({ pointerType, target }) => { if (pointerType !== "mouse") turn(formOf(target)); },
+      pointerup: ({ pointerType }) => { if (pointerType !== "mouse") timer = window.setTimeout(() => turn(null), RELEASE_MS); },
+      pointercancel: () => turn(null),
+      focusin: ({ target }) => { if (target instanceof Element && target.matches(":focus-visible")) turn(formOf(target)); },
+      focusout: () => turn(null),
+    };
+    for (const [type, listener] of Object.entries(events)) list.addEventListener(type, listener as EventListener, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      for (const [type, listener] of Object.entries(events)) list.removeEventListener(type, listener as EventListener);
+    };
+  }, [root]);
+}

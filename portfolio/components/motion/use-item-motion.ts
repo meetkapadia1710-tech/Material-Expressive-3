@@ -13,11 +13,7 @@ const MAX_LAG_MS = 120;
 
 interface Point { x: number; y: number }
 interface Look { left: number; top: number; width: number; height: number; scale: Point; opacity: number }
-/** How an item starts: moved by this much, scaled around its middle, and drawn this much higher or lower than it was. What is inside it starts from there. */
-interface Start { move: Point; scale: Point; middle: Point; delay: number; shift: number }
-const NONE: Point = { x: 0, y: 0 };
 const WHOLE: Point = { x: 1, y: 1 };
-const STILL: Start = { move: NONE, scale: WHOLE, middle: NONE, delay: 0, shift: 0 };
 
 /** What plays on an item. Asking the browser (`getAnimations`) would work out the styles again for each one. */
 const playing = new WeakMap<HTMLElement, Animation[]>();
@@ -31,17 +27,12 @@ function play(item: HTMLElement, frames: PropertyIndexedKeyframes, token: string
 const css = ({ x, y }: Point, by = 1) => `${x * by} ${y * by}`;
 /** The top left corner of a box that is scaled around its middle. */
 const corner = (box: Omit<Look, "scale" | "opacity">, scale: Point): Point => ({ x: box.left + box.width * (1 - scale.x) / 2, y: box.top + box.height * (1 - scale.y) / 2 });
-/** The place in an outer item that is drawn at this point of the screen when it starts. */
-const placeIn = ({ move, scale, middle }: Start, point: Point): Point => ({ x: (point.x - move.x - middle.x) / scale.x + middle.x, y: (point.y - move.y - middle.y) / scale.y + middle.y });
 
-const isGround = (item: HTMLElement) => item.dataset.motionItem === "ground";
-
-/** An item that keeps its form starts at its old size. One that is laid out in another way, or holds items, does not. A ground always does. */
-function startScale(item: HTMLElement, from: Look, to: DOMRect, outer: Point, inside: boolean): Point {
-  const x = from.width * from.scale.x / to.width / outer.x;
-  const y = from.height * from.scale.y / to.height / outer.y;
-  if (isGround(item)) return { x, y };
-  return inside || y / x > 2 || y / x < 0.5 || item.querySelector(ITEM) ? from.scale : { x, y: x };
+/** An item that keeps its form starts at its old size. One that is laid out in another way does not. */
+function startScale(from: Look, to: DOMRect): Point {
+  const x = from.width * from.scale.x / to.width;
+  const y = from.height * from.scale.y / to.height;
+  return y / x > 2 || y / x < 0.5 ? from.scale : { x, y: x };
 }
 
 /** The items of the list, and before them what stands below it on the page, down to the footer: that keeps its distance. */
@@ -75,15 +66,11 @@ function settle(item: HTMLElement) {
   }
 }
 
-/** Inside an item that leaves now. What was on its way there stops where it is. */
-const goesWithOuter = (item: HTMLElement) => !("leaving" in item.dataset) && Boolean(item.parentElement?.closest(`${ITEM}[hidden]`));
-
 /** Hidden already, but drawn where it was, outside the layout, until it has shrunk and faded. */
-function leave(item: HTMLElement, from: Look, outer: Start, origin: { left: number; top: number }, list: HTMLElement) {
+function leave(item: HTMLElement, from: Look, origin: { left: number; top: number }, list: HTMLElement) {
   item.dataset.leaving = "";
   item.inert = true;
-  const place = placeIn(outer, { x: from.left, y: from.top });
-  const styles = ["absolute", `${place.y - origin.top}px auto auto ${place.x - origin.left}px`, `${from.width / outer.scale.x}px`, `${from.height / outer.scale.y}px`, "0"];
+  const styles = ["absolute", `${from.top - origin.top}px auto auto ${from.left - origin.left}px`, `${from.width}px`, `${from.height}px`, "0"];
   LEAVING_STYLES.forEach((property, index) => item.style.setProperty(property, styles[index]));
   // Its group may be hidden too.
   for (let box = item.parentElement; box && box !== list; box = box.parentElement) box.dataset.leavingInside = "";
@@ -97,11 +84,7 @@ function leave(item: HTMLElement, from: Look, outer: Start, origin: { left: numb
  * that stay then travel to their new place as one group: up with the nearest to the top
  * first, down all at once. The others grow in or shrink away. A change halfway starts from
  * what is on the screen, so nothing waits in line. What stands below the list moves along.
- *
- * Items may contain items. If such an outer item has a background and changes its size, give
- * the background to a first child of its own, `data-motion-item="ground"`: it stretches while
- * the items travel. `root` is positioned and holds its margins in (a grid or `flow-root`); an
- * outer item is positioned.
+ * `root` is positioned and holds its margins in (a grid or `flow-root`). No item contains another.
  */
 export function useItemMotion<T extends HTMLElement>() {
   const root = useRef<T>(null);
@@ -112,64 +95,45 @@ export function useItemMotion<T extends HTMLElement>() {
     const before = looks.current;
     looks.current = null;
     if (!list || !before) return;
-    // Outer items come first. What is inside one already travels, appears or leaves with it.
     const items = movers(list);
-    for (const item of items) {
-      if (goesWithOuter(item)) playing.get(item)?.forEach((animation) => animation.pause());
-      else settle(item);
-    }
+    items.forEach(settle);
     // Read every new place first, then write, so the page is laid out once.
     const top = list.getBoundingClientRect();
     const after = new Map(items.map((item) => [item, item.getBoundingClientRect()]));
-    const corners = new Map(items.filter(isGround).map((item) => [item, Number.parseFloat(getComputedStyle(item).borderTopLeftRadius)]));
     const near = (box: { top: number; height: number }, screens: number) => box.top + box.height > -innerHeight * screens && box.top < innerHeight * (1 + screens);
     const seen = (box: { top: number; height: number }) => near(box, 0.5);
     const lag = (...places: { left: number; top: number }[]) => Math.min(MAX_LAG_MS, ...places.map((place) => Math.hypot(place.left - top.left, place.top - Math.max(0, top.top)) * LAG_MS_PER_PX));
-    const starts = new Map<Element, Start | null>();
     for (const item of items) {
       const from = before.get(item);
       const to = after.get(item)!;
-      const outer = item.parentElement?.closest<HTMLElement>(ITEM);
-      const radius = corners.get(item);
-      const carried = outer && starts.has(outer) ? starts.get(outer)! : STILL;
-      starts.set(item, null);
-      if (!carried) continue;
       if (!to.width) {
-        if (from?.width && seen(from)) leave(item, from, carried, outer ? after.get(outer)! : top, list);
+        if (from?.width && seen(from)) leave(item, from, top, list);
         continue;
       }
-      // What is inside an item sets off with it. What moves down sets off at once, or the one above would run into it.
-      const delay = outer ? carried.delay : !from?.width ? lag(to) : to.top > from.top ? 0 : lag(from, to);
+      // What moves down sets off at once, or the one above would run into it.
+      const delay = !from?.width ? lag(to) : to.top > from.top ? 0 : lag(from, to);
       if (!from?.width) {
         if (!seen(to)) continue;
         play(item, { scale: [css(WHOLE, SMALL), css(WHOLE)] }, "--m3-spatial-default", delay);
         play(item, { opacity: [0, 1] }, "--m3-effects-default", delay);
         continue;
       }
-      const scale = startScale(item, from, to, carried.scale, Boolean(outer));
-      const move = { ...NONE };
-      let { shift } = carried;
+      const scale = startScale(from, to);
+      const move: Point = { x: 0, y: 0 };
       let stop = 0;
       if (seen(from) || seen(to)) {
         const start = corner(from, from.scale);
         const end = corner(to, scale);
-        const place = placeIn(carried, { x: start.x, y: start.y + shift });
-        move.x = place.x - end.x;
-        move.y = place.y - end.y;
+        move.x = start.x - end.x;
+        move.y = start.y - end.y;
         // One screen at most, not a blur: from far away it comes in from just outside, and to far away it goes out to there.
         const rest = move.y - Math.min(innerHeight, Math.max(-innerHeight, move.y));
         if (near(from, 0)) stop = rest;
-        else {
-          move.y -= rest;
-          shift -= rest;
-        }
+        else move.y -= rest;
       }
-      starts.set(item, { move, scale, middle: { x: to.left + to.width / 2, y: to.top + to.height / 2 }, delay, shift });
       const frames: PropertyIndexedKeyframes = { translate: [`${move.x}px ${move.y}px`, `0px ${stop}px`] };
       if (Math.abs(scale.x - 1) > 0.001 || Math.abs(scale.y - 1) > 0.001) frames.scale = [css(scale), css(WHOLE)];
       if (Math.abs(move.x) >= 1 || Math.abs(move.y) >= 1 || frames.scale) play(item, frames, "--m3-spatial-default", delay);
-      // The corners of a ground stay round while it stretches. On its own, so the rest runs without the page.
-      if (radius && frames.scale) play(item, { borderRadius: [`${radius / scale.x}px / ${radius / scale.y}px`, `${radius}px / ${radius}px`] }, "--m3-spatial-default", delay);
       if (from.opacity < 1) play(item, { opacity: [from.opacity, 1] }, "--m3-effects-default", delay);
     }
   });

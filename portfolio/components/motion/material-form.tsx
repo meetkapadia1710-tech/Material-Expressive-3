@@ -15,7 +15,7 @@ export function FormOutlines({ names, size = 400 }: { names: Iterable<MaterialSh
   );
 }
 
-/** A surface cut to one of Material's forms. lib/shapes/change-form.ts turns it into others. */
-export function MaterialForm({ name, className, ref }: { name: MaterialShapeName; className?: string; ref?: Ref<HTMLSpanElement> }) {
-  return <span ref={ref} className={className} data-form={name} style={{ clipPath: `url(#form-${name})` } as CSSProperties} />;
+/** A surface cut to one of Material's forms. lib/shapes/change-form.ts turns it into others, use-turning-forms.ts into `change`. */
+export function MaterialForm({ name, change, className, ref }: { name: MaterialShapeName; change?: MaterialShapeName; className?: string; ref?: Ref<HTMLSpanElement> }) {
+  return <span ref={ref} className={className} data-form={name} data-change={change} style={{ clipPath: `url(#form-${name})` } as CSSProperties} />;
 }
