@@ -6,7 +6,8 @@
 .toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .searchRow { display: flex; align-items: center; gap: 8px; }
 .searchRow > :first-child { flex: 1; }
-.types label { padding-inline: 16px; font: var(--type-label-large); white-space: nowrap; }
+.types { --connected-space: 16px; }
+.types label { padding-inline: var(--connected-space); font: var(--type-label-large); white-space: nowrap; }
 .compactFilters, .applied { display: none; }
 .categories { display: flex; gap: 8px; min-width: 0; overflow-x: auto; }
 /* Two classes, to win over the scroller. The padding leaves room for the focus ring. */
@@ -19,14 +20,9 @@
 /* ---- Groups ------------------------------------------------------------------ */
 .groups { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
 .groups > * { grid-column: 1 / -1; }
-.group {
-  position: relative;
-  min-width: 0;
-  padding: 24px;
-  border-radius: var(--shape-extra-large);
-  background: var(--group-container, var(--color-surface-container));
-  scroll-margin-top: 36px;
-}
+.group { position: relative; isolation: isolate; min-width: 0; padding: 24px; scroll-margin-top: 36px; }
+/* A layer of its own: it stretches while the skills on it travel (use-item-motion.ts). */
+.ground { position: absolute; z-index: -1; inset: 0; border-radius: var(--shape-extra-large); background: var(--group-container, var(--color-surface-container)); }
 .group[data-kind="learning"] { --group-container: var(--m3-selected-container); }
 .group:first-child { --group-container: var(--color-primary-container); color: var(--color-on-primary-container); }
 .group > header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
@@ -34,7 +30,7 @@
 .shape svg { width: 26px; height: 26px; }
 .group h2 { flex: 1; min-width: 0; margin: 0; font: var(--type-headline-small); letter-spacing: -.035em; overflow-wrap: anywhere; }
 .count { max-height: 56px; font: var(--type-stat-large); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
-.group h3 { margin: 0 0 4px; font: var(--type-label-large); }
+.group h3 { width: fit-content; margin: 0 0 4px; font: var(--type-label-large); }
 .group [data-practice] + [data-practice] { margin-top: 16px; }
 .group ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .note { margin: 16px 0 0; font: var(--type-body-medium); }
@@ -43,6 +39,11 @@
    container at all, so it cannot pass for a control. */
 .group [class="m3-chip"] { --chip-container: var(--color-surface-container-lowest); --chip-outline: transparent; --chip-content: var(--color-on-surface); }
 .group li svg { flex: none; width: 18px; height: 18px; }
+/* The chip has turned into the dialog, and is back when that lands on it. */
+@media (prefers-reduced-motion: no-preference) {
+  .group li { transition: opacity 100ms linear 100ms; }
+  .group li[data-away] { opacity: 0; transition-delay: 0s; }
+}
 .group li small { font: var(--type-label-medium); }
 .plain { display: flex; align-items: center; gap: 8px; min-height: var(--touch-target); padding-inline: 8px; font: var(--type-label-large); }
 .projects { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: 4px; color: var(--color-primary); }

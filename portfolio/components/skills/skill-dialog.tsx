@@ -6,6 +6,7 @@ import { Modal, closeDialog } from "@/components/ui/modal";
 import { projectCatalogCopy } from "@/content/projects";
 import { skillsPageCopy as copy } from "@/content/skills";
 import type { SkillItem } from "@/content/types";
+import type { DialogSource } from "@/lib/grow-from-source";
 import { projectIcon } from "@/lib/project-identity";
 import type { SkillDetail, SkillProjectLink } from "@/lib/skill-projects";
 import styles from "./skill-dialog.module.css";
@@ -23,12 +24,12 @@ function ProjectRow({ project }: { project: SkillProjectLink }) {
 }
 
 /** What a skill was used for: its projects first, then the detail. */
-export function SkillDialog({ skill, onClose }: { skill: (SkillDetail & SkillItem) | null; onClose: () => void }) {
+export function SkillDialog({ skill, source, onClose }: { skill: (SkillDetail & SkillItem) | null; source: DialogSource; onClose: () => void }) {
   // The last skill stays until the closing motion has ended.
   const [shown, setShown] = useState(skill);
   if (skill && skill !== shown) setShown(skill);
   return (
-    <Modal open={Boolean(skill)} labelledBy="skill-dialog-title" onClose={onClose} className={styles.dialog}>
+    <Modal open={Boolean(skill)} source={source} labelledBy="skill-dialog-title" onClose={onClose} className={styles.dialog}>
       {shown ? <>
         <header className="m3-dialog-header">
           <div>

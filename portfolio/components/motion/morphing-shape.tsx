@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 
 import { connectShape } from "@/lib/shapes/shape-motion";
 import type { ShapeName } from "@/lib/shapes/rounded-polygons";
+import { whenSeen } from "@/lib/when-seen";
 
 export type { ShapeName };
 
@@ -23,28 +24,6 @@ const curves: Record<ShapeName, string> = { ...polygons, cookie: "var(--shape-cu
 /** How long a shape that comes back stays in its `viewShape`, and how much later the next one of a list starts. */
 const VIEW_MS = 280;
 const VIEW_STEP_MS = 45;
-/** Without a scroll event for this long, the page is at rest. */
-const REST_MS = 120;
-
-/** Runs once, when most of the element is on the screen and the page is at rest: a morph redraws on every frame, and so does scrolling. */
-function whenSeen(element: Element, run: () => void) {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const wait = () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => { stop(); run(); }, REST_MS);
-  };
-  const pause = () => { clearTimeout(timer); removeEventListener("scroll", wait); };
-  const observer = new IntersectionObserver(([{ isIntersecting }]) => {
-    pause();
-    if (!isIntersecting) return;
-    addEventListener("scroll", wait, { passive: true });
-    wait();
-  }, { threshold: 0.6 });
-  const stop = () => { pause(); observer.disconnect(); };
-  observer.observe(element);
-  return stop;
-}
-
 type MorphingShapeProps = {
   children?: ReactNode;
   className?: string;

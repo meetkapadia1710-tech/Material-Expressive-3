@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icon";
+import { playMotion } from "@/components/motion/motion-tokens";
+import { IconSwap } from "@/components/ui/icon-swap";
 import { ScrollFade } from "@/components/ui/scroll-fade";
 import { Tabs } from "@/components/ui/tabs";
 import { craftsmanshipCopy as copy, craftsmanshipSnippets as samples } from "@/content/skills";
@@ -13,6 +15,8 @@ type SampleId = (typeof samples)[number]["id"];
 
 const PREVIEW_LINES = 20;
 const COPIED_MS = 2000;
+/** How far a sample comes from the side of its tab. */
+const SLIDE_PX = 32;
 const TOKENS = /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\/\/.*$|#.*$|\b(?:import|export|from|const|let|return|if|else|async|await|for|in|def|class|yield|try|except|function|interface|number|raise)\b)/g;
 
 /** Only what gets a color becomes an element of its own. */
@@ -44,6 +48,17 @@ function Code({ code, filename }: { code: string; filename: string }) {
 export function CodeSamples() {
   const [active, setActive] = useState<SampleId>(samples[0].id);
   const [copied, setCopied] = useState<SampleId | null>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const place = samples.findIndex(({ id }) => id === active);
+  const before = useRef(place);
+
+  useLayoutEffect(() => {
+    const way = Math.sign(place - before.current);
+    before.current = place;
+    if (!content.current || !way || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    playMotion(content.current, { translate: [`${way * SLIDE_PX}px`, "0px"] }, "--m3-spatial-default");
+    playMotion(content.current, { opacity: [0, 1] }, "--m3-effects-default");
+  }, [place]);
 
   useEffect(() => {
     if (!copied) return;
@@ -61,7 +76,7 @@ export function CodeSamples() {
       <Tabs className={styles.tabs} label={copy.tabsLabel} tabs={samples.map(({ id, filename }) => ({ id, label: filename }))} value={active} onChange={setActive} />
       {samples.map((sample) => (
         <div key={sample.id} className={styles.panel} id={`${sample.id}-panel`} role="tabpanel" aria-labelledby={`${sample.id}-tab`} hidden={sample.id !== active}>
-          {sample.id === active ? <>
+          {sample.id === active ? <div ref={content}>
             <div className={styles.about}>
               <div>
                 <h3>{sample.title}</h3>
@@ -72,14 +87,14 @@ export function CodeSamples() {
                 setCopied(sample.id);
                 triggerHaptic("copy");
               }}>
-                <Icon name={copied === sample.id ? "check" : "copy"} /><span aria-live="polite">{copied === sample.id ? copy.copiedLabel : copy.copyLabel}</span>
+                <IconSwap icon="copy" on={copied === sample.id} /><span aria-live="polite">{copied === sample.id ? copy.copiedLabel : copy.copyLabel}</span>
               </button>
             </div>
             <p>{sample.tagline}</p>
             <Code code={sample.code} filename={sample.filename} />
             <h4>{copy.architectureLabel}</h4>
             <p>{sample.architectureNote}</p>
-          </> : null}
+          </div> : null}
         </div>
       ))}
     </section>

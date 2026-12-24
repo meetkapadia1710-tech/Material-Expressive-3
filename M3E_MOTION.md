@@ -36,7 +36,7 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 | A menu opens away from the edge it hangs on, out of its chip | Official [3] | `<MaterialSelect>` |
 | The old page fades out before the new one fades in | Official [4] | `motion-runtime.tsx`, `held-page.tsx`, `app/globals.css` |
 | Both move 12px in navigation order: sideways with the bar and the header, up or down beside the rail | Our choice. Official has no direction [3][4] | The same |
-| From project to project, the page comes in 32px from the side of the link | Our choice. Official: pages that lie side by side slide without a fade [3] | The same |
+| From project to project, the page comes in 32px from the side of the link. A code sample does the same from the side of its tab | Our choice. Official: what lies side by side slides without a fade [3] | The same, and `code-samples.tsx` |
 | A dialog of the shell returns to its control before the page changes. One that belongs to the page fades away with it | Our choice | The same |
 | The selection slides to the new destination and stretches on the way. It leaves 70ms before the page, so both are one movement | Our choice, on official springs | `slideNavigationIndicator`, `INDICATOR_LEAD_MS` |
 | The top bar has the page's color, and a surface of its own once the page scrolls | Official [10] | `styles/shell.css` |
@@ -46,12 +46,14 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 | Pressed button gets squarer corners | Official [6] | `--press-corner` |
 | In a standard group, the pressed button gets wider and its neighbors narrower | Official [6]. It says 15% wider. Ours is 6px on each side that has a neighbor | `m3-group` **new** |
 | In a connected group, only the pressed button changes its shape | Official [6] | `m3-connected` |
-| The theme options give way to each other all the same | Our choice | `m3-connected m3-group` |
+| The theme options and the skill types give way to each other all the same | Our choice | `m3-connected m3-group` |
 | A shape changes when it is pressed, selected or hovered | Official [5] | `<MorphingShape>` |
-| Filtering: items that stay travel to their new place, those nearest to the top first. The others grow in, or shrink and fade. All of them set off within 120ms | Our choice | `useItemMotion` |
+| Filtering: items that stay travel to their new place, up with the nearest to the top first, down all at once. The others grow in, or shrink and fade. All of them set off within 120ms. What is below the list moves along | Our choice | `useItemMotion` |
+| A group that holds more or less stretches, while what is in it travels | Our choice | `useItemMotion` with a ground **new** |
 | A number that changes rolls over: up when it grows, down when it falls | Our choice | `<RollingText>` **new** |
 | The search bar gets squarer corners while it is in use | Our choice | `.m3-search` |
 | An empty list: once the items have faded, its shape morphs in and rests | Our choice | `<EmptyState>` |
+| An icon turns into another, such as "copy" into a check, and back | Our choice | `<IconSwap>` **new** |
 | A touch that turns into a scroll, or slides off, does nothing | Our choice | `touch-effects.ts` |
 | Items rise 32px into place when they scroll in, once. Those that come in together follow each other, 35ms apart | Our choice | `data-reveal` **new** |
 | A large shape turns a quarter and changes its outline while the page scrolls away from it | Our choice | `<MorphingShape scrollShape>` **new** |
@@ -60,6 +62,7 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 | The shape behind a screenshot moves slower than the page: 96px over the first 800px | Our choice | `project-detail.module.css` |
 | A wavy line beside the contents shows how far the reader is | The wavy progress indicator is official [12]. Moving it with the scroll is our choice | `<SectionNav progress>` **new** |
 | A timeline: the line fills down to 60% of the screen. Each shape is a small ring until the line gets there, then it grows into its full form. The current entry grows most. Scrolling up turns it around | Our choice | `components/about/timeline.tsx` |
+| The path of the roadmap fills once when it is first seen, up to the current stage and no further | Our choice | `data-seen` **new** |
 | Swiping between pictures is the browser's own scrolling | Our choice | `project-pictures.tsx` |
 | The arrow of a next or previous card moves 4px in its direction | Our choice | `project-detail.module.css` |
 | A shape leans up to 6px toward the mouse | Our choice | `data-lean` **new** for any shape; Home had its own |
@@ -70,7 +73,7 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 ## Where our rules and Material differ
 
 - **Pages in navigation order.** Material uses a plain quick fade between top-level pages and advises against sliding them. Ours is a 12px nudge, not a slide. Do not make it larger. Only between two projects it is 32px, because they lie side by side.
-- **Neighbors in button groups.** Material does this in standard groups only. In connected groups neighbors stay still, so `m3-connected` alone does not do it. The theme options do, because they are asked to react to each other.
+- **Neighbors in button groups.** Material does this in standard groups only. In connected groups neighbors stay still, so `m3-connected` alone does not do it. The theme options and the skill types do, because they were asked to react to each other.
 - **Toasts.** Material shows one at a time and never stacks them. Ours are two at most, so a message is not lost when the next one comes.
 - **Bouncy transitions.** Material keeps common transitions simple, without a visible bounce. Dialogs use the default spring, which overshoots by about 1%. Do not use the fast spring to open something large: it overshoots by 9%.
 
@@ -130,14 +133,17 @@ const opener = useDialogSource(); // lib/grow-from-source.ts
 <Modal open={open} source={opener} …>
 ```
 
+- It starts and ends in the exact place and form of its source, with `transform` and `opacity` alone. On the way its contents are squeezed, so they come in 50ms later and leave first.
 - Pass `from` the thing that opens: the card, not the small button on it. Call it in the click handler, before the state changes: measuring later dropped frames.
 - To return to another place, such as the next screenshot, call `returnTo` with that while the dialog is open.
 - When the dialog shows the source itself, such as a picture in a viewer: `useDialogSource(frame)`, with a ref to the box that the picture fills. Give a white picture its ground as a layer of its own, and fade only what is around it.
 - It measures again on closing. If the source is gone or off the screen, the dialog closes the usual way. It also opens the usual way when `from` was not called, such as with the browser's forward button.
 - Closing halfway turns it around from where it is.
-- With a `source`, a sheet grows around what was pressed too: `variant="sheet"` at every width, `compact="sheet"` below 600px. Without one it slides up from the bottom edge.
+- With a `source`, a sheet grows out of what was pressed too: `variant="sheet"` at every width, `compact="sheet"` below 600px. Without one it slides up from the bottom edge.
+- A small source, such as a skill chip, fades out while it is the dialog (`data-away` in `skills-explorer.module.css`). Otherwise there are two of it.
 - `from(pressed, home)` returns to another place than it came from, such as the search button in the header.
 - Always pass `open`. Without it there is no closing motion.
+- Just after opening, a dialog ignores the second half of a double click or double tap (`lib/show-dialog.ts`). Otherwise that presses what has just appeared under the pointer. Open a `<dialog>` of your own with `showDialog`, and give it `onClickCapture={ignoreEcho}`.
 - Safari and Firefox take a closed dialog away at once, so other dialogs have no closing motion there. One with `source` stays drawn until it is back. Put its `<Modal>` outside any section that clips its content.
 
 ### Neighbors that give way
@@ -152,7 +158,7 @@ const opener = useDialogSource(); // lib/grow-from-source.ts
 - Nothing is prepared until the first scroll. What is on the screen then stays still for good. That covers the first screen and the largest item.
 - Only movement, no fade: text always keeps its contrast.
 - What the visitor jumps over just stands there. What leaves the screen while it rises is in place at once. Nothing rises a second time.
-- A page with one `data-reveal` no longer gets the old automatic reveal. When every page has moved, delete the old one.
+- Nothing rises without that mark. The reveal that once did it for whole pages is gone.
 
 ### A shape that follows the scroll
 
@@ -180,6 +186,9 @@ const change = (next) => { remember(); setFilters(next); };
 - An item keeps its old size at the first moment and grows or shrinks on the way. Items in a hidden group leave with it.
 - The box with `root` is positioned and holds its margins in: a grid, or `display: flow-root`. Otherwise it moves when its first group is hidden.
 - A leaving item is outside the layout. If it takes its rows from the grid (`subgrid`), give it rows of its own for `[data-leaving]`.
+- Items may contain items, such as a group with skills. Its background is then a first child of its own, `data-motion-item="ground"`: that stretches and keeps its corners round, while the skills travel and keep their form.
+- Nothing travels further than one screen. What comes from far away starts just outside, and what goes far away stops there.
+- What stands after the list on the page, down to the footer, moves along by itself.
 
 ### Playing a motion from a script
 
@@ -188,6 +197,8 @@ const change = (next) => { remember(); setFilters(next); };
 ### Small parts
 
 - `<RollingText>` around one line of text. Its numbers roll when they change. It is read aloud as normal text.
+- `<IconSwap icon="copy" on={copied} />`: the icon shrinks away while the check grows in, and back.
+- `data-seen="false"` on anything that moves once when it is first seen. It becomes `"true"` when most of it is on the screen and the page is at rest (`lib/when-seen.ts`). Its styles do the rest. Prepare the first look only inside `@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference)`, so everyone else gets the finished one.
 - `data-shape-scope` on a row or card: the shape inside answers to hover, focus and press anywhere on it. When the card opens nothing, that is all it does: no lift, no ripple, no hand cursor.
 - Every `--shape-polygon-*` in `styles/shapes.css` starts at the top. If one starts elsewhere, it turns and shrinks to half its size on the way to the others. A test checks it.
 - `<MorphingShape plain>` for small shapes in a long list. They change with CSS alone. With `morphOnView="return"` and `order={index}` they morph once, one after the other.
@@ -209,7 +220,7 @@ A proposal for the page prompts. What is there today, not new effects.
 | Projects | Filtering: cards travel, shrink away and grow in as one group | Cards as on Home, row icons, the count, the menu out of its chip, the preview out of its card or row |
 | Project page | The card becomes the panel at the top, and returns | The shape behind the screenshot, the contents and their line, feature icons once, pictures out of their place, next and previous |
 | About | The timeline: its line fills with the scroll, and each shape grows from a ring into its full form when the line gets there | The clover turns and leans, schools and learning rows rise in, the icons of the community cards |
-| Skills | Items that travel when filtered | Skill dialog from its item |
+| Skills | A chip grows into the list of its projects, and the list returns to the same chip | Filtering: skills travel while their groups change size. Skill types give way, group shapes once, the path up to the current stage once, code samples in the order of their tabs, "copy" into a check |
 | Achievements | The achievement shapes | Press feedback, heatmap stays still |
 | Contact | The shape that confirms a sent message | Press feedback, field labels |
 | Resume, 404, offline | None, or the one shape at the top | Press feedback |
@@ -220,9 +231,7 @@ Found while reading the code. Each belongs to a page prompt, because fixing it c
 
 | Where | Problem |
 | --- | --- |
-| Skills, Achievements, Contact and Resume, mouse only | The old reveal also moves the first screen. On Resume it moves the largest item. It fades from 65% after the content was already visible |
 | The loader's Skip button | It leans toward the pointer, text included. The loader stays as it is |
-| Skill dialog | It opens from the middle of the screen, not from what was pressed |
 
 ## Checks for every prompt
 

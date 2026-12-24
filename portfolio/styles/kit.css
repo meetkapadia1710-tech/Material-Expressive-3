@@ -367,6 +367,16 @@
 /* The number before, drawn on top while it leaves. It is not read out. */
 .m3-roll[data-before]::after { content: attr(data-before) / ""; position: absolute; inset: 0 auto auto 0; }
 
+/* ---- An icon that turns into another one (icon-swap.tsx) ------------------- */
+.m3-swap { display: inline-grid; flex: none; }
+.m3-swap > svg { grid-area: 1 / 1; }
+.m3-swap:not([data-on]) > :last-child, .m3-swap[data-on] > :first-child { opacity: 0; }
+.button:is(.button--small, .button--medium, .button--large) > .m3-swap > svg { width: var(--button-icon); height: var(--button-icon); }
+@media (prefers-reduced-motion: no-preference) {
+  .m3-swap > svg { transition: scale var(--m3-spatial-fast), opacity var(--m3-effects-fast); }
+  .m3-swap:not([data-on]) > :last-child, .m3-swap[data-on] > :first-child { scale: .4; }
+}
+
 /* ---- Items that a filter hides (use-item-motion.ts) ------------------------ */
 [data-motion-item][hidden]:not([data-leaving]) { display: none; }
 /* Hidden already, but drawn until it has left. A group that is hidden with it takes no room. */
@@ -566,10 +576,7 @@
 }
 
 /* Not inherited: measuring again on closing would restyle everything in the dialog. */
-@property --from-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --from-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --from-width { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --from-scale { syntax: "*"; inherits: false; }
+@property --from { syntax: "*"; inherits: false; }
 
 /* Every overlay opens on the default springs and closes on the fast ones.
    Transitions, not keyframes: either direction can be interrupted. */
@@ -581,37 +588,30 @@
   :is(.m3-dialog, .adaptive-sheet)::backdrop { opacity: 0; transition: opacity var(--m3-effects-slow), display 350ms allow-discrete, overlay 350ms allow-discrete; }
   :is(.m3-dialog, .adaptive-sheet)[open]:not([data-leaving])::backdrop { opacity: 1; }
   .m3-dialog:not([open]) { opacity: 0; transform: translateY(12px) scale(.95); }
-  /* `<Modal source>`: from what was pressed and back into it (lib/grow-from-source.ts).
-     The tangent is how CSS divides two lengths. On the way back it fades a moment
-     later, so you see where it goes. */
-  .m3-dialog[data-grow] { --from-scale: min(1, tan(atan2(var(--from-width), min(var(--dialog-width, 560px), 100vw)))); }
-  .m3-dialog[data-grow]:not([open]) { opacity: 0; transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale)); transition: transform var(--m3-spatial-fast), opacity var(--m3-effects-fast) 50ms, display 350ms allow-discrete, overlay 350ms allow-discrete; }
   .adaptive-sheet:not([open]) { transform: translateY(100%); }
-  /* A sheet stands on the lower edge, so it grows around the middle of what was pressed. */
-  .adaptive-sheet[data-grow] {
-    --sheet-room: calc(100vw - var(--navigation-rail-width, 0px));
-    --from-scale: min(1, tan(atan2(var(--from-width), min(640px, var(--sheet-room)))));
-    transform-origin: calc(50% + var(--from-x) - var(--navigation-rail-width, 0px) / 2) calc(100% - 50dvh + var(--from-y));
-  }
-  .adaptive-sheet[data-grow]:not([open]) { opacity: 0; transform: scale(var(--from-scale)); transition: transform var(--m3-spatial-fast), opacity var(--m3-effects-fast) 50ms, display 350ms allow-discrete, overlay 350ms allow-discrete; }
+  /* `<Modal source>`: it has the exact form of what was pressed, grows out of it and goes back
+     into it (lib/grow-from-source.ts, which also moves the first frame). What is in the dialog
+     would be squeezed there, so it comes a moment later and goes first. */
+  :is(.m3-dialog, .adaptive-sheet)[data-grow]:not([open]) { opacity: 0; transform: var(--from); }
+  :is(.m3-dialog, .adaptive-sheet)[data-grow=""][open] { transition: transform var(--m3-spatial-default), translate var(--m3-spatial-fast), opacity 50ms linear, display 350ms allow-discrete, overlay 350ms allow-discrete; }
+  :is(.m3-dialog, .adaptive-sheet)[data-grow=""]:not([open]) { transition: transform var(--m3-spatial-default), opacity 100ms linear 100ms, display 350ms allow-discrete, overlay 350ms allow-discrete; }
+  [data-grow=""] > * { transition: opacity var(--m3-effects-default) 50ms; }
+  [data-grow=""]:not([open]) > * { opacity: 0; transition: opacity 100ms linear; }
   /* The finger moves `translate`. If it catches a sheet that is still opening, that goes on. */
   .adaptive-sheet[open][data-dragging] { transition: transform var(--m3-spatial-default), opacity var(--m3-effects-default); }
   .adaptive-sheet[data-gone], .adaptive-sheet[data-gone]::backdrop { transition: none !important; }
   @starting-style {
     .m3-dialog[open] { opacity: 0; transform: translateY(12px) scale(.95); }
-    .m3-dialog[data-grow][open] { transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale)); }
     .adaptive-sheet[open] { transform: translateY(100%); }
-    .adaptive-sheet[data-grow][open] { opacity: 0; transform: scale(var(--from-scale)); }
+    .adaptive-sheet[data-grow][open], [data-grow=""][open] > * { opacity: 0; }
     :is(.m3-dialog, .adaptive-sheet)[open]:not([data-leaving])::backdrop { opacity: 0; }
   }
 }
 @media (--compact) and (prefers-reduced-motion: no-preference) {
-  .m3-dialog[data-compact="sheet"]:not([open]) { opacity: 1; transform: translateY(100%); }
-  /* With a source it grows around what was pressed, like the sheet above. */
-  .m3-dialog[data-compact="sheet"][data-grow] { --from-scale: min(1, tan(atan2(var(--from-width), 100vw))); transform-origin: calc(50% + var(--from-x)) calc(100% - 50dvh + var(--from-y)); }
-  .m3-dialog[data-compact="sheet"][data-grow]:not([open]) { opacity: 0; transform: scale(var(--from-scale)); }
+  .m3-dialog[data-compact="sheet"]:not([open], [data-grow]) { opacity: 1; transform: translateY(100%); }
+  /* It never leaves the lower edge, so the strip below it would only be seen while it is small. */
+  .m3-dialog[data-compact="sheet"][data-grow] { box-shadow: var(--m3-elevation-3); }
   @starting-style {
-    .m3-dialog[data-compact="sheet"][open] { opacity: 1; transform: translateY(100%); }
-    .m3-dialog[data-compact="sheet"][data-grow][open] { opacity: 0; transform: scale(var(--from-scale)); }
+    .m3-dialog[data-compact="sheet"][open]:not([data-grow]) { opacity: 1; transform: translateY(100%); }
   }
 }

@@ -990,7 +990,8 @@ async function verifyPhase52Features() {
 }
 
 /** Text that is still fading in has too little contrast for axe. */
-const motionEnds = (dialog) => dialog.evaluate((element) => Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished)));
+/** Also when some of it is cancelled, such as the hover of a button that only passed under the mouse. */
+const motionEnds = (dialog) => dialog.evaluate(async (element) => { await Promise.allSettled(element.getAnimations({ subtree: true }).map((animation) => animation.finished)); });
 
 /** A card opens into its page, and every way back leads to the same card, however quick the visitor is. */
 async function verifyProjectPages() {
@@ -1124,6 +1125,146 @@ async function verifyTimeline() {
     } finally { await context.close(); }
   }
   console.log('Timeline checks (line and shapes both ways, without motion, card that opens nothing) passed');
+}
+
+/** A chip turns into its dialog and back. Filtering goes on from what is on the screen. The path is filled up to the current stage, once. */
+async function verifySkillsMotion() {
+  for (const kind of ['mouse', 'touch', 'reduced']) {
+    const touch = kind === 'touch';
+    const moves = kind !== 'reduced';
+    const context = await browser.newContext({ viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: touch, hasTouch: touch, reducedMotion: moves ? 'no-preference' : 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
+    try {
+      await context.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+      const page = await context.newPage();
+      await page.goto(base + '/skills');
+      await page.waitForFunction(() => !dispatchEvent(new CustomEvent('portfolio:route-request', { detail: location.pathname, cancelable: true })));
+
+      const chip = page.locator('#skill-groups button', { hasText: 'TypeScript' });
+      const dialog = await chip.evaluate(async (element) => {
+        scrollTo({ top: element.getBoundingClientRect().top + scrollY - innerHeight / 2, behavior: 'instant' });
+        const edges = ({ left, top, right, bottom }) => [left, top, right, bottom];
+        const start = edges(element.getBoundingClientRect());
+        const box = () => document.querySelector('.m3-dialog');
+        const settled = () => Promise.all(box().getAnimations({ subtree: true }).map(({ finished }) => finished));
+        /** How far the edges of the dialog are from those of the chip at one end of its motion. */
+        const distance = (end) => {
+          const running = box().getAnimations({ subtree: true });
+          running.forEach((animation) => { animation.pause(); animation.currentTime = end ? animation.effect.getComputedTiming().endTime - 0.01 : 0; });
+          const edge = edges(box().getBoundingClientRect());
+          running.forEach((animation) => animation.play());
+          return Math.max(...edge.map((value, index) => Math.abs(value - start[index])));
+        };
+        element.focus();
+        element.click();
+        await null;
+        const opens = distance(false);
+        const grows = 'grow' in box().dataset;
+        await settled();
+        const away = getComputedStyle(element.closest('li')).opacity;
+        box().querySelector('.m3-icon-button').click();
+        await null;
+        const closes = distance(true);
+        await settled();
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        return { opens, grows, away, closes, gone: !box(), back: getComputedStyle(element.closest('li')).opacity, focused: document.activeElement === element };
+      });
+      assert.deepEqual([dialog.grows, dialog.away, dialog.gone, dialog.back, dialog.focused], [moves, moves ? '0' : '1', true, '1', true], `${kind}: the chip is the dialog: ${JSON.stringify(dialog)}`);
+      if (moves) assert.ok(dialog.opens <= 1 && dialog.closes <= 1, `${kind}: the dialog starts and ends as the chip: ${JSON.stringify(dialog)}`);
+
+      // The second click of a double click must not close the dialog again or press what is under it by then.
+      const { x, y, width, height } = await chip.boundingBox();
+      await page.mouse.move(x + width / 2, y + height / 2);
+      for (const clickCount of [1, 2]) {
+        if (touch) await page.touchscreen.tap(x + width / 2, y + height / 2);
+        else { await page.mouse.down({ clickCount }); await page.mouse.up({ clickCount }); }
+        await page.waitForTimeout(80);
+      }
+      await page.waitForTimeout(600);
+      assert.deepEqual([new URL(page.url()).pathname, await page.locator('.m3-dialog[open]').count()], ['/skills', 1], `${kind}: a double click opens the dialog and nothing else`);
+      await page.keyboard.press('Escape');
+      await page.locator('.m3-dialog').waitFor({ state: 'detached' });
+
+      const filtering = await page.evaluate(async () => {
+        const list = document.querySelector('#skill-groups');
+        scrollTo({ top: list.getBoundingClientRect().top + scrollY - 160, behavior: 'instant' });
+        const pick = (name) => [...document.querySelectorAll('[role=group] button, dialog fieldset button')].find((button) => button.textContent.trim() === name).click();
+        const running = () => document.getAnimations().filter(({ id }) => id === 'item-motion');
+        const hold = (time) => running().forEach((animation) => { if (animation.playState !== 'paused' || time) { animation.pause(); animation.currentTime = Math.min(time, animation.effect.getComputedTiming().endTime - 0.01); } });
+        const pause = () => new Promise((resolve) => setTimeout(resolve, 30));
+        /** What can be seen, and where. A group is as large as its ground. */
+        const look = () => new Map([...list.querySelectorAll('[data-motion-item]'), ...document.querySelectorAll('#skill-groups ~ *, footer')].flatMap((item) => {
+          const box = item.getBoundingClientRect();
+          const opacity = Number(getComputedStyle(item).opacity) * Number(getComputedStyle(item.parentElement.closest('[data-motion-item]') ?? list).opacity);
+          if (!box.width || opacity < 0.03 || box.top > innerHeight || box.bottom < 0) return [];
+          return [[item, item.matches('section') ? [box.left, box.top] : [box.left, box.top, box.right, box.bottom]]];
+        }));
+        let moved = 0;
+        let most = 0;
+        for (const time of [60, 160]) for (const [from, to] of [['All categories', 'Databases'], ['Databases', 'All categories'], ['Backend', 'Databases'], ['CS fundamentals', 'Backend']]) {
+          pick('All categories');
+          await pause();
+          running().forEach((animation) => animation.finish());
+          await pause();
+          pick(from);
+          await null;
+          hold(time);
+          await pause();
+          const before = look();
+          pick(to);
+          await null;
+          most = Math.max(most, running().length);
+          hold(0);
+          const after = new Map([...before.keys()].map((item) => [item, item.getBoundingClientRect()]));
+          for (const [item, edges] of before) {
+            const { left, top, right, bottom } = after.get(item);
+            moved = Math.max(moved, ...edges.map((edge, index) => Math.abs(edge - [left, top, right, bottom][index])));
+          }
+          running().forEach((animation) => animation.finish());
+          await pause();
+        }
+        pick('All categories');
+        await pause();
+        running().forEach((animation) => animation.finish());
+        await pause();
+        const items = [...list.querySelectorAll('[data-motion-item]')];
+        return { moved, most, left: items.filter((item) => item.hidden || item.inert || item.dataset.leaving !== undefined || item.style.position).length };
+      });
+      assert.equal(filtering.left, 0, `${kind}: nothing is left of the items that were gone`);
+      if (moves) assert.ok(filtering.most > 10 && filtering.moved <= 1.5, `${kind}: filtering starts from what is on the screen: ${JSON.stringify(filtering)}`);
+      else assert.equal(filtering.most, 0, 'Without motion the list just changes');
+
+      // Only up to the current stage: the path must not say that anything further is done.
+      const line = () => page.locator('li[data-stage]').evaluateAll((stages) => stages.map((stage) => {
+        const { content, transform } = getComputedStyle(stage, '::after');
+        return content === 'none' ? null : transform === 'none' ? 1 : new DOMMatrix(transform).d;
+      }));
+      const stages = await page.locator('li[data-stage]').evaluateAll((items) => items.map((item) => item.dataset.stage));
+      const current = stages.lastIndexOf('learning');
+      const filled = (value) => stages.map((_, index) => index < current ? value : null);
+      assert.deepEqual(await line(), filled(moves ? 0 : 1), `${kind}: the path before it is seen`);
+      await page.locator('li[data-stage]').first().evaluate((stage) => scrollTo({ top: stage.getBoundingClientRect().top + scrollY - 200, behavior: 'instant' }));
+      await page.waitForTimeout(1100);
+      assert.deepEqual(await line(), filled(1), `${kind}: the path, once seen`);
+
+      const slide = (index) => page.locator('main [role=tab]').nth(index).evaluate(async (tab) => {
+        tab.click();
+        await null;
+        const animation = document.getAnimations().find(({ effect }) => effect.target?.parentElement?.role === 'tabpanel' && effect.getKeyframes()[0].translate);
+        return animation?.effect.getKeyframes()[0].translate ?? null;
+      });
+      assert.deepEqual([await slide(2), await slide(1)], moves ? ['32px', '-32px'] : [null, null], `${kind}: a sample comes from the side of its tab`);
+      const copy = page.locator('main [role=tabpanel]:not([hidden]) button:has(.m3-swap)');
+      await copy.click();
+      await page.locator('.m3-swap[data-on]').waitFor();
+      await page.locator('.m3-swap:not([data-on])').waitFor();
+
+      const plain = page.locator('#skill-groups li > span').first();
+      await plain.scrollIntoViewIfNeeded();
+      if (touch) await plain.tap(); else await plain.hover();
+      assert.equal(await plain.evaluate((element) => element.getAnimations({ subtree: true }).length + element.querySelectorAll('.touch-ripple, .touch-state-layer').length), 0, 'A skill without projects stays still');
+    } finally { await context.close(); }
+  }
+  console.log('Skills motion (chip and dialog, filtering halfway, path, samples) checked');
 }
 
 async function verifyPhase53MediaAndLightbox() {
@@ -1442,6 +1583,8 @@ try {
       catch (error) { failures.push(`Project pages: ${error.message}`); }
       try { await verifyTimeline(); }
       catch (error) { failures.push(`Timeline: ${error.message}`); }
+      try { await verifySkillsMotion(); }
+      catch (error) { failures.push(`Skills motion: ${error.message}`); }
       try { await verifyPhase53MediaAndLightbox(); }
       catch (error) { failures.push(`Phase 53 media & lightbox: ${error.message}`); }
     }

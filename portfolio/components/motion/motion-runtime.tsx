@@ -4,8 +4,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type Lenis from "lenis";
 import { holdNoPage, holdPage } from "./held-page";
-import { readMotionMilliseconds, readMotionValue } from "./motion-tokens";
 import { mountScrollReveals } from "@/lib/scroll-reveal";
+import { mountSeenMarks } from "@/lib/when-seen";
 import { placeOfProject, ProjectHandover, projectBetween, returnToProject, type ProjectPlace } from "@/lib/shared-project";
 import { registerViewTransition, skipActiveViewTransition, type ViewTransitionHandle } from "./view-transition-coordinator";
 import { interfaceCopy } from "@/content/interface";
@@ -69,81 +69,13 @@ function routeTitle(path: string) {
   return navigation.find((item) => item.href === path)?.label ?? (isProject(path) ? projectAt(path)?.name ?? "Project" : "Page");
 }
 
-// Content remains visible without JavaScript, and nothing here removes it from the
-// accessibility tree. A page with `data-reveal` items gets those (M3E_MOTION.md);
-// every other page still has the old reveal of its sections and cards.
+// Content is visible without either of them. They only mark items of the page.
 function Reveal({ pathname }: { pathname: string }) {
   useEffect(() => {
     const main = document.querySelector("main");
-    return main ? mountScrollReveals(main) : undefined;
-  }, [pathname]);
-  useEffect(() => {
-    const reduced = matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)");
-    if (reduced.matches || !("IntersectionObserver" in window)) return;
-    const seen = new WeakSet<Element>();
-    const animations = new Map<Element, Animation[]>();
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        observer.unobserve(entry.target);
-        seen.add(entry.target);
-        const element = entry.target as HTMLElement;
-        if (element.contains(document.activeElement)) continue;
-        const siblings = Array.from(element.parentElement?.children ?? []);
-        const delay = Math.min(siblings.indexOf(element) % 4, 3) * readMotionMilliseconds("--motion-stagger-step", 35);
-        const spatial = element.animate([{ transform: "translateY(12px)" }, { transform: "translateY(0)" }], {
-          duration: readMotionMilliseconds("--motion-duration-reveal", 340), delay,
-          easing: readMotionValue("--motion-project-content-easing", "cubic-bezier(.2,.75,.2,1)"),
-        });
-        const effects = element.animate([{ opacity: 0.65 }, { opacity: 1 }], {
-          duration: readMotionMilliseconds("--motion-duration-reveal", 340), delay,
-          easing: readMotionValue("--motion-project-content-easing", "cubic-bezier(.2,.75,.2,1)"),
-        });
-        const active = [spatial, effects];
-        animations.set(element, active);
-        const cleanFinished = () => {
-          if (active.every((item) => item.playState === "finished" || item.playState === "idle")) animations.delete(element);
-        };
-        spatial.onfinish = cleanFinished;
-        effects.onfinish = cleanFinished;
-      }
-    }, { threshold: 0.08 });
-    const main = document.querySelector("main");
-    if (pathname.startsWith("/projects") || main?.querySelector("[data-reveal]")) return;
-    const selector = "section, .project-card";
-    const watch = (element: Element) => {
-      if (seen.has(element) || reduced.matches) return;
-      observer.observe(element);
-    };
-    main?.querySelectorAll(selector).forEach(watch);
-
-    let scheduledScan = false;
-    const addedNodesQueue: Node[] = [];
-    const mutations = new MutationObserver((records) => {
-      for (const record of records) {
-        for (let i = 0; i < record.addedNodes.length; i++) {
-          addedNodesQueue.push(record.addedNodes[i]);
-        }
-      }
-      if (scheduledScan) return;
-      scheduledScan = true;
-      requestAnimationFrame(() => {
-        scheduledScan = false;
-        const nodes = addedNodesQueue.splice(0, addedNodesQueue.length);
-        for (const node of nodes) {
-          if (node instanceof Element) {
-            if (node.matches(selector)) watch(node);
-            node.querySelectorAll(selector).forEach(watch);
-          }
-        }
-      });
-    });
-    if (main) mutations.observe(main, { childList: true, subtree: true });
-    const onFocus = (event: FocusEvent) => { animations.forEach((items, element) => { if (event.target instanceof Node && element.contains(event.target)) { items.forEach((animation) => animation.cancel()); animations.delete(element); } }); };
-    main?.addEventListener("focusin", onFocus);
-    const stopForReducedMotion = () => { if (reduced.matches) { observer.disconnect(); animations.forEach((items) => items.forEach((animation) => animation.cancel())); animations.clear(); } };
-    reduced.addEventListener("change", stopForReducedMotion);
-    return () => { observer.disconnect(); mutations.disconnect(); main?.removeEventListener("focusin", onFocus); reduced.removeEventListener("change", stopForReducedMotion); animations.forEach((items) => items.forEach((animation) => animation.cancel())); };
+    if (!main) return;
+    const stops = [mountScrollReveals(main), mountSeenMarks(main)];
+    return () => stops.forEach((stop) => stop());
   }, [pathname]);
   return null;
 }

@@ -20,7 +20,7 @@ test("springs match the M3 Expressive damping ratios, and effects never overshoo
 test("the kit uses roles and tokens that exist", () => {
   const css = ["app/globals.css", ...readdirSync("styles").map((file) => `styles/${file}`)].map((file) => readFileSync(file, "utf8")).join("\n");
   // Set inline: the color picker's swatches, the number of tiles on Home, a screenshot's shape, what a shape turns into, the width of a skill group, the length of a progress bar and where a dialog grows from.
-  const inline = ["--seed-color", "--seed-on-color", "--stat-count", "--ratio", "--morph-view", "--morph-hover", "--columns", "--share", "--from-x", "--from-y", "--from-width"];
+  const inline = ["--seed-color", "--seed-on-color", "--stat-count", "--ratio", "--morph-view", "--morph-hover", "--columns", "--share", "--from"];
   const defined = new Set([...inline, ...[...(css + kit).matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1])]);
   const missing = [...kit.matchAll(/var\((--[\w-]+)\)/g)].map((match) => match[1]).filter((name) => !defined.has(name));
   assert.deepEqual([...new Set(missing)], []);

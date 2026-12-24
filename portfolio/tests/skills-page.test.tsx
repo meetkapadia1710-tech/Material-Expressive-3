@@ -1,5 +1,6 @@
 import "./css-modules";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -47,6 +48,26 @@ test("the roadmap takes its levels from the skills data and marks everything els
     if (topic.stage === "learning") assert.equal(skill?.practice, "learning");
   }
   assert.ok(html.includes("Practicing · Basic to intermediate"));
+});
+
+test("the path of the roadmap is filled up to the current stage and no further, also without scripts", () => {
+  const html = renderToStaticMarkup(<SkillsPage />);
+  const current = learningRoadmapTopics.findLastIndex(({ stage }) => stage === "learning");
+  const drawn = [...html.matchAll(/<li data-stage="(\w+)"([^>]*)>/g)].map(([, stage, rest]) => [stage, rest.includes("data-seen")]);
+  assert.deepEqual(drawn, learningRoadmapTopics.map(({ stage }, index) => [stage, index < current]));
+  const css = readFileSync("components/skills/learning-roadmap.module.css", "utf8");
+  const empty = css.split("\n").filter((line) => line.includes('data-seen="false"'));
+  assert.equal(empty.length, 1);
+  assert.match(empty[0], /^@media screen and \(scripting: enabled\) and \(prefers-reduced-motion: no-preference\)/);
+});
+
+test("a group has its background as a layer of its own, and every skill can travel on it", () => {
+  const html = renderToStaticMarkup(<SkillsPage />);
+  for (const category of skillCategories) {
+    const section = sectionOf(html, category.id);
+    assert.match(section, /^<section[^>]* data-motion-item="true"[^>]*><span class="[^"]*ground[^"]*" data-motion-item="ground" aria-hidden="true"><\/span>/);
+    assert.equal(section.match(/<li [^>]*data-motion-item/g)?.length, category.items.length);
+  }
 });
 
 test("code samples are labeled as illustrative and load one at a time, shortened", () => {

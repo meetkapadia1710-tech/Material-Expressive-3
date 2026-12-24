@@ -8,12 +8,15 @@ import { FilterSheet } from "@/components/shell/filter-sheet";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { IconButton } from "@/components/ui/icon-button";
+import { RollingText } from "@/components/ui/rolling-text";
 import { ScrollFade } from "@/components/ui/scroll-fade";
 import { SearchField } from "@/components/ui/search-field";
 import { interfaceCopy } from "@/content/interface";
 import { skillsPageCopy as copy } from "@/content/skills";
 import type { SkillCategory, SkillItem, SkillPractice } from "@/content/types";
+import { useDialogSource } from "@/lib/grow-from-source";
 import type { LeetCodeStats } from "@/lib/leetcode";
+import { showDialog } from "@/lib/show-dialog";
 import { groupColumns } from "@/lib/skill-groups";
 import { getSkillDetail, type SkillDetail } from "@/lib/skill-projects";
 import { triggerFeedback } from "@/lib/sound-engine";
@@ -56,6 +59,7 @@ export function SkillsExplorer({ categories, leetCodeStats = null }: { categorie
   const [query, setQuery] = useState("");
   const [ready, setReady] = useState(false);
   const [skill, setSkill] = useState<(SkillDetail & SkillItem) | null>(null);
+  const opener = useDialogSource();
   const filterDialog = useRef<HTMLDialogElement>(null);
   const { root, remember } = useItemMotion<HTMLDivElement>();
 
@@ -96,7 +100,10 @@ export function SkillsExplorer({ categories, leetCodeStats = null }: { categorie
   const groups = useMemo(() => categories
     .map((category) => ({ category, items: category.items.map((item) => ({ ...item, name: item.name.trim() })).filter((item) => item.name) }))
     .filter(({ items }) => items.length), [categories]);
-  const shown = groups.map(({ category, items }) => new Set(items.filter((item) => matches(item, category, filters)).map((item) => item.name)));
+  const shown = useMemo(() => groups.map(({ category, items }) => new Set(items.filter((item) => matches(item, category, filters)).map((item) => item.name))), [groups, filters]);
+  // A group that leaves keeps the skills it had until it has faded.
+  const [drawn, setDrawn] = useState({ shown, names: shown });
+  if (drawn.shown !== shown) setDrawn({ shown, names: shown.map((names, index) => names.size ? names : drawn.names[index]) });
   const visible = groups.filter((_, index) => shown[index].size);
   const columns = groupColumns(visible.map(({ items }) => items.length));
   const total = groups.reduce((sum, { items }) => sum + items.length, 0);
@@ -116,7 +123,7 @@ export function SkillsExplorer({ categories, leetCodeStats = null }: { categorie
     <div className={styles.toolbar} role="search" aria-label={copy.searchLabel}>
       <div className={styles.searchRow}>
         <SearchField id="skill-search" label={copy.searchLabel} value={query} onChange={setQuery} controls="skill-groups" />
-        <fieldset className={`m3-connected ${styles.types}`}>
+        <fieldset className={`m3-connected m3-group ${styles.types}`}>
           <legend className="sr-only">{copy.typeLabel}</legend>
           {types.map(([value, label]) => (
             <label key={value} className="m3-connected-item m3-state">
@@ -126,7 +133,7 @@ export function SkillsExplorer({ categories, leetCodeStats = null }: { categorie
           ))}
         </fieldset>
         <span className={`m3-badged ${styles.compactFilters}`}>
-          <IconButton icon="filter" variant="tonal" size="medium" aria-haspopup="dialog" aria-label={applied.length ? `Filters, ${applied.length} active` : "Filters"} onClick={() => { triggerFeedback("sheet"); filterDialog.current?.showModal(); }} />
+          <IconButton icon="filter" variant="tonal" size="medium" aria-haspopup="dialog" aria-label={applied.length ? `Filters, ${applied.length} active` : "Filters"} onClick={() => { triggerFeedback("sheet"); if (filterDialog.current) showDialog(filterDialog.current); }} />
           {applied.length ? <span className="m3-badge" aria-hidden="true">{applied.length}</span> : null}
         </span>
       </div>
@@ -143,14 +150,14 @@ export function SkillsExplorer({ categories, leetCodeStats = null }: { categorie
     </FilterSheet>
 
     <div className={styles.summary}>
-      <p role="status" aria-live="polite" aria-atomic="true">{copy.resultsLabel(count, total)}</p>
+      <p role="status" aria-live="polite" aria-atomic="true"><RollingText>{copy.resultsLabel(count, total)}</RollingText></p>
       {filtered ? <button type="button" className="button button-text button--small m3-state" onClick={() => { triggerFeedback("toggle"); clearAll(); }}>{interfaceCopy.clearFilters}</button> : null}
       <p className={styles.legend}><Icon name="layers" />{copy.projectsLegend}</p>
     </div>
 
     <div id="skill-groups" className={styles.groups} ref={root}>
       {groups.map(({ category, items }, index) => {
-        const names = shown[index];
+        const off = (item: SkillItem) => !drawn.names[index].has(item.name);
         const place = visible.findIndex((group) => group.category === category);
         return (
           <section
@@ -160,31 +167,30 @@ export function SkillsExplorer({ categories, leetCodeStats = null }: { categorie
             aria-labelledby={`skills-${category.id}-heading`}
             data-kind={items.some((item) => item.practice === "hands-on") ? "hands-on" : "learning"}
             style={{ "--columns": columns[place] ?? 12 } as CSSProperties}
-            hidden={!names.size}
+            hidden={!shown[index].size}
             data-motion-item
           >
+            <span className={styles.ground} data-motion-item="ground" aria-hidden="true" />
             <header>
-              <MorphingShape className={styles.shape} shape="roundedSquare" hoverShape="cookie"><Icon name={categoryIcons[category.id] ?? "layers"} /></MorphingShape>
+              <MorphingShape className={styles.shape} plain morphOnView="return" order={index % 4} shape="roundedSquare" hoverShape="cookie"><Icon name={categoryIcons[category.id] ?? "layers"} /></MorphingShape>
               <h2 id={`skills-${category.id}-heading`}>{category.name}</h2>
-              <span className={styles.count} aria-hidden="true">{items.length}</span>
+              <span className={styles.count} data-motion-item aria-hidden="true">{items.length}</span>
             </header>
             {practiceOrder.map((practice) => {
               const list = items.filter((item) => item.practice === practice);
               if (!list.length) return null;
-              // A group that leaves keeps its items until it has faded.
-              const off = (item: SkillItem) => names.size > 0 && !names.has(item.name);
               return (
                 <div key={practice} data-practice={practice} hidden={list.every(off)} data-whole>
-                  <h3>{copy.practiceLabels[practice]}</h3>
+                  <h3 data-motion-item>{copy.practiceLabels[practice]}</h3>
                   <ul>
                     {list.map((item) => {
                       const detail = getSkillDetail(item.name, leetCodeStats);
                       const projects = detail?.projects.length ?? 0;
                       const name = <><Icon name={practiceIcons[practice]} />{item.name}{item.level ? <small>{` ${item.level}`}</small> : null}</>;
                       return (
-                        <li key={item.name} hidden={off(item)} data-motion-item>
+                        <li key={item.name} hidden={off(item)} data-motion-item data-away={skill?.name === item.name || undefined}>
                           {detail && projects ? (
-                            <button type="button" className="m3-chip" aria-haspopup="dialog" aria-label={[item.name, item.level, copy.projectsLabel(projects)].filter(Boolean).join(", ")} onClick={() => setSkill({ ...detail, ...item })}>
+                            <button type="button" className="m3-chip" aria-haspopup="dialog" aria-label={[item.name, item.level, copy.projectsLabel(projects)].filter(Boolean).join(", ")} onClick={(event) => { opener.from(event.currentTarget); setSkill({ ...detail, ...item }); }}>
                               {name}<span className={styles.projects}>{" "}<Icon name="layers" />{projects}</span>
                             </button>
                           ) : <span className={styles.plain}>{name}</span>}
@@ -196,7 +202,7 @@ export function SkillsExplorer({ categories, leetCodeStats = null }: { categorie
                 </div>
               );
             })}
-            {category.note?.trim() ? <p className={styles.note}>{category.note}</p> : null}
+            {category.note?.trim() ? <p className={styles.note} data-motion-item>{category.note}</p> : null}
           </section>
         );
       })}
@@ -206,6 +212,6 @@ export function SkillsExplorer({ categories, leetCodeStats = null }: { categorie
         </EmptyState>
       )}
     </div>
-    <SkillDialog skill={skill} onClose={closeSkill} />
+    <SkillDialog skill={skill} source={opener} onClose={closeSkill} />
   </>;
 }

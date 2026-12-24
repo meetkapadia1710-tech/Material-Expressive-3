@@ -18,6 +18,7 @@ import { useDialogSource } from "@/lib/grow-from-source";
 import { ALL_PROJECTS, WITHOUT_VALUE, filterProjects, getProjectCategories, groupProjects, projectGroupOrder, readProjectCategory, type ProjectFilters } from "@/lib/project-catalog";
 import { projectColumns } from "@/lib/project-grid";
 import { statusIcons } from "@/lib/project-identity";
+import { showDialog } from "@/lib/show-dialog";
 import { triggerFeedback } from "@/lib/sound-engine";
 import { CatalogCard, ExplorationRow } from "./catalog-card";
 import { ProjectPreview } from "./project-preview";
@@ -124,7 +125,7 @@ export function ProjectCatalog({ entries, accentStyles = {} }: { entries: readon
       <div className={styles.searchRow}>
         <SearchField id="project-search" label={interfaceCopy.search} value={query} onChange={setQuery} controls="project-results" />
         <span className={`m3-badged ${styles.compactFilters}`}>
-          <IconButton icon="filter" variant="tonal" size="medium" aria-haspopup="dialog" aria-label={applied.length ? `Filters, ${applied.length} active` : "Filters"} onClick={() => { triggerFeedback("sheet"); filterDialog.current?.showModal(); }} />
+          <IconButton icon="filter" variant="tonal" size="medium" aria-haspopup="dialog" aria-label={applied.length ? `Filters, ${applied.length} active` : "Filters"} onClick={() => { triggerFeedback("sheet"); if (filterDialog.current) showDialog(filterDialog.current); }} />
           {applied.length ? <span className="m3-badge" aria-hidden="true">{applied.length}</span> : null}
         </span>
       </div>

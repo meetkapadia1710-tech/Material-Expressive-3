@@ -6,7 +6,10 @@
 .roadmap ol, .roadmap ul { margin: 0; padding: 0; list-style: none; }
 .roadmap ol > li { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px 20px; padding-bottom: 36px; }
 .roadmap ol > li:last-child { padding-bottom: 0; }
-.roadmap ol > li:not(:last-child)::before { content: ""; position: absolute; inset: 56px auto 8px 23px; width: 2px; border-radius: 1px; background: var(--color-outline-variant); }
+.roadmap ol > li:not(:last-child)::before, .roadmap ol > li[data-seen]::after { content: ""; position: absolute; inset: 56px auto 8px 23px; width: 2px; border-radius: 1px; background: var(--color-outline-variant); }
+/* Fills once, when it is first seen (lib/when-seen.ts). */
+.roadmap ol > li[data-seen]::after { background: var(--color-primary); transform-origin: top; transition: transform var(--m3-spatial-slow); }
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) { .roadmap ol > li[data-seen="false"]::after { transform: scaleY(0); } }
 
 .node { display: grid; place-items: center; width: 48px; height: 48px; background: var(--color-primary); color: var(--color-on-primary); }
 .node svg { width: 22px; height: 22px; }

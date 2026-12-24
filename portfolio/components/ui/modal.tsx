@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState, type DOMAttributes, type MouseEvent, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import { afterExit } from "@/lib/after-exit";
 import { openFromSource, returnToSource, type DialogSource } from "@/lib/grow-from-source";
+import { ignoreEcho, showDialog } from "@/lib/show-dialog";
 import { triggerFeedback } from "@/lib/sound-engine";
 
 interface ModalProps {
@@ -56,7 +57,7 @@ export function Modal({ labelledBy, onClose, open = true, source, variant = "dia
     if (open) {
       if (dialog.open) return;
       if (source) openFromSource(dialog, source);
-      else dialog.showModal();
+      else showDialog(dialog);
       return;
     }
     dialog.close();
@@ -83,6 +84,7 @@ export function Modal({ labelledBy, onClose, open = true, source, variant = "dia
       data-lenis-prevent="true"
       {...events}
       onCancel={() => { if (variant === "sheet") triggerFeedback("sheet"); }}
+      onClickCapture={ignoreEcho}
       onClick={(event) => {
         if (!isBackdropClick(event)) return;
         if (variant === "sheet") triggerFeedback("sheet");

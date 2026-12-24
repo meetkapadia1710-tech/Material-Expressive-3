@@ -1,23 +1,31 @@
-import test from "node:test";
+import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
+import type { MouseEvent } from "react";
 import { readFileSync } from "node:fs";
 import { addToast } from "../components/interface-controls";
 import { playMotion } from "../components/motion/motion-tokens";
-import { DialogSource, openFromSource, startFrom } from "../lib/grow-from-source";
+import { DialogSource, canBeSeen, openFromSource, startFrom } from "../lib/grow-from-source";
 import { mountScrollReveals } from "../lib/scroll-reveal";
 import { SheetDrag, leavesOnRelease, releaseSpeed } from "../lib/sheet-drag";
+import { ignoreEcho, showDialog } from "../lib/show-dialog";
+import { mountSeenMarks } from "../lib/when-seen";
 
 const css = (file: string) => readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\r\n/g, "\n");
 const screen = { width: 1000, height: 800 };
 const dialog = { left: 220, top: 100, width: 560, height: 600 };
 
-test("a motion takes as long as its token says, also after the build has shortened it", (t) => {
-  const tokens: Record<string, string> = { "--written": "350ms cubic-bezier(.42, 1.67, .21, .9)", "--built": ".35s cubic-bezier(.42,1.67,.21,.9)" };
-  for (const [name, value] of Object.entries({ document: {}, getComputedStyle: () => ({ getPropertyValue: (token: string) => tokens[token] }) })) {
+/** Stands in for parts of the browser until the test is over. */
+function stub(t: TestContext, globals: Record<string, unknown>) {
+  for (const [name, value] of Object.entries(globals)) {
     const before = Object.getOwnPropertyDescriptor(globalThis, name);
-    Object.defineProperty(globalThis, name, { value, configurable: true });
+    Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     t.after(() => before ? Object.defineProperty(globalThis, name, before) : Reflect.deleteProperty(globalThis, name));
   }
+}
+
+test("a motion takes as long as its token says, also after the build has shortened it", (t) => {
+  const tokens: Record<string, string> = { "--written": "350ms cubic-bezier(.42, 1.67, .21, .9)", "--built": ".35s cubic-bezier(.42,1.67,.21,.9)" };
+  stub(t, { document: {}, getComputedStyle: () => ({ getPropertyValue: (token: string) => tokens[token] }) });
   const played: KeyframeAnimationOptions[] = [];
   const element = { animate: (_: PropertyIndexedKeyframes, options: KeyframeAnimationOptions) => played.push(options) } as unknown as Element;
   Object.keys(tokens).forEach((token) => playMotion(element, { opacity: [0, 1] }, token));
@@ -25,20 +33,24 @@ test("a motion takes as long as its token says, also after the build has shorten
   assert.ok(played.every(({ easing }) => easing?.startsWith("cubic-bezier(") && easing.endsWith(")")));
 });
 
-test("a dialog starts in the middle of what was pressed, as wide as that", () => {
-  assert.deepEqual(startFrom({ left: 20, top: 40, width: 280, height: 200 }, dialog, screen), { x: -340, y: -260, width: 280 });
-  assert.deepEqual(startFrom({ left: 480, top: 380, width: 40, height: 40 }, dialog, screen), { x: 0, y: 0, width: 40 });
+test("a dialog starts exactly in the form of what was pressed", () => {
+  for (const source of [{ left: 20, top: 40, width: 280, height: 200 }, { left: 700, top: 500, width: 140, height: 48 }, { left: 10, top: 300, width: 900, height: 90 }]) {
+    const { x, y, scaleX, scaleY } = startFrom(source, dialog);
+    const [width, height] = [dialog.width * scaleX, dialog.height * scaleY];
+    const drawn = { left: dialog.left + dialog.width / 2 + x - width / 2, top: dialog.top + dialog.height / 2 + y - height / 2, width, height };
+    for (const side of ["left", "top", "width", "height"] as const) assert.ok(Math.abs(drawn[side] - source[side]) < 0.001, `${side} of ${JSON.stringify(source)}`);
+  }
 });
 
 test("a dialog that shows the pressed picture itself starts exactly on it", () => {
   // The frame is wider than the picture, so the picture fills its height: 640 × 400 in 700 × 400, 20px above the middle.
   const frame = { left: 150, top: 180, width: 700, height: 400 };
   const place = { left: 100, top: 100, width: 800, height: 600 };
-  const start = startFrom({ left: 40, top: 500, width: 160, height: 100 }, place, screen, frame)!;
-  assert.deepEqual(start, { x: -380, y: 155, width: 160, scale: 0.25 });
+  const start = startFrom({ left: 40, top: 500, width: 160, height: 100 }, place, frame);
+  assert.deepEqual(start, { x: -380, y: 155, scaleX: 0.25, scaleY: 0.25 });
   // Scaled around the middle of the dialog, the middle of the frame comes to lie on the middle of the picture.
-  assert.equal(500 + start.x + start.scale! * 0, 40 + 160 / 2);
-  assert.equal(400 + start.y + start.scale! * -20, 500 + 100 / 2);
+  assert.equal(500 + start.x + start.scaleX * 0, 40 + 160 / 2);
+  assert.equal(400 + start.y + start.scaleY * -20, 500 + 100 / 2);
 });
 
 test("a dialog grows from nothing that is hidden or off the screen", () => {
@@ -48,26 +60,27 @@ test("a dialog grows from nothing that is hidden or off the screen", () => {
     { left: 20, top: 800, width: 280, height: 200 },
     { left: 1000, top: 40, width: 280, height: 200 },
     { left: -300, top: 40, width: 280, height: 200 },
-  ]) assert.equal(startFrom(source, dialog, screen), null);
+  ]) assert.equal(canBeSeen(source, screen), false);
+  assert.ok(canBeSeen({ left: 990, top: 790, width: 280, height: 200 }, screen));
 });
 
-test("where a dialog starts counts for one opening only", () => {
-  const before = Object.getOwnPropertyDescriptor(globalThis, "matchMedia");
-  Object.defineProperty(globalThis, "matchMedia", { value: () => ({ matches: false }), configurable: true });
-  const values = new Map<string, string>();
+test("where a dialog starts counts for one opening only", (t) => {
+  stub(t, { matchMedia: () => ({ matches: false }) });
   const dataset: Record<string, string> = {};
+  const starts: unknown[] = [];
   let opened = 0;
-  const dialog = { dataset, style: { setProperty: (name: string, value: string) => values.set(name, value) }, showModal: () => { opened += 1; } } as unknown as HTMLDialogElement;
+  const growing = { transitionProperty: "transform", effect: { setKeyframes: ({ transform }: { transform: string[] }) => starts.push(transform) } };
+  const place = { offsetLeft: dialog.left, offsetTop: dialog.top, offsetWidth: dialog.width, offsetHeight: dialog.height };
+  const element = { ...place, dataset, getAnimations: () => [{ transitionProperty: "opacity" }, growing], showModal: () => { opened += 1; } } as unknown as HTMLDialogElement;
   const source = new DialogSource();
-  source.start = { x: -340, y: -260, width: 280 };
-  openFromSource(dialog, source);
+  source.box = { left: 20, top: 40, width: 280, height: 200 };
+  openFromSource(element, source);
   assert.ok("grow" in dataset);
-  assert.deepEqual([...values], [["--from-x", "-340.0px"], ["--from-y", "-260.0px"], ["--from-width", "280.0px"]]);
+  assert.deepEqual(starts, [["translate(-340.0px, -260.0px) scale(0.5000, 0.3333)", "none"]]);
   delete dataset.grow;
-  openFromSource(dialog, source);
+  openFromSource(element, source);
   assert.ok(!("grow" in dataset), "opened another way, it opens the usual way");
-  assert.equal(opened, 2);
-  if (before) Object.defineProperty(globalThis, "matchMedia", before); else delete (globalThis as Record<string, unknown>).matchMedia;
+  assert.deepEqual([opened, starts.length], [2, 1]);
 });
 
 /** Plays the browser's part: items get a distance from the top of an 800px high screen. */
@@ -158,6 +171,38 @@ test("with reduced motion nothing is prepared to rise", () => {
   f.scroll();
   assert.equal(f.watched().length, 0);
   f.restore();
+});
+
+test("what moves once when it is seen waits until the page is at rest", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const view = new EventTarget();
+  const reports: ((entries: { isIntersecting: boolean }[]) => void)[] = [];
+  const watching = new Set<object>();
+  class Observer {
+    constructor(report: (typeof reports)[number]) { reports.push(report); }
+    observe() { watching.add(this); }
+    disconnect() { watching.delete(this); }
+  }
+  stub(t, { IntersectionObserver: Observer, addEventListener: view.addEventListener.bind(view), removeEventListener: view.removeEventListener.bind(view) });
+  const items = [{ dataset: { seen: "false" } }, { dataset: { seen: "false" } }];
+  const seen = () => items.map(({ dataset }) => dataset.seen);
+  const stop = mountSeenMarks({ querySelectorAll: () => items } as unknown as HTMLElement);
+  reports[0]([{ isIntersecting: true }]);
+  t.mock.timers.tick(100);
+  view.dispatchEvent(new Event("scroll"));
+  t.mock.timers.tick(100);
+  assert.deepEqual(seen(), ["false", "false"], "the page still scrolls");
+  t.mock.timers.tick(20);
+  assert.deepEqual(seen(), ["true", "false"]);
+  assert.equal(watching.size, 1, "once seen, it is never looked at again");
+  reports[1]([{ isIntersecting: true }]);
+  reports[1]([{ isIntersecting: false }]);
+  t.mock.timers.tick(500);
+  assert.deepEqual(seen(), ["true", "false"], "only passed by");
+  reports[1]([{ isIntersecting: true }]);
+  stop();
+  t.mock.timers.tick(500);
+  assert.deepEqual([...seen(), watching.size], ["true", "false", 0], "nothing runs on after a page change");
 });
 
 test("the moving parts are off with reduced motion and never fade text", () => {
@@ -282,4 +327,26 @@ test("two toasts fit, a third sends the oldest away, and a message is never ther
   assert.deepEqual(open(addToast(two, 3, "Sent")), ["Saved", "Sent"]);
   assert.deepEqual(open(addToast(two, 3, "Copied")), ["Saved", "Copied"]);
   assert.equal(addToast(two, 3, "Sent").length, 3, "the oldest is still there while it leaves");
+});
+
+test("the second click of a double click presses nothing in the dialog it opened", (t) => {
+  let now = 1000;
+  t.mock.method(performance, "now", () => now);
+  const dialog = { showModal: () => undefined } as unknown as HTMLDialogElement;
+  const passes = (detail: number, pointerType: string) => {
+    let stopped = 0;
+    ignoreEcho({ detail, currentTarget: dialog, nativeEvent: { pointerType }, preventDefault: () => { stopped += 1; }, stopPropagation: () => { stopped += 1; } } as unknown as MouseEvent<HTMLDialogElement>);
+    assert.ok(stopped === 0 || stopped === 2);
+    return stopped === 0;
+  };
+  showDialog(dialog);
+  now += 200;
+  assert.equal(passes(2, "mouse"), false);
+  assert.equal(passes(1, "touch"), false, "a finger counts every tap as the first");
+  assert.equal(passes(1, "mouse"), true, "a quick click somewhere else is meant");
+  assert.equal(passes(0, ""), true, "a key is meant");
+  now += 150;
+  assert.deepEqual([passes(2, "mouse"), passes(1, "touch")], [false, true]);
+  now += 150;
+  assert.equal(passes(2, "mouse"), true);
 });

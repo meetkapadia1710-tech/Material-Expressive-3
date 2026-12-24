@@ -3,6 +3,7 @@
 import { useId, type ReactNode, type RefObject } from "react";
 import { isBackdropClick } from "@/components/ui/modal";
 import { SheetDragHandle } from "@/components/ui/sheet-drag-handle";
+import { ignoreEcho } from "@/lib/show-dialog";
 import { triggerFeedback } from "@/lib/sound-engine";
 
 export function FilterSheet({ dialogRef, count, canClear, onClear, children }: {
@@ -14,7 +15,7 @@ export function FilterSheet({ dialogRef, count, canClear, onClear, children }: {
 }) {
   const headingId = useId();
   return (
-    <dialog ref={dialogRef} className="adaptive-sheet filter-sheet" aria-labelledby={headingId} onClick={event => {
+    <dialog ref={dialogRef} className="adaptive-sheet filter-sheet" aria-labelledby={headingId} onClickCapture={ignoreEcho} onClick={event => {
       if (isBackdropClick(event)) event.currentTarget.close();
     }}>
       <SheetDragHandle data-filter-drag-handle />

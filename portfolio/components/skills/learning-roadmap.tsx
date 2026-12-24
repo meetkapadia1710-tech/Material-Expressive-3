@@ -8,6 +8,9 @@ const stageIcons: Record<keyof typeof copy.stages, IconName> = { practicing: "co
 /** The level the skills data gives, so the two can never say different things. */
 const levelOf = (skill: string | null) => skillCategories.flatMap((category) => category.items).find((item) => item.name === skill)?.level;
 
+/** The path is filled up to here, and not further: this is where the learning is now. */
+const current = learningRoadmapTopics.findLastIndex(({ stage }) => stage === "learning");
+
 /** One path, from what is already practiced to what is only being explored. */
 export function LearningRoadmap() {
   return (
@@ -17,8 +20,8 @@ export function LearningRoadmap() {
         <p>{copy.subtitle}</p>
       </header>
       <ol>
-        {learningRoadmapTopics.map((topic) => (
-          <li key={topic.id} data-stage={topic.stage}>
+        {learningRoadmapTopics.map((topic, index) => (
+          <li key={topic.id} data-stage={topic.stage} data-seen={index < current ? "false" : undefined}>
             <MorphingShape className={styles.node} shape={topic.stage === "practicing" ? "cookie" : "circle"} hoverShape="roundedSquare"><Icon name={stageIcons[topic.stage]} /></MorphingShape>
             <div className={styles.topic}>
               <p className={styles.stage}>{[copy.stages[topic.stage], levelOf(topic.skill)].filter(Boolean).join(" · ")}</p>
