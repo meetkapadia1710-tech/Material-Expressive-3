@@ -37,6 +37,15 @@ test("the contact page starts without a result, and offers every topic and direc
   assert.ok(contactCopy.description.endsWith(contactCopy.invitation));
 });
 
+test("the send button holds its own indicator, and each profile link its own shape", () => {
+  const send = html.match(/<button[^>]*type="submit".*?<\/button>/s)?.[0] ?? "";
+  assert.ok(send.includes('<span class="m3-loading" aria-hidden="true"><span></span></span>'));
+  assert.ok(send.includes(contactCopy.send));
+  assert.doesNotMatch(send, /aria-disabled|aria-busy/);
+  assert.equal(html.match(/data-shape-scope="true"/g)?.length, 3);
+  assert.equal(html.match(/<button[^>]*aria-label="Copy email".*?<\/button>/s)?.[0].match(/<svg/g)?.length, 2, "copy, and the check it turns into");
+});
+
 test("a text field ties its error to the input and shows it in place of the hint", () => {
   const field = (error?: string) => renderToStaticMarkup(<TextField id="a" label="Name" value="" hint="Any name" error={error} onChange={() => {}} />);
   assert.ok(field().includes('<p id="a-support">Any name</p>'));
@@ -44,7 +53,9 @@ test("a text field ties its error to the input and shows it in place of the hint
   const wrong = field("Enter a name.");
   assert.ok(wrong.includes('<p id="a-support">Enter a name.</p>'));
   assert.ok(wrong.includes('aria-invalid="true"'));
-  assert.ok(!wrong.includes("Any name"));
+  // The hint only keeps its room, so the form does not move.
+  assert.equal(wrong.match(/Any name/g)?.length, 1);
+  assert.ok(wrong.includes('<p aria-hidden="true" data-room="">Any name</p>'));
 });
 
 test("a text field says out loud only when the limit is close", () => {

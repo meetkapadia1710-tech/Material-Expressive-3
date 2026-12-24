@@ -14,6 +14,17 @@
 .email { display: flex; align-items: center; padding-inline-end: 4px; border-radius: var(--shape-large) var(--shape-large) var(--shape-extra-small) var(--shape-extra-small); background: var(--list-container); }
 .links .email > a { flex: 1; min-width: 0; background: transparent; }
 .email > button { flex: none; }
+/* The shape is only there while its row is hovered, focused or pressed. */
+.mark { position: relative; z-index: 1; display: grid; flex: none; place-items: center; width: 24px; height: 24px; color: var(--color-on-surface-variant); }
+.mark > svg { position: relative; width: 24px; height: 24px; }
+.markShape { position: absolute; inset: -8px; background: var(--color-secondary-container); opacity: 0; }
+.links a:is(:active, [data-touch-pressed="true"], :focus-visible) .markShape { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .links a:hover .markShape { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .markShape { scale: .6; transition: opacity var(--m3-effects-fast), scale var(--m3-spatial-fast), clip-path var(--m3-spatial-default); }
+  .links a:is(:active, [data-touch-pressed="true"], :focus-visible) .markShape { scale: 1; }
+  @media (hover: hover) and (pointer: fine) { .links a:hover .markShape { scale: 1; } }
+}
 .aside > a { margin: 8px 0 0; }
 
 .availability { display: grid; gap: 4px; margin-top: 20px; padding-inline: 16px; color: var(--color-on-surface-variant); font: var(--type-body-medium); }

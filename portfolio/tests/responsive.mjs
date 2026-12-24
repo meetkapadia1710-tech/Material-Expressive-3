@@ -448,14 +448,29 @@ async function verifyContactForm() {
     const form = page.locator('form');
     const button = form.locator('button[type="submit"]');
     const done = page.getByRole('heading', { name: 'Message Sent Directly!' });
+    const outline = () => button.evaluate(async (el) => {
+      await Promise.all(el.getAnimations().map((animation) => animation.finished));
+      return getComputedStyle(el).clipPath;
+    });
+    const height = () => form.evaluate((el) => el.getBoundingClientRect().height);
     const send = async (count) => {
       await button.click();
+      const box = await button.boundingBox();
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
       await page.locator('form button[type="submit"][aria-disabled="true"]').waitFor();
       while (sent.length < count) await page.waitForTimeout(20);
+      assert.match(await outline(), /50% - 48px/, 'the button closes to a circle while it sends');
+      assert.equal(sent.length, count, 'a second press sends nothing');
       assert.equal(await done.count(), 0, 'no success before the answer');
       release();
     };
+    // The longest hint has three lines here, its error one.
+    await form.getByRole('button', { name: 'Feedback on RepoGrade' }).click();
+    await form.locator('[name="subject"]').fill('');
+    const before = await height();
     await button.click();
+    assert.equal(await height(), before, 'errors do not move the form');
+    assert.equal(await form.locator('.m3-field[data-error]').count(), 4);
     assert.equal(sent.length, 0, 'an empty form is not sent');
     assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('name')), 'name');
     const values = { name: 'Test Person', email: 'test@example.com', subject: 'Mocked test', message: 'This never leaves the browser.' };
@@ -464,16 +479,43 @@ async function verifyContactForm() {
     await send(1);
     await form.getByRole('alert').filter({ hasText: 'currently unavailable' }).waitFor();
     for (const [name, value] of Object.entries(values)) assert.equal(await form.locator(`[name="${name}"]`).inputValue(), value);
+    assert.equal(await outline(), 'inset(0px round 48px)', 'after a failure it is a whole button again');
+    assert.equal(await button.locator('.m3-loading').isVisible(), false);
     // A 200 that does not say it worked is not a success either.
     answer = { status: 200, json: { success: false } };
     await send(2);
     await form.getByRole('alert').filter({ hasText: 'could not be sent' }).waitFor();
     assert.equal(await done.count(), 0);
 
+    // The result starts where the button is, in its size.
+    await form.evaluate((el) => {
+      const from = el.querySelector('button[type="submit"]').parentElement.getBoundingClientRect();
+      new MutationObserver((_, observer) => {
+        const art = el.querySelector('span:has(> .shape-morph)')?.getBoundingClientRect();
+        if (!art) return;
+        observer.disconnect();
+        window.jump = [art.left + art.width / 2 - from.left - from.width / 2, art.top - from.top, art.width - from.height].map((px) => Math.abs(Math.round(px)));
+      }).observe(el, { childList: true });
+    });
     answer = { status: 200, json: { success: true } };
     await send(3);
     await done.waitFor();
     for (const [name, value] of Object.entries(values)) assert.equal(sent[2][name], value);
+    assert.deepEqual(await page.evaluate(() => window.jump), [0, 0, 0], 'the indicator becomes the result without a jump');
+
+    // The first field gets the focus back, with reduced motion too. A phone keyboard then makes the page shorter.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await form.getByRole('button', { name: 'Send Another Message' }).click();
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('name')), 'name');
+    const place = () => form.locator('[name="message"]').evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY));
+    await form.locator('[name="message"]').tap();
+    const settled = [await place(), await height()];
+    await page.setViewportSize({ width: 390, height: 480 });
+    await form.locator('[name="message"]').pressSequentially('Typed');
+    assert.deepEqual([await place(), await height()], settled, 'the keyboard moves nothing');
+    // The field is tall. The browser keeps the line in view that is being typed.
+    const field = await form.locator('[name="message"]').boundingBox();
+    assert.ok(field.y >= 0 && field.y + 60 <= 480, `the typed line stays visible, field at ${field.y}`);
   } finally { await context.close(); }
 }
 

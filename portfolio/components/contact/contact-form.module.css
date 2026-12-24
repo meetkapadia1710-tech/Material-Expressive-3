@@ -14,11 +14,20 @@
 
 .fields { display: grid; grid-area: 1 / 1; align-content: start; gap: 24px; min-width: 0; transition: opacity var(--m3-effects-default); }
 .fields > * { min-width: 0; }
-.form[data-status="sent"] .fields { opacity: 0; visibility: hidden; transition: opacity var(--m3-effects-default), visibility 0s 200ms; }
+/* Not hidden as well: it is `inert`, and a hidden field could not take the focus back at once. */
+.form[data-status="sent"] .fields { opacity: 0; }
 
 /* ---- Topics ----------------------------------------------------------------- */
+/* Halfway between the corners of a chip and of a selected one, so a press shows on both. */
 .topics { display: flex; gap: 8px; overflow-x: auto; }
+.topics > button { --press-corner: var(--shape-large); }
 .topics svg { width: 20px; height: 20px; }
+/* Only the check grows in. Two icons that take turns would cost a frame at each press. */
+@media (prefers-reduced-motion: no-preference) {
+  .topics [aria-pressed="true"] > svg { animation: check-grow var(--m3-spatial-fast), check-fade var(--m3-effects-fast); }
+}
+@keyframes check-grow { from { scale: .4; } }
+@keyframes check-fade { from { opacity: 0; } }
 .topics.topics { margin: 4px -16px 0; padding: 8px 16px; }
 @media (--medium), (--expanded) {
   .topics.topics { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
@@ -29,24 +38,35 @@
 .wide { grid-column: 1 / -1; }
 
 /* ---- Send --------------------------------------------------------------------- */
-/* The button is cut, not resized, so nothing around it is laid out again. */
+/* One object: the button closes to a circle around the indicator, and opens again when
+   sending fails. It is cut, not resized, so nothing around it is laid out again. */
 .send { position: relative; height: 96px; }
-.send > button { width: 100%; padding-inline: 16px; border-radius: 0; clip-path: inset(0 round 48px); transition: clip-path var(--m3-spatial-fast); }
-.sendLabel { display: inline-flex; align-items: center; gap: 12px; transition: opacity var(--m3-effects-fast); }
+.send > button:global(.button) { width: 100%; padding-inline: 16px; border-radius: 0; clip-path: inset(0 round 48px); transition: clip-path var(--m3-spatial-default), scale var(--m3-spatial-fast); }
+.sendLabel { display: inline-flex; align-items: center; gap: 12px; transition: opacity var(--m3-effects-fast) 100ms; }
 .sendLabel svg { width: 32px; height: 32px; }
+/* Said at once, while the words of the button still fade. */
+.sending { position: absolute; opacity: 0; }
 .send :global(.m3-loading) { position: absolute; inset: 0; width: 60px; height: 60px; margin: auto; color: inherit; }
 .send :global(.m3-loading) > span { width: 46px; height: 46px; }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .send > button:active:not([aria-disabled]) { border-radius: 0; clip-path: inset(0 round var(--shape-large)); }
+/* At rest it is not there at all. An invisible one costs time at every change of the form. */
+.send > button:not([aria-disabled]) :global(.m3-loading) { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .send > button:is(:active, [data-touch-pressed="true"]):not([aria-disabled]) { border-radius: 0; clip-path: inset(0 round var(--shape-large)); transition: clip-path var(--m3-spatial-fast), scale var(--m3-spatial-fast); }
+  /* First the words go, then the indicator comes. It leaves in the pose it has. */
+  .send :global(.m3-loading) { transition: opacity var(--m3-effects-fast) 100ms, scale var(--m3-spatial-fast) 100ms; }
+  @starting-style { .send :global(.m3-loading) { opacity: 0; scale: .4; } }
+  .send > button:not([aria-disabled]) :global(.m3-loading) { opacity: 0; scale: .4; transition: opacity var(--m3-effects-fast), scale var(--m3-spatial-fast), display var(--m3-effects-fast) allow-discrete; }
+  .send > button:not([aria-disabled]) :global(.m3-loading), .send > button:not([aria-disabled]) :global(.m3-loading) > span { animation-play-state: paused; }
 }
-.send > button[aria-disabled] { cursor: default; clip-path: inset(0 calc(50% - 48px) round 48px); transition: clip-path var(--m3-spatial-default); }
+.send > button[aria-disabled] { cursor: default; clip-path: inset(0 calc(50% - 48px) round 48px); }
 .send > button[aria-disabled]::before { opacity: 0; }
-.send > button[aria-disabled] .sendLabel { opacity: 0; }
+.send > button[aria-disabled] .sendLabel { opacity: 0; transition-delay: 0s; }
 .form[data-status="sent"] .send { visibility: hidden; }
-/* The cut hides the button's own ring. */
+/* The cut hides the button's own ring. There is one for each form, and neither moves. */
 .send > button:focus-visible { outline: none; }
-.send:has(> button:focus-visible)::after { content: ""; position: absolute; inset: -5px; border: 3px solid var(--color-primary); border-radius: 53px; pointer-events: none; }
-.send:has(> button[aria-disabled]:focus-visible)::after { inset-inline: calc(50% - 53px); }
+.send:has(> button:focus-visible)::before, .send:has(> button:focus-visible)::after { content: ""; position: absolute; inset: -5px; border: 3px solid var(--color-primary); border-radius: 53px; pointer-events: none; transition: opacity var(--m3-effects-default); }
+.send:has(> button:focus-visible)::before { inset-inline: calc(50% - 53px); }
+.send:has(> button[aria-disabled])::after, .send:has(> button:not([aria-disabled]))::before { opacity: 0; }
 
 .outcome { display: grid; justify-items: start; gap: 4px; margin-top: 12px; }
 .messages { display: grid; width: 100%; }
@@ -54,6 +74,8 @@
 .failure { display: flex; gap: 12px; color: var(--color-error); }
 .failure svg { flex: none; width: 24px; height: 24px; }
 .failure[data-sizer] { visibility: hidden; }
+.failure[role="alert"] { transition: opacity var(--m3-effects-slow); }
+@starting-style { .failure[role="alert"] { opacity: 0; } }
 .outcome > a { margin-inline-start: -16px; }
 
 /* ---- Sent --------------------------------------------------------------------- */
@@ -61,11 +83,23 @@
 .sent { position: sticky; top: calc(var(--top-bar-height, 80px) + 16px); bottom: calc(var(--bottom-bar-height, 0px) + 24px); grid-area: 1 / 1; place-self: center; display: grid; justify-items: center; max-width: 440px; padding-block: 16px; text-align: center; }
 .sentArt { width: 160px; height: 160px; margin-bottom: 24px; }
 .sentShape { display: grid; place-items: center; width: 100%; height: 100%; background: var(--color-primary); color: var(--color-on-primary); }
+.sentShape > * { grid-area: 1 / 1; }
 .sentShape svg { width: 40%; height: 40%; }
+/* The indicator leaves in the pose it had in the button (contact-form.tsx). There the circle is 96px, here it is 160px. */
+.sentShape :global(.m3-loading) { width: 62.5%; height: 62.5%; color: inherit; opacity: 0; scale: .4; animation: none; }
+.sentShape :global(.m3-loading) > span { width: 76.7%; height: 76.7%; animation: none; }
+.form[data-status="sent"] .send :global(.m3-loading), .form[data-status="sent"] .send :global(.m3-loading) > span { animation-play-state: paused; }
 .sent h2 { font: var(--type-headline-large-emphasized); letter-spacing: -.045em; text-wrap: balance; }
 .sent p { margin: 12px 0 28px; color: var(--color-on-surface-variant); font: var(--type-body-large); text-wrap: balance; }
 @media (prefers-reduced-motion: no-preference) {
-  .sent > :not(.sentArt) { transition: opacity var(--m3-effects-slow) 150ms, transform var(--m3-spatial-default) 150ms; }
+  .sentShape :global(.m3-loading) { transition: opacity var(--m3-effects-fast), scale var(--m3-spatial-fast); }
+  .sentShape svg { transition: opacity var(--m3-effects-fast) 100ms, scale var(--m3-spatial-fast) 100ms; }
+  @starting-style {
+    .sentShape :global(.m3-loading) { opacity: 1; scale: 1; }
+    .sentShape svg { opacity: 0; scale: .4; }
+  }
+  /* The shape comes from below, so the words wait until it has passed. */
+  .sent > :not(.sentArt) { transition: opacity var(--m3-effects-slow) 250ms, transform var(--m3-spatial-default) 250ms; }
   @starting-style { .sent > :not(.sentArt) { opacity: 0; transform: translateY(16px); } }
 }
 
@@ -78,9 +112,13 @@
 @media (--expanded) {
   .form { padding: 40px; border-radius: var(--shape-extra-extra-large); }
 }
+/* The system draws an outline here, and the cut alone would leave its curves open. */
+@media (forced-colors: active) { .send > button:global(.button):not([aria-disabled]) { border-radius: 48px; } }
 @media (prefers-reduced-motion: reduce) {
   /* No morph: the wide button stays and says what it is doing. */
   .send > button[aria-disabled] { clip-path: inset(0 round 48px); }
-  .send > button[aria-disabled] .sendLabel { opacity: 1; }
-  .send > button[aria-disabled] .sendLabel svg, .send :global(.m3-loading) { display: none; }
+  .send:has(> button[aria-disabled])::after { opacity: 1; }
+  .send:has(> button[aria-disabled])::before { opacity: 0; }
+  .sending { position: static; opacity: 1; }
+  .sendLabel[aria-hidden], .form :global(.m3-loading) { display: none; }
 }

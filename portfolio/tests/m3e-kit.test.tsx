@@ -42,6 +42,10 @@ test("kit controls expose their name and state", () => {
   const icon = renderToStaticMarkup(<IconButton icon="close" aria-label="Close" />);
   assert.match(icon, /type="button"/);
   assert.match(icon, /aria-label="Close"/);
+  assert.doesNotMatch(icon, /m3-swap/);
+  const copy = (done: boolean) => renderToStaticMarkup(<IconButton icon="copy" done={done} aria-label="Copy" />);
+  assert.match(copy(false), /<span class="m3-swap"><svg/);
+  assert.match(copy(true), /<span class="m3-swap" data-on="true"><svg/);
   assert.match(renderToStaticMarkup(<FilterChip selected>All</FilterChip>), /aria-pressed="true"/);
   assert.doesNotMatch(renderToStaticMarkup(<FilterChip>Remove</FilterChip>), /aria-pressed/);
   assert.match(renderToStaticMarkup(<Switch checked={false} onChange={() => {}} aria-label="Sound" />), /<label[^>]*><input type="checkbox" aria-label="Sound"/);

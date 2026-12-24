@@ -45,7 +45,9 @@ export function TextField({ id, label, value, hint, error, count, multiline, cla
         {error ? <Icon name="alert" /> : null}
       </div>
       <div className="m3-field-support">
-        {support ? <p id={`${id}-support`}>{support}</p> : null}
+        {/* An error is a new line, so it can fade in. The hint keeps its room, so nothing moves. */}
+        {support ? <p key={error ? "error" : "hint"} id={`${id}-support`}>{support}</p> : null}
+        {error && hint ? <p aria-hidden="true" data-room="">{hint}</p> : null}
         {limit ? <>
           <span className="m3-field-count" aria-hidden="true">{value.length.toLocaleString("en-US")}/{limit.toLocaleString("en-US")}</span>
           <span className="sr-only" aria-live="polite">{closeToLimit(value.length, limit)}</span>

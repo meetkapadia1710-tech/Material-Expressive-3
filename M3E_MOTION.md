@@ -54,7 +54,11 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 | A number that changes rolls over: up when it grows, down when it falls | Our choice | `<RollingText>` **new** |
 | The search bar gets squarer corners while it is in use | Our choice | `.m3-search` |
 | An empty list: once the items have faded, its shape morphs in and rests | Our choice | `<EmptyState>` |
-| An icon turns into another, such as "copy" into a check, and back | Our choice | `<IconSwap>` **new** |
+| An icon turns into another, such as "copy" into a check, and back | Our choice | `<IconSwap>` **new**, `<IconButton done>` **new** |
+| The send button closes to a circle around the loading indicator. The same circle becomes the shape that confirms the message. After a failure it opens again | Our choice | `contact-form.tsx` **new** |
+| A field in use: its label, its line and the text below it move together. The example text comes when the label is out of its way | Our choice | `<TextField>` |
+| An error fades in where the hint was. The hint keeps its room, so nothing moves | Our choice | `<TextField>` |
+| Behind the icon of a profile link, a small shape shows only on hover, focus and press | Our choice | `contact-page.tsx` |
 | A touch that turns into a scroll, or slides off, does nothing | Our choice | `touch-effects.ts` |
 | Items rise 32px into place when they scroll in, once. Those that come in together follow each other, 35ms apart | Our choice | `data-reveal` **new** |
 | A large shape turns a quarter and changes its outline while the page scrolls away from it | Our choice | `<MorphingShape scrollShape>` **new** |
@@ -101,6 +105,9 @@ Measured on this site. Each of these was tried and taken out again.
 - **Work while the browser swaps two pages.** The screen stands still until it is done. So the new page is drawn before, and only the swap waits (`held-page.tsx`).
 - **A morph while the page scrolls.** Both draw again on every frame. Wait until the page is at rest. A shape that must follow the scroll gets a still box with `will-change: transform`, so only that box is drawn again.
 - **A script for every small shape in a list.** The icons of the project rows dropped 2% of their frames under a moving mouse. With CSS alone (`<MorphingShape plain>`) they drop none.
+- **Something invisible that is still there**, such as the indicator in a button at rest or a second icon in every chip. It is restyled together with its parent. Take it out with `display: none`, and let it grow in with `@starting-style`.
+- **A whole card that changes its corners.** Every frame draws the card again. Its size alone costs nothing.
+- **An outline that a script works out for every frame.** Sending dropped 7% of its frames that way and 3% before. Two outlines with the same number of points are enough, the browser finds what lies between.
 - **Asking the browser once per item**, with `getAnimations()` or by reading a token. Each question makes it work out the styles again. Keep your own list, and read a token once, as `playMotion` does.
 
 ## The new parts
@@ -202,8 +209,13 @@ const change = (next) => { remember(); setFilters(next); };
 
 `playMotion(element, frames, "--m3-spatial-default")` (`components/motion/motion-tokens.ts`). Never read the duration of a token yourself: the build shortens `350ms` to `.35s`, and what reads that as a number plays for a third of a millisecond.
 
+### One object with two roles
+
+The result of the contact form is another element than the button. It looks like one because it starts as the other one ends: in its place and size, as a circle, with the indicator in the same turn and outline (`takeOver` in `contact-form.tsx`). The indicator in it stands still, so only one is ever running.
+
 ### Small parts
 
+- `--press-corner` on a control: its corner while it is pressed, with a mouse or a finger. A control with a `transition` of its own has to list `border-radius` and `scale` in it, or it jumps under a finger.
 - `<RollingText>` around one line of text. When a number in it changes, the new one pushes the old one out. Both stay solid and are cut at their line, so the number can be read at once. It is read aloud as normal text.
 - `<IconSwap icon="copy" on={copied} />`: the icon shrinks away while the check grows in, and back.
 - `data-seen="false"` on anything that moves once when it is first seen. It becomes `"true"` when most of it is on the screen, the page is at rest and the loader is gone (`lib/when-seen.ts`). Its styles do the rest. Prepare the first look only inside `@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference)`, so everyone else gets the finished one.
@@ -231,7 +243,7 @@ A proposal for the page prompts. What is there today, not new effects.
 | About | The timeline: its line fills with the scroll, and each shape grows from a ring into its full form when the line gets there | The clover turns and leans, schools and learning rows rise in, the icons of the community cards |
 | Skills | A chip grows into the list of its projects, and the list returns to the same chip | Filtering: skills travel while their groups change size. Skill types give way, group shapes once, the path up to the current stage once, code samples in the order of their tabs, "copy" into a check |
 | Achievements | The LeetCode ring: its parts grow one after the other, and a choice moves ring, bars and number together | The shapes of the platform cards, the calendar in one wave, its marked day and tooltip, document chips, "copy" into a check |
-| Contact | The shape that confirms a sent message | Press feedback, field labels |
+| Contact | The send button: a circle with the loading indicator, then the shape that confirms the message, or the button again | Fields, errors, topic chips, "copy" into a check, the shapes behind the icons of the profile links |
 | Resume, 404, offline | None, or the one shape at the top | Press feedback |
 
 ## What does not follow the rules yet
@@ -249,6 +261,7 @@ Found while reading the code. Each belongs to a page prompt, because fixing it c
 - Frames, LCP, CLS and long tasks against the build before, in alternating order on the same computer.
 - Safari's engine in Playwright draws without the graphics card on Windows, and then crashes in page changes. Safari does not. Start it with `ignoreDefaultArgs: ["--disable-accelerated-compositing"]`.
 - Measure a swipe with real touch events. `Input.synthesizeScrollGesture` with the source "touch" scrolls nothing in headless Chromium, so it always reports a perfect result. Count only the frames in which the page scrolls: at rest, Chromium also counts frames without anything new to show.
+- Measure a press with raw mouse events (`mouse.down`, `mouse.up`). Playwright's `click()` first runs checks inside the page, and at a quarter of the speed those cost more than the page.
 - Results in `M3E_LOG.md`.
 
 ## Sources

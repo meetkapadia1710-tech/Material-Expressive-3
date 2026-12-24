@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Icon } from "@/components/icon";
+import { Icon, type IconName } from "@/components/icon";
+import { MorphingShape } from "@/components/motion/morphing-shape";
 import { contactCopy as copy } from "@/content/contact";
 import { links } from "@/content/links";
 import { Availability, CopyAddress } from "./contact-details";
@@ -8,6 +9,14 @@ import styles from "./contact-page.module.css";
 
 const profiles = [links.github, links.linkedin].filter((link) => link.href && link.verification !== "unverified");
 const [opening, idea] = copy.titleParts;
+
+/** Behind the icon a shape appears and changes when its row is hovered, focused or pressed. */
+const LinkMark = ({ icon }: { icon: IconName }) => (
+  <span className={styles.mark}>
+    <MorphingShape className={styles.markShape} plain shape="circle" hoverShape="cookie" focusShape="cookie" pressShape="clover" />
+    <Icon name={icon} />
+  </span>
+);
 
 export function ContactPage() {
   const { email } = links;
@@ -23,8 +32,8 @@ export function ContactPage() {
         <ul className={`m3-list ${styles.links}`}>
           {email.value && email.href ? (
             <li className={styles.email}>
-              <a className="m3-list-item m3-state" href={email.href}>
-                <Icon name="mail" />
+              <a className="m3-list-item m3-state" href={email.href} data-shape-scope>
+                <LinkMark icon="mail" />
                 <span className="m3-list-text"><small>{email.label}</small><span id="contact-address">{email.value}</span></span>
               </a>
               <CopyAddress address={email.value} addressId="contact-address" />
@@ -32,8 +41,8 @@ export function ContactPage() {
           ) : null}
           {profiles.map((link) => (
             <li key={link.id}>
-              <a className="m3-list-item m3-state" href={link.href ?? undefined} target="_blank" rel="noreferrer">
-                <Icon name={link.id === "github" ? "github" : "linkedin"} />
+              <a className="m3-list-item m3-state" href={link.href ?? undefined} target="_blank" rel="noreferrer" data-shape-scope>
+                <LinkMark icon={link.id === "github" ? "github" : "linkedin"} />
                 <span className="m3-list-text"><small>{link.label}</small><span>{link.value}</span></span>
                 <Icon name="arrow-up-right" />
               </a>

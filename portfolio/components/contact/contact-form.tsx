@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icon";
 import { MorphingShape } from "@/components/motion/morphing-shape";
+import { playMotion } from "@/components/motion/motion-tokens";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { ScrollFade } from "@/components/ui/scroll-fade";
@@ -10,6 +11,7 @@ import { TextField } from "@/components/ui/text-field";
 import { contactCopy as copy, contactTopics, type ContactTopic } from "@/content/contact";
 import { links } from "@/content/links";
 import { contactLimits, normalizeContact, validateContact, type ContactErrors, type ContactField, type ContactValues } from "@/lib/contact-validation";
+import { cssOutline, shapeOutlines } from "@/lib/shapes/rounded-polygons";
 import { triggerFeedback } from "@/lib/sound-engine";
 import styles from "./contact-form.module.css";
 
@@ -36,11 +38,26 @@ async function deliver(values: ContactValues, botcheck: string): Promise<keyof t
   }
 }
 
+/** The button has become an indicator. The result starts as exactly that, where it is, and turns into its own shape on the way. */
+function takeOver(result: HTMLElement, button: HTMLElement) {
+  const [turning, still] = [button, result].map((element) => element.querySelector<HTMLElement>(".m3-loading")!);
+  still.style.transform = getComputedStyle(turning).transform;
+  (still.firstElementChild as HTMLElement).style.clipPath = getComputedStyle(turning.firstElementChild!).clipPath;
+  const from = button.getBoundingClientRect();
+  const to = result.getBoundingClientRect();
+  const x = from.left + from.width / 2 - to.left - to.width / 2;
+  const y = from.top + from.height / 2 - to.top - to.height / 2;
+  playMotion(result, { translate: [`${x}px ${y}px`, "0 0"], scale: [from.height / to.height, 1] }, "--m3-spatial-slow");
+  playMotion(result.firstElementChild!, { clipPath: [cssOutline(shapeOutlines.circle), cssOutline(shapeOutlines.cookie)] }, "--m3-spatial-slow");
+}
+
 export function ContactForm() {
   const [values, setValues] = useState<ContactValues>(EMPTY);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [failure, setFailure] = useState<keyof typeof copy.failures | null>(null);
+  /** The button offers another try. It keeps saying so while its words fade. */
+  const [tried, setTried] = useState(false);
   const [topicId, setTopicId] = useState<string | null>(null);
   const [messageHint, setMessageHint] = useState<string>(copy.messageHint);
   const [botcheck, setBotcheck] = useState("");
@@ -67,19 +84,9 @@ export function ContactForm() {
     setValues((current) => ({ ...current, subject: match.subject }));
   }, []);
 
-  // The indicator does not disappear: it travels to where the result is and becomes its shape.
   useLayoutEffect(() => {
     if (sent) {
-      const from = send.current?.getBoundingClientRect();
-      const to = sentShape.current?.getBoundingClientRect();
-      if (from && to && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        const x = from.left + from.width / 2 - to.left - to.width / 2;
-        const y = from.top + from.height / 2 - to.top - to.height / 2;
-        sentShape.current?.animate(
-          [{ transform: `translate(${x}px, ${y}px) scale(${from.height / to.height})` }, { transform: "none" }],
-          { duration: 650, easing: "cubic-bezier(.39, 1.29, .35, .98)" },
-        );
-      }
+      if (send.current && sentShape.current && !matchMedia("(prefers-reduced-motion: reduce)").matches) takeOver(sentShape.current, send.current);
       sentTitle.current?.focus({ preventScroll: true });
     } else if (previous.current === "sent") {
       (form.current?.elements.namedItem("name") as HTMLInputElement | null)?.focus();
@@ -120,6 +127,7 @@ export function ContactForm() {
     setStatus("sending");
     const problem = await deliver(values, botcheck);
     setFailure(problem);
+    setTried(Boolean(problem));
     setStatus(problem ? "failed" : "sent");
   }
 
@@ -179,11 +187,9 @@ export function ContactForm() {
         <div>
           <div ref={send} className={styles.send}>
             <button className="button button-primary button--large m3-state" type="submit" aria-disabled={busy || undefined}>
-              <span className={styles.sendLabel}>
-                {busy ? copy.sending : status === "failed" ? copy.retry : copy.send}
-                <Icon name={status === "failed" ? "refresh" : "send"} />
-              </span>
-              {busy ? <LoadingIndicator /> : null}
+              <span className={styles.sendLabel} aria-hidden={busy || undefined}>{tried ? copy.retry : copy.send}<Icon name={tried ? "refresh" : "send"} /></span>
+              {busy ? <span className={styles.sending}>{copy.sending}</span> : null}
+              <LoadingIndicator />
             </button>
           </div>
           <div className={styles.outcome}>
@@ -203,7 +209,7 @@ export function ContactForm() {
       {sent ? (
         <div className={styles.sent}>
           <span ref={sentShape} className={styles.sentArt} aria-hidden="true">
-            <MorphingShape className={styles.sentShape} shape="cookie" hoverShape="clover"><Icon name="check" /></MorphingShape>
+            <MorphingShape className={styles.sentShape} shape="cookie" hoverShape="clover"><LoadingIndicator /><Icon name="check" /></MorphingShape>
           </span>
           <h2 ref={sentTitle} tabIndex={-1}>{copy.sentTitle}</h2>
           <p>{copy.sentText}</p>

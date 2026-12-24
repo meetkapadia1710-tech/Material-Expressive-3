@@ -21,7 +21,7 @@ export function CopyAddress({ address, addressId }: { address: string; addressId
   useEffect(() => () => clearTimeout(timer.current), []);
 
   return (
-    <IconButton icon={copied ? "check" : "copy"} aria-label={interfaceCopy.copyEmail} onClick={async () => {
+    <IconButton icon="copy" done={copied} aria-label={interfaceCopy.copyEmail} onClick={async () => {
       playTactileSound("click");
       const success = await copyToClipboard(address);
       toast(success ? interfaceCopy.copied : interfaceCopy.copyFailed);

@@ -282,19 +282,26 @@
 .m3-field-box::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--color-on-surface-variant); transform: scaleY(.3334); transform-origin: bottom; pointer-events: none; transition: transform var(--m3-spatial-fast), background-color var(--m3-effects-fast); }
 .m3-field .m3-field-input { display: block; width: 100%; min-height: var(--field-height); padding: 24px 16px 8px; border: 0; border-radius: inherit; background: transparent; color: inherit; font: var(--type-body-large); outline: none; caret-color: var(--color-primary); }
 .m3-field textarea.m3-field-input { field-sizing: content; max-height: 60svh; padding-block: 0 12px; border-top: 28px solid transparent; background-clip: padding-box; resize: vertical; }
-.m3-field-input::placeholder { color: var(--color-on-surface-variant); opacity: 1; transition: opacity var(--m3-effects-fast); }
-.m3-field-input:not(:focus)::placeholder { opacity: 0; }
+/* It comes once the label is out of its way, and goes before the label is back. */
+.m3-field-input::placeholder { color: var(--color-on-surface-variant); opacity: 1; transition: opacity var(--m3-effects-fast) 100ms; }
+.m3-field-input:not(:focus)::placeholder { opacity: 0; transition-delay: 0s; }
 .m3-field-label { position: absolute; inset: 16px 16px auto; width: fit-content; max-width: calc(100% - 32px); color: var(--color-on-surface-variant); font: var(--type-body-large); cursor: text; transform: translateY(-9px) scale(.75); transform-origin: 0 0; transition: transform var(--m3-spatial-fast), color var(--m3-effects-fast); }
 .m3-field-box:has(> .m3-field-input:placeholder-shown:not(:focus, :autofill)) .m3-field-label { transform: none; }
 .m3-field-box > svg { position: absolute; inset: 16px 12px auto auto; width: 24px; height: 24px; color: var(--color-error); pointer-events: none; }
-.m3-field-support { display: flex; gap: 16px; min-height: 25px; padding: 4px 16px 0; color: var(--color-on-surface-variant); font: var(--type-body-small); }
-.m3-field-support p { min-width: 0; margin: 0; }
-.m3-field-count { flex: none; margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.m3-field-support { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; min-height: 25px; padding: 4px 16px 0; color: var(--color-on-surface-variant); font: var(--type-body-small); transition: translate var(--m3-spatial-fast); }
+.m3-field-support p { grid-area: 1 / 1; margin: 0; }
+.m3-field-support p[data-room] { visibility: hidden; }
+.m3-field-count { grid-area: 1 / 2; margin-inline-start: 16px; font-variant-numeric: tabular-nums; }
 @media (hover: hover) and (pointer: fine) {
   .m3-field-box:hover:not(:focus-within) { background: color-mix(in srgb, var(--color-on-surface) var(--m3-state-hover), var(--field-container, var(--color-surface-container-lowest))); }
 }
 .m3-field-box:focus-within::after { background: var(--color-primary); transform: none; }
 .m3-field-box:focus-within .m3-field-label { color: var(--color-primary); }
+/* The line gets 2px thicker, and the text under it gives way by as much. */
+.m3-field-box:focus-within + .m3-field-support:not(:empty) { translate: 0 2px; }
+/* An error fades in where the hint was. The room for one line is always there. */
+.m3-field[data-error] :is(.m3-field-support p, .m3-field-box > svg) { transition: opacity var(--m3-effects-slow); }
+@starting-style { .m3-field[data-error] :is(.m3-field-support p, .m3-field-box > svg) { opacity: 0; } }
 .m3-field[data-error] :is(.m3-field-label, .m3-field-support p) { color: var(--color-error); }
 .m3-field[data-error] .m3-field-box::after { background: var(--color-error); }
 .m3-field[data-error] .m3-field-input { padding-inline-end: 48px; caret-color: var(--color-error); }
@@ -305,6 +312,7 @@
 /* ---- Loading indicator ----------------------------------------------------- */
 .m3-loading { display: grid; place-items: center; width: 48px; height: 48px; color: var(--color-primary); }
 .m3-loading > span { width: 38px; height: 38px; background: currentColor; clip-path: var(--shape-polygon-cookie); }
+@media (forced-colors: active) { .m3-loading > span { background: CanvasText; } }
 @media (prefers-reduced-motion: no-preference) {
   .m3-loading { animation: m3-loading-turn 4.6s linear infinite; }
   .m3-loading > span { animation: m3-loading-shape 3.9s cubic-bezier(.38, 1.21, .22, 1) infinite; }
