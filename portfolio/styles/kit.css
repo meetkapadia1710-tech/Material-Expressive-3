@@ -413,15 +413,9 @@
 .m3-empty { display: grid; justify-items: center; padding: 48px 24px; text-align: center; }
 .m3-empty-shape { display: grid; place-items: center; width: clamp(140px, 24vw, 200px); height: clamp(140px, 24vw, 200px); margin-bottom: 28px; background: var(--color-primary-container); color: var(--color-on-primary-container); }
 .m3-empty-shape svg { width: 36%; height: 36%; }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .m3-empty--page .m3-empty-shape:hover { --morph-state: hover; clip-path: var(--morph-hover); }
-}
 /* Where it does not morph on arrival, it starts as the shape it would end on. */
 @media (prefers-reduced-motion: reduce) {
   .m3-empty .m3-empty-shape { --morph-state: view; clip-path: var(--morph-view); }
-}
-@media (pointer: coarse) {
-  .m3-empty--page .m3-empty-shape { --morph-state: view; clip-path: var(--morph-view); }
 }
 @media (prefers-reduced-motion: no-preference) {
   /* In a list it waits until what was there has faded. */
@@ -431,10 +425,12 @@
 .m3-empty :is(h1, h2, h3) { margin: 0; font: var(--type-headline-large-emphasized); letter-spacing: -.045em; text-wrap: balance; }
 .m3-empty p { max-width: 44ch; margin: 12px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-large); text-wrap: balance; }
 .m3-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 28px; }
-/* `public/offline.html` has a copy of these sizes. */
+/* `public/offline.html` has a copy of these sizes. The shape leans and morphs, what is on it stays still. */
 .m3-empty--page { align-content: center; min-height: 65svh; padding: 40px 0; }
-.m3-empty--page .m3-empty-shape { width: clamp(200px, 32vw, 288px); height: clamp(200px, 32vw, 288px); }
-.m3-empty--page .m3-empty-shape > span { font: var(--type-display-small-emphasized); letter-spacing: -.055em; }
+.m3-empty-art { display: grid; place-items: center; width: clamp(200px, 32vw, 288px); aspect-ratio: 1; margin-bottom: 28px; color: var(--color-on-primary-container); font: var(--type-display-small-emphasized); letter-spacing: -.055em; user-select: none; pointer-events: none; }
+.m3-empty-art > * { grid-area: 1 / 1; }
+.m3-empty-art > .m3-empty-shape { width: 100%; height: 100%; margin: 0; pointer-events: auto; }
+.m3-empty-art > [data-lean-still] { position: relative; }
 .m3-empty--page h1 { font: var(--type-display-small-emphasized); letter-spacing: -.055em; }
 @media (width < 380px) { .m3-empty--page .button { --button-space: 16px; } }
 

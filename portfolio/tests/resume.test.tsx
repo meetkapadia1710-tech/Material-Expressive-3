@@ -1,5 +1,6 @@
 import "./css-modules";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -40,6 +41,16 @@ test("the resume holds only what the content says", () => {
   assert.equal(section("coding")?.facts?.[1].value, "1462 rating (someone, checked by hand on Nov 11, 2026)");
   // Some records hold a certificate's name where the ID belongs.
   assert.equal(JSON.stringify(section("certifications")).match(/Credential ID/g)?.length, 1);
+});
+
+test("on the resume, only the buttons answer, and nothing else can move", () => {
+  const html = renderToStaticMarkup(<ResumePage />);
+  assert.doesNotMatch(html, /data-(?:reveal|lean|light|seen|shape-scope|motion-item)|shape-morph|m3-group/);
+  const buttons = html.match(/<button[^>]*>/g) ?? [];
+  assert.equal(buttons.length, 3);
+  for (const button of buttons) assert.match(button, /class="button [^"]*button--medium m3-state"/);
+  assert.equal(html.match(/m3-state/g)?.length, buttons.length);
+  assert.doesNotMatch(readFileSync("components/resume/resume-page.module.css", "utf8"), /transition|animation|:hover|:active/);
 });
 
 test("the page, the copied text and the PDF say the same", () => {

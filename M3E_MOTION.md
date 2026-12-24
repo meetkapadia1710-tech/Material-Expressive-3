@@ -220,6 +220,7 @@ The result of the contact form is another element than the button. It looks like
 - `<IconSwap icon="copy" on={copied} />`: the icon shrinks away while the check grows in, and back.
 - `data-seen="false"` on anything that moves once when it is first seen. It becomes `"true"` when most of it is on the screen, the page is at rest and the loader is gone (`lib/when-seen.ts`). Its styles do the rest. Prepare the first look only inside `@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference)`, so everyone else gets the finished one.
 - `data-shape-scope` on a row or card: the shape inside answers to hover, focus and press anywhere on it. When the card opens nothing, that is all it does: no lift, no ripple, no hand cursor.
+- `<EmptyState page mark="404">` is a whole page with one message. `public/offline.html` is its copy with a few lines of script of its own, because without a connection it can load nothing. Change both together: a test compares them.
 - Every `--shape-polygon-*` in `styles/shapes.css` starts at the top. If one starts elsewhere, it turns and shrinks to half its size on the way to the others. A test checks it.
 - `<MorphingShape plain>` for small shapes in a long list. They change with CSS alone. With `morphOnView="return"` and `order={index}` they morph once, one after the other.
 - `<SectionNav>`: a pressed link is marked at once and stays marked on the way to its section and while the page rests there. When the page goes anywhere else, whatever scrolls it, the mark follows again.
@@ -227,7 +228,7 @@ The result of the contact form is another element than the button. It looks like
 
 ### Mouse only
 
-- `data-lean` on the still box around a shape: the shape leans up to 6px. Words on it are a second child with `data-lean-still`, and stay where they are. For something large, such as a screenshot, `data-lean="6"`: 6px from one side to the other, so up to 3px.
+- `data-lean` on the still box around a shape: the shape glides up to 6px toward the mouse. Words on it are a second child with `data-lean-still`, and stay where they are. A rule that switches a transition off for the whole shape also stops the glide, and it jumps from place to place: name only the property that must not move by itself. For something large, such as a screenshot, `data-lean="6"`: 6px from one side to the other, so up to 3px.
 - `<span data-light />` as the last child of a large card with its own background. The light lies under the content and takes the place of the even hover tint: both together left small text with too little contrast.
 - Both stop when the element leaves the screen, on scroll, on Tab, in a hidden tab and with reduced motion.
 
@@ -244,7 +245,8 @@ A proposal for the page prompts. What is there today, not new effects.
 | Skills | A chip grows into the list of its projects, and the list returns to the same chip | Filtering: skills travel while their groups change size. Skill types give way, group shapes once, the path up to the current stage once, code samples in the order of their tabs, "copy" into a check |
 | Achievements | The LeetCode ring: its parts grow one after the other, and a choice moves ring, bars and number together | The shapes of the platform cards, the calendar in one wave, its marked day and tooltip, document chips, "copy" into a check |
 | Contact | The send button: a circle with the loading indicator, then the shape that confirms the message, or the button again | Fields, errors, topic chips, "copy" into a check, the shapes behind the icons of the profile links |
-| Resume, 404, offline | None, or the one shape at the top | Press feedback |
+| Resume | None | The buttons answer to a press. Nothing else moves, and paper stays the same |
+| 404, offline | The shape at the top: leans toward the mouse and morphs while it is pressed. What is on it stays still | The buttons answer to a press |
 
 ## What does not follow the rules yet
 

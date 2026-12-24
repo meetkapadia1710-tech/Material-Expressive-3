@@ -41,6 +41,32 @@ test("the offline page loads nothing and offers the same ways out as the 404 pag
   assert.equal(notFound.match(/<h1/g)?.length, 1);
 });
 
+test("the shape of both pages leans toward the mouse and morphs while pressed, and only that", () => {
+  const notFound = renderToStaticMarkup(<NotFound />);
+  assert.match(notFound, /<div class="m3-empty-art" data-lean="true" data-shape-scope="true" aria-hidden="true"><span class="shape-morph m3-empty-shape"[^>]*><\/span><span data-lean-still="true">404<\/span><\/div>/);
+  const morphs = notFound.match(/--morph-(rest|view|hover|focus|press):[^;"]*/g)?.map((morph) => morph.split(":")[1]);
+  assert.deepEqual(morphs, [...Array(4).fill("var(--shape-curve-cookie)"), "var(--shape-curve-clover)"]);
+
+  const on: Record<string, (event: object) => void> = {};
+  const pressed = new Set<string>();
+  const shape = {
+    style: { translate: "" },
+    parentNode: { getBoundingClientRect: () => ({ left: 100, top: 100, width: 200, height: 200 }) },
+    toggleAttribute: (name: string, force: boolean) => { if (force) pressed.add(name); else pressed.delete(name); },
+    removeAttribute: (name: string) => pressed.delete(name),
+  };
+  const say = (type: string, x: number, more = {}) => { on[type]({ target: shape, clientX: x, clientY: 200, pointerType: "mouse", button: 0, ...more }); return [shape.style.translate, pressed.has("data-pressed")]; };
+  const script = page.match(/<script>([\s\S]*)<\/script>/)?.[1] ?? "";
+  new Function("document", "localStorage", "matchMedia", "addEventListener", script)({ documentElement: { style: { setProperty() {}, removeProperty() {} } }, querySelector: () => shape }, { getItem: () => null }, () => ({ matches: true }), (type: string, act: (event: object) => void) => { on[type] = act; });
+  assert.deepEqual(say("pointermove", 300), ["6px 0px", false]);
+  assert.deepEqual(say("pointerdown", 100), ["-6px 0px", true]);
+  assert.deepEqual(say("pointerout", 90), ["", true]);
+  assert.deepEqual(say("pointerup", 90, { target: null }), ["", false]);
+  assert.deepEqual(say("pointerdown", 300, { button: 2 }), ["6px 0px", false]);
+  assert.deepEqual(say("pointerdown", 300, { pointerType: "touch" }), ["", true]);
+  assert.deepEqual(say("pointercancel", 300, { pointerType: "touch" }), ["", false]);
+});
+
 test("the offline page takes over the saved theme and colors, and ignores broken ones", () => {
   const script = page.match(/<script>([\s\S]*)<\/script>/)?.[1] ?? "";
   const run = (saved: Record<string, string>) => {

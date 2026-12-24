@@ -408,6 +408,31 @@ async function verifyWayBack() {
   console.log('The way back completed');
 }
 
+/** The shape of the 404 and the offline page: it leans toward the mouse and morphs while it is pressed. What is on it stays still. */
+async function verifyMessageShape(page, box, name) {
+  const read = () => box.evaluate(async (el) => {
+    const [shape, still] = el.children;
+    await Promise.all(shape.getAnimations().map((animation) => animation.finished.catch(() => {})));
+    const { translate, clipPath } = getComputedStyle(shape);
+    const { x, y } = still.getBoundingClientRect();
+    return { lean: translate === 'none' ? [0, 0] : translate.split(' ').map(parseFloat), clipPath, still: [x, y].map(Math.round) };
+  });
+  const { x, y, width, height } = await box.boundingBox();
+  const rest = await read();
+  await box.evaluate((el) => el.addEventListener('transitionrun', ({ propertyName }) => { el.dataset.glides = propertyName; }, { once: true }));
+  await page.mouse.move(x + width * .8, y + height / 2);
+  const over = await read();
+  assert.equal(await box.getAttribute('data-glides'), 'translate', `${name} glides there instead of jumping`);
+  assert.ok(over.lean[0] > 3 && over.lean[0] <= 6, `${name} leans toward the mouse, ${over.lean}`);
+  assert.equal(over.clipPath, rest.clipPath, `${name} keeps its outline under the mouse`);
+  assert.deepEqual(over.still, rest.still, `${name}: what is on the shape stays still`);
+  await page.mouse.down();
+  assert.notEqual((await read()).clipPath, rest.clipPath, `${name} morphs when pressed`);
+  await page.mouse.up();
+  await page.mouse.move(2, 2);
+  assert.deepEqual(await read(), { ...rest, lean: [0, 0] }, `${name} comes back`);
+}
+
 async function verifyOfflineFallback() {
   const context = await browser.newContext();
   try {
@@ -427,6 +452,12 @@ async function verifyOfflineFallback() {
     assert.equal(await page.getByRole('link', { name: 'Try again' }).count(), 1);
     assert.equal(await page.getByRole('link', { name: 'Home' }).getAttribute('href'), '/');
     assert.equal(await page.getByRole('link', { name: 'Projects' }).getAttribute('href'), '/projects');
+    await verifyMessageShape(page, page.locator('.art'), 'the offline shape');
+    await context.setOffline(false);
+    await page.goto(base + '/phase-38-404');
+    await page.locator('[data-route-ready="true"]').waitFor({ state: 'attached' });
+    await page.locator('.m3-empty-shape[data-shared-morph][data-pointer-effect]').waitFor();
+    await verifyMessageShape(page, page.locator('.m3-empty-art'), 'the 404 shape');
   } finally { await context.close(); }
 }
 

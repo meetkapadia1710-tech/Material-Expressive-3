@@ -37,8 +37,12 @@
     main { box-sizing: border-box; display: grid; place-content: center; justify-items: center; min-height: 100svh; padding: 40px 20px; text-align: center; visibility: var(--text, visible); }
     /* Everything is centered, so it appears as a whole. */
     main:not(:has(a + a + a)) { visibility: hidden; }
-    .shape { display: grid; place-items: center; width: clamp(200px, 32vw, 288px); aspect-ratio: 1; margin-bottom: 28px; background: var(--color-primary-container); color: var(--color-on-primary-container); clip-path: var(--cookie); }
-    .shape svg { width: 36%; height: 36%; }
+    /* The shape leans and morphs, the icon on it stays still. */
+    .art { display: grid; place-items: center; width: clamp(200px, 32vw, 288px); aspect-ratio: 1; margin-bottom: 28px; color: var(--color-on-primary-container); -webkit-user-select: none; user-select: none; }
+    .art > * { grid-area: 1 / 1; }
+    .shape { width: 100%; height: 100%; background: var(--color-primary-container); clip-path: var(--cookie); }
+    .shape[data-pressed] { clip-path: var(--clover); }
+    .art svg { position: relative; width: 36%; height: 36%; pointer-events: none; }
     h1 { margin: 0; font: 750 clamp(42px, 5.8vw, 78px)/1.08 Display, system-ui, sans-serif; letter-spacing: -.055em; text-wrap: balance; }
     p { max-width: 44ch; margin: 12px 0 0; color: var(--color-on-surface-variant); text-wrap: balance; }
     nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 28px; }
@@ -50,9 +54,10 @@
     @media (max-width: 599.98px) { h1 { font-size: clamp(2.25rem, 8vw, 2.875rem); line-height: 1.12; } }
     @media (width < 380px) { a { padding-inline: 16px; } }
     @media (hover: hover) and (pointer: fine) { a:hover::before { opacity: .08; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .shape { transition: clip-path var(--spatial), translate 260ms ease-out; }
+    }
     @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-      .shape { transition: clip-path var(--spatial); }
-      .shape:hover { clip-path: var(--clover); }
       a { transition: border-radius var(--spatial); }
       a:active { border-radius: 12px; }
       a::before { transition: opacity var(--effects); }
@@ -76,11 +81,26 @@
       root.setProperty("--text", "hidden");
       Promise.all([document.fonts.load("750 1em Display"), document.fonts.load("1em Body")]).then(show, show);
     } catch (_) { show(); }
+    // As on the 404 page: the shape leans up to 6px toward the mouse, and morphs while it is pressed.
+    try {
+      var leans = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+      ["pointermove", "pointerout", "pointerdown", "pointerup", "pointercancel"].forEach(function (type) {
+        addEventListener(type, function (event) {
+          var shape = document.querySelector(".shape");
+          if (!shape) return;
+          var box = shape.parentNode.getBoundingClientRect(), on = event.target === shape && type !== "pointerout";
+          var lean = function (at, size) { return 12 * (at / size - .5) + "px"; };
+          shape.style.translate = on && leans.matches && event.pointerType !== "touch" ? lean(event.clientX - box.left, box.width) + " " + lean(event.clientY - box.top, box.height) : "";
+          if (type === "pointerdown") shape.toggleAttribute("data-pressed", on && !event.button);
+          if (type === "pointerup" || type === "pointercancel") shape.removeAttribute("data-pressed");
+        });
+      });
+    } catch (_) {}
   </script>
 </head>
 <body>
   <main>
-    <div class="shape" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.5h.01M8.5 15.6a5 5 0 0 1 5-1.2M5 12a10 10 0 0 1 4.6-2.7M1.8 8.4A15 15 0 0 1 6.6 5.4M10.4 4.5a15 15 0 0 1 11.8 3.9M14.6 9.4A10 10 0 0 1 19 12M3 3l18 18"/></svg></div>
+    <div class="art" aria-hidden="true"><div class="shape"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.5h.01M8.5 15.6a5 5 0 0 1 5-1.2M5 12a10 10 0 0 1 4.6-2.7M1.8 8.4A15 15 0 0 1 6.6 5.4M10.4 4.5a15 15 0 0 1 11.8 3.9M14.6 9.4A10 10 0 0 1 19 12M3 3l18 18"/></svg></div>
     <h1>You’re offline</h1>
     <p>This page isn’t saved for offline use yet, so check your connection and try again.</p>
     <nav aria-label="Offline recovery"><a href="">Try again</a><a href="/">Home</a><a href="/projects">Projects</a></nav>
