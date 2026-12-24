@@ -26,7 +26,8 @@
 }
 .brand { display: inline-flex; flex: none; align-items: center; gap: 12px; min-height: var(--touch-target); border-radius: var(--shape-large); }
 .brand-mark { display: grid; flex: none; place-items: center; width: 48px; height: 48px; background: var(--color-surface-container); color: var(--color-on-surface); font: var(--type-label-large); font-family: var(--display); font-weight: 750; }
-.brand-name { font: var(--type-title-medium); }
+/* As wide as in its own font. That one can come late (lib/late-fonts.ts), and the navigation beside it stays where it is. */
+.brand-name { min-inline-size: 2.7em; font: var(--type-title-medium); }
 
 /* Fixed columns: the header arrives in pieces, and a later piece must not move an earlier one. */
 .header-tools { display: grid; grid-template-columns: var(--touch-target); gap: var(--control-gap); margin-inline-start: auto; }

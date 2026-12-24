@@ -137,6 +137,31 @@
   .stage[data-stage="lost"] h1 { max-width: none; }
 }
 
+/* ---- A phone held sideways: the title at the top, and the form beside it -------- */
+@media (--short-window) { .stage[data-stage="lost"] { min-height: 0; } }
+@media (--below-expanded) and (--short-window) {
+  .stage[data-stage] {
+    --type-stage-text: 400 1rem/1.5 var(--body);
+    --stage-pad: 28px;
+    --stage-corner: 44px;
+    min-height: min(372px, 62svh);
+    padding-block: 28px;
+    & h1 { font-size: 7.6cqi; }
+    & > :where(h1, p, header, .stage-actions) { max-width: calc(62cqi - 40px); }
+    & .stage-art { top: -5cqi; right: -10cqi; width: 48cqi; }
+    & .stage-mark { font-size: 12cqi; }
+  }
+  /* The story needs the whole width, so it follows below the form. */
+  .stage[data-stage="about"] > header { display: grid; align-content: center; min-height: calc(44cqi - 28px); }
+}
+@media (width < 1000px) and (--short-window) {
+  .stage[data-stage="contact"] {
+    padding: 28px 8px 8px;
+    & h1 { font-size: 6.6cqi; }
+    & > header { max-width: 62cqi; }
+  }
+}
+
 @media print {
   .stage { display: block; min-height: 0; margin: 0; padding: 0; background: none; color: inherit; }
   .stage-ground, .stage-actions { display: none; }

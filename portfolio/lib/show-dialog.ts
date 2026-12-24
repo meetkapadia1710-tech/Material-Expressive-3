@@ -16,7 +16,8 @@ export function showDialog(dialog: HTMLDialogElement) {
 export function ignoreEcho(event: MouseEvent<HTMLDialogElement>) {
   const finger = event.detail === 1 && (event.nativeEvent as PointerEvent).pointerType !== "mouse";
   const lasts = event.detail > 1 ? 500 : finger ? 300 : 0;
-  if (performance.now() - (opened.get(event.currentTarget) ?? 0) >= lasts) return;
+  // When it happened, not when its turn came: a busy device answers late.
+  if (event.timeStamp - (opened.get(event.currentTarget) ?? 0) >= lasts) return;
   event.preventDefault();
   event.stopPropagation();
 }

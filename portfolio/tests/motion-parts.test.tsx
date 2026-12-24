@@ -339,9 +339,9 @@ test("the second click of a double click presses nothing in the dialog it opened
   let now = 1000;
   t.mock.method(performance, "now", () => now);
   const dialog = { showModal: () => undefined } as unknown as HTMLDialogElement;
-  const passes = (detail: number, pointerType: string) => {
+  const passes = (detail: number, pointerType: string, timeStamp = now) => {
     let stopped = 0;
-    ignoreEcho({ detail, currentTarget: dialog, nativeEvent: { pointerType }, preventDefault: () => { stopped += 1; }, stopPropagation: () => { stopped += 1; } } as unknown as MouseEvent<HTMLDialogElement>);
+    ignoreEcho({ detail, timeStamp, currentTarget: dialog, nativeEvent: { pointerType }, preventDefault: () => { stopped += 1; }, stopPropagation: () => { stopped += 1; } } as unknown as MouseEvent<HTMLDialogElement>);
     assert.ok(stopped === 0 || stopped === 2);
     return stopped === 0;
   };
@@ -355,4 +355,5 @@ test("the second click of a double click presses nothing in the dialog it opened
   assert.deepEqual([passes(2, "mouse"), passes(1, "touch")], [false, true]);
   now += 150;
   assert.equal(passes(2, "mouse"), true);
+  assert.equal(passes(2, "mouse", 1200), false, "a busy device answers late, but it was the second half all the same");
 });

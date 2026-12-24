@@ -17,7 +17,7 @@ const landscape = process.argv.includes('--landscape');
 const detailRoutes = audit ? Object.keys(JSON.parse(await readFile('.next/prerender-manifest.json', 'utf8')).routes)
   .filter(route => /^\/projects\/[\w-]+$/.test(route) && !routes.includes(route)) : [];
 const widths = touchSmoke ? [390] : audit ? [320, 360, 375, 390, 412, 430, 599, 600, 768, 839, 840, 844, 1024] : landscape ? [320, 360, 390, 412, 430, 599, 600, 768, 839, 840, 844, 1024] : [320, 360, 390, 412, 430, 599, 600, 768, 839, 840, 1024, 1440, 1920];
-const landscapeSweepWidths = [599, 600, 768, 839, 840, 844];
+const landscapeSweepWidths = [568, 599, 600, 768, 839, 840, 844];
 const schemes = audit || touchSmoke ? ['light'] : ['light', 'dark'];
 const seeds = audit || touchSmoke ? [null] : [null, ...interfaceCopy.colors.presets.map((preset) => preset.seed)];
 const introKey = 'meet-portfolio-intro-seen-v4';
@@ -84,16 +84,23 @@ function inspectLayout() {
     const title = card.querySelector('h3')?.getBoundingClientRect();
     if (picture?.width && title && Math.min(picture.right, title.right) - Math.max(picture.left, title.left) > 1 && Math.min(picture.bottom, title.bottom) - Math.max(picture.top, title.top) > 1) flags.covered.push(card.querySelector('h3').textContent);
   }
-  // The color a page opens with: its words stand beside or below the form, not on it.
+  // The color a page opens with: its title is on the first screen, and its words stand beside or below the form, not on it.
+  const title = document.querySelector('main .stage h1');
+  const bar = [...document.querySelectorAll('nav[data-fixed-ui]')].find((element) => element.offsetWidth > viewport / 2);
+  if (title && title.getBoundingClientRect().bottom + scrollY > (bar?.getBoundingClientRect().top ?? innerHeight)) flags.covered.push(`${title.textContent} (below the first screen)`);
+  const place = scrollY;
   const words = document.createTreeWalker(document.querySelector('main .stage') ?? document.createElement('p'), NodeFilter.SHOW_TEXT);
   while (words.nextNode()) {
     const range = document.createRange();
     range.selectNodeContents(words.currentNode);
     if (!words.currentNode.data.trim() || words.currentNode.parentElement.closest('form, a, button, .stage-ground')) continue;
+    // Only what is on the screen can be asked for.
+    if (range.getBoundingClientRect().bottom > innerHeight) words.currentNode.parentElement.scrollIntoView({ block: 'center', behavior: 'instant' });
     for (const { left, right, top, bottom } of range.getClientRects()) {
       if ([left + 1, (left + right) / 2, right - 1].some((x) => [top + (bottom - top) / 4, bottom - (bottom - top) / 4].some((y) => document.elementsFromPoint(x, y).some((element) => element.matches('.stage-form'))))) flags.covered.push(`${words.currentNode.data.slice(0, 40)} (on the form)`);
     }
   }
+  if (scrollY !== place) scrollTo({ top: place, behavior: 'instant' });
   return { viewport, scrollWidth: document.scrollingElement.scrollWidth, ...flags };
 }
 
@@ -455,12 +462,19 @@ async function verifyStages() {
         sessionStorage.setItem(key, 'true');
         window.shifts = [];
         new PerformanceObserver((list) => window.shifts.push(...list.getEntries().filter(({ hadRecentInput }) => !hadRecentInput).map(({ value }) => value))).observe({ type: 'layout-shift', buffered: true });
+        window.changes = 0;
+        const { animate } = Element.prototype;
+        Element.prototype.animate = function (frames, options) {
+          if (frames.clipPath && this.matches('.stage-form')) window.changes += 1;
+          return animate.call(this, frames, options);
+        };
       }, introKey);
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', ({ message }) => errors.push(message));
       const form = page.locator('.stage-form');
-      const changes = () => form.evaluate((el) => el.getAnimations().filter(({ timeline }) => timeline === document.timeline).map((animation) => animation.effect.getKeyframes().map(({ clipPath }) => clipPath?.slice(0, 40))));
+      // How often the form has turned into another one since the last question, however quick it was.
+      const changes = () => page.evaluate(() => { const { changes } = window; window.changes = 0; return changes; });
       const own = (name) => page.waitForFunction((name) => {
         const el = document.querySelector('.stage-form');
         return el && getComputedStyle(el).clipPath === `url("#form-${name}")` && !el.getAnimations().some(({ timeline }) => timeline === document.timeline);
@@ -472,11 +486,11 @@ async function verifyStages() {
       };
       await page.goto(`${base}/projects`, { waitUntil: 'load' });
       await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
-      assert.deepEqual(await changes(), [], 'the first page has its own form from the start');
+      assert.equal(await changes(), 0, 'the first page has its own form from the start');
       await own('projects');
       for (const name of ['skills', 'achievements']) {
         await visit(name);
-        assert.equal((await changes()).length, still ? 0 : 1, `${name} at ${width}px ${still ? 'has its own form at once' : 'arrives as the form before'}`);
+        assert.equal(await changes(), still ? 0 : 1, `${name} at ${width}px ${still ? 'has its own form at once' : 'arrives as the form before'}`);
         await own(name);
       }
       await page.goBack();
@@ -491,23 +505,24 @@ async function verifyStages() {
       const at = [box.x + box.width * .4, box.y + box.height * .5];
       if (touch) {
         await page.touchscreen.tap(...at);
-        assert.equal((await changes()).length, 1, 'a tap turns the form');
+        assert.ok(await changes(), 'a tap turns the form');
         await own('projects');
         for (let tap = 0; tap < 6; tap += 1) await page.touchscreen.tap(...at);
         await own('projects');
       } else {
         await page.mouse.move(...at);
         await page.mouse.move(at[0] + 12, at[1], { steps: 3 });
-        assert.equal((await changes()).length, still ? 0 : 1, still ? 'without motion the mouse changes nothing' : 'the mouse turns the form');
+        assert.equal(await changes(), still ? 0 : 1, still ? 'without motion the mouse changes nothing' : 'the mouse turns the form');
         await page.mouse.move(at[0], height - 4);
         await own('projects');
         for (let pass = 0; pass < 6; pass += 1) { await page.mouse.move(...at); await page.mouse.move(at[0] + 9, at[1]); await page.mouse.move(at[0], height - 4); }
         await own('projects');
         // The page scrolls below a mouse that lies still.
+        await changes();
         await page.mouse.wheel(0, 0);
         await page.evaluate(() => scrollTo({ top: 300, behavior: 'instant' }));
         await page.waitForTimeout(120);
-        assert.deepEqual(await changes(), [], 'scrolling alone turns no form into another one');
+        assert.equal(await changes(), 0, 'scrolling alone turns no form into another one');
         const turned = await form.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).b);
         assert.equal(turned > 0.3, !still, `the form ${still ? 'does not turn' : 'turns'} with the scrolling, ${turned}`);
       }
@@ -1579,11 +1594,14 @@ async function verifySkillsMotion() {
       // The second click of a double click must not close the dialog again or press what is under it by then.
       const { x, y, width, height } = await chip.boundingBox();
       await page.mouse.move(x + width / 2, y + height / 2);
+      // Nobody waits for the first click to be answered.
+      const presses = [];
       for (const clickCount of [1, 2]) {
-        if (touch) await page.touchscreen.tap(x + width / 2, y + height / 2);
-        else { await page.mouse.down({ clickCount }); await page.mouse.up({ clickCount }); }
+        if (touch) presses.push(page.touchscreen.tap(x + width / 2, y + height / 2));
+        else presses.push(page.mouse.down({ clickCount }), page.mouse.up({ clickCount }));
         await page.waitForTimeout(80);
       }
+      await Promise.all(presses);
       await page.waitForTimeout(600);
       assert.deepEqual([new URL(page.url()).pathname, await page.locator('.m3-dialog[open]').count()], ['/skills', 1], `${kind}: a double click opens the dialog and nothing else`);
       await page.keyboard.press('Escape');
@@ -1954,25 +1972,24 @@ async function verifySkillWall() {
     const dialog = await button('Next.js').evaluate(async (element) => {
       const clip = () => { const dialog = document.querySelector('.m3-dialog'); return dialog ? getComputedStyle(dialog).clipPath.slice(0, 7) : 'gone'; };
       const wait = (time) => new Promise((resolve) => setTimeout(resolve, time));
+      // How long that takes depends on the computer. That it ends there does not.
+      const at = async (end) => { for (let time = 0; clip() !== end && time < 5000; time += 25) await wait(25); return clip(); };
       element.click();
       await null;
-      const seen = [clip()];
-      await wait(900);
-      seen.push(clip());
+      const seen = [clip(), await at('none')];
       document.querySelector('.m3-dialog .m3-icon-button').click();
       await null;
       seen.push(clip());
-      await wait(700);
+      await at('gone');
       element.click();
       await wait(80);
       document.querySelector('.m3-dialog').close();
       await wait(40);
       element.click();
-      await wait(1000);
-      seen.push(clip());
+      await wait(80);
+      seen.push(await at('none'));
       document.querySelector('.m3-dialog').close();
-      await wait(700);
-      return [...seen, clip()];
+      return [...seen, await at('gone')];
     });
     assert.deepEqual(dialog, moves ? ['polygon', 'none', 'polygon', 'none', 'gone'] : ['none', 'none', 'none', 'none', 'gone'], `${kind}: the dialog and the form`);
     await page.context().close();
@@ -2357,8 +2374,33 @@ async function verifyStandInFonts() {
       await page.goto(base + route, { waitUntil: 'load' });
       await capture(page, route, 'stand-in fonts 320', 'light', null, false);
     }
-    console.log('Stand-in font checks completed');
   } finally { await context.close(); }
+
+  // Fonts that come late wait for the next page. What stays on the screen then does not move.
+  await Promise.all([390, 768, 1024, 1440].map(async (width) => {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, isMobile: width < 600, hasTouch: width < 840, serviceWorkers: 'block' });
+    try {
+      await context.addInitScript((key) => {
+        sessionStorage.setItem(key, 'true');
+        window.shifts = [];
+        new PerformanceObserver((list) => window.shifts.push(...list.getEntries().filter(({ hadRecentInput }) => !hadRecentInput).map(({ value }) => value))).observe({ type: 'layout-shift', buffered: true });
+      }, introKey);
+      let arrive;
+      const late = new Promise((resolve) => { arrive = resolve; });
+      await context.route('**/*.woff2', async (route) => { await late; await route.continue(); });
+      const page = await context.newPage();
+      await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
+      await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
+      await page.waitForTimeout(500);
+      arrive();
+      await page.waitForLoadState('load');
+      await page.waitForTimeout(500);
+      await page.waitForFunction(() => !dispatchEvent(new CustomEvent('portfolio:route-request', { detail: '/about', cancelable: true })));
+      await page.waitForFunction(() => !document.documentElement.dataset.routeTransition && document.activeElement.matches('main h1'));
+      assert.deepEqual(await page.evaluate(() => [window.__portfolioFonts.adopted, window.shifts]), [true, []], `late fonts at ${width}px: they come with the next page and move nothing`);
+    } finally { await context.close(); }
+  }));
+  console.log('Stand-in font checks completed');
 }
 
 async function verifyLandscapeSweep() {

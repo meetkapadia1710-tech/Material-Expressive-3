@@ -89,7 +89,7 @@ export function SiteNavigation({ codingEntries = [] }: { codingEntries?: readonl
         >
           {profile.initials}
         </MorphingShape>
-        <span className="brand-name" aria-hidden="true">{profile.displayName}.</span>
+        <span className="brand-name" aria-hidden="true">{`${profile.displayName}.`}</span>
         <span className="sr-only">{profile.displayName} home</span>
       </Link>
       <DestinationNav label={siteCopy.navigationLabel} placement="header" destinations={destinations} />
