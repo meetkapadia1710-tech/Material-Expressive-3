@@ -1276,8 +1276,13 @@ async function verifyProjectPages() {
       await settled('/projects', 'Projects.');
       assert.equal(await page.locator('dialog[open]').count(), 0);
       assert.ok(Math.abs(await topOf() - top) <= 2, 'The card is in its place after the quick preview');
-      // "Back" while the card is still growing.
-      await card.locator('a.project-title-link').evaluate((link) => { link.click(); setTimeout(() => history.back(), 120); });
+      // "Back" while the card is still growing. Before the address has changed it would leave this page.
+      await card.locator('a.project-title-link').evaluate((link) => {
+        const goBack = () => { if (location.pathname === '/projects') requestAnimationFrame(goBack); else setTimeout(() => history.back(), 40); };
+        link.click();
+        goBack();
+      });
+      await page.waitForFunction(() => location.pathname !== '/projects');
       await page.waitForTimeout(300);
       await settled('/projects', 'Projects.');
 
@@ -1496,6 +1501,214 @@ async function verifySkillsMotion() {
     } finally { await context.close(); }
   }
   console.log('Skills motion (chip and dialog, filtering halfway, path, samples) checked');
+}
+
+/** Home's carousel: its sizes fill the row at every width, and a finger, the mouse, the buttons and the keys all bring a project to the front. */
+async function verifyCarousel() {
+  const open = async (options) => {
+    const context = await browser.newContext(options);
+    await context.addInitScript((key) => {
+      try { sessionStorage.setItem(key, 'true'); } catch { /* a page without scripts */ }
+      window.shifts = [];
+      new PerformanceObserver((list) => list.getEntries().forEach((entry) => { if (!entry.hadRecentInput) window.shifts.push(entry.value); })).observe({ type: 'layout-shift' });
+    }, introKey);
+    const page = await context.newPage();
+    page.setDefaultTimeout(10_000);
+    page.on('pageerror', (error) => failures.push(`The carousel: ${error.message}`));
+    await page.goto(base, { waitUntil: 'load' });
+    if (options.javaScriptEnabled !== false) await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
+    return page;
+  };
+  const middle = (page) => page.locator('[data-carousel]').evaluate((list) => list.scrollIntoView({ block: 'center', behavior: 'instant' })).then(() => page.waitForTimeout(900));
+  // Until the row has not moved for a moment.
+  const rest = (page) => page.locator('[data-carousel]').evaluate((list) => new Promise((resolve) => {
+    let [left, since] = [list.scrollLeft, performance.now()];
+    const wait = () => {
+      if (list.scrollLeft !== left) [left, since] = [list.scrollLeft, performance.now()];
+      if (performance.now() - since > 250) resolve(); else requestAnimationFrame(wait);
+    };
+    wait();
+  }));
+  // What can be seen of the items from left to right, and what is wrong with it.
+  const look = (page) => page.locator('[data-carousel]').evaluate((list) => {
+    const row = list.parentElement.getBoundingClientRect();
+    const items = [...list.children];
+    const front = items.findIndex((item) => item.hasAttribute('data-front'));
+    const wrong = [];
+    const seen = items.flatMap((item, index) => {
+      const [box, card] = ['window', 'card'].map((part) => item.querySelector(`[data-carousel-part=${part}]`).getBoundingClientRect());
+      const [left, right] = [Math.max(box.left, card.left) - row.left, Math.min(box.right, card.right) - row.left];
+      if (right < 1 || left > row.width - 1) return [];
+      const words = item.querySelector('h3 span');
+      const range = document.createRange();
+      range.selectNodeContents(words);
+      const text = range.getBoundingClientRect();
+      if (words.checkVisibility({ opacityProperty: true }) && text.bottom <= card.bottom + 1 && (text.left - row.left < left || text.right - row.left > right)) wrong.push(`${words.textContent} is cut off`);
+      if (index === front && (text.bottom > card.bottom || text.top < card.top + 100)) wrong.push(`no room for ${words.textContent}`);
+      return [{ index, left, right }];
+    });
+    return { front, slug: items[front]?.querySelector('[data-project]').dataset.project, width: row.width, count: items.length, seen, sizes: seen.map(({ left, right }) => Math.round(right - left)), wrong };
+  });
+  const fills = ({ width, front, seen, sizes, wrong }, where) => {
+    const gaps = seen.slice(1).map(({ left }, at) => left - seen[at].right);
+    const full = Math.abs(seen[0].left) <= 1 && Math.abs(seen.at(-1).right - width) <= 1 && gaps.every((gap) => Math.abs(gap - 8) <= 1);
+    if (!full || wrong.length || Math.max(...sizes) !== sizes[seen.findIndex(({ index }) => index === front)]) failures.push(`The carousel ${where}: ${[JSON.stringify(sizes), `gaps ${gaps.map(Math.round)}`, `front ${front}`, ...wrong].join(', ')}`);
+  };
+  const go = async (page, place) => {
+    await page.locator('[data-carousel]').evaluate((list, place) => list.scrollTo({ left: place * (list.children[0].offsetWidth + 8), behavior: 'instant' }), place);
+    await rest(page);
+  };
+  const sizes = async (all) => {
+    const page = await open({ viewport: { width: all[0], height: 900 } });
+    for (const width of all) {
+      await page.setViewportSize({ width, height: 900 });
+      await middle(page);
+      for (const place of [0, 3, 7]) {
+        await go(page, place);
+        const seen = await look(page);
+        fills(seen, `at ${width}px`);
+        assert.equal(seen.front, place, `${width}px: the project in front`);
+      }
+    }
+    // Every filter fills the same row, and the page keeps its height.
+    const chips = page.locator('.home-project-filters button');
+    const height = () => page.locator('#selected-projects').evaluate((section) => section.offsetHeight);
+    const before = await height();
+    await page.evaluate(() => { window.shifts = []; });
+    // A card that stays is the same one, so its picture is there at once.
+    const kept = page.locator('[data-carousel] [data-project=playhub][data-part=panel]');
+    await kept.evaluate((card) => { card.dataset.kept = ''; });
+    await chips.nth(1).click();
+    assert.equal(await kept.getAttribute('data-kept'), '', 'the card stays');
+    for (let at = (await chips.count()) - 1; at >= 0; at -= 1) {
+      await chips.nth(at).click();
+      await page.waitForTimeout(700);
+      const seen = await look(page);
+      fills(seen, `with filter ${at}`);
+      assert.equal(seen.count, Number(await chips.nth(at).locator('span').last().textContent()));
+      assert.deepEqual([await height(), await page.locator('[aria-controls=project-carousel]').count()], [before, seen.count > 1 ? 2 : 0], `filter ${at}`);
+    }
+    assert.deepEqual(await page.evaluate(() => window.shifts), [], 'layout shifts after a filter');
+    await page.context().close();
+  };
+  const front = async (page) => { await rest(page); return (await look(page)).front; };
+  /** Where to press an item: this many after the one in front. */
+  const piece = async (page, after) => { const { seen, front } = await look(page); const at = seen.findIndex(({ index }) => index === front) + after; const box = await page.locator('[data-carousel]').evaluate((list) => ({ left: list.parentElement.getBoundingClientRect().left, top: list.getBoundingClientRect().top })); return [box.left + (seen[at].left + seen[at].right) / 2, box.top + 90]; };
+  const opens = async (page, slug, press) => {
+    // The address changes first, the page a moment later. While it changes, nothing can be pressed.
+    const there = (path) => page.waitForFunction((path) => location.pathname === path && (path === '/') === Boolean(document.querySelector('[data-carousel]')) && !document.documentElement.dataset.routeTransition && document.activeElement?.matches('main h1'), path);
+    await press();
+    await there(`/projects/${slug}`);
+    assert.equal(await page.locator('main [style*="view-transition-name"]').count(), 0);
+    await page.goBack();
+    await there('/');
+    await page.waitForTimeout(700);
+    const now = await look(page);
+    assert.equal(now.slug, slug, 'the same project is in front on the way back');
+    fills(now, 'on the way back');
+  };
+  const mouse = async () => {
+    const page = await open({ viewport: { width: 1440, height: 900 } });
+    await middle(page);
+    const [previous, next] = [page.getByRole('button', { name: 'Previous project' }), page.getByRole('button', { name: 'Next project' })];
+    const click = async (button) => { const { x, y, width, height } = await button.boundingBox(); await page.mouse.click(x + width / 2, y + height / 2); };
+    assert.deepEqual([await previous.getAttribute('aria-disabled'), await next.getAttribute('aria-disabled')], ['true', null]);
+    for (let press = 0; press < 3; press += 1) await click(next);
+    assert.equal(await front(page), 3, 'three quick presses');
+    await click(next);
+    await page.waitForTimeout(60);
+    for (let press = 0; press < 2; press += 1) await click(previous);
+    assert.equal(await front(page), 2, 'the other way while it moves');
+    // Without words it comes to the front, with words it opens its page too.
+    await page.mouse.click(...await piece(page, 2));
+    assert.deepEqual([await front(page), new URL(page.url()).pathname], [4, '/'], 'a press on an item without words');
+    await opens(page, 'learnflex', async () => page.mouse.click(...await piece(page, 1)));
+    await opens(page, 'learnflex', async () => page.mouse.click(...await piece(page, 0)));
+    for (let press = 0; press < 6; press += 1) await click(next);
+    assert.deepEqual([await front(page), await next.getAttribute('aria-disabled')], [7, 'true'], 'at the end');
+    assert.ok(await previous.evaluate((button) => button.matches('.m3-icon-button--filled.m3-icon-button--wide')), 'the way back is the main one now');
+    await page.context().close();
+  };
+  const keys = async () => {
+    const page = await open({ viewport: { width: 1440, height: 900 } });
+    await middle(page);
+    const focused = () => page.evaluate(() => document.activeElement.closest('[data-carousel]') ? document.activeElement.pathname : document.activeElement.ariaLabel);
+    await page.locator('.home-project-filters button').last().focus();
+    await page.keyboard.press('Tab');
+    assert.deepEqual([await focused(), await front(page)], ['/projects/repograde', 0]);
+    for (const [key, at, path] of [['ArrowRight', 1, '/projects/hindsight'], ['Tab', 2, '/projects/playhub'], ['ArrowLeft', 1, '/projects/hindsight'], ['End', 7, '/projects/meetos'], ['Home', 0, '/projects/repograde']]) {
+      await page.keyboard.press(key);
+      assert.deepEqual([await front(page), await focused()], [at, path], key);
+    }
+    for (let press = 0; press < 5; press += 1) await page.keyboard.press('ArrowRight');
+    assert.deepEqual([await front(page), await focused()], [5, '/projects/learnflex'], 'rapid keys');
+    await opens(page, 'learnflex', () => page.keyboard.press('Enter'));
+    await page.locator('[data-carousel] a').last().focus();
+    await page.keyboard.press('Tab');
+    assert.equal(await focused(), 'Previous project');
+    for (let press = 0; press < 9; press += 1) await page.keyboard.press('Enter');
+    assert.deepEqual([await front(page), await focused()], [0, 'Previous project'], 'a button keeps the focus when there is nothing left to press');
+    await page.context().close();
+  };
+  const finger = async () => {
+    const page = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await middle(page);
+    const client = await page.context().newCDPSession(page);
+    const start = (await piece(page, 0))[1] + 100;
+    const swipe = async (x, y, steps = 12) => {
+      const from = { x: x < 0 ? 340 : 50, y: start };
+      await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
+      for (let step = 1; step <= steps; step += 1) {
+        await page.waitForTimeout(12);
+        await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x + x * step / steps, y: from.y + y * step / steps }] });
+      }
+      // Without this pause the browser never ends a simulated scroll, and nothing snaps.
+      await page.waitForTimeout(150);
+      await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(100);
+    };
+    await swipe(-200, 0);
+    assert.equal(await front(page), 1, 'a swipe');
+    await swipe(-290, 0, 4);
+    assert.equal(await front(page), 2, 'a fast one stops at the next project too');
+    await swipe(60, 0);
+    assert.equal(await front(page), 2, 'a short one changes nothing');
+    await swipe(200, 0);
+    assert.equal(await front(page), 1, 'a swipe back');
+    const top = await page.evaluate(() => scrollY);
+    await swipe(0, -140);
+    assert.ok(await page.evaluate(() => scrollY) > top + 80, 'the page scrolls below a finger that moves up');
+    assert.equal(await front(page), 1);
+    await middle(page);
+    await page.touchscreen.tap(...await piece(page, 1));
+    assert.deepEqual([await front(page), new URL(page.url()).pathname], [2, '/'], 'a tap on the small one');
+    await opens(page, 'playhub', async () => page.touchscreen.tap(...await piece(page, 0)));
+    assert.deepEqual(await page.evaluate(() => window.shifts), [], 'layout shifts');
+    await page.context().close();
+  };
+  const still = async () => {
+    for (const options of [{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }]) for (const width of [390, 1440]) {
+      const where = `${JSON.stringify(options)} ${width}px`;
+      const page = await open({ viewport: { width, height: 900 }, ...options });
+      const list = page.locator('[data-carousel]');
+      await list.scrollIntoViewIfNeeded();
+      const boxes = await list.locator('[data-carousel-part=card]').evaluateAll((cards) => cards.map((card) => { const { width, height, top } = card.getBoundingClientRect(); return [width, height, top].map(Math.round).join(); }));
+      assert.deepEqual([boxes.length, new Set(boxes).size], [8, 1], `${where}: all in one size`);
+      assert.equal(await list.evaluate((list) => [...list.querySelectorAll('h3, [data-carousel-part=picture]')].filter((element) => !element.checkVisibility({ opacityProperty: true }) || getComputedStyle(element).scale !== 'none').length), 0, `${where}: every project has its words`);
+      if (options.reducedMotion) {
+        assert.equal(await list.evaluate((list) => list.getAnimations({ subtree: true }).length), 0, where);
+        await middle(page);
+        await page.getByRole('button', { name: 'Next project' }).click();
+        await page.waitForTimeout(50);
+        assert.equal(await list.evaluate((list) => Math.round(list.scrollLeft - list.children[0].offsetWidth)), 8, `${where}: at once`);
+      }
+      await page.context().close();
+    }
+  };
+  const run = (checks) => Promise.all(Object.entries(checks).map(([name, check]) => check().catch((error) => failures.push(`The carousel, ${name}: ${error.message}`))));
+  await run({ mouse, keys, finger });
+  await run({ still, narrow: () => sizes([320, 360, 390, 479, 599, 600]), wide: () => sizes([768, 839, 840, 1024, 1200, 1440, 1920]) });
+  console.log('The carousel checked');
 }
 
 /** Every skill is a form that its words never leave. It turns under the mouse, with the focus and under a finger, one at a time, and the dialog comes out of it. */
@@ -2139,9 +2352,11 @@ try {
       catch (error) { failures.push(`Project pages: ${error.message}`); }
       try { await verifyTimeline(); }
       catch (error) { failures.push(`Timeline: ${error.message}`); }
+      try { await verifyCarousel(); }
+      catch (error) { failures.push(`The carousel: ${error.message}`); }
       try { await verifySkillWall(); }
-    catch (error) { failures.push(`The wall of skills: ${error.message}`); }
-    try { await verifySkillsMotion(); }
+      catch (error) { failures.push(`The wall of skills: ${error.message}`); }
+      try { await verifySkillsMotion(); }
       catch (error) { failures.push(`Skills motion: ${error.message}`); }
       try { await verifyAchievementsMotion(); }
       catch (error) { failures.push(`Achievements motion: ${error.message}`); }

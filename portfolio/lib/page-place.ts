@@ -1,3 +1,4 @@
+import { isInFront } from "./carousel";
 import { drawnPanelOf, isOnScreen, panelOf, projectBetween } from "./shared-project";
 
 /** Something on a page, and how far down the screen it was: the card of a project, or a section by its number. */
@@ -14,9 +15,9 @@ function topOf(box: HTMLElement) {
 
 const sectionsOfPage = () => Array.from(document.querySelectorAll<HTMLElement>("main section:not(section section, dialog section)"));
 
-/** What lies in the middle of the screen: the last section that begins above it, and the last project card in there. */
+/** What lies in the middle of the screen: the last section that begins above it, and the last project card in there. In a carousel that is the one in front. */
 function partInMiddle(): PagePart | null {
-  const beginsAbove = (box: HTMLElement) => box.offsetHeight > 0 && topOf(box) < window.innerHeight / 2;
+  const beginsAbove = (box: HTMLElement) => box.offsetHeight > 0 && isInFront(box) && topOf(box) < window.innerHeight / 2;
   const sections = sectionsOfPage();
   const section = sections.findLastIndex(beginsAbove);
   if (section < 0) return null;

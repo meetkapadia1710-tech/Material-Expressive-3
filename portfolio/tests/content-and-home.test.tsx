@@ -1,9 +1,10 @@
+import "./css-modules";
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { HomePage } from "../components/home/home-page";
-import { ProjectCard } from "../components/home/project-card";
+import { ProjectCarousel } from "../components/home/project-carousel";
 import { projects, getFeaturedProjects, getProjectBySlug, getPublicProjects } from "../content/projects";
 import { homeCopy, profile } from "../content/profile";
 import { links } from "../content/links";
@@ -126,9 +127,11 @@ test("Currently building banner handles static projects and empty states gracefu
 
 test("a card with unknown optional fields renders only its known identity and detail link", () => {
   const project = { ...projects[0], tagline: null, kind: null, status: null, statusDetail: null, stack: null, features: null, repoUrl: null, liveUrl: null, media: null, challenges: null };
-  const html = renderToStaticMarkup(<ProjectCard project={project} />);
+  const html = renderToStaticMarkup(<ProjectCarousel projects={[project]} total={1} filter="all" />);
   assert.ok(html.includes(project.name));
   assert.ok(html.includes(`href="/projects/${project.slug}"`));
-  assert.ok(!html.includes("status-pill") && !html.includes("stack-list") && !html.includes("project-description"));
+  assert.equal(html.slice(0, html.indexOf("</ul>")).match(/<p /g)?.length, 1);
+  // One project needs no buttons to get to the others.
+  assert.ok(!html.includes("<img") && !html.includes("<button"));
   assert.ok(!html.includes("null") && !html.includes("undefined"));
 });

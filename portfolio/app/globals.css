@@ -116,11 +116,6 @@ svg { flex-shrink: 0; }
 @media (hover: hover) and (pointer: fine) {
   .button-dark:hover { background: var(--color-surface-container-highest); color: var(--color-on-surface); }
 }
-.text-link { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; font-size: var(--type-label-large-size); font-weight: 650; }
-@media (hover: hover) and (pointer: fine) {
-  .text-link:hover { color: var(--color-primary); }
-}
-.text-link { text-decoration: underline; text-underline-offset: .2em; }
 .eyebrow { margin: 0 0 20px; display: flex; align-items: center; gap: 10px; font-size: var(--type-label-medium-size); font-weight: 650; letter-spacing: .09em; text-transform: uppercase; }
 .section-description { color: var(--color-on-surface-variant); font-size: var(--type-body-large-size); line-height: 1.7; max-width: 58ch; }
 
@@ -233,13 +228,14 @@ main:focus, main:focus-visible, #main-content:focus, #main-content:focus-visible
 ::view-transition-group(project-panel), ::view-transition-group(project-shape),
 ::view-transition-group(project-picture), ::view-transition-group(project-title) { animation-duration: 500ms; animation-timing-function: var(--motion-project-spatial-easing); }
 ::view-transition-image-pair(project-panel), ::view-transition-image-pair(project-picture) { overflow: clip; }
-::view-transition-old(project-panel), ::view-transition-old(project-shape), ::view-transition-old(project-title), ::view-transition-old(project-picture):only-child { animation: disappear var(--m3-effects-fast) both; }
+::view-transition-old(project-panel), ::view-transition-old(project-shape), ::view-transition-old(project-title) { animation: disappear var(--m3-effects-fast) both; }
 ::view-transition-new(project-shape), ::view-transition-new(project-title), ::view-transition-new(project-picture) { animation: appear var(--m3-effects-fast) both; }
 ::view-transition-new(project-panel) { animation: appear var(--m3-effects-default) 90ms both; }
-/* The same screenshot twice, cut differently: the card shows the top of what the page shows
+/* The same screenshot twice, cut differently: the card shows a part of what the page shows
    whole. Both stay in line, and the old one stays under the new one while that comes in. */
 ::view-transition-old(project-picture), ::view-transition-new(project-picture) { height: 100%; object-fit: cover; object-position: top; mix-blend-mode: normal; }
-::view-transition-old(project-picture):not(:only-child) { animation: none; }
+::view-transition-old(project-picture) { animation: none; }
+::view-transition-old(project-picture):only-child { animation: disappear var(--m3-effects-fast) both; }
 :root[data-route-direction="open"]::view-transition-old(project-picture), :root[data-route-direction="close"]::view-transition-new(project-picture) { object-fit: contain; }
 
 @media (prefers-reduced-motion: reduce) {

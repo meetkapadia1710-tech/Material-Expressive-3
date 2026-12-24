@@ -84,7 +84,7 @@ export const homeCopy = {
   resumeCta: { label: "View Resume", href: "/resume" },
   buildingStatus: { tag: "Currently building" } as { tag: string; project?: string | null; href?: string | null; desc?: string | null } | null,
   illustration: { center: "Make it", emphasis: "thoughtful.", caption: "Ideas → interfaces → systems", topLabel: "Curiosity, in progress", bottomLabel: "Learning by building" },
-  projects: { eyebrow: "Ideas into things", title: "Selected projects.", description: "A few things I've been building across the web, backend systems, and applied AI.", allLabel: "All projects", featuredLabel: "Lead project", detailLabel: "Explore project", stackLabel: "Built with", statusLabels: { shipped: "Shipped", "in-progress": "In progress", prototype: "Prototype", concept: "Concept" } },
+  projects: { eyebrow: "Ideas into things", title: "Selected projects.", description: "A few things I've been building across the web, backend systems, and applied AI.", listLabel: "Selected projects", previousLabel: "Previous project", nextLabel: "Next project", position: (name: string, at: number, of: number) => `${name}, ${at} of ${of}`, allLabel: (total: number) => `All ${total} projects` },
   skills: { eyebrow: "The toolkit", title: "Different tools. Same curiosity.", description: "The languages, systems, and ideas I work with — and the ones I'm exploring next.", linkLabel: "Explore my skills" },
   contact: { eyebrow: "Let's connect", title: "Something thoughtful starts with a conversation.", description: profile.internshipTarget, emailLabel: "Say hello", pageLabel: "Get in touch" },
 };

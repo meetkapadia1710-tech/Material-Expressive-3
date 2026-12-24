@@ -4,7 +4,7 @@ import { useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { links } from "@/content/links";
 import { homeCopy, profile } from "@/content/profile";
-import { getCurrentlyBuildingProject, getFeaturedProjects, getProjectBySlug } from "@/content/projects";
+import { getCurrentlyBuildingProject, getFeaturedProjects, getProjectBySlug, getPublicProjects } from "@/content/projects";
 import { skills } from "@/content/skills";
 import type { LeetCodeStats } from "@/lib/leetcode";
 import { Icon } from "../icon";
@@ -31,9 +31,8 @@ import { ScrollFade } from "@/components/ui/scroll-fade";
 import { useDialogSource } from "@/lib/grow-from-source";
 import { getHomeStats, type HomeStat } from "@/lib/home-stats";
 import { getProjectCategories } from "@/lib/project-catalog";
-import { projectColumns } from "@/lib/project-grid";
 import { AvailabilityCard } from "./availability-card";
-import { ProjectCard } from "./project-card";
+import { ProjectCarousel } from "./project-carousel";
 
 function InspectLanyard() {
   const lanyardTheme = useLanyardTheme();
@@ -92,7 +91,6 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
   }, [rawBuildingStatus, currentlyBuildingProject]);
 
   const stats = getHomeStats({ projects: featured, leetCodeStats, education: profile.education });
-  const columns = projectColumns(visibleProjects.length);
 
   return (
     <>
@@ -275,15 +273,9 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
       {featured.length ? (
         <section id="selected-projects" className="projects-section page-width section-space" aria-labelledby="projects-heading">
           <div className="section-header" data-reveal>
-            <div>
-              <p className="eyebrow">{homeCopy.projects.eyebrow}</p>
-              <h2 id="projects-heading">{homeCopy.projects.title}</h2>
-              <p className="section-description">{homeCopy.projects.description}</p>
-            </div>
-            <Link className="text-link section-link" href="/projects">
-              {homeCopy.projects.allLabel}
-              <Icon name="arrow-up-right" />
-            </Link>
+            <p className="eyebrow">{homeCopy.projects.eyebrow}</p>
+            <h2 id="projects-heading">{homeCopy.projects.title}</h2>
+            <p className="section-description">{homeCopy.projects.description}</p>
           </div>
 
           <ScrollFade className="home-project-filters" role="group" aria-label="Filter selected projects by category" data-reveal>
@@ -300,11 +292,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
             })}
           </ScrollFade>
 
-          <div className="project-grid">
-            {visibleProjects.map((project, index) => (
-              <ProjectCard key={project.slug} project={project} columns={columns[index]} lead={index === 0 && activeCategory === "all"} />
-            ))}
-          </div>
+          <ProjectCarousel projects={visibleProjects} filter={activeCategory} total={getPublicProjects().length} />
         </section>
       ) : null}
 

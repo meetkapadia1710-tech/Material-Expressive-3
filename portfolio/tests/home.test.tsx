@@ -1,3 +1,4 @@
+import "./css-modules";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
@@ -5,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AvailabilityCard } from "../components/home/availability-card";
 import { HomePage } from "../components/home/home-page";
 import { homeCopy, profile } from "../content/profile";
-import { getFeaturedProjects } from "../content/projects";
+import { getFeaturedProjects, getPublicProjects } from "../content/projects";
 import { getHomeStats } from "../lib/home-stats";
 import { buildLeetCodeStats } from "../lib/leetcode";
 import { projectColumns } from "../lib/project-grid";
@@ -91,8 +92,22 @@ test("the first screen never rises in, and the numbers are plain text from the s
 });
 
 test("every project card has one light for the mouse, and nothing in it", () => {
-  assert.equal(html.match(/<span data-light="true"><\/span><\/article>/g)?.length, getFeaturedProjects().length);
+  assert.equal(html.match(/<span data-light="true"><\/span><\/div><\/article>/g)?.length, getFeaturedProjects().length);
   assert.equal(html.match(/data-light/g)?.length, getFeaturedProjects().length);
+});
+
+test("the carousel lists every selected project with one link, the first one in front", () => {
+  const carousel = section("projects-section");
+  const list = carousel.slice(carousel.indexOf("<ul"), carousel.indexOf("</ul>"));
+  const names = getFeaturedProjects().map(({ name }) => renderToStaticMarkup(<>{name}</>));
+  assert.deepEqual([...list.matchAll(/<h3><a [^>]*><span [^>]*>(.*?)<\/span><\/a><\/h3>/g)].map(([, name]) => name), names);
+  assert.equal(actions(list), names.length);
+  assert.deepEqual([...list.matchAll(/<li [^>]*>/g)].map(([item]) => item.includes("data-front")), names.map((_, index) => index === 0));
+  assert.ok(list.includes(`aria-label="${homeCopy.projects.listLabel}"`));
+  // At the start there is only one way to go.
+  const buttons = [...carousel.slice(carousel.indexOf("</ul>")).matchAll(/<button [^>]*>/g)].map(([button]) => button);
+  assert.deepEqual(buttons.map((button) => [button.includes('aria-disabled="true"'), button.includes("m3-icon-button--filled")]), [[true, false], [false, true]]);
+  assert.ok(carousel.includes(`>${homeCopy.projects.allLabel(getPublicProjects().length)}</a>`));
 });
 
 test("skills and contact each offer a single action", () => {

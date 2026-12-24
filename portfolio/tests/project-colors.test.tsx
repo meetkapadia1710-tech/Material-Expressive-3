@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ProjectCard } from "../components/home/project-card";
+import { ProjectCarousel } from "../components/home/project-carousel";
 import { ProjectDetail } from "../components/projects/project-detail";
 import { getProjectPages, projects } from "../content/projects";
 import { projectColors, projectColorsCss } from "../lib/project-colors";
@@ -59,6 +59,6 @@ test("everything on a project's tile is easy to read, also under the pointer and
 test("a card, a page and the two cards at its end each have the color of their own project", () => {
   const [first, second, third] = getProjectPages();
   const accents = (html: string) => Array.from(html.matchAll(/data-project-accent="([^"]*)"/g), (match) => match[1]);
-  assert.deepEqual(accents(renderToStaticMarkup(<ProjectCard project={first} />)), [first.slug]);
+  assert.deepEqual(accents(renderToStaticMarkup(<ProjectCarousel projects={[first, second]} total={2} filter="all" />)), [first.slug, second.slug]);
   assert.deepEqual(accents(renderToStaticMarkup(<ProjectDetail project={second} previous={first} next={third} />)), [second.slug, first.slug, third.slug]);
 });

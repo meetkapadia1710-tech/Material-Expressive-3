@@ -113,9 +113,13 @@
 }
 .m3-icon-button svg { width: 24px; height: 24px; }
 .m3-icon-button--medium { --press-corner: var(--shape-medium); width: 56px; height: 56px; border-radius: 28px; }
+.m3-icon-button--wide { width: 72px; }
 .m3-icon-button--tonal { background: var(--color-surface-container); }
+.m3-icon-button--filled { background: var(--color-primary); color: var(--color-on-primary); }
 .m3-icon-button:focus-visible { outline-offset: 2px; }
-.m3-icon-button:disabled { color: color-mix(in srgb, var(--color-on-surface) var(--m3-disabled-content), transparent); cursor: default; }
+.m3-icon-button:is(:disabled, [aria-disabled="true"]) { color: color-mix(in srgb, var(--color-on-surface) var(--m3-disabled-content), transparent); cursor: default; }
+/* This one keeps the focus while there is nothing to press. */
+.m3-icon-button[aria-disabled="true"] { pointer-events: none; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .m3-icon-button:active:not(:disabled) { border-radius: var(--press-corner); }
 }
@@ -162,6 +166,7 @@
   .m3-group > .button { padding-inline: calc(var(--button-space) + var(--give-start)) calc(var(--button-space) + var(--give-end)); }
   .m3-group > .m3-icon-button { --size: var(--touch-target); width: calc(var(--size) + var(--give-start) + var(--give-end)); }
   .m3-group > .m3-icon-button--medium { --size: 56px; }
+  .m3-group > .m3-icon-button--wide { --size: 72px; }
   .m3-group > :is(:active, [data-touch-pressed="true"]):not(:disabled):has(+ :is(.button, .m3-icon-button, .m3-connected-item)) { --give-end: var(--group-give); }
   .m3-group > :is(.button, .m3-icon-button, .m3-connected-item) + :is(:active, [data-touch-pressed="true"]):not(:disabled) { --give-start: var(--group-give); }
   .m3-group > :is(.button, .m3-icon-button, .m3-connected-item):has(+ :is(:active, [data-touch-pressed="true"]):not(:disabled)) { --give-end: calc(-1 * var(--group-give)); }
@@ -440,7 +445,6 @@
   overflow-wrap: anywhere;
 }
 .m3-tag svg { width: 14px; height: 14px; }
-.m3-tag--primary { --tag-container: var(--color-primary-container); --tag-content: var(--color-on-primary-container); }
 /* Next to buttons: filled and small, so it cannot pass for a control. */
 .m3-tag--quiet { --tag-container: var(--color-surface-container); --tag-radius: var(--shape-extra-small); }
 /* On a card: a faint tint of the text color, so it never reads as a gray button. */

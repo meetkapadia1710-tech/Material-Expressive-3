@@ -1,4 +1,5 @@
 import { playMotion } from "@/components/motion/motion-tokens";
+import { bringToFront } from "./carousel";
 
 /**
  * A project's card and the panel on its page are the same thing. When the page changes from
@@ -24,12 +25,13 @@ interface Look { corners: string; color: string }
 /** The card of a project, or the panel on its page. */
 export const panelOf = (slug: string) => document.querySelector<HTMLElement>(`main [data-project="${CSS.escape(slug)}"][data-part="panel"]`);
 
-/** The same, on a page that was just drawn: a section around it that the browser still skips is laid out for real. */
+/** The same, on a page that was just drawn: a section around it that the browser still skips is laid out for real, and a carousel brings it to the front. */
 export function drawnPanelOf(slug: string) {
   const panel = panelOf(slug);
   for (let box = panel; box; box = box.parentElement) {
     if (getComputedStyle(box).getPropertyValue("content-visibility") === "auto") box.style.setProperty("content-visibility", "visible");
   }
+  if (panel) bringToFront(panel);
   return panel;
 }
 
@@ -97,7 +99,9 @@ export class ProjectHandover {
     // Behind any other dialog the card is dimmed, and stays there.
     const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");
     const isPreview = dialog?.querySelector(`[data-project="${CSS.escape(slug)}"]`);
-    const parts = partsOf(slug, dialog ? isPreview ? dialog : null : panelOf(slug));
+    const card = panelOf(slug);
+    if (card && !dialog) bringToFront(card);
+    const parts = partsOf(slug, dialog ? isPreview ? dialog : null : card);
     if (!parts) return null;
     // In the catalog a card shows its picture or its shape, never both.
     if (from.startsWith("/projects") && to.startsWith("/projects") && parts.has("picture")) parts.delete("shape");
@@ -124,15 +128,18 @@ export class ProjectHandover {
 
   /** Both pages have been photographed: the browser moves the parts, this does their corners and color. */
   play() {
+    const play = (pseudoElement: string, frames: PropertyIndexedKeyframes, token: string) => this.animations.push(playMotion(document.documentElement, frames, token, { pseudoElement, fill: "both" }));
     this.looks.forEach(([from, to], part) => {
       if (!to) return;
-      const play = (frames: PropertyIndexedKeyframes, token: string) => this.animations.push(playMotion(document.documentElement, frames, token, {
-        pseudoElement: `::view-transition-image-pair(project-${part})`,
-        fill: "both",
-      }));
-      play({ borderRadius: [from.corners, to.corners] }, "--m3-spatial-default");
-      if (part === "panel") play({ backgroundColor: [from.color, to.color] }, "--m3-effects-default");
+      const pair = `::view-transition-image-pair(project-${part})`;
+      play(pair, { borderRadius: [from.corners, to.corners] }, "--m3-spatial-default");
+      if (part === "panel") play(pair, { backgroundColor: [from.color, to.color] }, "--m3-effects-default");
     });
+    // A card has its shape on the picture, the page behind it. It changes sides while one shape fades into the other.
+    if (this.parts.has("shape") && this.parts.has("picture")) {
+      const [from, to] = document.documentElement.dataset.routeDirection === "open" ? [4, 2] : [2, 4];
+      play("::view-transition-group(project-shape)", { zIndex: [from, from, to, to], offset: [0, 0.4, 0.4, 1] }, "--m3-effects-default");
+    }
   }
 
   /** Two elements with one name would stop the next transition, and an animation left behind would paint over it. */
