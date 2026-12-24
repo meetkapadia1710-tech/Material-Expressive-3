@@ -4,7 +4,7 @@ Newest first.
 
 ## Round typeface (24 December 2026)
 
-On the branch `m3e-type`, from `m3e-color` (`a6236e8`). Not merged, not deployed, not on GitHub yet. The row for a real phone is 30 in `DEVICE_TEST_SHEET.md`.
+On the branch `m3e-type`, from `m3e-color` (`a6236e8`). Not merged and not deployed. The row for a real phone is 30 in `DEVICE_TEST_SHEET.md`.
 
 ### 1. What changed
 

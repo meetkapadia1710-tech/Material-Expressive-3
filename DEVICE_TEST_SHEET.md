@@ -64,7 +64,7 @@ Run these on the preview of this branch. It exists once the branch is on GitHub.
 
 ## Typeface (branch `m3e-type`)
 
-Run this on the preview of this branch. It exists once the branch is on GitHub. How the letters are drawn on an iPhone could not be tried on a Windows computer.
+Run this on the preview of this branch: https://material-expressive-3-git-m3e-type-meet-kapadia-s-projects.vercel.app. It asks for your Vercel login once, so sign in on each phone first. How the letters are drawn on an iPhone could not be tried on a Windows computer.
 
 | # | URL Path | Check & What to Look For | iPhone (Safari) — Pass / Fail | Android (Chrome) — Pass / Fail | Screenshot |
 | --- | --- | --- | --- | --- | --- |
