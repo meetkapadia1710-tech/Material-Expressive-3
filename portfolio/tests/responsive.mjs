@@ -1007,7 +1007,12 @@ async function verifyPhase52Features() {
     const filterDialog = page.getByRole('dialog', { name: 'Filters' });
     await filterDialog.waitFor();
     await filterDialog.getByRole('button', { name: 'Developer tools' }).click();
-    await filterDialog.getByRole('button', { name: /show \d+ results/i }).click();
+    const showResults = filterDialog.getByRole('button', { name: /show \d+ results/i });
+    const showBox = await showResults.boundingBox();
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: showBox.x + 40, y: showBox.y + showBox.height / 2 }] });
+    assert.deepEqual(await look(showResults), { corner: 12, size: 0.97 }, 'Buttons in a sheet answer like all others');
+    await client.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    await showResults.click();
     await page.locator('[class*="appliedFilters"][data-scroll-fade="true"]').waitFor({ state: 'visible' });
 
     await page.goto(base + '/projects/api-traffic-optimizer', { waitUntil: 'load' });

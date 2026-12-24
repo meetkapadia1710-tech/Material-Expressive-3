@@ -66,10 +66,11 @@
   /* Half the height, not `full`, so the press morph starts moving at once. */
   border-radius: calc(var(--button-height) / 2);
   font: var(--button-label);
-  transition: border-radius var(--m3-spatial-fast), scale var(--m3-spatial-fast);
 }
+/* Not the loader's own button. Without a size, a button is 52px high. */
+.button:not(.intro-loader-skip) { transition: border-radius var(--m3-spatial-fast), scale var(--m3-spatial-fast); }
+:where(.button:not(.intro-loader-skip)) { --press-corner: var(--shape-medium); }
 .button:is(.button--small, .button--medium, .button--large) > svg { width: var(--button-icon); height: var(--button-icon); }
-.button:is(.button--small, .button--medium, .button--large):is(:hover, :active) { transform: none; }
 .button-primary.m3-state:is(:hover, :focus-visible) { background: var(--color-primary); color: var(--color-on-primary); }
 .button-secondary.m3-state:hover { background: transparent; }
 .button-tonal.m3-state:hover { background: var(--color-secondary-container); }
@@ -83,9 +84,9 @@
 .button.button--small:focus-visible { outline-offset: -2px; }
 .button-secondary.button--small { box-shadow: inset 0 0 0 1px var(--color-outline); }
 @media (prefers-reduced-motion: no-preference) {
-  .button:is(.button--small, .button--medium, .button--large)[data-touch-pressed="true"] { border-radius: var(--press-corner); }
+  .button:not(.intro-loader-skip)[data-touch-pressed="true"] { border-radius: var(--press-corner); }
   @media (hover: hover) and (pointer: fine) {
-    .button:is(.button--small, .button--medium, .button--large):active { border-radius: var(--press-corner); }
+    .button:not(.intro-loader-skip):active { border-radius: var(--press-corner); }
   }
 }
 
