@@ -33,7 +33,7 @@ export function ProjectCard({ project, lead = false, index, columns = 2 }: { pro
     ) : (
       <div className="project-media">
         <div className="project-art" aria-hidden="true" {...projectPart(project.slug, "shape")}>
-          <MorphingShape className="project-art-shape" shape={projectShape(project)} hoverShape="blob" focusShape="blob"><Icon name={projectIcon(project)} /></MorphingShape>
+          <MorphingShape className="project-art-shape" shape={projectShape(project)} hoverShape="blob" focusShape="blob" pressShape="scalloped"><Icon name={projectIcon(project)} /></MorphingShape>
         </div>
       </div>
     )}
