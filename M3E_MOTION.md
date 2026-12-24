@@ -17,7 +17,7 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 5. **Press.** Shape and size respond within one frame. In button groups, neighbors give way slightly. A cancelled touch does nothing.
 6. **Scroll.** Native scrolling on touch. Reveals run once, and never on the first screen or the largest item. Content is visible without scripts. CSS scroll timelines where supported, with a static fallback. Reveals are the exception, because of rule 11: they run on time.
 7. **Cursor.** Mouse only, and our choice. Allowed: a shape that leans slightly toward the pointer, and a soft highlight that follows it on large cards. No custom cursor, trails or moving text.
-8. **Reduced motion.** Short fades or instant changes.
+8. **Reduced motion.** Short fades or instant changes. Instant means no transition at all (`app/globals.css`), not a very short one.
 9. **Cost.** Animate `transform` and `opacity` where possible. Shape morphs only on small areas or on the page's standout. Nothing runs offscreen or in a hidden tab.
 10. **Limits.** CLS 0, Accessibility 100, no slower LCP, no longer long tasks. The loader, content, colors and layout stay as they are.
 11. **Stop rule.** If an effect drops more frames than the build before it, simplify or remove it, and write down why in `M3E_LOG.md`.

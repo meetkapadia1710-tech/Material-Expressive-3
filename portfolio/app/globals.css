@@ -128,7 +128,8 @@ svg { flex-shrink: 0; }
 @media (--compact) and (--short-window) {
   html:root { --bottom-bar-height: 52px; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+/* No transition at all. A very short one would draw every change a frame late, and what is inherited one more frame late per level. */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
 
 .sr-only, .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .shape-morph { --morph-state: rest; clip-path: var(--morph-rest); transition: clip-path var(--motion-duration-standard) var(--spring); }
@@ -163,11 +164,6 @@ svg { flex-shrink: 0; }
   transition-duration: 250ms !important;
   transition-timing-function: var(--motion-project-effects-easing) !important;
 }
-@media (prefers-reduced-motion: reduce) {
-  :root[data-color-transitioning="true"] *,
-  :root[data-color-transitioning="true"] *::before,
-  :root[data-color-transitioning="true"] *::after { transition-duration: 1ms !important; }
-}
 
 /* Theme: the new colors spread over the old ones from the theme control. */
 ::view-transition { pointer-events: none; }
@@ -184,7 +180,6 @@ svg { flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }
-@media (prefers-reduced-motion: reduce) { .shape-morph { transition: none; } }
 
 main, #main-content { position: relative; min-width: 0; outline: none; }
 main:focus, main:focus-visible, #main-content:focus, #main-content:focus-visible, [tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none !important; }
