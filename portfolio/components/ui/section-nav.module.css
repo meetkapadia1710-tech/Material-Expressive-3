@@ -21,7 +21,7 @@
   font: var(--type-label-large);
   white-space: nowrap;
   cursor: pointer;
-  transition: color var(--m3-effects-default);
+  transition: color var(--m3-effects-default), border-radius var(--m3-spatial-fast), scale var(--m3-spatial-fast);
 }
 .link svg { flex: none; width: 20px; height: 20px; }
 .link:focus-visible { outline-offset: -3px; }

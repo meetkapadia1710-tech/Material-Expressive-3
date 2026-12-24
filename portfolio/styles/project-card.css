@@ -5,7 +5,7 @@
   overflow: hidden;
   border-radius: var(--shape-medium);
   background: var(--color-surface-container);
-  transition: background-color var(--m3-effects-fast), box-shadow var(--m3-effects-default);
+  transition: background-color var(--m3-effects-fast), box-shadow var(--m3-effects-default), scale var(--m3-spatial-fast);
 }
 @media (hover: hover) and (pointer: fine) {
   .project-card:hover { box-shadow: var(--m3-elevation-1); }

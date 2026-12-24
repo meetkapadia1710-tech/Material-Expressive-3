@@ -898,6 +898,12 @@ async function verifyPhase52Features() {
     await primaryBtn.locator('[data-touch-layer] .touch-ripple').waitFor({ state: 'attached', timeout: 500 });
     assert.equal(await primaryBtn.locator('.touch-ripple').count(), 1);
     assert.equal(await primaryBtn.getAttribute('data-touch-morph'), 'true');
+    const look = (locator) => locator.evaluate(async (el) => {
+      await new Promise((resolve) => setTimeout(resolve, 420));
+      const { borderTopLeftRadius, scale } = getComputedStyle(el);
+      return { corner: parseFloat(borderTopLeftRadius), size: Number(scale) || 1 };
+    });
+    assert.deepEqual(await look(primaryBtn), { corner: 16, size: 0.986 }, 'A pressed button changes its corners and its size');
     await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await page.waitForFunction(() => document.querySelectorAll('.touch-ripple, [data-touch-layer]').length === 0, null, { timeout: 2000 });
 
@@ -905,6 +911,14 @@ async function verifyPhase52Features() {
     await page.goto(base + '/projects', { waitUntil: 'load' });
     const repoLink = page.getByRole('link', { name: 'RepoGrade' }).first();
     await repoLink.scrollIntoViewIfNeeded();
+    // A whole card only changes its size.
+    const card = page.locator('.project-card').first();
+    const resting = await look(card);
+    const cardBox = await card.boundingBox();
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cardBox.x + 60, y: Math.max(cardBox.y, 0) + 60 }] });
+    assert.deepEqual(await look(card), { corner: resting.corner, size: 0.986 }, 'A pressed card keeps its corners');
+    await client.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    assert.deepEqual(await look(card), resting, 'A cancelled touch leaves the card as it was');
     const linkBox = await repoLink.boundingBox();
     const startPt = { x: linkBox.x + 14, y: linkBox.y + linkBox.height / 2 };
     await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [startPt] });

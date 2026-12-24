@@ -28,6 +28,8 @@ export const TOUCH_SURFACE_SELECTOR = [
 ].join(", ");
 
 const TOUCH_SLOP_PX = 10;
+/** From this height on only the size answers: a whole card that changes its outline costs frames. */
+const LARGE_SURFACE_PX = 130;
 const CLICK_SUPPRESSION_MS = 480;
 const MIN_PRESS_HOLD_MS = 75;
 
@@ -100,7 +102,7 @@ function computeCornerMorphVars(
   const maxHalf = Math.max(1, Math.min(rect.width, rect.height) / 2);
   const effectiveRadius = Math.min(parsedRadius, maxHalf);
   const area = rect.width * rect.height;
-  const pressScale = area > 26000 || rect.height >= 130 ? "0.986" : "0.97";
+  const pressScale = area > 26000 || rect.height >= LARGE_SURFACE_PX ? "0.986" : "0.97";
 
   const hasVisibleBorder =
     (Number.parseFloat(style.borderTopWidth) || 0) > 0.5 &&
@@ -343,7 +345,7 @@ export function mountTouchEffects(): () => void {
     cachedTokens ??= readShapeScaleTokens();
     computeCornerMorphVars(surface, rect, style, cachedTokens);
 
-    surface.dataset.touchMorph = "true";
+    surface.dataset.touchMorph = rect.height >= LARGE_SURFACE_PX ? "size" : "true";
     surface.dataset.touchRippleActive = "true";
 
     let layer = surface.querySelector<HTMLSpanElement>(":scope > [data-touch-layer]");

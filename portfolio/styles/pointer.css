@@ -70,20 +70,18 @@
       [data-mobile-destination],
       .project-title-link,
       .m3-chip
-    ):not(.button):not([data-touch-morph="true"]):active {
+    ):not(.button):not([data-touch-morph]):active {
       scale: .97;
     }
 
-    [data-touch-morph="true"] {
+    [data-touch-morph] {
       transition:
         border-radius var(--motion-duration-fast) var(--motion-project-spatial-easing),
         scale var(--motion-duration-fast) var(--motion-project-spatial-easing);
     }
 
-    [data-touch-morph="true"][data-touch-pressed="true"] {
-      border-radius: var(--touch-press-radius, var(--touch-rest-radius, inherit));
-      scale: var(--touch-press-scale, 0.97);
-    }
+    [data-touch-morph][data-touch-pressed="true"] { scale: var(--touch-press-scale, 0.97); }
+    [data-touch-morph="true"][data-touch-pressed="true"] { border-radius: var(--touch-press-radius, var(--touch-rest-radius, inherit)); }
   }
 
   :where(

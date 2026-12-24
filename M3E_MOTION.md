@@ -43,7 +43,8 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 | A theme spreads from its control. A palette blends all colors at the same time | Our choice | `runColorChange` |
 | Toasts only move upward. A second one lifts the first | Our choice. Official is one at a time [11] | `useToast()` |
 | Pressed: ripple and state layer | Official [7] | `touch-effects.ts`, `m3-state` |
-| Pressed button gets squarer corners | Official [6] | `--press-corner` |
+| Pressed button gets squarer corners, under a mouse and under a finger | Official [6] | `--press-corner` |
+| Under a finger, what is pressed also gets a little smaller. From 130px height on, only its size answers | Our choice | `touch-effects.ts` |
 | In a standard group, the pressed button gets wider and its neighbors narrower | Official [6]. It says 15% wider. Ours is 6px on each side that has a neighbor | `m3-group` **new** |
 | In a connected group, only the pressed button changes its shape | Official [6] | `m3-connected` |
 | The theme options and the skill types give way to each other all the same | Our choice | `m3-connected m3-group` |

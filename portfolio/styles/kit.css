@@ -66,7 +66,7 @@
   /* Half the height, not `full`, so the press morph starts moving at once. */
   border-radius: calc(var(--button-height) / 2);
   font: var(--button-label);
-  transition: border-radius var(--m3-spatial-fast);
+  transition: border-radius var(--m3-spatial-fast), scale var(--m3-spatial-fast);
 }
 .button:is(.button--small, .button--medium, .button--large) > svg { width: var(--button-icon); height: var(--button-icon); }
 .button:is(.button--small, .button--medium, .button--large):is(:hover, :active) { transform: none; }
@@ -82,12 +82,16 @@
 .button.button--small { --press-corner: calc(var(--shape-small) + 4px); min-height: var(--touch-target); border: solid transparent; border-width: 4px 0; border-radius: calc(var(--touch-target) / 2); background-clip: padding-box; }
 .button.button--small:focus-visible { outline-offset: -2px; }
 .button-secondary.button--small { box-shadow: inset 0 0 0 1px var(--color-outline); }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .button:is(.button--small, .button--medium, .button--large):active { border-radius: var(--press-corner); }
+@media (prefers-reduced-motion: no-preference) {
+  .button:is(.button--small, .button--medium, .button--large)[data-touch-pressed="true"] { border-radius: var(--press-corner); }
+  @media (hover: hover) and (pointer: fine) {
+    .button:is(.button--small, .button--medium, .button--large):active { border-radius: var(--press-corner); }
+  }
 }
 
 /* ---- Icon button --------------------------------------------------------- */
 .m3-icon-button {
+  --press-corner: var(--shape-small);
   position: relative;
   display: inline-grid;
   flex: none;
@@ -109,7 +113,7 @@
 .m3-icon-button:focus-visible { outline-offset: 2px; }
 .m3-icon-button:disabled { color: color-mix(in srgb, var(--color-on-surface) var(--m3-disabled-content), transparent); cursor: default; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .m3-icon-button:active:not(:disabled) { border-radius: var(--press-corner, var(--shape-small)); }
+  .m3-icon-button:active:not(:disabled) { border-radius: var(--press-corner); }
 }
 
 /* ---- Connected button group ----------------------------------------------
@@ -127,7 +131,7 @@
   background: var(--connected-container, var(--color-surface-container));
   color: var(--color-on-surface-variant);
   cursor: pointer;
-  transition: border-radius var(--m3-spatial-fast), background-color var(--m3-effects-default), color var(--m3-effects-default);
+  transition: border-radius var(--m3-spatial-fast), scale var(--m3-spatial-fast), background-color var(--m3-effects-default), color var(--m3-effects-default);
 }
 .m3-connected-item:active { --start: var(--shape-extra-small); --end: var(--shape-extra-small); }
 .m3-connected-item:first-of-type { --start: calc(var(--touch-target) / 2); }
@@ -242,7 +246,7 @@
   color: var(--chip-selected-content, var(--color-primary));
   box-shadow: var(--chip-selected-shadow, none);
 }
-.m3-chip:active:not(:disabled) { border-radius: var(--press-corner); }
+.m3-chip:is(:active, [data-touch-pressed="true"]):not(:disabled) { border-radius: var(--press-corner); }
 .m3-chip:focus-visible { outline-offset: var(--chip-focus-offset, 2px); }
 .m3-chip:disabled { color: color-mix(in srgb, var(--color-on-surface) var(--m3-disabled-content), transparent); cursor: default; }
 
@@ -259,7 +263,7 @@
   border-radius: 28px;
   background: var(--color-surface-container-high);
   color: var(--color-on-surface);
-  transition: border-radius var(--m3-spatial-fast);
+  transition: border-radius var(--m3-spatial-fast), scale var(--m3-spatial-fast);
 }
 /* Squarer while it is in use (our choice). */
 .m3-search:has(> input:focus) { border-radius: var(--shape-large); }

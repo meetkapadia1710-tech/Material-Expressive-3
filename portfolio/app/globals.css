@@ -141,6 +141,7 @@ svg { flex-shrink: 0; }
 .shape-morph-button:focus-visible { --morph-state: focus; clip-path: var(--morph-focus); }
 .shape-morph-button[data-selected="true"] { --morph-state: selected; clip-path: var(--morph-selected); }
 .shape-morph-button:is(:active, [data-touch-pressed="true"]) { --morph-state: press; clip-path: var(--morph-press); }
+.shape-morph-button[data-touch-morph] { transition: scale var(--m3-spatial-fast); }
 /* A shape inside one of these answers for all of it. `data-shape-scope` is the general mark. */
 :is(.brand, .project-card, .headerArt, .hero-building-banner, [data-shape-scope]):is(:focus-visible, :has(:focus-visible)) .shape-morph { --morph-state: focus; clip-path: var(--morph-focus); }
 @media (hover: hover) and (pointer: fine) {
