@@ -56,7 +56,7 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 12 to 26 are
 | An empty list: once the items have faded, its shape morphs in and rests | Our choice | `<EmptyState>` |
 | An icon turns into another, such as "copy" into a check, and back | Our choice | `<IconSwap>` **new**, `<IconButton done>` **new** |
 | The send button closes to a circle around the loading indicator. The same circle becomes the shape that confirms the message. After a failure it opens again | Our choice | `contact-form.tsx` **new** |
-| A field in use: its label, its line and the text below it move together. The example text comes when the label is out of its way | Our choice | `<TextField>` |
+| A field in use: its label moves up and a ring fades in. The example text comes when the label is out of its way | The label is official, the ring and the timing are our choice | `<TextField>` |
 | An error fades in where the hint was. The hint keeps its room, so nothing moves | Our choice | `<TextField>` |
 | Behind the icon of a profile link, a small shape shows only on hover, focus and press | Our choice | `contact-page.tsx` |
 | A touch that turns into a scroll, or slides off, does nothing | Our choice | `touch-effects.ts` |
@@ -254,7 +254,7 @@ This is the complete list. An effect that is not in it is a mistake, or belongs 
 | About | The timeline: its line fills, and each shape grows from a ring into its full form | The clover leans. The icons of the community cards | The clover turns with the scroll. Schools and learning rows rise in, once |
 | Skills | A skill chip grows into the list of its projects, and the list returns to it | Filtering: skills travel while their groups change size. The skill types give way. The shape of a group. Code samples come from the side of their tab. "Copy" becomes a check | The count rolls after a filter. The group shapes, once. The path up to the current stage, once |
 | Achievements | The LeetCode ring: its parts grow one after the other, and a choice moves ring, bars and number together | The shapes of the platform cards. The marked day of the calendar and its tooltip. Links to a document get round. "Copy" becomes a check | The calendar comes in as one wave, once. The mark of the section links |
-| Contact | The send button becomes the loading indicator, then the shape that confirms the message, or the button again | The label, line and hint of a field. Errors fade in. The topic chips. "Copy" becomes a check. The shapes behind the icons of the profile links | Nothing |
+| Contact | The send button becomes the loading indicator, then the shape that confirms the message, or the button again | The label and the ring of a field. Errors fade in. The topic chips. "Copy" becomes a check. The shapes behind the icons of the profile links | Nothing |
 | Resume | None | The buttons only. Paper stays the same | Nothing |
 | 404, offline | The shape leans toward the mouse and changes while it is pressed | The buttons only | Nothing |
 

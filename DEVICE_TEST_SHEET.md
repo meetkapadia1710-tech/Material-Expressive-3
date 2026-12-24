@@ -42,8 +42,20 @@ The motions were tested on a computer, in Chrome and in the engines of Safari an
 | 19 | `/about` | **Timeline:** Scroll down slowly. The line fills, and each shape grows from a ring into its full form when the line reaches it, the current entry most of all. Scroll up: it goes back. *Before iOS 26 the whole line is filled from the start.* | | | |
 | 20 | `/skills` | **Skill chips:** Tap **TypeScript**: the chip grows into the list of its projects. Close it: the list returns to the same chip. Double-tap a chip: the list opens and stays open, and no project opens by itself. | | | |
 | 21 | `/achievements` | **Ring and calendar:** The ring grows once, part after part. Tap **Easy**, **Medium**, **Hard** and **All**: ring, bars and number move together, and **the bottom bar stays where it is**. Scroll to the calendar: it comes in as one wave. Tap a day: it is marked and its text shows. | | | |
-| 22 | `/contact` | **Form:** Tap a field: its label and line move together. Tap **Send Message** with empty fields: the errors fade in, and the form does not move, also with the keyboard open. *Only if you want to send yourself a real message:* the button closes to a circle and becomes the check mark. Then see if the message has arrived. | | | |
+| 22 | `/contact` | **Form:** Tap a field: its label moves up, a ring shows which field is in use, and nothing else moves. Tap **Send Message** with empty fields: the errors fade in, and the form does not move, also with the keyboard open. *Only if you want to send yourself a real message:* the button closes to a circle and becomes the check mark. Then see if the message has arrived. | | | |
 | 23 | **More** -> theme and palette | **Theme and palette:** A theme spreads from its button, and its neighbors give way while you press it. A palette blends in, all colors at the same time. | | | |
 | 24 | `/about`, at the top | **Messages:** Open the search, type "sound" and tap **Toggle tactile sound effects**. Open the search again and tap it once more within seven seconds: the second message lifts the first one. Do it twice more: no message is there twice, and the sound is off again. | | | |
 | 25 | Rows 14 to 17 again, with less motion | **Reduced motion:** iPhone: *Settings -> Accessibility -> Motion -> Reduce Motion*. Android: *Settings -> Accessibility -> Remove animations* (on some phones one level deeper, under color and motion or vision). Everything still works, but only fades or changes at once. Nothing slides, grows or turns. | | | |
 | 26 | `/nothing-here`, and offline (row 9) | **Message pages:** Press the large shape: it is a clover for as long as you press. The "404" and the icon do not move. | | | |
+
+---
+
+## Color (branch `m3e-color`)
+
+Run these on the preview of this branch. It exists once the branch is on GitHub.
+
+| # | URL Path | Check & What to Look For | iPhone (Safari) — Pass / Fail | Android (Chrome) — Pass / Fail | Screenshot |
+| --- | --- | --- | --- | --- | --- |
+| 27 | `/projects`, in light and in dark | **Project colors:** Every card has its own color, and it suits the picture on it. Tap a card: the same color stays all the way to the top of its page. Go to the end of the page: the next project has its own color too. Every text is easy to read, also outdoors. | | | |
+| 28 | `/contact` | **Fields:** The boxes have round corners and no line, and you can still see at once where to tap. Tap **Send Message** with empty fields: the wrong ones turn light red and are easy to tell from the others. | | | |
+| 29 | `/` (the filters above the projects) | **Chips:** Press and hold a filter: its corners get squarer. Let go: it is selected and round. | | | |

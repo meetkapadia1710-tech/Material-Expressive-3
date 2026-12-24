@@ -6,7 +6,7 @@ Every page prompt in the Material 3 Expressive pass follows this file. If a prom
 
 ## The rules
 
-1. **COLOR.** M3 roles only, each surface paired with its on-color. No hardcoded hex. Platform schemes stay fixed.
+1. **COLOR.** M3 roles only, each surface paired with its on-color. No hardcoded hex. Platform schemes stay fixed. A project has a color of its own.
 2. **TYPE.** M3 type scale. Emphasized styles only for the main heading, key numbers and selected states.
 3. **SHAPE.** Shared shape library and corner scale. Mix round and square shapes to create contrast. No sharp tips.
 4. **MOTION.** Spatial springs for position, size and shape. Effects springs for color and opacity, with no overshoot. Everything interruptible.
@@ -29,7 +29,7 @@ Never write a second version of anything in this table. If a part cannot do what
 | Filter chip | `<FilterChip selected>` | `portfolio/components/ui/filter-chip.tsx` |
 | Static label | `m3-tag`, plus `--primary`, or `--tertiary` for something to notice such as "Prototype"; `--inset` on a card; `--quiet` near buttons. No outline | `portfolio/styles/kit.css` |
 | Switch | `<Switch>` | `portfolio/components/ui/switch.tsx` |
-| Dialog | `<Modal>`; `compact="sheet"` or `"fullscreen"` below 600px. Pass `open` to get the closing motion too, and `source` from `useDialogSource` to grow from what was pressed | `portfolio/components/ui/modal.tsx`, `portfolio/lib/grow-from-source.ts` |
+| Dialog | `<Modal>`; `compact="sheet"` or `"fullscreen"` below 600px. Pass `open` to get the closing motion too, `source` from `useDialogSource` to grow from what was pressed, and `accent` for the colors of a project | `portfolio/components/ui/modal.tsx`, `portfolio/lib/grow-from-source.ts` |
 | Bottom sheet | `<Modal variant="sheet">` with `<SheetDragHandle>`. How it follows the finger is in `portfolio/lib/sheet-drag.ts` | `portfolio/components/ui/sheet-drag-handle.tsx` |
 | Main navigation, in any form | `<DestinationNav>`. Labels and icons come from `destinations.ts` | `portfolio/components/shell/destination-nav.tsx`, `destinations.ts` |
 | Navigation indicator that slides and morphs | `slideNavigationIndicator` | `portfolio/lib/shapes/navigation-indicator.ts` |
@@ -51,6 +51,7 @@ Never write a second version of anything in this table. If a part cannot do what
 | Waiting, up to about five seconds | `<LoadingIndicator>` | `portfolio/components/ui/loading-indicator.tsx` |
 | Nothing to show | `<EmptyState>`, with the way out as buttons. `page` when it is the whole page | `portfolio/components/ui/empty-state.tsx` |
 | Project card surface, picture and link | `.project-card`, `.project-media`, `.project-title-link` | `portfolio/styles/project-card.css` |
+| Colors of a project | `data-project-accent={project.slug}` on whatever stands for the project: card, page, row icon. The color comes from its `accentSeed` in `content/projects.ts`; run `npm run colors` after a change | `portfolio/lib/project-colors.ts`, `portfolio/styles/project-colors.css` |
 | Project status, shape and icon | `<ProjectStatus>`, `projectShape`, `projectIcon`, `statusIcons` | `portfolio/components/projects/project-status.tsx`, `portfolio/lib/project-identity.ts` |
 | Items that travel when a list is filtered | `useItemMotion` with `data-motion-item`, also for items inside a group that moves itself. Hide items, never remove them | `portfolio/components/motion/use-item-motion.ts` |
 | Items that rise in on scroll, once | `data-reveal` on the item, not on its text | `portfolio/lib/scroll-reveal.ts`, `portfolio/styles/motion.css` |
@@ -116,6 +117,7 @@ Use the pairs in CSS as `transition: transform var(--m3-spatial-fast), opacity v
 - Focus ring: 3px, 2px away (official sizes). It uses `primary` (our choice). `clip-path` hides an element's own ring, so draw it on the parent with `:has(:focus-visible)`.
 - Pressed buttons turn squarer. A sized button sets `--press-corner`, and touch uses the same value.
 - Every hover rule sits inside `@media (hover: hover) and (pointer: fine)`.
+- The hover layer pulls a light part toward the color of the card behind it. Where the two would meet, show an edge while it is hovered: chips on a card and text fields do (our choice).
 
 ### Color and elevation
 
@@ -126,6 +128,7 @@ Use the pairs in CSS as `transition: transform var(--m3-spatial-fast), opacity v
 - Navigation indicator: `primary` with `on-primary` (our choice). It is the shell's one accent, and in Default light `secondary-container` is only 1.06:1 against the bar.
 - Quiet selection, for a choice that must not compete: `--m3-selected-container`, a 16% `primary` tint of `surface-container` (our choice). The theme control, color swatches, search results and filter chips use it. In the seed palettes every container role stands out about 5:1, so do not use one for something that should stay calm.
 - Lists on a dialog or sheet: `surface-container-lowest` (our choice).
+- **Colors of a project** (our choice, made with Material's HCT color space). Only the hue comes from the project: from its picture or its site, or one that suits it when it has neither. Tone and chroma are the same for all, so no card is louder than the next, and one contrast check holds for every project. A card is one tile in `primary-container`, and so is the top of its page. Shapes, badges and buttons are `primary`. The page around them keeps the palette the visitor chose. A project without a page has no color.
 - **Default palette steps** (our colors, Material's spacing of about 2 tones in light): low `#F5F2EC`, container `#F0EDE6`, high `#EBE6DD`, highest `#E6E0D5`; dark `#26232D`, `#2D2935`, `#36313F`, `#3F3A4A`. Show nesting with the next step, not with an outline. Outlines stay on filter chips and secondary buttons (official).
 
 ### Type
@@ -147,12 +150,12 @@ Use the pairs in CSS as `transition: transform var(--m3-spatial-fast), opacity v
 | Button without a size | None | 52px (our choice). Give it a size in the page's own pass |
 | Icon button, small | 40px container, 24px icon, 48px target | 48px container, 24px icon (our choice) |
 | Icon button, medium | 56px container, 24px icon, 12px corner when pressed | Same |
-| Filter chip | 32px high, 8px corner | 48px high, 8px corner; round when selected (height is our choice) |
+| Filter chip | 32px high, 12px corner, 8px when pressed, round when selected (new in 2026) | Same corners, 48px high (height is our choice) |
 | Switch | 52×32px, handle 16 / 24 / 28px | Same |
 | Overlay corners | Dialog and sheet 28px, menu and snackbar 4px | Dialog and sheet the same; menu, color picker and toast 16px (our choice) |
 | Dialog | 280 to 560px wide, 28px corner, 24px padding | Same; the badge and skill dialogs are wider (our choice) |
 | Bottom sheet | Up to 640px wide, 28px top corners, 32×4px handle | Same, with 56px of backdrop left visible. On medium it opens beside the rail (our choice) |
-| Text field | 56px high, 4px top corners, 1px line, 3px when focused | Same, on `surface-container-lowest` (our choice) |
+| Text field | 56px high, 16px corners, no line; in use it shows the raised label and the caret (new in 2026) | Same, on `surface-container-lowest`. In use also a 2px `primary` ring, and a hint of it under the mouse (our choice) |
 | Navigation bar | 64px high, 56×32px indicator | Same |
 | Navigation rail | 96px wide, 56×32px indicator | Same |
 | Connected button group | 2px gaps, 8px inner corners, 4px when pressed, round when selected | Same, 48px high |
@@ -160,6 +163,10 @@ Use the pairs in CSS as `transition: transform var(--m3-spatial-fast), opacity v
 
 ### Forms and messages
 
+- A field is lighter than its form, because Google's `surface-container` is the color of the form itself (our choice). A page sets `--field-container` for that.
+- A wrong field gets a 20% tint of `error` (our choice). Google's `error-container` is a strong red in the seed palettes, and the red words on it would be 2.3:1.
+- A field has no line, so it gets an edge for visitors who ask their system for more contrast (our choice).
+- Google no longer recommends chips that open or start something (assist and suggestion chips, 2026). The chips on Skills and Achievements stay chips (our choice).
 - Error text needs a `surface-container` behind it. On `primary-container` and `secondary-container` it is unreadable in seed palettes (1.7 to 2.3).
 - When an error takes the place of a hint, give both their own `key`. Otherwise the same element is reused and the error may not be read aloud.
 - Keep room for the longest message, so nothing moves when it appears.

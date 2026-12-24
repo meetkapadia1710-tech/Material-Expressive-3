@@ -2,6 +2,85 @@
 
 Newest first.
 
+## Color, fields and chips (24 December 2026)
+
+On the branch `m3e-color`, from `m3e-motion` (`bb74d96`). Not merged and not deployed. The rows for a real phone are 27 to 29 in `DEVICE_TEST_SHEET.md`.
+
+### 1. Every project has its own color
+
+A card, its quick preview, its page and the "Next project" card share one color. So do the small icons of a project in the list of concepts, in a skill's list and in the search.
+
+| Project | Source color | From |
+| --- | --- | --- |
+| RepoGrade | `#65D0EC` cyan | Its picture |
+| Hindsight | `#AD63FB` purple | Its picture |
+| PlayHub | `#677D6E` green | The floor of the court in its picture |
+| BD Buildcon & Bhumi | `#458CCE` blue | Its picture |
+| API Traffic Optimizer | `#E07B39` orange | Our choice: no picture, no site |
+| LearnFlex | `#EAB308` yellow | The accent of its live site. Its blue would repeat the card beside it |
+| Mann Beauty Studio | `#864B4C` dark red | Its live site |
+| MeetOS | `#5B64EC` indigo | Between the blue and the violet of its picture |
+| WanderStay | `#7E9B3A` olive | Our choice: no picture, no site |
+| Hydrogen Ecosystem Map | `#35A09A` teal | Our choice: a concept |
+| RobustVision | `#C163A1` pink | Our choice: a concept |
+
+- **How.** `npm run colors` makes `styles/project-colors.css` from `accentSeed` in `content/projects.ts`. Only the hue counts; tone and chroma are the same for all. A test compares the file with the data, so a forgotten run fails.
+- **An older version of this was in the code**, but no project used it. It would have written 74 values into every card, and it brought Google's color library to Home. It is gone, so Home loads 20 KB less script (zipped: 306 to 286 KB). The colors cost 0.7 KB of styles.
+- **Contrast**, worst of 11 projects × 2 themes × 5 palettes × every state: small text 5.0:1, words on a pressed button 4.6:1, outlines 3.3:1.
+- **Tried and dropped:** stronger colors (louder than the rest of the page), weaker ones (dull), a panel in a second tone behind the shape, and tinted panels on the project page (they looked dirty in light).
+- **`primary` is tone 33 in light, not 40.** At 36, the words of a pressed button under the light that follows the mouse had 4.36:1.
+
+### 2. Google's 2026 text field and filter chip
+
+The values are in `M3E_RULES.md`. Sources: m3.material.io/components/text-fields/specs and /chips/specs, and Compose Material 3 (`TextFieldDefaults.kt`, `ChipsTokens.kt`), read on 24 December 2026.
+
+Found while looking at it closely, and fixed:
+
+- The handle that makes the message field larger lay outside the round corner in Chrome and Firefox. The text area has clear edges now.
+- Under the mouse, the usual 8% tint gave a field exactly the color of the form, so it vanished. It shows a hint of its ring instead. The white chips on Skills and Achievements had the same problem before this change; they show their edge now.
+- Google's red container would give the error words 2.3:1 in the four seed palettes. Ours is a 20% tint: 4.9:1 at the lowest. At 12% it could hardly be told from the form.
+- The new field has no line. Visitors who ask their system for more contrast get an edge.
+- Windows' contrast themes painted the clear edges of the message field, over its label. They have the color of the page there now.
+- With reduced motion, a field that the browser had filled in turned the browser's blue (older than this change). It keeps the color of the form's other fields now.
+
+### 3. Results
+
+**Checks.** 188 unit tests, lint, types, build. The responsive suite in 18 parts, three at a time: all pass, one of them (the intro check) only on its own, as before. New in it: a project keeps its color from its card to its page, and the next project has another one. The WCAG 2.2 A and AA rules on 13 pages, light and dark, 390 and 1440px: no finding.
+
+**By eye.** Home, Projects, four project pages, the preview and the form (at rest, in use, with errors) at 390, 768 and 1440px, light and dark, in Default, Lagoon and Berry, with and without motion. The search in light and dark. Cards, a project page and the form in the engines of Safari and Firefox. The form with more contrast, with forced colors and filled in by the browser.
+
+**Loading.** Accessibility 100 and CLS 0 in all 32 Lighthouse runs. In Lighthouse the LCP of Projects and RepoGrade differs by up to a second from run to run, so these two were loaded on a processor that is really 4 times slower, with 1.6 Mbps, 6 times each. Every difference here is smaller than the difference between the runs.
+
+| Median | LCP before | LCP now | Longest task before | Now |
+| --- | --- | --- | --- | --- |
+| Home, Lighthouse | 1.55 s | 1.56 s | 414 ms | 418 ms |
+| Contact, Lighthouse | 1.07 s | 1.07 s | 528 ms | 426 ms |
+| Projects, slow processor | 1.57 s | 1.54 s | 636 ms | 523 ms |
+| RepoGrade, slow processor | 1.54 s | 1.59 s | 638 ms | 656 ms |
+
+**Frames,** counted as in the motion section below. Share of steps without a new picture:
+
+| What happens | Before | Now |
+| --- | --- | --- |
+| Going through the form and sending it empty | 22.9 % | 22.7 % |
+| The mouse over the cards | 13.9 | 10.4 |
+| Opening a card and going back | 48.7 | 48.7 |
+| The filters on Home | 10.9 | 10.7 |
+| Scrolling Home, Projects | 0.0, 4.0 | 0.0, 3.5 |
+| Swiping Home, Projects | 1.5, 0.3 | 0.8, 0.0 |
+| Changing the theme on Projects | 34.5 | 35.0 |
+| Changing the palette on Projects | 25.2 | 24.9 |
+| Searching | 34.3 | 34.3 |
+
+- After 4 runs, opening a card and swiping on Home looked worse than before. After 9 runs each, they do not: the computer had become slower in between.
+- Changing the theme on Projects (9 runs, one left out because another program was busy) takes a little more work now, because every card has its own colors: 746 ms of blocked time on the slowed processor, before 692. No more steps are lost, so it stays.
+- The check of the learning path on Skills failed twice while other parts ran beside it. It filtered the list first, and a short list brings the path onto the screen. The test looks at the path first now; the page is unchanged.
+
+### 4. Open
+
+- The rows 27 to 29 on a real phone.
+- Four colors are our choice. To change one: edit `accentSeed` in `content/projects.ts`, then `npm run colors`.
+
 ## Motion (23 and 24 December 2026)
 
 On the branch `m3e-motion`, from `m3e-release` (`63a9cc5`), because `main` did not have the release work yet. Not merged and not deployed to production. The rules, the shared parts and a list of every effect are in `M3E_MOTION.md`. The rows for a real phone are 12 to 26 in `DEVICE_TEST_SHEET.md`; none is filled in yet.
@@ -1099,6 +1178,7 @@ Read on 22 December 2026 at m3.material.io (site build 2026-12-17):
 | Elevation shadows | Material Web source. The first shadow (30%) was read there; the second (15%) was not visible in the part read | 30% official, 15% **our choice** |
 | Menus and switch | Token files only. Their pages were not opened | Official values |
 | Button sizes (40, 56 and 96px) and the 56px icon button, with their corners when pressed | Compose Material 3 token files `ButtonSmallTokens`, `ButtonMediumTokens`, `ButtonLargeTokens` and `IconButtonMediumTokens`, read on 23 December 2026 | Official |
+| Text field and filter chip of 2026: corners, colors and states | m3.material.io (components/text-fields and components/chips, specs and guidelines) and Compose Material 3 (`TextFieldDefaults.kt`, `ChipsTokens.kt`), read on 24 December 2026 | Official. Compose still draws the field with 12px corners, the page says 16px |
 | Side sheets and search | Not read | Read them before using either |
 
 **Our choice, never official:** 48px icon button container, 48px chip height, 52px buttons, primary focus ring, 56px of backdrop above sheets, 76% lightbox scrim, 640px and 780px dialog widths, toast corner 16px, all of this site's type sizes and weights, and the `frequency` numbers in `portfolio/lib/shapes/spring-driver.ts`.
