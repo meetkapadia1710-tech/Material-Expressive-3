@@ -143,6 +143,8 @@ try {
       await page.goto(base + "/projects", { waitUntil: "load" });
       const card = page.locator("article.project-card").nth(i % 2);
       await card.waitFor({ state: "visible" });
+      // What answers a finger loads after the page.
+      await page.waitForTimeout(500);
       summary.latency.cardPressMs.push(await measureTouchFeedbackLatency(page, card));
     }
 
@@ -150,6 +152,7 @@ try {
     await page.goto(base + "/projects", { waitUntil: "load" });
     const firstCard = page.locator("article.project-card").first();
     await firstCard.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
     const cardBox = await firstCard.boundingBox();
     const cardPt = { x: cardBox.x + cardBox.width / 2, y: cardBox.y + cardBox.height * 0.68 };
     await recordScreencast(page, "card-press-ripple", async (client) => {
@@ -173,12 +176,16 @@ try {
     // Sheet swipe close strip
     await filterBtn.tap();
     await filterDialog.waitFor({ state: "visible" });
+    // The handle is still on its way up.
+    await page.waitForTimeout(700);
     const handleBox = await filterDialog.locator("[data-filter-drag-handle]").boundingBox();
     const dragStart = { x: handleBox.x + handleBox.width / 2, y: handleBox.y + handleBox.height / 2 };
     await recordScreencast(page, "sheet-swipe-close", async (client) => {
       await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [dragStart] });
-      await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: dragStart.x, y: dragStart.y + 45 }] });
-      await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: dragStart.x, y: dragStart.y + 110 }] });
+      for (const distance of [20, 60, 110, 170, 230]) {
+        await page.waitForTimeout(16);
+        await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: dragStart.x, y: dragStart.y + distance }] });
+      }
       await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       await filterDialog.waitFor({ state: "hidden" });
     });
