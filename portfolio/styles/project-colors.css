@@ -1,0 +1,199 @@
+/* Made by `npm run colors` from the accentSeed of each project (content/projects.ts). Do not edit. */
+[data-project-accent="repograde"] {
+  --color-primary: #005666;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #C5ECF8;
+  --color-on-primary-container: #003641;
+  --color-tertiary-container: #DEE0FF;
+  --color-on-tertiary-container: #2B2F47;
+  --color-outline: #4F7E8B;
+}
+:root[data-theme="dark"] [data-project-accent="repograde"] {
+  --color-primary: #71D4EE;
+  --color-on-primary: #033640;
+  --color-primary-container: #133740;
+  --color-on-primary-container: #CAE7F1;
+  --color-tertiary-container: #3F4565;
+  --color-on-tertiary-container: #E0E1F6;
+  --color-outline: #6E97A4;
+}
+[data-project-accent="hindsight"] {
+  --color-primary: #623B8B;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #F1DEFF;
+  --color-on-primary-container: #3B284E;
+  --color-tertiary-container: #FFD9DD;
+  --color-on-tertiary-container: #47272C;
+  --color-outline: #836F96;
+}
+:root[data-theme="dark"] [data-project-accent="hindsight"] {
+  --color-primary: #DCB8FF;
+  --color-on-primary: #392A49;
+  --color-primary-container: #3A2D47;
+  --color-on-primary-container: #EEDCF9;
+  --color-tertiary-container: #653A41;
+  --color-on-tertiary-container: #FFD9DD;
+  --color-outline: #9D89AE;
+}
+[data-project-accent="playhub"] {
+  --color-primary: #005A37;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #CAEED5;
+  --color-on-primary-container: #063822;
+  --color-tertiary-container: #BBEAFB;
+  --color-on-tertiary-container: #14343E;
+  --color-outline: #578067;
+}
+:root[data-theme="dark"] [data-project-accent="playhub"] {
+  --color-primary: #84D8A8;
+  --color-on-primary: #123724;
+  --color-primary-container: #1B3828;
+  --color-on-primary-container: #CDE9D5;
+  --color-tertiary-container: #224C59;
+  --color-on-tertiary-container: #D2E6EE;
+  --color-outline: #739981;
+}
+[data-project-accent="bd-buildcon-bhumi-developers"] {
+  --color-primary: #005186;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #D5E7FF;
+  --color-on-primary-container: #103250;
+  --color-tertiary-container: #F1DAFF;
+  --color-on-tertiary-container: #382B43;
+  --color-outline: #5F7998;
+}
+:root[data-theme="dark"] [data-project-accent="bd-buildcon-bhumi-developers"] {
+  --color-primary: #9CCAFF;
+  --color-on-primary: #19324A;
+  --color-primary-container: #203449;
+  --color-on-primary-container: #D4E4FA;
+  --color-tertiary-container: #514060;
+  --color-on-tertiary-container: #ECDDF3;
+  --color-outline: #7B93B0;
+}
+[data-project-accent="api-traffic-optimizer"] {
+  --color-primary: #803900;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #FFDFCF;
+  --color-on-primary-container: #4D260C;
+  --color-tertiary-container: #E9E5A6;
+  --color-on-tertiary-container: #333211;
+  --color-outline: #9E6C4E;
+}
+:root[data-theme="dark"] [data-project-accent="api-traffic-optimizer"] {
+  --color-primary: #FFB68C;
+  --color-on-primary: #4A2812;
+  --color-primary-container: #4A2B18;
+  --color-on-primary-container: #FFDBC9;
+  --color-tertiary-container: #4A481D;
+  --color-on-tertiary-container: #E7E4C3;
+  --color-outline: #B88669;
+}
+[data-project-accent="learnflex"] {
+  --color-primary: #634A00;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #FDE2AE;
+  --color-on-primary-container: #3F2E00;
+  --color-tertiary-container: #C8ECC3;
+  --color-on-tertiary-container: #213520;
+  --color-outline: #8B743F;
+}
+:root[data-theme="dark"] [data-project-accent="learnflex"] {
+  --color-primary: #ECC15B;
+  --color-on-primary: #3E2E04;
+  --color-primary-container: #3F310D;
+  --color-on-primary-container: #F6E0B6;
+  --color-tertiary-container: #324D31;
+  --color-on-tertiary-container: #D7E7D2;
+  --color-outline: #A58E5B;
+}
+[data-project-accent="mann-beauty-studio"] {
+  --color-primary: #873036;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #FFDEDD;
+  --color-on-primary-container: #502224;
+  --color-tertiary-container: #FFDDAE;
+  --color-on-tertiary-container: #402D0E;
+  --color-outline: #A06869;
+}
+:root[data-theme="dark"] [data-project-accent="mann-beauty-studio"] {
+  --color-primary: #FFB3B3;
+  --color-on-primary: #4C2526;
+  --color-primary-container: #4C2929;
+  --color-on-primary-container: #FFDAD9;
+  --color-tertiary-container: #5B421A;
+  --color-on-tertiary-container: #F6DFC0;
+  --color-outline: #B98383;
+}
+[data-project-accent="wanderstay"] {
+  --color-primary: #3F5500;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #DEEBBC;
+  --color-on-primary-container: #28350A;
+  --color-tertiary-container: #B8EDE4;
+  --color-on-tertiary-container: #123631;
+  --color-outline: #6F7C4E;
+}
+:root[data-theme="dark"] [data-project-accent="wanderstay"] {
+  --color-primary: #B6D177;
+  --color-on-primary: #2A3411;
+  --color-primary-container: #2D3617;
+  --color-on-primary-container: #DDE7C1;
+  --color-tertiary-container: #204E48;
+  --color-on-tertiary-container: #D0E7E2;
+  --color-outline: #899669;
+}
+[data-project-accent="hydrogen-ecosystem-map"] {
+  --color-primary: #005854;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #C3EEE9;
+  --color-on-primary-container: #003734;
+  --color-tertiary-container: #D0E4FF;
+  --color-on-tertiary-container: #1F3245;
+  --color-outline: #4C807C;
+}
+:root[data-theme="dark"] [data-project-accent="hydrogen-ecosystem-map"] {
+  --color-primary: #6BD8D1;
+  --color-on-primary: #003734;
+  --color-primary-container: #113836;
+  --color-on-primary-container: #C8E9E5;
+  --color-tertiary-container: #314962;
+  --color-on-tertiary-container: #D8E3F4;
+  --color-outline: #6B9995;
+}
+[data-project-accent="robustvision-privacy-lens"] {
+  --color-primary: #7D3166;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #FFDCEE;
+  --color-on-primary-container: #49233C;
+  --color-tertiary-container: #FFDBCB;
+  --color-on-tertiary-container: #472919;
+  --color-outline: #966A84;
+}
+:root[data-theme="dark"] [data-project-accent="robustvision-privacy-lens"] {
+  --color-primary: #FFAEDF;
+  --color-on-primary: #46263A;
+  --color-primary-container: #462A3B;
+  --color-on-primary-container: #FED8EC;
+  --color-tertiary-container: #653D28;
+  --color-on-tertiary-container: #FFDBCB;
+  --color-outline: #AF849D;
+}
+[data-project-accent="meetos"] {
+  --color-primary: #3F4597;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #E4E3FF;
+  --color-on-primary-container: #2A2D53;
+  --color-tertiary-container: #FFD8EE;
+  --color-on-tertiary-container: #422839;
+  --color-outline: #72749B;
+}
+:root[data-theme="dark"] [data-project-accent="meetos"] {
+  --color-primary: #BFC2FF;
+  --color-on-primary: #2C2E4D;
+  --color-primary-container: #2F304B;
+  --color-on-primary-container: #E1E0FD;
+  --color-tertiary-container: #5E3C52;
+  --color-on-tertiary-container: #F8DBEA;
+  --color-outline: #8C8EB3;
+}

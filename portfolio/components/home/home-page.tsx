@@ -302,7 +302,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
 
           <div className="project-grid">
             {visibleProjects.map((project, index) => (
-              <ProjectCard key={project.slug} project={project} index={index} columns={columns[index]} lead={index === 0 && activeCategory === "all"} />
+              <ProjectCard key={project.slug} project={project} columns={columns[index]} lead={index === 0 && activeCategory === "all"} />
             ))}
           </div>
         </section>

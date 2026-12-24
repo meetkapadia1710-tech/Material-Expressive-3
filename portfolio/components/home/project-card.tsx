@@ -6,7 +6,6 @@ import { Icon } from "../icon";
 import { MorphingShape } from "../motion/morphing-shape";
 import { ProjectMediaThumb } from "../projects/project-media-thumb";
 import { ProjectStatus } from "../projects/project-status";
-import { projectAccentStyle } from "@/lib/project-accent";
 import type { ProjectColumns } from "@/lib/project-grid";
 import { projectIcon, projectShape } from "@/lib/project-identity";
 import { getPrimaryDesktopMedia, getProjectLiveLinks } from "@/lib/project-media";
@@ -19,13 +18,13 @@ const mediaSizes: Record<ProjectColumns, string> = {
   3: "(width < 600px) calc(100vw - 32px), (width < 840px) 46vw, 400px",
 };
 
-export function ProjectCard({ project, lead = false, index, columns = 2 }: { project: Project; lead?: boolean; index: number; columns?: ProjectColumns }) {
+export function ProjectCard({ project, lead = false, columns = 2 }: { project: Project; lead?: boolean; columns?: ProjectColumns }) {
   const primaryMedia = getPrimaryDesktopMedia(project);
   const liveLinks = getProjectLiveLinks(project);
   const hasMultipleLiveLinks = liveLinks.length > 1;
   const wide = columns === 1;
 
-  return <article className={`project-card project-card--${columns}`} style={projectAccentStyle(project.accentSeed)} data-project-accent={project.accentSeed ? "true" : undefined} data-reveal {...projectPart(project.slug, "panel")}>
+  return <article className={`project-card project-card--${columns}`} data-project-accent={project.slug} data-reveal {...projectPart(project.slug, "panel")}>
     {primaryMedia ? (
       <div className="project-media" {...projectPart(project.slug, "picture")}>
         <ProjectMediaThumb media={primaryMedia} sizes={mediaSizes[columns]} priority={lead} className="project-thumb-img" />
@@ -40,7 +39,7 @@ export function ProjectCard({ project, lead = false, index, columns = 2 }: { pro
     <div className="project-information">
       <div className="project-meta">
         {primaryMedia ? <div className="project-badge" aria-hidden="true" {...projectPart(project.slug, "shape")}>
-          <MorphingShape className={`project-badge-shape project-badge-shape--${index % 3}`} shape={projectShape(project)} hoverShape="blob" focusShape="blob" pressShape="scalloped">
+          <MorphingShape className="project-badge-shape" shape={projectShape(project)} hoverShape="blob" focusShape="blob" pressShape="scalloped">
             <Icon name={projectIcon(project)} />
           </MorphingShape>
         </div> : null}

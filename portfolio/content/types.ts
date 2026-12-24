@@ -34,7 +34,11 @@ export interface ProjectLiveLink {
 
 export interface Project {
   slug: string;
-  accentSeed?: string | null;
+  /**
+   * The color its card and page are made from: one from its picture or its site, else one that
+   * suits it. Run `npm run colors` after a change. Without it a project has the site's colors.
+   */
+  accentSeed?: `#${string}`;
   name: string;
   tagline: string | null;
   category: ProjectCategory;

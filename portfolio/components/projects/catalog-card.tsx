@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { memo, type CSSProperties } from "react";
+import { memo } from "react";
 import { Icon } from "@/components/icon";
 import { MorphingShape } from "@/components/motion/morphing-shape";
 import { ProjectMediaThumb } from "@/components/projects/project-media-thumb";
@@ -38,13 +38,12 @@ function ProjectName({ project }: { project: Project }) {
 }
 
 /** Picture, status, title, summary, stack and one action, always in this order. */
-export const CatalogCard = memo(function CatalogCard({ project, size, third = false, single = false, hidden, accentStyle, onPreview }: EntryProps & {
+export const CatalogCard = memo(function CatalogCard({ project, size, third = false, single = false, hidden, onPreview }: EntryProps & {
   size: CardSize;
   /** In a row of three, from 840px. */
   third?: boolean;
   /** Has no neighbor where the cards go in pairs, from 600 to 839px. */
   single?: boolean;
-  accentStyle?: CSSProperties;
 }) {
   const media = getPrimaryDesktopMedia(project);
   const category = [project.category, project.clientProject ? projectCatalogCopy.clientProjectNote : null].filter(Boolean).join(" · ");
@@ -52,10 +51,9 @@ export const CatalogCard = memo(function CatalogCard({ project, size, third = fa
   return (
     <article
       className={["project-card", styles.card, styles[size], third && styles.third, single && styles.single].filter(Boolean).join(" ")}
-      style={accentStyle}
       hidden={hidden}
       data-motion-item
-      data-project-accent={accentStyle ? "true" : undefined}
+      data-project-accent={project.slug}
       {...projectPart(project.slug, "panel")}
     >
       {media ? (
@@ -96,7 +94,7 @@ export const CatalogCard = memo(function CatalogCard({ project, size, third = fa
 export const ExplorationRow = memo(function ExplorationRow({ project, hidden, onPreview }: EntryProps) {
   const opens = !hasProjectDetails(project) ? null : project.visibility === "public" ? "page" : "preview";
   const content = <>
-    <span className={styles.rowIcon} aria-hidden="true" {...projectPart(project.slug, "shape")}>
+    <span className={styles.rowIcon} aria-hidden="true" data-project-accent={project.slug} {...projectPart(project.slug, "shape")}>
       <MorphingShape className={styles.rowShape} plain shape="circle" hoverShape="cookie" focusShape="cookie" pressShape="roundedSquare">{project.status ? <Icon name={statusIcons[project.status]} /> : null}</MorphingShape>
     </span>
     <span className={`m3-list-text ${styles.rowText}`}>

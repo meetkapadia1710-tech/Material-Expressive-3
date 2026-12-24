@@ -126,7 +126,7 @@ test("Currently building banner handles static projects and empty states gracefu
 
 test("a card with unknown optional fields renders only its known identity and detail link", () => {
   const project = { ...projects[0], tagline: null, kind: null, status: null, statusDetail: null, stack: null, features: null, repoUrl: null, liveUrl: null, media: null, challenges: null };
-  const html = renderToStaticMarkup(<ProjectCard project={project} index={0} />);
+  const html = renderToStaticMarkup(<ProjectCard project={project} />);
   assert.ok(html.includes(project.name));
   assert.ok(html.includes(`href="/projects/${project.slug}"`));
   assert.ok(!html.includes("status-pill") && !html.includes("stack-list") && !html.includes("project-description"));

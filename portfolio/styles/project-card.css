@@ -1,20 +1,27 @@
 /* The project card, on Home and in the catalog. Each page arranges what is inside.
-   The title link covers the whole card, so anything else to press needs z-index 2. */
+   The title link covers the whole card, so anything else to press needs z-index 2.
+   A card is one tile in the color of its project (styles/project-colors.css). */
 .project-card {
+  --color-on-surface: var(--color-on-primary-container);
+  --color-on-surface-variant: color-mix(in srgb, var(--color-on-primary-container) 80%, var(--color-primary-container));
   position: relative;
   overflow: hidden;
   border-radius: var(--shape-medium);
-  background: var(--color-surface-container);
+  background: var(--color-primary-container);
+  color: var(--color-on-surface);
   transition: background-color var(--m3-effects-fast), box-shadow var(--m3-effects-default), scale var(--m3-spatial-fast);
 }
 @media (hover: hover) and (pointer: fine) {
   .project-card:hover { box-shadow: var(--m3-elevation-1); }
-  .project-card:not([data-pointer-effect="card"]):hover { background: color-mix(in srgb, var(--color-on-surface) var(--m3-state-hover), var(--color-surface-container)); }
+  .project-card:not([data-pointer-effect="card"]):hover { background: color-mix(in srgb, var(--color-on-surface) var(--m3-state-hover), var(--color-primary-container)); }
 }
+/* Elsewhere this tag has the color of the card, and would be lost on it. */
+.project-card .m3-tag--primary { --tag-container: var(--color-primary); --tag-content: var(--color-on-primary); }
 .project-card:has(.project-title-link:focus-visible) { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 .project-title-link:focus-visible { outline: none; }
 
-.project-media { position: relative; aspect-ratio: 16 / 9.5; overflow: hidden; background: var(--color-surface-container-highest); contain: layout paint; }
+/* The tint is seen until the picture is there. */
+.project-media { position: relative; aspect-ratio: 16 / 9.5; overflow: hidden; background: color-mix(in srgb, var(--color-primary) 12%, transparent); contain: layout paint; }
 .project-thumb-img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: scale var(--m3-spatial-default); }
 @media (prefers-reduced-motion: no-preference) {
   .project-card:has(.project-title-link:focus-visible) .project-thumb-img { scale: 1.03; }
@@ -24,15 +31,13 @@
 }
 
 /* No screenshot: the project's own shape takes its place. */
-.project-media:has(> .project-art) { display: grid; place-items: center; background: var(--m3-selected-container); }
+.project-media:has(> .project-art) { display: grid; place-items: center; background: none; }
 .project-art { height: 56%; aspect-ratio: 1; }
 .project-art-shape { display: grid; place-items: center; width: 100%; height: 100%; background: var(--color-primary); color: var(--color-on-primary); }
 .project-art-shape svg { width: 36%; height: 36%; }
 
 .project-badge { flex: none; width: 40px; height: 40px; }
-.project-badge-shape { display: grid; place-items: center; width: 100%; height: 100%; background: var(--color-primary-container); color: var(--color-on-primary-container); }
-.project-badge-shape--1 { background: var(--color-secondary); color: var(--color-on-secondary); }
-.project-badge-shape--2 { background: var(--color-tertiary-container); color: var(--color-on-tertiary-container); }
+.project-badge-shape { display: grid; place-items: center; width: 100%; height: 100%; background: var(--color-primary); color: var(--color-on-primary); }
 .project-badge svg { width: 20px; height: 20px; }
 .project-title-link { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-block: 10px; }
 .project-title-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }

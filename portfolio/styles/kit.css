@@ -8,9 +8,6 @@
   --m3-state-hover: 8%;
   --m3-state-focus: 10%;
   --m3-state-press: 10%;
-  /* A quiet selected surface (our choice). The seed palettes make every container
-     role about 5:1 against its surroundings, as loud as the navigation indicator. */
-  --m3-selected-container: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface-container));
   --m3-disabled-content: 38%;
   --m3-scrim: color-mix(in srgb, var(--color-scrim) 32%, transparent);
   --m3-key-shadow: color-mix(in srgb, var(--color-shadow) 30%, transparent);
@@ -18,6 +15,12 @@
   --m3-elevation-1: 0 1px 2px var(--m3-key-shadow), 0 1px 3px 1px var(--m3-ambient-shadow);
   --m3-elevation-2: 0 1px 2px var(--m3-key-shadow), 0 2px 6px 2px var(--m3-ambient-shadow);
   --m3-elevation-3: 0 1px 3px var(--m3-key-shadow), 0 4px 8px 3px var(--m3-ambient-shadow);
+}
+/* A platform and a project have colors of their own, so each mixes its own. */
+:root, [data-platform-scheme], [data-project-accent] {
+  /* A quiet selected surface (our choice). The seed palettes make every container
+     role about 5:1 against its surroundings, as loud as the navigation indicator. */
+  --m3-selected-container: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface-container));
 }
 
 /* ---- State layer: one overlay for hover, focus and press ------------------

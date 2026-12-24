@@ -11,7 +11,7 @@ const provided = { ...unknowns, verification: "provided", visibility: "public" }
 const review = { ...unknowns, verification: "unverified", visibility: "review", status: "prototype", featured: false } as const;
 
 export const meetOSProject = {
-  ...provided, slug: "meetos", name: "MeetOS", category: "Websites", kind: "Interactive portfolio",
+  ...provided, slug: "meetos", accentSeed: "#5B64EC", name: "MeetOS", category: "Websites", kind: "Interactive portfolio",
   tagline: "A macOS Sequoia-inspired portfolio that turns projects, skills, and experience into apps on an interactive web desktop.",
   status: "shipped", statusDetail: "Live on Vercel.",
   problem: "Explore a developer’s work through a desktop interface while keeping the same content easy to reach on a phone.",
@@ -45,7 +45,7 @@ export const meetOSProject = {
 
 export const projects: readonly Project[] = [
   {
-    ...provided, slug: "repograde", name: "RepoGrade", category: "Developer tools", kind: "Developer tooling",
+    ...provided, slug: "repograde", accentSeed: "#65D0EC", name: "RepoGrade", category: "Developer tools", kind: "Developer tooling",
     tagline: "Grades GitHub repository health and generates READMEs from the code it analyzes.",
     status: "shipped", statusDetail: "Live on Vercel.",
     stack: ["Next.js 15", "TypeScript", "Go", "PostgreSQL", "Drizzle", "Upstash Redis", "Auth.js", "Inngest", "Gemini API", "tree-sitter", "Turborepo", "Plasmo"],
@@ -81,7 +81,7 @@ export const projects: readonly Project[] = [
     liveUrl: "https://repo-grade-web.vercel.app", featured: true, order: 1,
   },
   {
-    ...provided, slug: "hindsight", name: "Hindsight", category: "AI", kind: "Local AI",
+    ...provided, slug: "hindsight", accentSeed: "#AD63FB", name: "Hindsight", category: "AI", kind: "Local AI",
     tagline: "An offline memory tool for Windows that answers questions about your past activity and shows the evidence behind each answer.",
     role: "Solo project for the Supermemory localhost:6767 hackathon in July 2026.",
     stack: ["Python", "FastAPI", "Uvicorn", "JavaScript", "Supermemory Local", "Ollama", "WSL2", "pywin32", "Pillow"],
@@ -104,7 +104,7 @@ export const projects: readonly Project[] = [
     repoUrl: "https://github.com/meetkapadia1710-tech/hindsight", featured: true, order: 2,
   },
   {
-    ...provided, slug: "playhub", name: "PlayHub (PickleRage)", category: "Web & mobile apps", kind: "Sports booking",
+    ...provided, slug: "playhub", accentSeed: "#677D6E", name: "PlayHub (PickleRage)", category: "Web & mobile apps", kind: "Sports booking",
     tagline: "A mobile-first court booking app for pickleball and box cricket, built for Android and the web.",
     stack: ["React 19", "TypeScript", "Capacitor", "Tailwind CSS", "Leaflet", "Firebase", "Razorpay", "Framer Motion", "Vite", "Vitest"],
     features: ["Live court availability and reservations", "Google sign-in and Razorpay checkout", "Interactive venue map and Android push notifications", "Admin tools for managing venues, courts, bookings, and users"],
@@ -139,7 +139,7 @@ export const projects: readonly Project[] = [
     repoUrl: "https://github.com/meetkapadia1710-tech/PickleRage_Booking", featured: true, order: 3,
   },
   {
-    ...provided, slug: "bd-buildcon-bhumi-developers", name: "BD Buildcon LLP & Bhumi Developers", category: "Websites", kind: "Corporate websites",
+    ...provided, slug: "bd-buildcon-bhumi-developers", accentSeed: "#458CCE", name: "BD Buildcon LLP & Bhumi Developers", category: "Websites", kind: "Corporate websites",
     tagline: "Two internship-built corporate sites showcasing BD Buildcon’s industrial contracting work and Bhumi Developers’ real estate projects.",
     status: "shipped", role: "Web Development Intern",
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion", "Lenis", "Lucide React"],
@@ -209,7 +209,7 @@ export const projects: readonly Project[] = [
     order: 4,
   },
   {
-    ...provided, slug: "api-traffic-optimizer", name: "API Traffic Optimizer", category: "Developer tools", kind: "Backend optimization",
+    ...provided, slug: "api-traffic-optimizer", accentSeed: "#E07B39", name: "API Traffic Optimizer", category: "Developer tools", kind: "Backend optimization",
     tagline: "An asynchronous FastAPI proxy that cuts duplicate upstream calls for public JSON GET requests.",
     status: "prototype", statusDetail: "Validated locally with a mock upstream API.",
     problem: "Repeated polling wastes upstream work. When a popular cache entry expires, simultaneous misses can also overwhelm the origin before the first response returns.",
@@ -234,7 +234,7 @@ export const projects: readonly Project[] = [
     repoUrl: "https://github.com/DISHANT4714Y/API_TRAFFIC_OPTIMIZER", featured: true, order: 5,
   },
   {
-    ...provided, slug: "learnflex", name: "LearnFlex", category: "Web & mobile apps", kind: "DBMS project",
+    ...provided, slug: "learnflex", accentSeed: "#EAB308", name: "LearnFlex", category: "Web & mobile apps", kind: "DBMS project",
     tagline: "A team-built exam prep platform with topic practice, mock tests, daily challenges, and live quiz battles.",
     role: "Practice Mode on a five-person team.",
     stack: ["React 19", "Vite", "Tailwind CSS", "Node.js", "Express", "PostgreSQL", "Neon", "Socket.IO"],
@@ -242,7 +242,7 @@ export const projects: readonly Project[] = [
     repoUrl: "https://github.com/DhirGoplani/Learn_Flex", liveUrl: "https://learn-flex-yw72.vercel.app/HomePage", featured: true, order: 6,
   },
   {
-    ...provided, slug: "mann-beauty-studio", name: "Mann Beauty Studio", category: "Web & mobile apps", kind: "Progressive web app",
+    ...provided, slug: "mann-beauty-studio", accentSeed: "#864B4C", name: "Mann Beauty Studio", category: "Web & mobile apps", kind: "Progressive web app",
     tagline: "Two tools for Mann Beauty Studio, covering customer loyalty and daily staff attendance.",
     stack: ["React 19", "TypeScript", "Vite PWA", "Firebase", "Zustand", "Tailwind CSS", "Framer Motion", "SheetJS"],
     features: ["Visit tracking and redeemable rewards for customers", "Staff tools for managing loyalty offers and redeeming rewards", "Real-time attendance grid with monthly staff-hour summaries", "CSV attendance exports for payroll"],
@@ -250,16 +250,16 @@ export const projects: readonly Project[] = [
     repoUrl: "https://github.com/meetkapadia1710-tech/Attendance-Manager", liveUrl: "https://mann-beauty-parlour.vercel.app", featured: true, order: 7,
   },
   {
-    ...provided, slug: "wanderstay", name: "WanderStay", category: "Web & mobile apps", kind: "Learning project",
+    ...provided, slug: "wanderstay", accentSeed: "#7E9B3A", name: "WanderStay", category: "Web & mobile apps", kind: "Learning project",
     tagline: "An Airbnb-inspired learning project for browsing, listing, reviewing, and booking stays.",
     stack: ["Node.js", "Express", "EJS", "MongoDB", "Mongoose", "Passport", "Socket.IO", "Stripe", "Cloudinary"],
     features: ["Property listings with photo uploads", "User accounts, ratings, and reviews", "Real-time messaging between users", "Booking flow with Stripe integration"],
     featured: false, order: 8,
   },
   { ...provided, slug: "coastal-blue-carbon", name: "Coastal Blue Carbon Early Warning Platform", tagline: null, category: "Climate & energy", status: "concept", featured: false, order: 9 },
-  { ...provided, slug: "hydrogen-ecosystem-map", name: "Hydrogen Ecosystem Map", tagline: null, category: "Climate & energy", status: "concept", stack: ["Leaflet", "PostGIS"], featured: false, order: 10 },
+  { ...provided, slug: "hydrogen-ecosystem-map", accentSeed: "#35A09A", name: "Hydrogen Ecosystem Map", tagline: null, category: "Climate & energy", status: "concept", stack: ["Leaflet", "PostGIS"], featured: false, order: 10 },
   { ...provided, slug: "green-hydrogen-credits", name: "Blockchain-based Green Hydrogen Credits", tagline: null, category: "Climate & energy", status: "concept", featured: false, order: 11 },
-  { ...provided, slug: "robustvision-privacy-lens", name: "RobustVision / Privacy Lens", tagline: "Privacy-preserving ML exploration.", category: "AI", status: "concept", featured: false, order: 12 },
+  { ...provided, slug: "robustvision-privacy-lens", accentSeed: "#C163A1", name: "RobustVision / Privacy Lens", tagline: "Privacy-preserving ML exploration.", category: "AI", status: "concept", featured: false, order: 12 },
   { ...provided, slug: "peer-skill-swap", name: "Peer Skill Swap", tagline: null, category: "Web & mobile apps", status: "concept", featured: false, order: 13 },
   { ...provided, slug: "pocket-noticeboard", name: "Pocket NoticeBoard", tagline: null, category: "Web & mobile apps", status: "concept", featured: false, order: 14 },
   { ...provided, slug: "receipt-scanner", name: "Receipt Scanner Android app", tagline: null, category: "Web & mobile apps", status: "concept", featured: false, order: 15 },

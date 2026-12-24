@@ -22,6 +22,8 @@ interface ModalProps {
   /** What a dialog becomes below 600px. */
   compact?: "sheet" | "fullscreen";
   className?: string;
+  /** The project whose colors the dialog has. */
+  accent?: string;
   dialogRef?: RefObject<HTMLDialogElement | null>;
   /** For keys that work anywhere on the dialog. */
   events?: Pick<DOMAttributes<HTMLDialogElement>, "onKeyDown">;
@@ -45,7 +47,7 @@ export function isBackdropClick(event: MouseEvent<HTMLDialogElement>) {
  * inert page and focus return; every way of closing it ends in the `close`
  * event, which runs `onClose`.
  */
-export function Modal({ labelledBy, onClose, open = true, source, variant = "dialog", compact = "sheet", className = "", dialogRef, events, children }: ModalProps) {
+export function Modal({ labelledBy, onClose, open = true, source, variant = "dialog", compact = "sheet", className = "", accent, dialogRef, events, children }: ModalProps) {
   const ownRef = useRef<HTMLDialogElement>(null);
   const ref = dialogRef ?? ownRef;
   const [present, setPresent] = useState(open);
@@ -81,6 +83,7 @@ export function Modal({ labelledBy, onClose, open = true, source, variant = "dia
       aria-labelledby={labelledBy}
       className={`${variant === "sheet" ? "adaptive-sheet" : "m3-dialog"} ${className}`.trim()}
       data-compact={variant === "dialog" ? compact : undefined}
+      data-project-accent={accent}
       data-lenis-prevent="true"
       {...events}
       onCancel={() => { if (variant === "sheet") triggerFeedback("sheet"); }}

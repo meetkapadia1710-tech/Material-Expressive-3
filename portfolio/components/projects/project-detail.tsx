@@ -4,7 +4,6 @@ import type { Project } from "@/content/types";
 import { projectDetailCopy as copy } from "@/content/projects";
 import { siteCopy } from "@/content/profile";
 import { getProjectDetailContent } from "@/lib/project-detail";
-import { projectAccentStyle } from "@/lib/project-accent";
 import { featureIcon } from "@/lib/project-feature-icons";
 import { projectIcon, projectShape } from "@/lib/project-identity";
 import { projectPart } from "@/lib/shared-project";
@@ -22,7 +21,7 @@ function DetailSection({ id, title, className = "", children }: { id: string; ti
 
 function Neighbor({ project, rel }: { project: Project; rel: "prev" | "next" }) {
   return (
-    <Link className={`${styles.neighbor} m3-state`} href={`/projects/${project.slug}`} rel={rel} prefetch data-whole data-shape-scope>
+    <Link className={`${styles.neighbor} m3-state`} href={`/projects/${project.slug}`} rel={rel} prefetch data-project-accent={project.slug} data-whole data-shape-scope>
       <span className={styles.direction}><Icon name="arrow-right" />{rel === "prev" ? copy.previous : copy.next}</span>
       <span className={styles.neighborName}>{project.name}</span>
       <MorphingShape className={styles.neighborShape} shape={projectShape(project)} hoverShape="blob" focusShape="blob" pressShape="scalloped"><Icon name={projectIcon(project)} /></MorphingShape>
@@ -37,13 +36,12 @@ export function ProjectDetail({ project, previous, next }: { project: Project; p
   const note = content.status === "concept" ? copy.conceptNote : content.status === "prototype" ? copy.prototypeNote : null;
   const statusText = [content.statusDetail, note].filter(Boolean).join(" ");
   const category = [project.category, content.clientProject ? copy.clientProjectNote : null].filter(Boolean).join(" · ");
-  const accentStyle = projectAccentStyle(project.accentSeed);
   const hasActions = Boolean(content.liveLinks.length || content.repoUrl);
   const hasFacts = Boolean(content.status || statusText || hasActions || content.role || content.stack.length);
   const shape = <MorphingShape className={styles.shape} shape={projectShape(project)}><Icon name={projectIcon(project)} /></MorphingShape>;
 
   return (
-    <article className={`page-width ${styles.page}`} style={accentStyle} data-project-accent={accentStyle ? "true" : undefined}>
+    <article className={`page-width ${styles.page}`} data-project-accent={project.slug}>
       <Link className="button button-text button--small m3-state" href="/projects" prefetch data-returns><Icon name="arrow-right" className={styles.backArrow} />{siteCopy.backToProjects}</Link>
       <ProjectPictures projectName={project.name} images={content.media.filter((item) => item.kind === "image")}>
         <header className={styles.header}>

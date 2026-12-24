@@ -29,6 +29,7 @@ npm run lint            # ESLint checks
 npm test                # Run 151 automated unit, integration, media, and contrast tests
 npm run typecheck       # Strict TypeScript validation
 npm run shots           # Capture idempotent AVIF/WebP project screenshots from live URLs/repos
+npm run colors          # Make the color scheme of each project from its accentSeed in content/projects.ts
 npm run build           # Compile Next.js production build and SSG static pages
 npm run test:responsive # Full viewport, orientation, 200% zoom, axe, media budget & contrast matrix
 npm run test:loader     # Standalone loader & card frame-pacing regression guard

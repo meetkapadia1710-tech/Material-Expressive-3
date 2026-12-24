@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/icon";
 import { useItemMotion } from "@/components/motion/use-item-motion";
 import { FilterSheet } from "@/components/shell/filter-sheet";
@@ -39,7 +39,7 @@ function readFilters(entries: readonly Project[]): ProjectFilters {
   };
 }
 
-export function ProjectCatalog({ entries, accentStyles = {} }: { entries: readonly Project[]; accentStyles?: Record<string, CSSProperties> }) {
+export function ProjectCatalog({ entries }: { entries: readonly Project[] }) {
   const [filters, setFilters] = useState<ProjectFilters>(initialFilters);
   const [query, setQuery] = useState("");
   const [ready, setReady] = useState(false);
@@ -185,7 +185,7 @@ export function ProjectCatalog({ entries, accentStyles = {} }: { entries: readon
           ) : (
             <div className={styles.grid}>
               {groups[group].map((project, index) => (
-                <CatalogCard key={project.slug} project={project} size={group === "more" ? "medium" : index === 0 ? "hero" : "large"} third={inThree.has(project.slug)} single={project.slug === single} hidden={!visible.has(project.slug)} accentStyle={accentStyles[project.slug]} onPreview={openPreview} />
+                <CatalogCard key={project.slug} project={project} size={group === "more" ? "medium" : index === 0 ? "hero" : "large"} third={inThree.has(project.slug)} single={project.slug === single} hidden={!visible.has(project.slug)} onPreview={openPreview} />
               ))}
             </div>
           )}

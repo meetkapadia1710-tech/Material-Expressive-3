@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createDynamicColorRecord } from "../lib/dynamic-colors";
-import { projectAccentStyle } from "../lib/project-accent";
 
 function luminance(hex: string) {
   const channels = hex.slice(1).match(/.{2}/g)!.map((value) => parseInt(value, 16) / 255)
@@ -57,17 +56,4 @@ test("seed-derived HCT palettes provide complete light and dark semantic roles w
 
 test("invalid seeds are rejected instead of generating an unverified palette", () => {
   assert.equal(createDynamicColorRecord("not-a-color"), null);
-});
-
-test("project accents are serialized as scoped roles and never as document-wide role mutations", () => {
-  assert.equal(projectAccentStyle(null), undefined);
-  const style = projectAccentStyle("#006A60");
-  assert.ok(style);
-  const projectRoles = style as Record<string, string>;
-  assert.equal(projectRoles["--project-light-primary"], createDynamicColorRecord("#006A60")?.light.primary);
-  assert.equal(projectRoles["--project-dark-on-primary-container"], createDynamicColorRecord("#006A60")?.dark["on-primary-container"]);
-  assert.equal(projectRoles["--project-light-surface-container-high"], createDynamicColorRecord("#006A60")?.light["surface-container-high"]);
-  assert.equal(projectRoles["--project-dark-tertiary"], createDynamicColorRecord("#006A60")?.dark.tertiary);
-  assert.equal(Object.keys(projectRoles).length, Object.keys(createDynamicColorRecord("#006A60")!.light).length * 2);
-  assert.equal("--color-primary" in projectRoles, false);
 });

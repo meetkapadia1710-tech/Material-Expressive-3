@@ -1,6 +1,4 @@
 /* Scoped Platform Color Schemes (LeetCode, CodeChef, GitHub, GeeksforGeeks) */
-/* Mixed on the root from the palette, so each scheme mixes its own. */
-[data-platform-scheme] { --m3-selected-container: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface-container)); }
 
 /* LEETCODE - Light Mode */
 [data-platform-scheme="leetcode"] {

@@ -25,7 +25,7 @@ export function ProjectPreview({ project, source, onClose }: { project: Project 
   const note = shown?.status === "concept" ? copy.conceptNote : shown?.status === "prototype" ? copy.prototypeNote : null;
 
   return (
-    <Modal open={Boolean(project)} source={source} labelledBy="project-preview-title" onClose={onClose} className={styles.dialog}>
+    <Modal open={Boolean(project)} source={source} labelledBy="project-preview-title" onClose={onClose} className={styles.dialog} accent={shown?.slug}>
       {shown ? <>
         <header className="m3-dialog-header">
           <div>

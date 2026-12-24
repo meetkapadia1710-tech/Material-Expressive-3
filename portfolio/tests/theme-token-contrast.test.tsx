@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { createDynamicColorRecord } from "../lib/dynamic-colors";
 
 const css = readFileSync(new URL("../styles/themes.css", import.meta.url), "utf8");
 
@@ -63,11 +62,10 @@ test("hand-designed Default light and dark themes keep accessible text and icon 
   assert.ok(contrast(dark.secondary, "#2B3D14") >= 4.5, "dark lime hero and About icons");
 });
 
-test("Default restores the historical hand-designed roles while generated seeds remain project-scoped", () => {
+test("Default keeps its hand-designed roles", () => {
   const lightBlock = css.match(/:root\s*\{([\s\S]*?)\n\}/)?.[1];
   const darkBlock = css.match(/:root\[data-theme="dark"\]\s*\{([\s\S]*?)\n\}/)?.[1];
-  const generated = createDynamicColorRecord("#006A60");
-  assert.ok(lightBlock && darkBlock && generated);
+  assert.ok(lightBlock && darkBlock);
   const staticThemes = { light: parseRoles(lightBlock), dark: parseRoles(darkBlock) };
   assert.equal(staticThemes.light.primary, "#6142AE");
   assert.equal(staticThemes.light.secondary, "#E3F29C");
@@ -80,12 +78,6 @@ test("Default restores the historical hand-designed roles while generated seeds 
   assert.equal(staticThemes.dark.surface, "#211F27");
   assert.equal(staticThemes.light["surface-container"], "#F0EDE6");
   assert.equal(staticThemes.dark["surface-container"], "#2D2935");
-  const projectMapping = css.slice(css.indexOf("/* A scoped project seed"));
-  for (const theme of ["light", "dark"] as const) {
-    for (const role of Object.keys(generated[theme])) {
-      assert.ok(projectMapping.includes(`--color-${role}: var(--project-${theme}-${role})`), `${theme} ${role} should be project-scoped`);
-    }
-  }
 });
 
 test("platform-scoped schemes provide verified contrast across all four platforms in both modes", () => {

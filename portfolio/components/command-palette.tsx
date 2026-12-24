@@ -318,7 +318,7 @@ export default function CommandPalette({
             <span className={styles.optionContent}>
               {item.id.startsWith("project:") ? (
                 item.thumbnail ? <Image src={item.thumbnail} width={44} height={32} alt="" className={styles.optionThumbnail} /> :
-                  <span className={styles.optionProjectIcon} aria-hidden="true"><Icon name="layers" /></span>
+                  <span className={styles.optionProjectIcon} aria-hidden="true" data-project-accent={item.id.slice("project:".length)}><Icon name="layers" /></span>
               ) : null}
               <span className={styles.optionText}><strong><Highlight text={item.label} query={query} /></strong>{item.detail ? <small>{item.detail}</small> : null}</span>
             </span>

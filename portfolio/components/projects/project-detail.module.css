@@ -78,8 +78,8 @@
   min-height: 136px;
   padding: 24px;
   border-radius: var(--shape-medium);
-  background: var(--m3-selected-container);
-  color: var(--color-on-surface);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
 }
 .neighbor:focus-visible { outline-offset: 2px; }
 .direction { display: flex; align-items: center; gap: 8px; font: var(--type-label-large); }

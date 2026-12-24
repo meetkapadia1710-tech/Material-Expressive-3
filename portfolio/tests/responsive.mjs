@@ -1163,9 +1163,13 @@ async function verifyProjectPages() {
       await page.waitForTimeout(400);
       const topOf = () => card.evaluate((element) => Math.round(element.getBoundingClientRect().top));
       const top = await topOf();
+      const colorOf = (locator) => locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+      const panel = (slug) => page.locator(`main [data-part=panel][data-project=${slug}]`).first();
+      const color = await colorOf(card);
       for (const back of ['browser', 'link']) {
         await press(card.locator('a.project-title-link'));
         await settled('/projects/learnflex', 'LearnFlex');
+        assert.equal(await colorOf(panel('learnflex')), color, 'A project keeps its color from its card to its page');
         assert.equal(await page.evaluate(() => scrollY), 0, 'A project page opens at its top');
         if (back === 'browser') await page.goBack();
         else await press(page.locator('main a[data-returns]').first());
@@ -1195,6 +1199,7 @@ async function verifyProjectPages() {
       await page.locator('main a[href="#project-features"][aria-current]').waitFor();
       const next = page.locator('main a[rel=next]');
       const nextPath = await next.getAttribute('href');
+      assert.notEqual(await colorOf(next), await colorOf(panel('hindsight')), 'The next project has its own color');
       await next.scrollIntoViewIfNeeded();
       await press(next);
       await page.waitForFunction((path) => location.pathname === path, nextPath);
