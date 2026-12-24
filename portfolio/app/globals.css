@@ -132,8 +132,9 @@ svg { flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
 
 .sr-only, .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-.shape-morph { --morph-state: rest; clip-path: var(--morph-rest); transition: clip-path var(--motion-duration-standard) var(--spring); }
-.shape-morph[data-shared-morph] { transition-property: none; }
+.shape-morph { --morph-state: rest; clip-path: var(--morph-rest); }
+/* Only the outline, and only while no script moves it (lib/shapes/shape-motion.ts). A shape that leans needs a transition of its own. */
+.shape-morph:where(:not([data-shared-morph])) { transition: clip-path var(--motion-duration-standard) var(--spring); }
 .shape-morph[data-morphed="true"] { --morph-state: view; clip-path: var(--morph-view); }
 .shape-morph-button { border: 0; padding: 0; cursor: pointer; }
 @media (hover: hover) and (pointer: fine) {
