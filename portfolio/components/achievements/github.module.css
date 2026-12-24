@@ -4,13 +4,13 @@
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 8px; }
 .tiles div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; min-width: 0; padding: 20px 16px; border-radius: var(--shape-medium); background: var(--color-surface-container); color: var(--color-on-surface); }
 .tiles dt { color: var(--color-on-surface-variant); font: var(--type-label-large); overflow-wrap: anywhere; }
-.tiles dd { margin: 0; font: var(--type-title-medium); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.tiles dd { margin: 0; font: var(--type-title-medium); letter-spacing: var(--type-title-tracking); font-variant-numeric: tabular-nums; }
 .tiles .lead { grid-column: 1 / -1; background: var(--m3-selected-container); }
 .tiles .lead dt { color: inherit; }
-.tiles .lead dd { font: var(--type-stat-large); letter-spacing: -.045em; }
+.tiles .lead dd { font: var(--type-stat-large); letter-spacing: var(--type-display-tracking); }
 
 .calendar { position: relative; min-width: 0; padding: 24px; border-radius: var(--shape-medium); background: var(--color-surface-container-low); color: var(--color-on-surface); container-type: inline-size; }
-.calendar h3, .lists h3 { margin: 0 0 12px; font: var(--type-title-medium); letter-spacing: -.02em; }
+.calendar h3, .lists h3 { margin: 0 0 12px; font: var(--type-title-medium); letter-spacing: var(--type-title-tracking); }
 .hint { display: none; margin: -8px 0 8px; color: var(--color-on-surface-variant); font: var(--type-body-small); }
 @container (width < 860px) { .hint { display: block; } }
 .scroller { overflow-x: auto; overscroll-behavior-x: contain; border-radius: var(--shape-small); }

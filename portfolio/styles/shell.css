@@ -25,7 +25,7 @@
   .site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-surface-container-low); box-shadow: 0 0 0 100vmax var(--color-surface-container-low); clip-path: inset(0 -100vmax); pointer-events: none; animation: appear linear both; animation-timeline: scroll(root); animation-range: 0px 24px; }
 }
 .brand { display: inline-flex; flex: none; align-items: center; gap: 12px; min-height: var(--touch-target); border-radius: var(--shape-large); }
-.brand-mark { display: grid; flex: none; place-items: center; width: 48px; height: 48px; background: var(--color-surface-container); color: var(--color-on-surface); font: var(--type-label-large); font-family: var(--display); font-weight: 800; }
+.brand-mark { display: grid; flex: none; place-items: center; width: 48px; height: 48px; background: var(--color-surface-container); color: var(--color-on-surface); font: var(--type-label-large); font-family: var(--display); font-weight: 750; }
 .brand-name { font: var(--type-title-medium); }
 
 /* Fixed columns: the header arrives in pieces, and a later piece must not move an earlier one. */

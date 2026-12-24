@@ -7,7 +7,7 @@
   border-radius: var(--shape-extra-large);
   background: var(--color-surface-container);
 }
-.form h2 { margin: 0; font: var(--type-headline-small); letter-spacing: -.03em; }
+.form h2 { margin: 0; font: var(--type-headline-small); letter-spacing: var(--type-headline-tracking); }
 .form h3 { margin: 0; font: var(--type-title-small); }
 .note { margin: 4px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); text-wrap: pretty; }
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
@@ -88,7 +88,7 @@
 .sentShape :global(.m3-loading) { width: 62.5%; height: 62.5%; color: inherit; opacity: 0; scale: .4; animation: none; }
 .sentShape :global(.m3-loading) > span { width: 76.7%; height: 76.7%; animation: none; }
 .form[data-status="sent"] .send :global(.m3-loading), .form[data-status="sent"] .send :global(.m3-loading) > span { animation-play-state: paused; }
-.sent h2 { font: var(--type-headline-large-emphasized); letter-spacing: -.045em; text-wrap: balance; }
+.sent h2 { font: var(--type-headline-large-emphasized); letter-spacing: var(--type-headline-tracking); text-wrap: balance; }
 .sent p { margin: 12px 0 28px; color: var(--color-on-surface-variant); font: var(--type-body-large); text-wrap: balance; }
 @media (prefers-reduced-motion: no-preference) {
   .sentShape :global(.m3-loading) { transition: opacity var(--m3-effects-fast), scale var(--m3-spatial-fast); }

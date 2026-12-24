@@ -28,9 +28,9 @@
 .hero-eyebrow { gap: 4px 12px; flex-wrap: wrap; }
 .location { font: var(--type-body-medium); }
 .location::before { content: "·"; margin-inline-end: 12px; }
-.hero-name { margin: 0 0 16px -.04em; font: var(--type-display-large-emphasized); letter-spacing: -.055em; }
+.hero-name { margin: 0 0 16px -.04em; font: var(--type-display-large-emphasized); letter-spacing: var(--type-display-tracking); }
 .hero-name > span { color: var(--color-primary); }
-.hero h1 { max-width: 22ch; margin: 0 0 20px; font: var(--type-headline-medium); letter-spacing: -.035em; text-wrap: balance; }
+.hero h1 { max-width: 22ch; margin: 0 0 20px; font: var(--type-headline-medium); letter-spacing: var(--type-headline-tracking); text-wrap: balance; }
 .hero-description { max-width: 60ch; margin: 0 0 16px; font: var(--type-body-medium); line-height: 1.65; color: var(--color-on-surface-variant); }
 .hero-labels { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 
@@ -73,7 +73,7 @@
 .bloom:not([data-shared-morph]) { clip-path: var(--shape-curve-cookie); }
 /* The clip hides the shape's own focus ring, so the frame around it draws one. */
 .hero-art:has(.bloom:focus-visible) { border-radius: 50%; outline: 3px solid var(--color-primary); outline-offset: 2px; }
-.art-message { place-self: center; rotate: -7deg; font: var(--type-hero-shape); letter-spacing: -.055em; text-align: center; color: var(--color-on-primary); pointer-events: none; }
+.art-message { place-self: center; rotate: -7deg; font: var(--type-hero-shape); letter-spacing: var(--type-display-tracking); text-align: center; color: var(--color-on-primary); pointer-events: none; }
 .art-message em { font: var(--type-hero-shape-emphasized); }
 
 @media (--below-expanded) {
@@ -119,10 +119,10 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
 .availability-card p { margin: 0; }
 .availability-status { display: flex; align-items: center; gap: 10px; font: var(--type-label-large); }
 .availability-status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary); }
-.availability-time { font: var(--type-stat-large); letter-spacing: -.04em; }
+.availability-time { font: var(--type-stat-large); letter-spacing: var(--type-display-tracking); }
 .availability-time > * { white-space: nowrap; }
 /* Wide enough for any time, so nothing moves when it arrives. */
-.availability-digits { display: inline-block; min-inline-size: 6.4ch; font-variant-numeric: tabular-nums; }
+.availability-digits { display: inline-block; min-inline-size: 7.5ch; font-variant-numeric: tabular-nums; }
 .availability-zone { font: var(--type-label-large); letter-spacing: 0; color: var(--color-on-surface-variant); }
 .availability-support { font: var(--type-body-medium); color: var(--color-on-surface-variant); }
 
@@ -134,7 +134,7 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
 .stat-tile:last-child { border-start-end-radius: var(--shape-large); border-end-end-radius: var(--shape-large); }
 .stat-tile dt { grid-row: 2; font: var(--type-label-large); }
 .stat-tile dd { margin: 0; }
-.stat-tile .stat-value { position: relative; isolation: isolate; display: grid; grid-row: 1; place-items: center; width: 104px; height: 104px; font: var(--type-stat); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.stat-tile .stat-value { position: relative; isolation: isolate; display: grid; grid-row: 1; place-items: center; width: 104px; height: 104px; font: var(--type-stat); letter-spacing: var(--type-display-tracking); font-variant-numeric: tabular-nums; }
 .stat-shape { position: absolute; inset: 0; z-index: -1; background: var(--tile-shape); }
 .stat-detail { font: var(--type-body-small); color: var(--color-on-surface-variant); }
 .stat-tile--leetcode .stat-value { --tile-shape: var(--color-secondary); color: var(--color-on-secondary); }
@@ -157,7 +157,7 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
 /* ---- Sections ------------------------------------------------------------- */
 .section-space { margin-top: clamp(64px, 7vw, 104px); }
 .section-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; margin-bottom: 24px; }
-.section-header h2, .skills-intro h2 { margin: 0 0 12px; font: var(--type-headline-large); letter-spacing: -.04em; text-wrap: balance; }
+.section-header h2, .skills-intro h2 { margin: 0 0 12px; font: var(--type-headline-large); letter-spacing: var(--type-headline-tracking); text-wrap: balance; }
 .section-header .section-description { margin: 0; }
 .section-link { flex-shrink: 0; }
 
@@ -175,7 +175,7 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
 .project-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 40px; }
 .project-category { flex: 1 1 128px; min-width: 0; font: var(--type-label-medium); color: var(--color-on-surface-variant); }
 .project-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-.project-information h3 { margin: 2px 0 -2px; font: var(--type-title-large); letter-spacing: -.03em; }
+.project-information h3 { margin: 2px 0 -2px; font: var(--type-title-large); letter-spacing: var(--type-title-tracking); }
 .project-description { max-width: 60ch; margin: 0; font: var(--type-body-medium); color: var(--color-on-surface-variant); }
 .project-status-detail { margin: 8px 0 0; font: var(--type-body-small); color: var(--color-on-surface-variant); }
 .stack-list { display: flex; flex-wrap: wrap; margin: 12px 0 0; padding: 0; list-style: none; font: var(--type-label-medium); color: var(--color-on-surface-variant); }
@@ -187,7 +187,7 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
   .project-grid > .project-card--1 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); min-height: 440px; }
   .project-card--1 .project-media { order: 1; aspect-ratio: auto; }
   .project-card--1 .project-information { padding: 32px 32px 24px; }
-  .project-card--1 h3 { margin-top: 30px; font: var(--type-headline-large); letter-spacing: -.04em; }
+  .project-card--1 h3 { margin-top: 30px; font: var(--type-headline-large); letter-spacing: var(--type-headline-tracking); }
   .project-card--1 .project-description { font: var(--type-body-large); }
 }
 @media (--below-expanded) {
@@ -221,7 +221,7 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
 .m3-mask-base, .m3-mask-reveal-layer { grid-area: 1 / 1; display: grid; align-items: center; padding-block: clamp(24px, 4vw, 56px); pointer-events: none; }
 .m3-mask-reveal-layer { background: var(--color-primary-container); color: var(--color-on-primary-container); }
 .m3-mask-reveal-content { width: 100%; }
-.statement { max-width: 30em; margin: 0; font: var(--type-headline-medium); letter-spacing: -.03em; text-wrap: pretty; }
+.statement { max-width: 30em; margin: 0; font: var(--type-headline-medium); letter-spacing: var(--type-headline-tracking); text-wrap: pretty; }
 /* Same weight as the words below it, so both layers wrap at the same places. */
 .statement em { font-style: normal; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 /* A mouse uncovers the lines under the words. Touch has them from the start. */
@@ -235,7 +235,7 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
 /* ---- Contact: the strong tonal section ------------------------------------ */
 .contact-panel { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); align-items: end; gap: 32px clamp(32px, 6vw, 88px); background: var(--color-primary-container); color: var(--color-on-primary-container); }
 .contact-panel .eyebrow { color: inherit; }
-.contact-panel h2 { max-width: 18ch; margin: 0; font: var(--type-contact-section-heading); letter-spacing: -.04em; text-wrap: balance; }
+.contact-panel h2 { max-width: 18ch; margin: 0; font: var(--type-contact-section-heading); letter-spacing: var(--type-headline-tracking); text-wrap: balance; }
 /* The panel's own pair, so the button stands out in every palette. */
 .contact-panel .button-dark.button--medium.m3-state { background: var(--color-on-primary-container); color: var(--color-primary-container); }
 .contact-action p { max-width: 36ch; margin: 0 0 20px; font: var(--type-body-large); }

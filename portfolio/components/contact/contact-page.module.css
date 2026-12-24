@@ -2,9 +2,9 @@
 .page { display: grid; gap: 24px; padding-block: 16px 24px; }
 .page > * { min-width: 0; }
 
-.intro h1 { margin: 0; font: var(--type-display-small); letter-spacing: -.055em; }
+.intro h1 { margin: 0; font: var(--type-display-small); letter-spacing: var(--type-display-tracking); }
 .intro h1 span { display: block; font: var(--type-display-small-emphasized); }
-.intro p { max-width: 36ch; margin: 16px 0 0; color: var(--color-on-surface-variant); font: var(--type-lead); letter-spacing: -.02em; text-wrap: pretty; }
+.intro p { max-width: 36ch; margin: 16px 0 0; color: var(--color-on-surface-variant); font: var(--type-lead); letter-spacing: var(--type-title-tracking); text-wrap: pretty; }
 
 .aside { display: grid; align-content: start; justify-items: start; }
 .links { width: 100%; --list-container: var(--color-surface-container); }

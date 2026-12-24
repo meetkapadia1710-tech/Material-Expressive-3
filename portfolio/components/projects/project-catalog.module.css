@@ -21,7 +21,7 @@
 .group { margin-top: 56px; scroll-margin-top: 36px; }
 .group-featured { margin-top: 16px; }
 .groupHeader { margin-bottom: 20px; }
-.groupHeader h2 { margin: 0; font: var(--type-headline-medium); letter-spacing: -.045em; }
+.groupHeader h2 { margin: 0; font: var(--type-headline-medium); letter-spacing: var(--type-headline-tracking); }
 .groupHeader p { max-width: 60ch; margin: 8px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-large); }
 
 /* ---- Cards: every part has its own row, shared with the card beside it ----- */
@@ -35,7 +35,7 @@
 .body { display: contents; }
 .body > * { margin-inline: 24px; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 28px; margin-top: 20px; color: var(--color-on-surface-variant); font: var(--type-label-medium); }
-.title { margin-block: 4px 0; font: var(--type-title-large); letter-spacing: -.03em; }
+.title { margin-block: 4px 0; font: var(--type-title-large); letter-spacing: var(--type-title-tracking); }
 .summary { max-width: 60ch; margin-block: 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
 .stack { display: flex; flex-wrap: wrap; align-content: start; gap: 6px; margin-block: 16px 0; padding: 0; list-style: none; }
 /* Above the link that covers the card. */
@@ -43,7 +43,7 @@
 
 /* The hero moment: the first featured project. */
 .hero { grid-column: 1 / -1; border-radius: var(--shape-extra-large); }
-.hero .title { font: var(--type-headline-large-emphasized); letter-spacing: -.045em; }
+.hero .title { font: var(--type-headline-large-emphasized); letter-spacing: var(--type-headline-tracking); }
 .hero .title svg { width: 32px; height: 32px; margin-top: 10px; }
 .hero .summary { font: var(--type-body-large); }
 

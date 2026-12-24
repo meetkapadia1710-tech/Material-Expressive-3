@@ -26,7 +26,6 @@ export function renderOgImage(data: OgPreviewData): ImageResponse {
           flexDirection: "column",
           backgroundColor: OG_COLORS.background,
           padding: "48px",
-          fontFamily: "Manrope, sans-serif",
           position: "relative",
           overflow: "hidden",
         }}

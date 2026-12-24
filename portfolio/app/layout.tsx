@@ -18,7 +18,7 @@ export const revalidate = 3600;
 
 // `optional` never swaps visible text, so late fonts cannot move the page. The
 // stand-ins are in styles/font-fallbacks.css; lib/late-fonts.ts handles late arrivals.
-const displayFont = localFont({ src: "../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2", variable: "--font-display-local", display: "optional", weight: "200 800", adjustFontFallback: false });
+const displayFont = localFont({ src: "./fonts/google-sans-flex-round.woff2", variable: "--font-display-local", display: "optional", weight: "400 800", adjustFontFallback: false });
 const bodyFont = localFont({ src: "../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2", variable: "--font-body-local", display: "optional", weight: "100 1000", adjustFontFallback: false });
 
 export const metadata: Metadata = {

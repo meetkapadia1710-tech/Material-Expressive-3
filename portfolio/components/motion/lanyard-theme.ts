@@ -113,8 +113,8 @@ export function createCardFrontSvg(t: ActiveThemeTokens): string {
     <!-- Star Spark in Chip -->
     <path d="M84 102 L86 112 L96 114 L86 116 L84 126 L82 116 L72 114 L82 112 Z" fill="${t.onSecondary}" />
     <!-- Header Titles -->
-    <text x="120" y="108" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="18" font-weight="800" fill="${t.onPrimary}" letter-spacing="0.5">MEET KAPADIA</text>
-    <text x="120" y="130" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="12" font-weight="600" fill="${t.onPrimary}" opacity="0.85" letter-spacing="1">PORTFOLIO · 2026</text>
+    <text x="120" y="108" font-family="'Google Sans Flex', 'DM Sans', -apple-system, sans-serif" font-size="18" font-weight="800" fill="${t.onPrimary}" letter-spacing="0.5">MEET KAPADIA</text>
+    <text x="120" y="130" font-family="'Google Sans Flex', 'DM Sans', -apple-system, sans-serif" font-size="12" font-weight="600" fill="${t.onPrimary}" opacity="0.85" letter-spacing="1">PORTFOLIO · 2026</text>
 
     <!-- Decorative Orbiting Halo -->
     <circle cx="256" cy="265" r="110" fill="none" stroke="${t.isDark ? t.primaryContainer : t.primary}" stroke-width="2" stroke-dasharray="6 8" opacity="0.4" />
@@ -126,21 +126,21 @@ export function createCardFrontSvg(t: ActiveThemeTokens): string {
       <circle cx="58" cy="-56" r="10" fill="${cardBg}" />
       <circle cx="58" cy="-56" r="7" fill="${t.primary}" />
       <!-- 'MK' Typography -->
-      <text x="0" y="16" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="48" font-weight="900" fill="${t.onSecondary}" text-anchor="middle" letter-spacing="-1" transform="rotate(-7)">MK</text>
+      <text x="0" y="16" font-family="'Google Sans Flex', 'DM Sans', -apple-system, sans-serif" font-size="48" font-weight="900" fill="${t.onSecondary}" text-anchor="middle" letter-spacing="-1" transform="rotate(-7)">MK</text>
     </g>
 
     <!-- Name Badge -->
     <rect x="56" y="385" width="400" height="52" rx="26" fill="${namePillBg}" stroke="${namePillBorder}" stroke-width="1.5" />
-    <text x="256" y="419" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="22" font-weight="800" fill="${t.onSurface}" text-anchor="middle" letter-spacing="0.5">MEET KAPADIA</text>
+    <text x="256" y="419" font-family="'Google Sans Flex', 'DM Sans', -apple-system, sans-serif" font-size="22" font-weight="800" fill="${t.onSurface}" text-anchor="middle" letter-spacing="0.5">MEET KAPADIA</text>
 
     <!-- Role Pill -->
     <rect x="64" y="446" width="384" height="44" rx="22" fill="${t.primaryContainer}" />
-    <text x="256" y="465" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="11" font-weight="700" fill="${t.onPrimaryContainer}" text-anchor="middle" letter-spacing="0.6">${rolePrimary}</text>
-    <text x="256" y="481" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="10" font-weight="650" fill="${t.onPrimaryContainer}" text-anchor="middle" letter-spacing="0.6">${roleSecondary}</text>
+    <text x="256" y="465" font-family="'Google Sans Flex', 'DM Sans', -apple-system, sans-serif" font-size="11" font-weight="700" fill="${t.onPrimaryContainer}" text-anchor="middle" letter-spacing="0.6">${rolePrimary}</text>
+    <text x="256" y="481" font-family="'Google Sans Flex', 'DM Sans', -apple-system, sans-serif" font-size="10" font-weight="650" fill="${t.onPrimaryContainer}" text-anchor="middle" letter-spacing="0.6">${roleSecondary}</text>
 
     <!-- Education Pill -->
     <rect x="96" y="498" width="320" height="34" rx="17" fill="${t.secondary}" />
-    <text x="256" y="521" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="12" font-weight="700" fill="${t.onSecondary}" text-anchor="middle" letter-spacing="0.8">${shortEducation}</text>
+    <text x="256" y="521" font-family="'Google Sans Flex', 'DM Sans', -apple-system, sans-serif" font-size="12" font-weight="700" fill="${t.onSecondary}" text-anchor="middle" letter-spacing="0.8">${shortEducation}</text>
 
     <!-- Bottom Strip: Holographic Chip & Barcode -->
     <rect x="52" y="565" width="76" height="54" rx="10" fill="url(#chipGrad)" />
@@ -189,7 +189,7 @@ export function createCardFrontSvg(t: ActiveThemeTokens): string {
       <rect x="289" y="0" width="4" height="42" />
       <rect x="297" y="0" width="3" height="42" />
     </g>
-    <text x="295" y="624" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="11" font-weight="600" fill="${t.outline}" text-anchor="middle" letter-spacing="1">${profile.location.label.toUpperCase()}</text>
+    <text x="295" y="624" font-family="'Google Sans Flex', 'DM Sans', -apple-system, sans-serif" font-size="11" font-weight="600" fill="${t.outline}" text-anchor="middle" letter-spacing="1">${profile.location.label.toUpperCase()}</text>
   </svg>`;
 
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
@@ -227,17 +227,17 @@ export function createCardBackSvg(t: ActiveThemeTokens): string {
 
     <!-- Center Panel -->
     <rect x="52" y="210" width="408" height="260" rx="28" fill="${panelBg}" stroke="${cardBorder}" stroke-width="1.5" />
-    <text x="256" y="246" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="14" font-weight="800" fill="${t.primary}" text-anchor="middle" letter-spacing="1.5">MATERIAL 3 EXPRESSIVE</text>
-    <text x="256" y="274" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="20" font-weight="900" fill="${t.onSurface}" text-anchor="middle" letter-spacing="0.5">PORTFOLIO ARCHITECTURE</text>
+    <text x="256" y="246" font-family="'Google Sans Flex', 'DM Sans', -apple-system, sans-serif" font-size="14" font-weight="800" fill="${t.primary}" text-anchor="middle" letter-spacing="1.5">MATERIAL 3 EXPRESSIVE</text>
+    <text x="256" y="274" font-family="'Google Sans Flex', 'DM Sans', -apple-system, sans-serif" font-size="20" font-weight="900" fill="${t.onSurface}" text-anchor="middle" letter-spacing="0.5">PORTFOLIO ARCHITECTURE</text>
 
     <!-- Feature Pills -->
     <rect x="80" y="302" width="352" height="34" rx="17" fill="${t.primaryContainer}" />
-    <text x="256" y="324" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="12" font-weight="700" fill="${t.onPrimaryContainer}" text-anchor="middle" letter-spacing="0.6">FLUID SPRINGS · DYNAMIC SEED</text>
+    <text x="256" y="324" font-family="'Google Sans Flex', 'DM Sans', -apple-system, sans-serif" font-size="12" font-weight="700" fill="${t.onPrimaryContainer}" text-anchor="middle" letter-spacing="0.6">FLUID SPRINGS · DYNAMIC SEED</text>
 
     <rect x="80" y="348" width="352" height="34" rx="17" fill="${t.secondary}" />
-    <text x="256" y="370" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="12" font-weight="700" fill="${t.onSecondary}" text-anchor="middle" letter-spacing="0.6">HCT COLOR HARMONY · SPATIAL MOTION</text>
+    <text x="256" y="370" font-family="'Google Sans Flex', 'DM Sans', -apple-system, sans-serif" font-size="12" font-weight="700" fill="${t.onSecondary}" text-anchor="middle" letter-spacing="0.6">HCT COLOR HARMONY · SPATIAL MOTION</text>
 
-    <text x="256" y="425" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="12" font-weight="600" fill="${t.outline}" text-anchor="middle" letter-spacing="0.5">THOUGHTFUL SOFTWARE · ALWAYS LEARNING</text>
+    <text x="256" y="425" font-family="'Google Sans Flex', 'DM Sans', -apple-system, sans-serif" font-size="12" font-weight="600" fill="${t.outline}" text-anchor="middle" letter-spacing="0.5">THOUGHTFUL SOFTWARE · ALWAYS LEARNING</text>
 
     <!-- QR Code Block -->
     <rect x="201" y="495" width="110" height="110" rx="16" fill="${t.secondary}" />
@@ -263,8 +263,8 @@ export function createCardBackSvg(t: ActiveThemeTokens): string {
       <rect x="278" y="565" width="12" height="12" />
     </g>
 
-    <text x="256" y="626" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="10" font-weight="700" fill="${t.onSurface}" text-anchor="middle" letter-spacing="1">SCAN TO CONNECT</text>
-    <text x="256" y="644" font-family="'Manrope', 'DM Sans', -apple-system, sans-serif" font-size="10" font-weight="600" fill="${t.primary}" text-anchor="middle" letter-spacing="0.5">${linkedInHandle}</text>
+    <text x="256" y="626" font-family="'Google Sans Flex', 'DM Sans', -apple-system, sans-serif" font-size="10" font-weight="700" fill="${t.onSurface}" text-anchor="middle" letter-spacing="1">SCAN TO CONNECT</text>
+    <text x="256" y="644" font-family="'Google Sans Flex', 'DM Sans', -apple-system, sans-serif" font-size="10" font-weight="600" fill="${t.primary}" text-anchor="middle" letter-spacing="0.5">${linkedInHandle}</text>
   </svg>`;
 
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
@@ -290,7 +290,7 @@ export function createStrapSvg(t: ActiveThemeTokens): string {
       <rect x="-14" y="-36" width="28" height="28" rx="9" fill="${accentColor}" />
       <path d="M0 -30 L2 -24 L8 -22 L2 -20 L0 -14 L-2 -20 L-8 -22 L-2 -24 Z" fill="${t.onSecondary}" />
       <rect x="-64" y="2" width="128" height="28" rx="14" fill="${t.primary}" />
-      <text x="0" y="21" font-family="'Manrope', -apple-system, sans-serif" font-size="12" font-weight="800" fill="${t.onPrimary}" text-anchor="middle" letter-spacing="1">MK · M3</text>
+      <text x="0" y="21" font-family="'Google Sans Flex', -apple-system, sans-serif" font-size="12" font-weight="800" fill="${t.onPrimary}" text-anchor="middle" letter-spacing="1">MK · M3</text>
     </g>
 
     <!-- Repeating Element 2 -->
@@ -298,7 +298,7 @@ export function createStrapSvg(t: ActiveThemeTokens): string {
       <rect x="-14" y="-36" width="28" height="28" rx="9" fill="${accentColor}" />
       <path d="M0 -30 L2 -24 L8 -22 L2 -20 L0 -14 L-2 -20 L-8 -22 L-2 -24 Z" fill="${t.onSecondary}" />
       <rect x="-64" y="2" width="128" height="28" rx="14" fill="${t.primary}" />
-      <text x="0" y="21" font-family="'Manrope', -apple-system, sans-serif" font-size="12" font-weight="800" fill="${t.onPrimary}" text-anchor="middle" letter-spacing="1">PORTFOLIO</text>
+      <text x="0" y="21" font-family="'Google Sans Flex', -apple-system, sans-serif" font-size="12" font-weight="800" fill="${t.onPrimary}" text-anchor="middle" letter-spacing="1">PORTFOLIO</text>
     </g>
   </svg>`;
 

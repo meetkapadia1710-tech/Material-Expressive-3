@@ -4,7 +4,7 @@
 
 .header { padding-block: 16px 28px; }
 .header > p { margin: 0 0 12px; color: var(--color-on-surface-variant); font: var(--type-label-large); }
-.header h1 { margin: 0; font: var(--type-display-small-emphasized); letter-spacing: -.055em; overflow-wrap: anywhere; text-wrap: balance; }
+.header h1 { margin: 0; font: var(--type-display-small-emphasized); letter-spacing: var(--type-display-tracking); overflow-wrap: anywhere; text-wrap: balance; }
 
 /* ---- Opening: the hero and the facts beside it ------------------------------ */
 .opening { display: grid; gap: 28px; }
@@ -46,11 +46,11 @@
 /* ---- Body ------------------------------------------------------------------- */
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 40px; }
 .content { display: grid; gap: 48px; min-width: 0; }
-.section > h2 { margin: 0 0 16px; font: var(--type-title-large); letter-spacing: -.03em; }
+.section > h2 { margin: 0 0 16px; font: var(--type-title-large); letter-spacing: var(--type-title-tracking); }
 .section h3 { margin: 24px 0 8px; font: var(--type-title-small); }
 .section h2 + h3 { margin-top: 0; }
 .section > p { max-width: 68ch; margin: 0; color: var(--color-on-surface-variant); font: var(--type-body-large); line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
-.overview > p { max-width: 36ch; color: var(--color-on-surface); font: var(--type-lead); letter-spacing: -.02em; text-wrap: pretty; }
+.overview > p { max-width: 36ch; color: var(--color-on-surface); font: var(--type-lead); letter-spacing: var(--type-title-tracking); text-wrap: pretty; }
 .panel { padding: 24px; border-radius: var(--shape-medium); background: var(--color-surface-container); }
 
 .features { --list-container: var(--color-surface-container); }
@@ -86,7 +86,7 @@
 .direction svg { width: 20px; height: 20px; }
 .neighbor[rel="prev"] .direction svg { rotate: 180deg; }
 .neighbor[rel="next"] .direction { flex-direction: row-reverse; justify-content: flex-end; }
-.neighborName { align-self: end; font: var(--type-headline-small); letter-spacing: -.03em; overflow-wrap: anywhere; }
+.neighborName { align-self: end; font: var(--type-headline-small); letter-spacing: var(--type-headline-tracking); overflow-wrap: anywhere; }
 .neighborShape { display: grid; grid-area: 1 / 2 / 3; align-self: center; place-items: center; width: 72px; height: 72px; background: var(--color-primary); color: var(--color-on-primary); }
 .neighborShape svg { width: 28px; height: 28px; }
 /* The arrow sets off to its side, and a press goes further. */

@@ -1,7 +1,7 @@
 /* A simple path. The node says how far a topic is: filled, tonal or only an outline. */
 .roadmap { margin-top: 72px; }
 .roadmap header { margin-bottom: 28px; }
-.roadmap h2 { margin: 0; font: var(--type-headline-medium); letter-spacing: -.045em; }
+.roadmap h2 { margin: 0; font: var(--type-headline-medium); letter-spacing: var(--type-headline-tracking); }
 .roadmap header p { max-width: 60ch; margin: 8px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-large); }
 .roadmap ol, .roadmap ul { margin: 0; padding: 0; list-style: none; }
 .roadmap ol > li { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px 20px; padding-bottom: 36px; }
@@ -17,7 +17,7 @@
 [data-stage="exploring"] > .node { background: var(--color-surface-container); color: var(--color-on-surface-variant); }
 
 .topic > * { margin: 0; }
-.topic h3 { margin-block: 2px 6px; font: var(--type-title-medium); letter-spacing: -.02em; }
+.topic h3 { margin-block: 2px 6px; font: var(--type-title-medium); letter-spacing: var(--type-title-tracking); }
 .topic p { max-width: 60ch; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
 .topic > .stage { color: var(--color-primary); font: var(--type-label-large); }
 .roadmap ol ul { grid-column: 2; color: var(--color-on-surface-variant); font: var(--type-body-medium); }

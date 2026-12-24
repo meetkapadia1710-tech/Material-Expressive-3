@@ -1,6 +1,6 @@
 .samples { margin-top: 72px; }
 .samples header { margin-bottom: 24px; }
-.samples h2 { margin: 0; font: var(--type-headline-medium); letter-spacing: -.045em; }
+.samples h2 { margin: 0; font: var(--type-headline-medium); letter-spacing: var(--type-headline-tracking); }
 .samples header p { max-width: 68ch; margin: 8px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-large); }
 .samples header .illustrative { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; font: var(--type-body-medium); }
 .tabs { width: fit-content; max-width: 100%; margin-bottom: 8px; }
@@ -9,7 +9,7 @@
 .panel p { max-width: 72ch; margin: 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
 .about { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
 .about > button { flex: none; white-space: nowrap; }
-.panel h3 { margin: 0; font: var(--type-title-medium); letter-spacing: -.02em; }
+.panel h3 { margin: 0; font: var(--type-title-medium); letter-spacing: var(--type-title-tracking); }
 .panel h4 { margin: 20px 0 4px; font: var(--type-label-large); }
 
 .samples .code {

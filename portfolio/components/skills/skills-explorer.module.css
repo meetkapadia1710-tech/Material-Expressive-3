@@ -28,8 +28,8 @@
 .group > header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
 .shape { display: grid; flex: none; place-items: center; width: 56px; height: 56px; background: var(--color-primary); color: var(--color-on-primary); }
 .shape svg { width: 26px; height: 26px; }
-.group h2 { flex: 1; min-width: 0; margin: 0; font: var(--type-headline-small); letter-spacing: -.035em; overflow-wrap: anywhere; }
-.count { max-height: 56px; font: var(--type-stat-large); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.group h2 { flex: 1; min-width: 0; margin: 0; font: var(--type-headline-small); letter-spacing: var(--type-headline-tracking); overflow-wrap: anywhere; }
+.count { max-height: 56px; font: var(--type-stat-large); letter-spacing: var(--type-display-tracking); font-variant-numeric: tabular-nums; }
 .group h3 { width: fit-content; margin: 0 0 4px; font: var(--type-label-large); }
 .group [data-practice] + [data-practice] { margin-top: 16px; }
 .group ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
