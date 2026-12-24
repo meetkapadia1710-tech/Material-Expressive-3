@@ -28,7 +28,7 @@ export function AchievementsPage({ data = achievementsData, codingStats, childre
 
   return (
     <article className="page-width">
-      <PageHeader title={copy.title} text={copy.description} icon="trophy" shape="cookie" />
+      <PageHeader title={copy.title} text={copy.description} page="achievements" icon="trophy" form="sunny" change="cookie7" />
       {sections.length > 1 ? <SectionNav className={styles.nav} sections={sections} label={copy.navigation.label} /> : null}
 
       {hasCoding ? (

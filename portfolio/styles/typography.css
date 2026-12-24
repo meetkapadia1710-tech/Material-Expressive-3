@@ -36,6 +36,10 @@
   --type-label-small: 600 12px/1.5 var(--body);
   --type-label-small-size: 12px;
   /* For words inside a shape that is a size container. */
+  /* The title of a page, on its own color (styles/stage.css). It never breaks. */
+  --type-stage-size: clamp(50px, 8.05vw, 116px);
+  --type-stage: 750 var(--type-stage-size)/1 var(--display);
+  --type-stage-text: 400 21px/1.5 var(--body);
   --type-hero-shape: 400 13cqi/1.04 var(--display);
   --type-hero-shape-emphasized: 800 13cqi/1.04 var(--display);
   /* The one number that is a hero moment. */
@@ -69,6 +73,8 @@
     --type-headline-medium: 550 var(--type-headline-medium-size)/1.2 var(--display);
     --type-title-large-size: clamp(1.375rem, 4.7vw, 1.6875rem);
     --type-title-large: 550 var(--type-title-large-size)/1.25 var(--display);
+    --type-stage-size: clamp(2.125rem, 11.3vw, 2.875rem);
+    --type-stage-text: 400 1rem/1.5 var(--body);
     --type-body-medium-size: 1rem;
     --type-body-medium: 400 var(--type-body-medium-size)/1.5 var(--body);
   }

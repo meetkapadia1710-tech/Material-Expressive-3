@@ -8,7 +8,7 @@ export const metadata = { alternates: { canonical: "/projects" }, title: pageCop
 
 export default function Page() {
   return <div className={`page-width ${styles.page}`}>
-    <PageHeader title={pageCopy.projects.title} text={pageCopy.projects.description} icon="layers" shape="cookie" />
+    <PageHeader title={pageCopy.projects.title} text={pageCopy.projects.description} page="projects" icon="layers" form="cookie9" change="flower" />
     <ProjectCatalog entries={projects} />
   </div>;
 }

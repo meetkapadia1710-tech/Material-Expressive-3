@@ -1,0 +1,59 @@
+"use client";
+
+import { useLayoutEffect, useRef } from "react";
+import { MaterialForm } from "@/components/motion/material-form";
+import { turnBack, turnInto } from "@/lib/shapes/change-form";
+import type { MaterialShapeName } from "@/lib/shapes/material-shapes";
+
+/** The form of the page before this one. The first page has none. */
+let before: MaterialShapeName | undefined;
+/** The new page fades in first. */
+const ARRIVE_DELAY_MS = 100;
+const TAP_MS = 450;
+
+/**
+ * The form of a `<Stage>`. It arrives as the form of the last page and turns into its own. A mouse
+ * turns it into `change` for as long as it stays on the form, a tap for a moment.
+ */
+export function StageForm({ form, change }: { form: MaterialShapeName; change: MaterialShapeName }) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+    const from = before;
+    before = form;
+    if (element && from && from !== form) turnBack(element, form, from, "--m3-spatial-slow", ARRIVE_DELAY_MS);
+  }, [form]);
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    let timer = 0;
+    let turned = false;
+    const turn = (on: boolean) => {
+      window.clearTimeout(timer);
+      if (turned === on) return;
+      turned = on;
+      (on ? turnInto : turnBack)(element, form, change);
+    };
+    // The mouse has to move. A form that only scrolls past below it stays as it is.
+    const onMove = ({ pointerType, movementX, movementY }: PointerEvent) => { if (pointerType === "mouse" && (movementX || movementY)) turn(true); };
+    const onLeave = ({ pointerType }: PointerEvent) => { if (pointerType === "mouse") turn(false); };
+    const onTap = (event: MouseEvent) => {
+      if ((event as PointerEvent).pointerType === "mouse") return;
+      turn(true);
+      timer = window.setTimeout(() => turn(false), TAP_MS);
+    };
+    element.addEventListener("pointermove", onMove);
+    element.addEventListener("pointerleave", onLeave);
+    element.addEventListener("click", onTap);
+    return () => {
+      window.clearTimeout(timer);
+      element.removeEventListener("pointermove", onMove);
+      element.removeEventListener("pointerleave", onLeave);
+      element.removeEventListener("click", onTap);
+    };
+  }, [form, change]);
+
+  return <MaterialForm ref={ref} className="stage-form" name={form} />;
+}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icon";
 import { MorphingShape } from "@/components/motion/morphing-shape";
+import { Stage } from "@/components/ui/stage";
 import { contactCopy as copy } from "@/content/contact";
 import { links } from "@/content/links";
 import { Availability, CopyAddress } from "./contact-details";
@@ -22,11 +23,13 @@ export function ContactPage() {
   const { email } = links;
   return (
     <article className={`page-width ${styles.page}`}>
-      <header className={styles.intro}>
-        <h1>{opening} <span>{idea}</span></h1>
-        <p>{copy.invitation}</p>
-      </header>
-      <ContactForm />
+      <Stage page="contact" icon="chat" form="cookie12" change="softBurst" growing>
+        <header>
+          <h1>{opening} <span>{idea}</span></h1>
+          <p>{copy.invitation}</p>
+        </header>
+        <ContactForm />
+      </Stage>
       <aside className={styles.aside} aria-label="Contact details and social profiles">
         <h2 className="m3-list-title">{copy.linksTitle}</h2>
         <ul className={`m3-list ${styles.links}`}>

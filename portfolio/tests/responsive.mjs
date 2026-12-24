@@ -84,6 +84,16 @@ function inspectLayout() {
     const title = card.querySelector('h3')?.getBoundingClientRect();
     if (picture?.width && title && Math.min(picture.right, title.right) - Math.max(picture.left, title.left) > 1 && Math.min(picture.bottom, title.bottom) - Math.max(picture.top, title.top) > 1) flags.covered.push(card.querySelector('h3').textContent);
   }
+  // The color a page opens with: its words stand beside or below the form, not on it.
+  const words = document.createTreeWalker(document.querySelector('main .stage') ?? document.createElement('p'), NodeFilter.SHOW_TEXT);
+  while (words.nextNode()) {
+    const range = document.createRange();
+    range.selectNodeContents(words.currentNode);
+    if (!words.currentNode.data.trim() || words.currentNode.parentElement.closest('form, a, button, .stage-ground')) continue;
+    for (const { left, right, top, bottom } of range.getClientRects()) {
+      if ([left + 1, (left + right) / 2, right - 1].some((x) => [top + (bottom - top) / 4, bottom - (bottom - top) / 4].some((y) => document.elementsFromPoint(x, y).some((element) => element.matches('.stage-form'))))) flags.covered.push(`${words.currentNode.data.slice(0, 40)} (on the form)`);
+    }
+  }
   return { viewport, scrollWidth: document.scrollingElement.scrollWidth, ...flags };
 }
 
@@ -95,7 +105,7 @@ function record(result) {
     ...result.overlaps.map((item) => `overlap ${item.first} / ${item.second}`),
     ...result.small.map((item) => `target ${item.element} (${item.bounds.slice(2).join('×')})`),
     ...result.clipped.map((item) => `clipped ${item.element}`),
-    ...result.covered.map((title) => `title under its picture: ${title}`),
+    ...result.covered.map((title) => `words covered: ${title}`),
   ].filter(Boolean);
   if (issues.length) failures.push(`${result.route} ${result.width}px ${result.scheme} ${result.seed ?? 'Default'}: ${issues.join(', ')}`);
 }
@@ -408,29 +418,107 @@ async function verifyWayBack() {
   console.log('The way back completed');
 }
 
-/** The shape of the 404 and the offline page: it leans toward the mouse and morphs while it is pressed. What is on it stays still. */
-async function verifyMessageShape(page, box, name) {
-  const read = () => box.evaluate(async (el) => {
+/** The form on the color a page opens with: it leans toward the mouse and turns into another one. What is on it stays still. */
+async function verifyStageForm(page, box, name) {
+  const read = () => box.evaluate((el) => {
     const [shape, still] = el.children;
-    await Promise.all(shape.getAnimations().map((animation) => animation.finished.catch(() => {})));
     const { translate, clipPath } = getComputedStyle(shape);
     const { x, y } = still.getBoundingClientRect();
     return { lean: translate === 'none' ? [0, 0] : translate.split(' ').map(parseFloat), clipPath, still: [x, y].map(Math.round) };
   });
+  // Not the turn that follows the scrolling, which never ends.
+  const atRest = async () => {
+    await page.waitForFunction((el) => el.firstElementChild.getAnimations().every(({ timeline, playState }) => timeline !== document.timeline || playState === 'finished'), await box.elementHandle());
+    return read();
+  };
   const { x, y, width, height } = await box.boundingBox();
-  const rest = await read();
-  await box.evaluate((el) => el.addEventListener('transitionrun', ({ propertyName }) => { el.dataset.glides = propertyName; }, { once: true }));
-  await page.mouse.move(x + width * .8, y + height / 2);
-  const over = await read();
-  assert.equal(await box.getAttribute('data-glides'), 'translate', `${name} glides there instead of jumping`);
-  assert.ok(over.lean[0] > 3 && over.lean[0] <= 6, `${name} leans toward the mouse, ${over.lean}`);
-  assert.equal(over.clipPath, rest.clipPath, `${name} keeps its outline under the mouse`);
-  assert.deepEqual(over.still, rest.still, `${name}: what is on the shape stays still`);
-  await page.mouse.down();
-  assert.notEqual((await read()).clipPath, rest.clipPath, `${name} morphs when pressed`);
-  await page.mouse.up();
+  const rest = await atRest();
+  await page.mouse.move(x + width * .6, y + height * .5);
+  await page.mouse.move(x + width * .7, y + height * .5, { steps: 3 });
+  const over = await atRest();
+  assert.ok(over.lean[0] > 3 && over.lean[0] <= 12, `${name} leans toward the mouse, ${over.lean}`);
+  assert.notEqual(over.clipPath, rest.clipPath, `${name} turns into another form under the mouse`);
+  assert.deepEqual(over.still, rest.still, `${name}: what is on the form stays still`);
   await page.mouse.move(2, 2);
-  assert.deepEqual(await read(), { ...rest, lean: [0, 0] }, `${name} comes back`);
+  await page.waitForFunction(([el, clipPath]) => getComputedStyle(el.firstElementChild).clipPath === clipPath, [await box.elementHandle(), rest.clipPath]);
+  assert.deepEqual(await atRest(), { ...rest, lean: [0, 0] }, `${name} comes back`);
+}
+
+/** Each page opens with a form of its own. It arrives as the form of the page before, answers a finger, and stays as it is for whoever wants no motion. */
+async function verifyStages() {
+  const forms = { projects: 'cookie9', skills: 'diamond', achievements: 'sunny', about: 'clover4', contact: 'cookie12' };
+  await Promise.all([[1440, 900, false], [390, 844, false], [1440, 900, true]].map(async ([width, height, still]) => {
+    const touch = width < 840;
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: touch, hasTouch: touch, reducedMotion: still ? 'reduce' : 'no-preference' });
+    try {
+      await context.addInitScript((key) => {
+        sessionStorage.setItem(key, 'true');
+        window.shifts = [];
+        new PerformanceObserver((list) => window.shifts.push(...list.getEntries().filter(({ hadRecentInput }) => !hadRecentInput).map(({ value }) => value))).observe({ type: 'layout-shift', buffered: true });
+      }, introKey);
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', ({ message }) => errors.push(message));
+      const form = page.locator('.stage-form');
+      const changes = () => form.evaluate((el) => el.getAnimations().filter(({ timeline }) => timeline === document.timeline).map((animation) => animation.effect.getKeyframes().map(({ clipPath }) => clipPath?.slice(0, 40))));
+      const own = (name) => page.waitForFunction((name) => {
+        const el = document.querySelector('.stage-form');
+        return el && getComputedStyle(el).clipPath === `url("#form-${name}")` && !el.getAnimations().some(({ timeline }) => timeline === document.timeline);
+      }, forms[name]);
+      const visit = async (name) => {
+        if (touch) await page.waitForFunction((path) => !dispatchEvent(new CustomEvent('portfolio:route-request', { detail: path, cancelable: true })), `/${name}`);
+        else await page.locator(`.site-header a[href="/${name}"]`).first().click();
+        await page.locator(`[data-stage="${name}"]`).waitFor();
+      };
+      await page.goto(`${base}/projects`, { waitUntil: 'load' });
+      await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
+      assert.deepEqual(await changes(), [], 'the first page has its own form from the start');
+      await own('projects');
+      for (const name of ['skills', 'achievements']) {
+        await visit(name);
+        assert.equal((await changes()).length, still ? 0 : 1, `${name} at ${width}px ${still ? 'has its own form at once' : 'arrives as the form before'}`);
+        await own(name);
+      }
+      await page.goBack();
+      await page.locator('[data-stage="skills"]').waitFor();
+      await own('skills');
+      // Nobody waits for a form: the next page comes while it still turns.
+      for (const name of ['about', 'contact', 'projects', 'about']) await visit(name);
+      await own('about');
+      await page.goto(`${base}/projects`, { waitUntil: 'load' });
+      await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
+      const box = await page.locator('.stage-art').boundingBox();
+      const at = [box.x + box.width * .4, box.y + box.height * .5];
+      if (touch) {
+        await page.touchscreen.tap(...at);
+        assert.equal((await changes()).length, 1, 'a tap turns the form');
+        await own('projects');
+        for (let tap = 0; tap < 6; tap += 1) await page.touchscreen.tap(...at);
+        await own('projects');
+      } else {
+        await page.mouse.move(...at);
+        await page.mouse.move(at[0] + 12, at[1], { steps: 3 });
+        assert.equal((await changes()).length, still ? 0 : 1, still ? 'without motion the mouse changes nothing' : 'the mouse turns the form');
+        await page.mouse.move(at[0], height - 4);
+        await own('projects');
+        for (let pass = 0; pass < 6; pass += 1) { await page.mouse.move(...at); await page.mouse.move(at[0] + 9, at[1]); await page.mouse.move(at[0], height - 4); }
+        await own('projects');
+        // The page scrolls below a mouse that lies still.
+        await page.mouse.wheel(0, 0);
+        await page.evaluate(() => scrollTo({ top: 300, behavior: 'instant' }));
+        await page.waitForTimeout(120);
+        assert.deepEqual(await changes(), [], 'scrolling alone turns no form into another one');
+        const turned = await form.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).b);
+        assert.equal(turned > 0.3, !still, `the form ${still ? 'does not turn' : 'turns'} with the scrolling, ${turned}`);
+      }
+      assert.deepEqual(errors, []);
+      const shift = await page.evaluate(() => window.shifts.reduce((sum, value) => sum + value, 0));
+      assert.equal(shift, 0, `nothing shifts at ${width}px, ${shift}`);
+    } finally {
+      await context.close();
+    }
+  }));
+  console.log('The color every page opens with completed');
 }
 
 async function verifyOfflineFallback() {
@@ -452,12 +540,12 @@ async function verifyOfflineFallback() {
     assert.equal(await page.getByRole('link', { name: 'Try again' }).count(), 1);
     assert.equal(await page.getByRole('link', { name: 'Home' }).getAttribute('href'), '/');
     assert.equal(await page.getByRole('link', { name: 'Projects' }).getAttribute('href'), '/projects');
-    await verifyMessageShape(page, page.locator('.art'), 'the offline shape');
+    await verifyStageForm(page, page.locator('.art'), 'the offline form');
     await context.setOffline(false);
     await page.goto(base + '/phase-38-404');
     await page.locator('[data-route-ready="true"]').waitFor({ state: 'attached' });
-    await page.locator('.m3-empty-shape[data-shared-morph][data-pointer-effect]').waitFor();
-    await verifyMessageShape(page, page.locator('.m3-empty-art'), 'the 404 shape');
+    await page.locator('.stage-form[data-pointer-effect]').waitFor();
+    await verifyStageForm(page, page.locator('.stage-art'), 'the 404 form');
   } finally { await context.close(); }
 }
 
@@ -1110,8 +1198,8 @@ async function verifyPhase52Features() {
 
     await page.setViewportSize({ width: 1024, height: 820 });
     await page.goto(base + '/about', { waitUntil: 'load' });
-    await page.locator('#about-bio [data-shared-morph]').waitFor({ state: 'attached' });
-    assert.equal(await page.locator('#about-bio [data-shared-morph]').count(), 1);
+    await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
+    assert.equal(await page.locator('.stage-form').evaluate((form) => form.getAnimations().length), 0);
 
     await page.setViewportSize({ width: 600, height: 820 });
     await page.goto(base + '/projects', { waitUntil: 'load' });
@@ -1920,6 +2008,8 @@ try {
     catch (error) { failures.push(`The way back: ${error.stack ?? error.message}`); }
     try { await verifyOfflineFallback(); }
     catch (error) { failures.push(`Offline fallback: ${error.message}`); }
+    try { await verifyStages(); }
+    catch (error) { failures.push(`The color every page opens with: ${error.message}`); }
     try { await verifyContactForm(); }
     catch (error) { failures.push(`Contact form: ${error.message}`); }
     if (!touchSmoke) {

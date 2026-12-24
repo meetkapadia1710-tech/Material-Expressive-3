@@ -1,0 +1,144 @@
+/*
+ * The color a page opens with (components/ui/stage.tsx). Each page has a pair of its own: a color
+ * for the panel and one for the form on it, both with their official text color. So the contrast
+ * holds in every palette.
+ */
+.stage[data-stage="projects"]      { --stage: var(--color-primary); --on-stage: var(--color-on-primary); --form: var(--color-secondary); --on-form: var(--color-on-secondary); }
+.stage[data-stage="about"]         { --stage: var(--color-primary-container); --on-stage: var(--color-on-primary-container); --form: var(--color-primary); --on-form: var(--color-on-primary); }
+.stage[data-stage="skills"]        { --stage: var(--color-secondary); --on-stage: var(--color-on-secondary); --form: var(--color-primary); --on-form: var(--color-on-primary); }
+.stage[data-stage="achievements"]  { --stage: var(--color-tertiary-container); --on-stage: var(--color-on-tertiary-container); --form: var(--color-tertiary); --on-form: var(--color-on-tertiary); }
+.stage[data-stage="contact"]       { --stage: var(--color-primary); --on-stage: var(--color-on-primary); --form: var(--color-tertiary-container); --on-form: var(--color-on-tertiary-container); }
+.stage[data-stage="resume"]        { --stage: var(--color-inverse-surface); --on-stage: var(--color-inverse-on-surface); --form: var(--color-inverse-primary); --on-form: var(--color-inverse-surface); }
+.stage[data-stage="lost"]          { --stage: var(--color-tertiary); --on-stage: var(--color-on-tertiary); --form: var(--color-tertiary-container); --on-form: var(--color-on-tertiary-container); }
+
+/* In the dark the main colors are light. As large as this they would glare, so the panel is dark and the form is bright. */
+:root[data-theme="dark"] {
+  & .stage[data-stage="projects"]      { --stage: var(--color-primary-container); --on-stage: var(--color-on-primary-container); --form: var(--color-secondary); --on-form: var(--color-on-secondary); }
+  & .stage[data-stage="about"]         { --stage: var(--color-surface-container-high); --on-stage: var(--color-on-surface); --form: var(--color-primary); --on-form: var(--color-on-primary); }
+  & .stage[data-stage="skills"]        { --stage: var(--color-secondary-container); --on-stage: var(--color-on-secondary-container); --form: var(--color-primary); --on-form: var(--color-on-primary); }
+  & .stage[data-stage="contact"]       { --stage: var(--color-primary-container); --on-stage: var(--color-on-primary-container); --form: var(--color-tertiary); --on-form: var(--color-on-tertiary); }
+  & .stage[data-stage="resume"]        { --stage: var(--color-surface-container-highest); --on-stage: var(--color-on-surface); --form: var(--color-inverse-primary); --on-form: var(--color-inverse-surface); }
+  & .stage[data-stage="lost"]          { --stage: var(--color-tertiary-container); --on-stage: var(--color-on-tertiary-container); --form: var(--color-tertiary); --on-form: var(--color-on-tertiary); }
+}
+/* In a palette made from one color the containers have that color, and the main ones are its darkest or its lightest tone. */
+:root[data-color-palette="seed"] {
+  & .stage[data-stage="projects"]      { --stage: var(--color-primary-container); --on-stage: var(--color-on-primary-container); --form: var(--color-inverse-primary); --on-form: var(--color-primary); }
+  & .stage[data-stage="skills"]        { --stage: var(--color-secondary-container); --on-stage: var(--color-on-secondary-container); --form: var(--color-primary); --on-form: var(--color-on-primary); }
+}
+:root[data-color-palette="seed"]:not([data-theme="dark"]) .stage[data-stage="about"] { --stage: var(--color-primary); --on-stage: var(--color-on-primary); --form: var(--color-primary-container); --on-form: var(--color-on-primary-container); }
+:root[data-color-palette="seed"][data-theme="dark"] .stage[data-stage="resume"] { --form: var(--color-primary-container); --on-form: var(--color-on-primary-container); }
+
+.form-outlines { position: absolute; }
+
+.stage {
+  /* Wider than the text below it, but never up to the edge of the window. */
+  --stage-out: min(72px, max(var(--page-inset) - 10px, (100vw - 1240px) / 2 - 28px));
+  --stage-pad: max(48px, var(--stage-out));
+  --stage-corner: 64px;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-height: min(470px, 62svh);
+  margin: 4px calc(-1 * var(--stage-out)) 40px;
+  padding: 56px var(--stage-pad);
+  border-radius: var(--stage-corner);
+  background: var(--stage);
+  color: var(--on-stage);
+}
+.stage h1 { margin: 0; font: var(--type-stage); letter-spacing: -.035em; }
+.stage h1 + p { max-width: 34ch; margin: 20px 0 0; font: var(--type-stage-text); text-wrap: pretty; }
+
+/* The edge of the panel cuts the form off, so it looks larger than the page. */
+.stage-ground { position: absolute; z-index: -1; inset: 0; overflow: hidden; overflow: clip; border-radius: inherit; }
+.stage-art { position: absolute; top: -6cqi; right: -9cqi; width: 46cqi; aspect-ratio: 1; color: var(--on-form); }
+.stage-form { position: absolute; inset: 0; background: var(--form); }
+.stage-mark { position: absolute; inset: 0; display: grid; place-items: center; font: 750 13cqi/1 var(--display); letter-spacing: -.035em; user-select: none; pointer-events: none; }
+.stage-mark svg { width: 30%; height: 30%; stroke-width: 1.5; }
+/* It turns while the page scrolls away from it. On a layer of its own nothing is drawn again. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .stage-form { will-change: transform; animation: stage-turn linear both; animation-timeline: scroll(root); animation-range: 0px 700px; }
+  }
+}
+@keyframes stage-turn { to { transform: rotate(80deg); } }
+
+/* Buttons in the page's own two colors. The site's would be hard to see on some of the panels. */
+.stage-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+.stage-actions .button.m3-state {
+  &, &:is(:hover, :focus-visible) { background: var(--form); color: var(--on-form); }
+  &:first-child, &:first-child:is(:hover, :focus-visible) { background: var(--on-stage); color: var(--stage); }
+  &:focus-visible { outline-color: var(--on-stage); }
+}
+
+@media (--below-expanded) {
+  .stage { --stage-pad: 40px; --stage-corner: 52px; padding-block: 40px; }
+  .stage-art { width: 40cqi; }
+  .stage-mark { font-size: 10cqi; }
+}
+@media (--compact) {
+  .stage { --stage-pad: 24px; min-height: min(372px, 58svh); --stage-corner: 44px; margin-block: 0 22px; padding-block: 28px; }
+  .stage h1 + p { margin-top: 10px; }
+  .stage-art { top: max(-18cqi, -72px); right: max(-20cqi, -80px); width: min(87cqi, 340px); }
+  .stage-mark { font-size: min(14cqi, 56px); }
+  .stage-actions { margin-top: 24px; }
+  .stage-actions .button { --button-space: 18px; }
+}
+
+/* ---- About: the story follows the title, beside the form or below it --------- */
+.stage[data-stage="about"] { justify-content: flex-start; }
+.stage[data-stage="about"] > header { max-width: 60cqi; }
+.stage[data-stage="about"] > section { max-width: 54cqi; }
+@media (--below-expanded) {
+  .stage[data-stage="about"] { padding-top: 34cqi; }
+  .stage[data-stage="about"] > :is(header, section) { max-width: none; }
+}
+@media (--compact) { .stage[data-stage="about"] { padding-top: min(68cqi, 264px); } }
+
+/* ---- Contact: the form to fill in stands on the color ------------------------ */
+.stage[data-stage="contact"] {
+  justify-content: flex-start;
+  & h1 { font-size: clamp(44px, 7cqi, 96px); font-weight: 550; }
+  & h1 span { display: block; font-weight: 750; }
+  & > form { align-self: stretch; color: var(--color-on-surface); }
+}
+@media (width >= 1000px) {
+  .stage[data-stage="contact"] {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+    gap: clamp(32px, 4cqi, 56px);
+    & > form { margin-block: -8px; }
+    & .stage-art { top: auto; right: auto; bottom: -9cqi; left: -9cqi; width: 41cqi; }
+  }
+}
+@media (width < 1000px) {
+  .stage[data-stage="contact"] {
+    padding: min(34cqi, 156px) 8px 8px;
+    & > header { padding: 0 calc(var(--stage-pad) - 8px) 28px; }
+    & > form { border-radius: calc(var(--stage-corner) - 8px); }
+    & .stage-art { top: max(-14cqi, -60px); right: max(-12cqi, -60px); width: min(58cqi, 260px); }
+  }
+}
+
+/* ---- Resume and 404 ----------------------------------------------------------- */
+.stage[data-stage="resume"] { margin-bottom: 20px; }
+@media (--expanded) { .stage[data-stage="resume"] { min-height: 0; } }
+.stage[data-stage="lost"] { min-height: max(470px, 74svh); margin-bottom: 24px; }
+.stage[data-stage="lost"] h1 { max-width: 60cqi; text-wrap: balance; }
+@media (--compact) {
+  .stage[data-stage="resume"] { padding-top: min(62cqi, 240px); }
+  .stage[data-stage="resume"] .stage-art { top: max(-26cqi, -100px); }
+  .stage[data-stage="resume"] .button { flex: auto; }
+  .stage[data-stage="resume"] .button:first-child { flex-basis: 100%; }
+  .stage[data-stage="lost"] h1 { max-width: none; }
+}
+
+@media print {
+  .stage { display: block; min-height: 0; margin: 0; padding: 0; background: none; color: inherit; }
+  .stage-ground, .stage-actions { display: none; }
+}
+@media (forced-colors: active) { .stage { border: 1px solid; } }

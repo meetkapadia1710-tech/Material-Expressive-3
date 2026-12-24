@@ -407,18 +407,6 @@
 [data-leaving-inside][hidden] { display: contents; }
 [data-leaving-inside][hidden] > :not([data-leaving], [data-leaving-inside]) { display: none; }
 
-/* ---- Top of a page: title, one line of text and a shape -------------------- */
-.page-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 32px 28px; }
-.page-header h1 { margin: 0; font: var(--type-display-small-emphasized); letter-spacing: var(--type-display-tracking); }
-.page-header p { max-width: 58ch; margin: 12px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-large); }
-/* The title never breaks, so on the smallest phones the shape gives way. */
-.page-header > div { min-width: min-content; }
-.page-header-art { flex: 0 1 clamp(80px, 9vw, 120px); min-width: 0; aspect-ratio: 1; }
-.page-header-shape { display: grid; place-items: center; width: 100%; height: 100%; background: var(--color-primary-container); color: var(--color-on-primary-container); }
-.page-header-shape svg { width: 40%; height: 40%; }
-@media (--compact) { .page-header { gap: 16px; padding-block: 16px 20px; } .page-header p { margin-top: 8px; } }
-@media (width < 380px) { .page-header { gap: 8px; } }
-
 /* ---- Nothing to show ------------------------------------------------------- */
 .m3-empty { display: grid; justify-items: center; padding: 48px 24px; text-align: center; }
 .m3-empty-shape { display: grid; place-items: center; width: clamp(140px, 24vw, 200px); height: clamp(140px, 24vw, 200px); margin-bottom: 28px; background: var(--color-primary-container); color: var(--color-on-primary-container); }
@@ -429,20 +417,12 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   /* In a list it waits until what was there has faded. */
-  .m3-empty:not(.m3-empty--page) { transition: opacity var(--m3-effects-default) 100ms; }
-  @starting-style { .m3-empty:not(.m3-empty--page) { opacity: 0; } }
+  .m3-empty { transition: opacity var(--m3-effects-default) 100ms; }
+  @starting-style { .m3-empty { opacity: 0; } }
 }
 .m3-empty :is(h1, h2, h3) { margin: 0; font: var(--type-headline-large-emphasized); letter-spacing: var(--type-headline-tracking); text-wrap: balance; }
 .m3-empty p { max-width: 44ch; margin: 12px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-large); text-wrap: balance; }
 .m3-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 28px; }
-/* `public/offline.html` has a copy of these sizes. The shape leans and morphs, what is on it stays still. */
-.m3-empty--page { align-content: center; min-height: 65svh; padding: 40px 0; }
-.m3-empty-art { display: grid; place-items: center; width: clamp(200px, 32vw, 288px); aspect-ratio: 1; margin-bottom: 28px; color: var(--color-on-primary-container); font: var(--type-display-small-emphasized); letter-spacing: var(--type-display-tracking); user-select: none; pointer-events: none; }
-.m3-empty-art > * { grid-area: 1 / 1; }
-.m3-empty-art > .m3-empty-shape { width: 100%; height: 100%; margin: 0; pointer-events: auto; }
-.m3-empty-art > [data-lean-still] { position: relative; }
-.m3-empty--page h1 { font: var(--type-display-small-emphasized); letter-spacing: var(--type-display-tracking); }
-@media (width < 380px) { .m3-empty--page .button { --button-space: 16px; } }
 
 /* ---- Tag: static label, never interactive -------------------------------- */
 .m3-tag {

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
   <title>Offline · Meet Kapadia</title>
-  <!-- Shown without a network, so everything it needs is in this file. Colors, shapes and sizes are copies of
-       the ones in styles/; tests/offline-page.test.tsx compares them. The two fonts hold only the letters
+  <!-- Shown without a network, so everything it needs is in this file. It looks like the 404 page. Colors and
+       sizes are copies of the ones in styles/ and the forms of lib/shapes; tests/offline-page.test.tsx compares them. The two fonts hold only the letters
        used here: a letter that is new to this page shows in the fallback font until they are cut again. -->
   <style>
     @font-face { font-family: Display; font-weight: 750; src: url(data:font/woff2;base64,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) format("woff2"); }
@@ -14,46 +14,51 @@
     :root {
       color-scheme: light dark;
       --color-background: light-dark(#FAF8F3, #141318);
-      --color-on-background: light-dark(#292431, #F4EFF8);
-      --color-on-surface-variant: light-dark(#625A67, #C6BDCF);
-      --color-primary: light-dark(#6142AE, #CFB7FF);
-      --color-on-primary: light-dark(#FFFFFF, #241933);
-      --color-primary-container: light-dark(#E9DDFF, #3D2D53);
-      --color-on-primary-container: light-dark(#292431, #E0D8EC);
-      --color-secondary-container: light-dark(#F0F6E4, #31462F);
-      --color-on-secondary-container: light-dark(#292431, #D1E5B5);
-      --cookie: polygon(50.00% 0.00%,59.46% 2.43%,66.53% 10.09%,76.95% 9.67%,85.36% 14.64%,90.33% 23.05%,89.91% 33.47%,97.57% 40.54%,100.00% 50.00%,97.57% 59.46%,89.91% 66.53%,90.33% 76.95%,85.36% 85.36%,76.95% 90.33%,66.53% 89.91%,59.46% 97.57%,50.00% 100.00%,40.54% 97.57%,33.47% 89.91%,23.05% 90.33%,14.64% 85.36%,9.67% 76.95%,10.09% 66.53%,2.43% 59.46%,0.00% 50.00%,2.43% 40.54%,10.09% 33.47%,9.67% 23.05%,14.64% 14.64%,23.05% 9.67%,33.47% 10.09%,40.54% 2.43%);
-      --clover: var(--cookie);
+      --color-tertiary: light-dark(#865336, #E8CFAD);
+      --color-on-tertiary: light-dark(#FFFFFF, #443428);
+      --color-tertiary-container: light-dark(#F9E2CC, #493B25);
+      --color-on-tertiary-container: light-dark(#443428, #F1E4BF);
+      /* The panel and the form on it, as the 404 page has them in the light and in the dark. */
+      --stage: light-dark(var(--color-tertiary), var(--color-tertiary-container));
+      --on-stage: light-dark(var(--color-on-tertiary), var(--color-on-tertiary-container));
+      --form: light-dark(var(--color-tertiary-container), var(--color-tertiary));
+      --on-form: light-dark(var(--color-on-tertiary-container), var(--color-on-tertiary));
+      --rest: polygon(50.00% 0.00%,51.77% 0.31%,53.21% 1.09%,54.04% 1.87%,56.03% 4.22%,58.52% 7.16%,60.31% 9.27%,60.78% 9.76%,63.23% 11.02%,63.49% 11.07%,65.60% 10.99%,66.22% 10.84%,69.39% 10.07%,69.73% 9.98%,73.66% 9.02%,75.03% 8.69%,77.59% 8.71%,80.35% 10.45%,81.55% 13.43%,81.60% 13.97%,81.74% 15.91%,81.90% 18.10%,82.06% 20.15%,82.18% 21.78%,82.28% 23.11%,82.73% 24.88%,84.44% 26.99%,85.55% 27.61%,87.44% 28.39%,90.93% 29.82%,91.28% 29.96%,94.53% 31.29%,94.83% 31.43%,97.17% 33.66%,97.31% 33.94%,97.70% 37.22%,97.02% 38.97%,95.84% 40.88%,93.76% 44.24%,91.92% 47.22%,91.34% 48.52%,91.13% 50.00%,91.34% 51.48%,91.90% 52.75%,93.76% 55.76%,95.84% 59.12%,97.02% 61.03%,97.70% 62.78%,97.31% 66.06%,97.17% 66.34%,94.83% 68.57%,94.53% 68.71%,91.28% 70.04%,90.93% 70.18%,87.44% 71.61%,85.55% 72.39%,84.44% 73.01%,82.73% 75.12%,82.28% 76.89%,82.18% 78.22%,82.06% 79.85%,81.90% 81.90%,81.74% 84.09%,81.60% 86.03%,81.55% 86.57%,80.35% 89.55%,77.59% 91.29%,75.03% 91.31%,73.66% 90.98%,69.73% 90.02%,69.39% 89.93%,66.22% 89.16%,65.60% 89.01%,63.49% 88.93%,63.23% 88.98%,60.78% 90.24%,60.31% 90.73%,58.52% 92.84%,56.03% 95.78%,54.04% 98.13%,53.21% 98.91%,51.77% 99.69%,50.00% 100.00%,48.23% 99.69%,46.79% 98.91%,45.96% 98.13%,43.97% 95.78%,41.48% 92.84%,39.69% 90.73%,39.22% 90.24%,36.77% 88.98%,36.51% 88.93%,34.40% 89.01%,33.78% 89.16%,30.61% 89.93%,30.27% 90.02%,26.34% 90.98%,24.97% 91.31%,22.41% 91.29%,19.65% 89.55%,18.45% 86.57%,18.40% 86.03%,18.26% 84.09%,18.10% 81.90%,17.94% 79.85%,17.82% 78.22%,17.72% 76.89%,17.27% 75.12%,15.56% 73.01%,14.45% 72.39%,12.56% 71.61%,9.07% 70.18%,8.72% 70.04%,5.47% 68.71%,5.17% 68.57%,2.83% 66.34%,2.69% 66.06%,2.30% 62.78%,2.98% 61.03%,4.16% 59.12%,6.24% 55.76%,8.08% 52.78%,8.66% 51.48%,8.87% 50.00%,8.66% 48.52%,8.10% 47.25%,6.24% 44.24%,4.16% 40.88%,2.98% 38.97%,2.30% 37.22%,2.69% 33.94%,2.83% 33.66%,5.17% 31.43%,5.47% 31.29%,8.72% 29.96%,9.07% 29.82%,12.56% 28.39%,14.45% 27.61%,15.56% 26.99%,17.27% 24.88%,17.72% 23.11%,17.82% 21.78%,17.94% 20.15%,18.10% 18.10%,18.26% 15.91%,18.40% 13.97%,18.45% 13.43%,19.65% 10.45%,22.41% 8.71%,24.97% 8.69%,26.34% 9.02%,30.27% 9.98%,30.61% 10.07%,33.78% 10.84%,34.40% 10.99%,36.51% 11.07%,36.77% 11.02%,39.22% 9.76%,39.69% 9.27%,41.48% 7.16%,43.97% 4.22%,45.96% 1.87%,46.79% 1.09%,48.23% 0.31%);
+      --turned: polygon(50.00% 12.15%,51.40% 10.67%,52.66% 9.46%,53.46% 8.69%,55.69% 6.80%,59.08% 4.37%,61.98% 2.67%,62.80% 2.23%,66.82% 0.44%,67.22% 0.28%,69.94% 0.14%,70.57% 0.35%,72.98% 2.66%,73.15% 3.06%,74.73% 7.17%,75.13% 8.51%,75.85% 11.32%,76.53% 15.43%,76.78% 18.97%,76.79% 19.46%,76.82% 21.19%,76.77% 23.23%,78.81% 23.18%,80.54% 23.21%,82.12% 23.25%,84.57% 23.47%,88.68% 24.15%,90.42% 24.54%,92.83% 25.27%,96.94% 26.85%,97.34% 27.02%,99.54% 29.18%,99.65% 29.43%,99.72% 32.78%,99.56% 33.18%,97.77% 37.20%,96.80% 39.02%,95.63% 40.92%,93.20% 44.31%,90.57% 47.31%,89.33% 48.60%,87.85% 50.00%,89.33% 51.40%,90.54% 52.66%,93.20% 55.69%,95.63% 59.08%,96.80% 60.98%,97.77% 62.80%,99.56% 66.82%,99.72% 67.22%,99.65% 70.57%,99.54% 70.82%,97.34% 72.98%,96.94% 73.15%,92.83% 74.73%,90.42% 75.46%,88.68% 75.85%,84.57% 76.53%,82.12% 76.75%,80.54% 76.79%,78.81% 76.82%,76.77% 76.77%,76.82% 78.81%,76.79% 80.54%,76.78% 81.03%,76.53% 84.57%,75.85% 88.68%,75.13% 91.49%,74.73% 92.83%,73.15% 96.94%,72.98% 97.34%,70.57% 99.65%,69.94% 99.86%,67.22% 99.72%,66.82% 99.56%,62.80% 97.77%,61.98% 97.33%,59.08% 95.63%,55.69% 93.20%,53.46% 91.31%,52.66% 90.54%,51.40% 89.33%,50.00% 87.85%,48.60% 89.33%,47.34% 90.54%,46.54% 91.31%,44.31% 93.20%,40.92% 95.63%,38.02% 97.33%,37.20% 97.77%,33.18% 99.56%,32.78% 99.72%,30.06% 99.86%,29.43% 99.65%,27.02% 97.34%,26.85% 96.94%,25.27% 92.83%,24.87% 91.49%,24.15% 88.68%,23.47% 84.57%,23.22% 81.03%,23.21% 80.54%,23.18% 78.81%,23.23% 76.77%,21.19% 76.82%,19.46% 76.79%,17.88% 76.75%,15.43% 76.53%,11.32% 75.85%,9.58% 75.46%,7.17% 74.73%,3.06% 73.15%,2.66% 72.98%,0.46% 70.82%,0.35% 70.57%,0.28% 67.22%,0.44% 66.82%,2.23% 62.80%,3.20% 60.98%,4.37% 59.08%,6.80% 55.69%,9.43% 52.69%,10.67% 51.40%,12.15% 50.00%,10.67% 48.60%,9.46% 47.34%,6.80% 44.31%,4.37% 40.92%,3.20% 39.02%,2.23% 37.20%,0.44% 33.18%,0.28% 32.78%,0.35% 29.43%,0.46% 29.18%,2.66% 27.02%,3.06% 26.85%,7.17% 25.27%,9.58% 24.54%,11.32% 24.15%,15.43% 23.47%,17.88% 23.25%,19.46% 23.21%,21.19% 23.18%,23.23% 23.23%,23.18% 21.19%,23.21% 19.46%,23.22% 18.97%,23.47% 15.43%,24.15% 11.32%,24.87% 8.51%,25.27% 7.17%,26.85% 3.06%,27.02% 2.66%,29.43% 0.35%,30.06% 0.14%,32.78% 0.28%,33.18% 0.44%,37.20% 2.23%,38.02% 2.67%,40.92% 4.37%,44.31% 6.80%,46.54% 8.69%,47.34% 9.46%,48.60% 10.67%);
       --spatial: 500ms cubic-bezier(.38, 1.21, .22, 1);
       --effects: 150ms cubic-bezier(.31, .94, .34, 1);
     }
-    @supports (clip-path: shape(from 0% 0%, line to 100% 0%, line to 0% 100%, close)) {
-      :root {
-        --cookie: shape(from 50% 0%, curve to 59.46% 2.43% with 53.15% 0% / 56.7% 0.75%, curve to 66.53% 10.09% with 62.22% 4.11% / 63.62% 8.88%, curve to 76.95% 9.67% with 69.45% 11.3% / 73.81% 8.91%, curve to 85.36% 14.64% with 80.09% 10.43% / 83.13% 12.41%, curve to 90.33% 23.05% with 87.59% 16.87% / 89.57% 19.91%, curve to 89.91% 33.47% with 91.09% 26.19% / 88.7% 30.55%, curve to 97.57% 40.54% with 91.12% 36.38% / 95.89% 37.78%, curve to 100% 50% with 99.25% 43.3% / 100% 46.85%, curve to 97.57% 59.46% with 100% 53.15% / 99.25% 56.7%, curve to 89.91% 66.53% with 95.89% 62.22% / 91.12% 63.62%, curve to 90.33% 76.95% with 88.7% 69.45% / 91.09% 73.81%, curve to 85.36% 85.36% with 89.57% 80.09% / 87.59% 83.13%, curve to 76.95% 90.33% with 83.13% 87.59% / 80.09% 89.57%, curve to 66.53% 89.91% with 73.81% 91.09% / 69.45% 88.7%, curve to 59.46% 97.57% with 63.62% 91.12% / 62.22% 95.89%, curve to 50% 100% with 56.7% 99.25% / 53.15% 100%, curve to 40.54% 97.57% with 46.85% 100% / 43.3% 99.25%, curve to 33.47% 89.91% with 37.78% 95.89% / 36.38% 91.12%, curve to 23.05% 90.33% with 30.55% 88.7% / 26.19% 91.09%, curve to 14.64% 85.36% with 19.91% 89.57% / 16.87% 87.59%, curve to 9.67% 76.95% with 12.41% 83.13% / 10.43% 80.09%, curve to 10.09% 66.53% with 8.91% 73.81% / 11.3% 69.45%, curve to 2.43% 59.46% with 8.88% 63.62% / 4.11% 62.22%, curve to 0% 50% with 0.75% 56.7% / 0% 53.15%, curve to 2.43% 40.54% with 0% 46.85% / 0.75% 43.3%, curve to 10.09% 33.47% with 4.11% 37.78% / 8.88% 36.38%, curve to 9.67% 23.05% with 11.3% 30.55% / 8.91% 26.19%, curve to 14.64% 14.64% with 10.43% 19.91% / 12.41% 16.87%, curve to 23.05% 9.67% with 16.87% 12.41% / 19.91% 10.43%, curve to 33.47% 10.09% with 26.19% 8.91% / 30.55% 11.3%, curve to 40.54% 2.43% with 36.38% 8.88% / 37.78% 4.11%, curve to 50% 0% with 43.3% 0.75% / 46.85% 0%, close);
-        --clover: shape(from 50% 1%, curve to 59.22% 3.67% with 53.07% 1% / 56.48% 2.13%, curve to 66.46% 10.27% with 61.96% 5.21% / 64.41% 7.92%, curve to 71.53% 17.77% with 68.51% 12.62% / 69.91% 15.51%, curve to 76.16% 23.84% with 73.15% 20.03% / 74.38% 22.06%, curve to 82.23% 28.47% with 77.94% 25.62% / 79.97% 26.85%, curve to 89.73% 33.54% with 84.49% 30.09% / 87.38% 31.49%, curve to 96.33% 40.78% with 92.08% 35.59% / 94.78% 38.04%, curve to 99% 50% with 97.88% 43.52% / 99% 46.93%, curve to 96.33% 59.22% with 99% 53.07% / 97.88% 56.48%, curve to 89.73% 66.46% with 94.78% 61.96% / 92.08% 64.41%, curve to 82.23% 71.53% with 87.38% 68.51% / 84.49% 69.91%, curve to 76.16% 76.16% with 79.97% 73.15% / 77.94% 74.38%, curve to 71.53% 82.23% with 74.38% 77.94% / 73.15% 79.97%, curve to 66.46% 89.73% with 69.91% 84.49% / 68.51% 87.38%, curve to 59.22% 96.33% with 64.41% 92.08% / 61.96% 94.78%, curve to 50% 99% with 56.48% 97.88% / 53.07% 99%, curve to 40.78% 96.33% with 46.93% 99% / 43.52% 97.88%, curve to 33.54% 89.73% with 38.04% 94.78% / 35.59% 92.08%, curve to 28.47% 82.23% with 31.49% 87.38% / 30.09% 84.49%, curve to 23.84% 76.16% with 26.85% 79.97% / 25.62% 77.94%, curve to 17.77% 71.53% with 22.06% 74.38% / 20.03% 73.15%, curve to 10.27% 66.46% with 15.51% 69.91% / 12.62% 68.51%, curve to 3.67% 59.22% with 7.92% 64.41% / 5.21% 61.96%, curve to 1% 50% with 2.13% 56.48% / 1% 53.07%, curve to 3.67% 40.78% with 1% 46.93% / 2.13% 43.52%, curve to 10.27% 33.54% with 5.21% 38.04% / 7.92% 35.59%, curve to 17.77% 28.47% with 12.62% 31.49% / 15.51% 30.09%, curve to 23.84% 23.84% with 20.03% 26.85% / 22.06% 25.62%, curve to 28.47% 17.77% with 25.62% 22.06% / 26.85% 20.03%, curve to 33.54% 10.27% with 30.09% 15.51% / 31.49% 12.62%, curve to 40.78% 3.67% with 35.59% 7.92% / 38.04% 5.21%, curve to 50% 1% with 43.52% 2.13% / 46.93% 1%, close);
-      }
-    }
-    body { margin: 0; background: var(--color-background); color: var(--color-on-background); font: 400 16px/1.5 Body, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-    main { box-sizing: border-box; display: grid; place-content: center; justify-items: center; min-height: 100svh; padding: 40px 20px; text-align: center; visibility: var(--text, visible); }
-    /* Everything is centered, so it appears as a whole. */
-    main:not(:has(a + a + a)) { visibility: hidden; }
-    /* The shape leans and morphs, the icon on it stays still. */
-    .art { display: grid; place-items: center; width: clamp(200px, 32vw, 288px); aspect-ratio: 1; margin-bottom: 28px; color: var(--color-on-primary-container); -webkit-user-select: none; user-select: none; }
-    .art > * { grid-area: 1 / 1; }
-    .shape { width: 100%; height: 100%; background: var(--color-primary-container); clip-path: var(--cookie); }
-    .shape[data-pressed] { clip-path: var(--clover); }
-    .art svg { position: relative; width: 36%; height: 36%; pointer-events: none; }
-    h1 { margin: 0; font: 750 clamp(42px, 5.8vw, 78px)/1.08 Display, system-ui, sans-serif; letter-spacing: -.03em; text-wrap: balance; }
-    p { max-width: 44ch; margin: 12px 0 0; color: var(--color-on-surface-variant); text-wrap: balance; }
-    nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 28px; }
-    a { position: relative; display: inline-flex; align-items: center; overflow: hidden; min-height: 56px; padding: 0 24px; border-radius: 28px; background: var(--color-secondary-container); color: var(--color-on-secondary-container); font-weight: 600; text-decoration: none; -webkit-tap-highlight-color: transparent; }
-    a:first-child { background: var(--color-primary); color: var(--color-on-primary); }
+    body { margin: 0; background: var(--color-background); font: 400 16px/1.5 Body, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    main { position: relative; isolation: isolate; container-type: inline-size; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; overflow: hidden; min-height: calc(100svh - 24px); margin: 12px; padding: 56px max(48px, 50vw - 632px); border-radius: 64px; background: var(--stage); color: var(--on-stage); }
+    main > * { visibility: var(--text, visible); }
+    /* The words stand at the bottom, so they appear together. */
+    main:not(:has(a + a + a)) > * { visibility: hidden; }
+    /* The form leans and turns into another one, the icon on it stays still. */
+    .art { position: absolute; z-index: -1; top: -6cqi; right: -9cqi; width: 46cqi; aspect-ratio: 1; color: var(--on-form); }
+    .shape { position: absolute; inset: 0; background: var(--form); clip-path: var(--rest); -webkit-tap-highlight-color: transparent; }
+    .shape[data-pressed] { clip-path: var(--turned); }
+    .art svg { position: absolute; inset: 0; width: 30%; height: 30%; margin: auto; pointer-events: none; }
+    h1 { margin: 0; font: 750 clamp(50px, 8.05vw, 116px)/1 Display, system-ui, sans-serif; letter-spacing: -.035em; text-wrap: balance; }
+    p { max-width: 34ch; margin: 20px 0 0; font-size: 21px; text-wrap: pretty; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+    a { position: relative; display: inline-flex; align-items: center; overflow: hidden; min-height: 56px; padding: 0 24px; border-radius: 28px; background: var(--form); color: var(--on-form); font-weight: 600; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+    a:first-child { background: var(--on-stage); color: var(--stage); }
     a::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; }
-    a:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 5px; }
+    a:focus-visible { outline: 3px solid var(--on-stage); outline-offset: 5px; }
     a:focus-visible::before, a:active::before { opacity: .1; }
-    @media (max-width: 599.98px) { h1 { font-size: clamp(2.25rem, 8vw, 2.875rem); line-height: 1.12; } }
-    @media (width < 380px) { a { padding-inline: 16px; } }
-    @media (hover: hover) and (pointer: fine) { a:hover::before { opacity: .08; } }
+    @media (width < 840px) { main { padding: 40px; border-radius: 52px; } .art { width: 40cqi; } }
+    @media (width < 600px) {
+      main { min-height: calc(100svh - 20px); margin: 10px; padding: 28px 24px; border-radius: 44px; }
+      .art { top: max(-18cqi, -72px); right: max(-20cqi, -80px); width: min(87cqi, 340px); }
+      h1 { font-size: clamp(2.125rem, 11.3vw, 2.875rem); }
+      p { margin-top: 10px; font-size: 1rem; }
+      nav { margin-top: 24px; }
+      a { padding-inline: 18px; }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      a:hover::before { opacity: .08; }
+      .shape:hover { clip-path: var(--turned); }
+    }
     @media (prefers-reduced-motion: no-preference) {
       .shape { transition: clip-path var(--spatial), translate 260ms ease-out; }
     }
@@ -62,7 +67,7 @@
       a:active { border-radius: 12px; }
       a::before { transition: opacity var(--effects); }
     }
-    @media (forced-colors: active) { a { border: 1px solid; } }
+    @media (forced-colors: active) { main, a { border: 1px solid; } }
   </style>
   <script>
     var root = document.documentElement.style;
@@ -81,7 +86,7 @@
       root.setProperty("--text", "hidden");
       Promise.all([document.fonts.load("750 1em Display"), document.fonts.load("1em Body")]).then(show, show);
     } catch (_) { show(); }
-    // As on the 404 page: the shape leans up to 6px toward the mouse, and morphs while it is pressed.
+    // As on the 404 page: the form leans up to 12px toward the mouse. A finger turns it into the other one.
     try {
       var leans = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
       ["pointermove", "pointerout", "pointerdown", "pointerup", "pointercancel"].forEach(function (type) {
@@ -89,7 +94,7 @@
           var shape = document.querySelector(".shape");
           if (!shape) return;
           var box = shape.parentNode.getBoundingClientRect(), on = event.target === shape && type !== "pointerout";
-          var lean = function (at, size) { return 12 * (at / size - .5) + "px"; };
+          var lean = function (at, size) { return 24 * (at / size - .5) + "px"; };
           shape.style.translate = on && leans.matches && event.pointerType !== "touch" ? lean(event.clientX - box.left, box.width) + " " + lean(event.clientY - box.top, box.height) : "";
           if (type === "pointerdown") shape.toggleAttribute("data-pressed", on && !event.button);
           if (type === "pointerup" || type === "pointercancel") shape.removeAttribute("data-pressed");
@@ -100,7 +105,7 @@
 </head>
 <body>
   <main>
-    <div class="art" aria-hidden="true"><div class="shape"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.5h.01M8.5 15.6a5 5 0 0 1 5-1.2M5 12a10 10 0 0 1 4.6-2.7M1.8 8.4A15 15 0 0 1 6.6 5.4M10.4 4.5a15 15 0 0 1 11.8 3.9M14.6 9.4A10 10 0 0 1 19 12M3 3l18 18"/></svg></div>
+    <div class="art" aria-hidden="true"><div class="shape"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.5h.01M8.5 15.6a5 5 0 0 1 5-1.2M5 12a10 10 0 0 1 4.6-2.7M1.8 8.4A15 15 0 0 1 6.6 5.4M10.4 4.5a15 15 0 0 1 11.8 3.9M14.6 9.4A10 10 0 0 1 19 12M3 3l18 18"/></svg></div>
     <h1>You’re offline</h1>
     <p>This page isn’t saved for offline use yet, so check your connection and try again.</p>
     <nav aria-label="Offline recovery"><a href="">Try again</a><a href="/">Home</a><a href="/projects">Projects</a></nav>

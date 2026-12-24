@@ -4,6 +4,7 @@ import { aboutCopy as copy, pageCopy, profile } from "@/content/profile";
 import { skills } from "@/content/skills";
 import { Icon, type IconName } from "@/components/icon";
 import { MorphingShape } from "@/components/motion/morphing-shape";
+import { Stage } from "@/components/ui/stage";
 import { Timeline } from "./timeline";
 import styles from "./about-page.module.css";
 
@@ -47,19 +48,16 @@ export function AboutPage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSt
 
   return (
     <article className={`page-width ${styles.page}`}>
-      <header className={styles.header}>
-        <h1>{pageCopy.about.title}</h1>
-        <p><Icon name="map" />{profile.location.label}</p>
-      </header>
-
-      <section className={styles.hero} id="about-bio" aria-labelledby="about-bio-heading" data-whole>
-        <span className={styles.heroArt} data-lean aria-hidden="true">
-          <MorphingShape className={styles.heroShape} shape="clover" scrollShape="clover"><Icon name="user" /></MorphingShape>
-        </span>
-        <h2 id="about-bio-heading">{copy.bioTitle}</h2>
-        <p><span className={styles.opening}>{opening}</span>{restOfBio}</p>
-        <span data-whole-end hidden />
-      </section>
+      <Stage page="about" icon="user" form="clover4" change="cookie4" growing>
+        <header>
+          <h1>{pageCopy.about.title}</h1>
+          <p className={styles.place}><Icon name="map" />{profile.location.label}</p>
+        </header>
+        <section className={styles.bio} id="about-bio" aria-labelledby="about-bio-heading">
+          <h2 id="about-bio-heading">{copy.bioTitle}</h2>
+          <p><span className={styles.opening}>{opening}</span>{restOfBio}</p>
+        </section>
+      </Stage>
 
       <div className={styles.background}>
         <section className={styles.education} id="about-education" aria-labelledby="about-education-heading">

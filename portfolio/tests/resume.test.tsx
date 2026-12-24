@@ -43,9 +43,9 @@ test("the resume holds only what the content says", () => {
   assert.equal(JSON.stringify(section("certifications")).match(/Credential ID/g)?.length, 1);
 });
 
-test("on the resume, only the buttons answer, and nothing else can move", () => {
+test("below the color of the resume nothing can move, and on it only the form and the buttons answer", () => {
   const html = renderToStaticMarkup(<ResumePage />);
-  assert.doesNotMatch(html, /data-(?:reveal|lean|light|seen|shape-scope|motion-item)|shape-morph|m3-group/);
+  assert.doesNotMatch(html.slice(html.indexOf("</h1>")), /data-(?:reveal|lean|light|seen|shape-scope|motion-item)|shape-morph|m3-group/);
   const buttons = html.match(/<button[^>]*>/g) ?? [];
   assert.equal(buttons.length, 3);
   for (const button of buttons) assert.match(button, /class="button [^"]*button--medium m3-state"/);

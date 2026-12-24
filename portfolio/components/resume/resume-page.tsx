@@ -1,4 +1,5 @@
 import { Icon } from "@/components/icon";
+import { Stage } from "@/components/ui/stage";
 import type { CodingStatsBundle } from "@/lib/coding-stats";
 import { buildResume, type ResumeEntry, type ResumeSection } from "@/lib/resume";
 import { ResumeActions } from "./resume-actions";
@@ -35,12 +36,12 @@ export function ResumePage({ codingStats = null }: { codingStats?: CodingStatsBu
   const resume = buildResume(codingStats);
   return (
     <article className={`page-width ${styles.page}`}>
-      <header className={styles.header}>
-        <div>
+      <header>
+        <Stage page="resume" icon="file" form="gem" change="cookie6">
           <h1>{resume.name}</h1>
           <p>{resume.headline}</p>
-        </div>
-        <ResumeActions resume={resume} />
+          <ResumeActions resume={resume} />
+        </Stage>
         <ul className={styles.contacts}>
           <li><Icon name="map" />{resume.location}</li>
           {resume.contacts.map(({ id, text, href }) => (

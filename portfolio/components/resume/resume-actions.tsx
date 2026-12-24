@@ -8,7 +8,6 @@ import { copyToClipboard } from "@/lib/clipboard";
 import type { Resume } from "@/lib/resume";
 import { resumeText } from "@/lib/resume-text";
 import { playTactileSound, triggerHaptic } from "@/lib/sound-engine";
-import styles from "./resume-page.module.css";
 
 const COPIED_MS = 2500;
 
@@ -44,11 +43,10 @@ export function ResumeActions({ resume }: { resume: Resume }) {
   }
 
   return (
-    <div className={styles.actions} data-whole role="group" aria-label={copy.actionsLabel}>
+    <div className="stage-actions" role="group" aria-label={copy.actionsLabel}>
       <button type="button" className="button button-primary button--medium m3-state" onClick={download}><Icon name="download" />{copy.download}</button>
       <button type="button" className="button button-tonal button--medium m3-state" onClick={() => window.print()}><Icon name="print" />{copy.print}</button>
       <button type="button" className="button button-tonal button--medium m3-state" onClick={copyText}><Icon name={copied ? "check" : "copy"} />{copy.copy}</button>
-      <span data-whole-end hidden />
     </div>
   );
 }

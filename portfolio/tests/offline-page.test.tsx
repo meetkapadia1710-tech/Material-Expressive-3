@@ -7,28 +7,32 @@ import { renderToStaticMarkup } from "react-dom/server";
 import NotFound from "../app/not-found";
 import { siteCopy } from "../content/profile";
 import { createDynamicColorRecord } from "../lib/dynamic-colors";
+import { shapeChange } from "../lib/shapes/material-shapes";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8").replaceAll("\r\n", "\n");
 const page = read("public/offline.html");
 const copy = siteCopy.notFound;
 
-test("the offline page carries the site's own colors, shapes and sizes", () => {
+test("the offline page carries the site's own colors, forms and sizes", () => {
   const themes = read("styles/themes.css");
-  const shapes = read("styles/shapes.css");
   const [light, dark] = [":root {", ':root[data-theme="dark"] {'].map((start) => themes.split(start)[1].split("}")[0]);
   const colors = [...page.matchAll(/--color-([\w-]+): light-dark\((#\w{6}), (#\w{6})\);/g)];
-  assert.equal(colors.length, 9);
+  assert.equal(colors.length, 5);
   for (const [, role, day, night] of colors) {
     assert.ok(light.includes(`--color-${role}: ${day};`), `light ${role}`);
     assert.ok(dark.includes(`--color-${role}: ${night};`), `dark ${role}`);
   }
-  for (const name of ["polygon-cookie", "curve-cookie", "curve-clover"]) {
-    const [value] = [...shapes.matchAll(new RegExp(`--shape-${name}: ((?:polygon|shape)\\(.*\\));`, "g"))].map((match) => match[1]);
-    assert.ok(value && page.includes(value), name);
-  }
+  // The pair of the 404 page, in the light and in the dark.
+  const stage = read("styles/stage.css");
+  const pairs = [...stage.matchAll(/data-stage="lost"\] +\{ (--stage.*?) \}/g)].map(([, pair]) => [...pair.matchAll(/(--[\w-]+): var\((--color-[\w-]+)\);/g)]);
+  assert.equal(pairs.length, 2);
+  pairs[0].forEach(([, name, day], index) => assert.ok(page.includes(`${name}: light-dark(var(${day}), var(${pairs[1][index][2]}));`), name));
+  const notFound = read("app/not-found.tsx").match(/form="(\w+)" change="(\w+)"/)!;
+  const [rest, turned] = shapeChange(notFound[1] as "flower", notFound[2] as "flower");
+  assert.ok(page.includes(`--rest: ${rest};`) && page.includes(`--turned: ${turned};`));
   const type = read("styles/typography.css");
-  for (const size of ["clamp(42px, 5.8vw, 78px)", "clamp(2.25rem, 8vw, 2.875rem)"]) assert.ok(page.includes(size) && type.includes(size), size);
-  assert.ok(page.includes("clamp(200px, 32vw, 288px)") && read("styles/kit.css").includes("clamp(200px, 32vw, 288px)"));
+  for (const size of ["clamp(50px, 8.05vw, 116px)", "clamp(2.125rem, 11.3vw, 2.875rem)"]) assert.ok(page.includes(size) && type.includes(size), size);
+  for (const place of ["top: -6cqi; right: -9cqi; width: 46cqi", "top: max(-18cqi, -72px); right: max(-20cqi, -80px); width: min(87cqi, 340px)"]) assert.ok(page.includes(place) && stage.includes(place), place);
 });
 
 test("the offline page loads nothing and offers the same ways out as the 404 page", () => {
@@ -41,11 +45,10 @@ test("the offline page loads nothing and offers the same ways out as the 404 pag
   assert.equal(notFound.match(/<h1/g)?.length, 1);
 });
 
-test("the shape of both pages leans toward the mouse and morphs while pressed, and only that", () => {
+test("the form of both pages leans toward the mouse, and a finger turns it into another one", () => {
   const notFound = renderToStaticMarkup(<NotFound />);
-  assert.match(notFound, /<div class="m3-empty-art" data-lean="true" data-shape-scope="true" aria-hidden="true"><span class="shape-morph m3-empty-shape"[^>]*><\/span><span data-lean-still="true">404<\/span><\/div>/);
-  const morphs = notFound.match(/--morph-(rest|view|hover|focus|press):[^;"]*/g)?.map((morph) => morph.split(":")[1]);
-  assert.deepEqual(morphs, [...Array(4).fill("var(--shape-curve-cookie)"), "var(--shape-curve-clover)"]);
+  assert.match(notFound, /<span class="stage-art" data-lean="24"><span class="stage-form"[^>]*><\/span><span class="stage-mark" data-lean-still="true">404<\/span><\/span>/);
+  assert.match(page, /\.shape:hover \{ clip-path: var\(--turned\); \}/);
 
   const on: Record<string, (event: object) => void> = {};
   const pressed = new Set<string>();
@@ -58,11 +61,11 @@ test("the shape of both pages leans toward the mouse and morphs while pressed, a
   const say = (type: string, x: number, more = {}) => { on[type]({ target: shape, clientX: x, clientY: 200, pointerType: "mouse", button: 0, ...more }); return [shape.style.translate, pressed.has("data-pressed")]; };
   const script = page.match(/<script>([\s\S]*)<\/script>/)?.[1] ?? "";
   new Function("document", "localStorage", "matchMedia", "addEventListener", script)({ documentElement: { style: { setProperty() {}, removeProperty() {} } }, querySelector: () => shape }, { getItem: () => null }, () => ({ matches: true }), (type: string, act: (event: object) => void) => { on[type] = act; });
-  assert.deepEqual(say("pointermove", 300), ["6px 0px", false]);
-  assert.deepEqual(say("pointerdown", 100), ["-6px 0px", true]);
+  assert.deepEqual(say("pointermove", 300), ["12px 0px", false]);
+  assert.deepEqual(say("pointerdown", 100), ["-12px 0px", true]);
   assert.deepEqual(say("pointerout", 90), ["", true]);
   assert.deepEqual(say("pointerup", 90, { target: null }), ["", false]);
-  assert.deepEqual(say("pointerdown", 300, { button: 2 }), ["6px 0px", false]);
+  assert.deepEqual(say("pointerdown", 300, { button: 2 }), ["12px 0px", false]);
   assert.deepEqual(say("pointerdown", 300, { pointerType: "touch" }), ["", true]);
   assert.deepEqual(say("pointercancel", 300, { pointerType: "touch" }), ["", false]);
 });

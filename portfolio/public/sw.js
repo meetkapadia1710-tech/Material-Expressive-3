@@ -1,5 +1,5 @@
 // Raise it when offline.html changes: a browser that has the page keeps it until then.
-const CACHE_VERSION = "v5";
+const CACHE_VERSION = "v6";
 const PAGES_CACHE = `portfolio-pages-${CACHE_VERSION}`;
 const API_CACHE = `portfolio-api-${CACHE_VERSION}`;
 const ASSETS_CACHE = `portfolio-assets-${CACHE_VERSION}`;

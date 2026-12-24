@@ -7,7 +7,7 @@ test("service worker activation preserves unrelated same-origin caches", async (
   const handlers = new Map<string, (event: { waitUntil: (promise: Promise<unknown>) => void }) => void>();
   const deleted: string[] = [];
   const caches = {
-    keys: async () => ["other-application", "portfolio-pages-v2", "portfolio-pages-v5", "portfolio-api-v5", "portfolio-assets-v5", "portfolio-media-v5"],
+    keys: async () => ["other-application", "portfolio-pages-v2", "portfolio-pages-v6", "portfolio-api-v6", "portfolio-assets-v6", "portfolio-media-v6"],
     delete: async (key: string) => { deleted.push(key); return true; },
   };
   const self = { addEventListener: (type: string, handler: (event: { waitUntil: (promise: Promise<unknown>) => void }) => void) => handlers.set(type, handler), clients: { claim: async () => {} } };
