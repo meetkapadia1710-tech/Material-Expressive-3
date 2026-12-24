@@ -1281,6 +1281,17 @@ async function verifySkillsMotion() {
       await page.goto(base + '/skills');
       await page.waitForFunction(() => !dispatchEvent(new CustomEvent('portfolio:route-request', { detail: location.pathname, cancelable: true })));
 
+      // Only up to the current stage: the path must not say that anything further is done.
+      // Before the filters, because a short list brings the path onto the screen.
+      const line = () => page.locator('li[data-stage]').evaluateAll((stages) => stages.map((stage) => {
+        const { content, transform } = getComputedStyle(stage, '::after');
+        return content === 'none' ? null : transform === 'none' ? 1 : new DOMMatrix(transform).d;
+      }));
+      const stages = await page.locator('li[data-stage]').evaluateAll((items) => items.map((item) => item.dataset.stage));
+      const current = stages.lastIndexOf('learning');
+      const filled = (value) => stages.map((_, index) => index < current ? value : null);
+      assert.deepEqual(await line(), filled(moves ? 0 : 1), `${kind}: the path before it is seen`);
+
       const chip = page.locator('#skill-groups button', { hasText: 'TypeScript' });
       const dialog = await chip.evaluate(async (element) => {
         scrollTo({ top: element.getBoundingClientRect().top + scrollY - innerHeight / 2, behavior: 'instant' });
@@ -1375,15 +1386,6 @@ async function verifySkillsMotion() {
       if (moves) assert.ok(filtering.most > 10 && filtering.moved <= 1.5, `${kind}: filtering starts from what is on the screen: ${JSON.stringify(filtering)}`);
       else assert.equal(filtering.most, 0, 'Without motion the list just changes');
 
-      // Only up to the current stage: the path must not say that anything further is done.
-      const line = () => page.locator('li[data-stage]').evaluateAll((stages) => stages.map((stage) => {
-        const { content, transform } = getComputedStyle(stage, '::after');
-        return content === 'none' ? null : transform === 'none' ? 1 : new DOMMatrix(transform).d;
-      }));
-      const stages = await page.locator('li[data-stage]').evaluateAll((items) => items.map((item) => item.dataset.stage));
-      const current = stages.lastIndexOf('learning');
-      const filled = (value) => stages.map((_, index) => index < current ? value : null);
-      assert.deepEqual(await line(), filled(moves ? 0 : 1), `${kind}: the path before it is seen`);
       await page.locator('li[data-stage]').first().evaluate((stage) => scrollTo({ top: stage.getBoundingClientRect().top + scrollY - 200, behavior: 'instant' }));
       await page.waitForTimeout(1100);
       assert.deepEqual(await line(), filled(1), `${kind}: the path, once seen`);
