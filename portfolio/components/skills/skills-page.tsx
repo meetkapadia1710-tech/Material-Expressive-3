@@ -12,7 +12,7 @@ export function SkillsPage({ categories = skillCategories, leetCodeStats = null 
 }) {
   return (
     <article className="page-width">
-      <PageHeader title={copy.title} text={copy.description} icon="code" shape="diamond" activeShape="cookie" />
+      <PageHeader title={copy.title} text={copy.description} icon="code" shape="diamond" />
       <SkillsExplorer categories={categories} leetCodeStats={leetCodeStats} />
       {categories === skillCategories ? <><LearningRoadmap /><CodeSamples /></> : null}
     </article>

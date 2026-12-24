@@ -25,12 +25,8 @@
   border-radius: var(--shape-full);
   background: var(--color-inverse-surface);
   color: var(--color-inverse-on-surface);
-  transition: scale var(--m3-spatial-fast);
 }
 .expand svg { width: 20px; height: 20px; }
-@media (hover: hover) and (pointer: fine) {
-  .trigger:hover .expand { scale: 1.15; }
-}
 
 /* ---- The viewer ----------------------------------------------------------- */
 /* Its size comes from the window, never from the picture: nothing moves when a

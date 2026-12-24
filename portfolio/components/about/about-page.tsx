@@ -52,9 +52,9 @@ export function AboutPage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSt
         <p><Icon name="map" />{profile.location.label}</p>
       </header>
 
-      <section className={`${styles.hero} headerArt`} id="about-bio" aria-labelledby="about-bio-heading" data-whole>
+      <section className={styles.hero} id="about-bio" aria-labelledby="about-bio-heading" data-whole>
         <span className={styles.heroArt} data-lean aria-hidden="true">
-          <MorphingShape className={styles.heroShape} shape="clover" hoverShape="cookie" scrollShape="clover"><Icon name="user" /></MorphingShape>
+          <MorphingShape className={styles.heroShape} shape="clover" scrollShape="clover"><Icon name="user" /></MorphingShape>
         </span>
         <h2 id="about-bio-heading">{copy.bioTitle}</h2>
         <p><span className={styles.opening}>{opening}</span>{restOfBio}</p>

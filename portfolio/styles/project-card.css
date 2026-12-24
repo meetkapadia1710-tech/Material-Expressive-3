@@ -36,7 +36,4 @@
 .project-badge svg { width: 20px; height: 20px; }
 .project-title-link { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-block: 10px; }
 .project-title-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
-.project-title-link svg { width: 24px; height: 24px; margin-top: 4px; transition: transform var(--m3-spatial-fast); }
-@media (hover: hover) and (pointer: fine) {
-  .project-card:hover .project-title-link svg { transform: translate(3px, -3px); }
-}
+.project-title-link svg { width: 24px; height: 24px; margin-top: 4px; }

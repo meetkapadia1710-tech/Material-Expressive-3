@@ -31,18 +31,12 @@
 .documents :global(.m3-chip) { --chip-container: var(--color-surface-container-lowest); --chip-outline: transparent; --chip-content: var(--color-on-surface); max-width: 100%; padding-block: 6px; white-space: normal; text-align: start; }
 .documents svg { flex: none; width: 18px; height: 18px; color: var(--color-primary); }
 .document { display: flex; align-items: center; gap: 8px; min-height: 32px; padding-inline-end: 12px; font: var(--type-label-large); }
-/* What opens something gets round, and its arrow sets off the way it points. A press goes further. */
-.documents a { --sets-off: 4px 0; --goes: 8px 0; }
-.documents a[target] { --sets-off: 3px -3px; --goes: 6px -6px; }
+/* What opens something gets round. */
 @media (prefers-reduced-motion: no-preference) {
-  .documents a > svg:last-child { transition: translate var(--m3-spatial-fast); }
   .documents a:focus-visible:not(:active) { border-radius: calc(var(--touch-target) / 2); }
-  .documents a:focus-visible > svg:last-child { translate: var(--sets-off); }
   @media (hover: hover) and (pointer: fine) {
     .documents a:hover:not(:active) { border-radius: calc(var(--touch-target) / 2); }
-    .documents a:hover > svg:last-child { translate: var(--sets-off); }
   }
-  .documents a:is(:active, [data-touch-pressed="true"]) > svg:last-child { translate: var(--goes); }
 }
 
 /* ---- Patterns and topics ------------------------------------------------------ */

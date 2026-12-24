@@ -40,8 +40,7 @@ export function ProjectDetail({ project, previous, next }: { project: Project; p
   const accentStyle = projectAccentStyle(project.accentSeed);
   const hasActions = Boolean(content.liveLinks.length || content.repoUrl);
   const hasFacts = Boolean(content.status || statusText || hasActions || content.role || content.stack.length);
-  const shapeName = projectShape(project);
-  const shape = <MorphingShape className={styles.shape} shape={shapeName} hoverShape={shapeName === "clover" ? "cookie" : "clover"}><Icon name={projectIcon(project)} /></MorphingShape>;
+  const shape = <MorphingShape className={styles.shape} shape={projectShape(project)}><Icon name={projectIcon(project)} /></MorphingShape>;
 
   return (
     <article className={`page-width ${styles.page}`} style={accentStyle} data-project-accent={accentStyle ? "true" : undefined}>
@@ -53,7 +52,7 @@ export function ProjectDetail({ project, previous, next }: { project: Project; p
         </header>
 
         <div className={styles.opening}>
-          <div className={`${styles.hero} headerArt`} {...projectPart(project.slug, "panel")}>
+          <div className={styles.hero} {...projectPart(project.slug, "panel")}>
             <span className={hero ? styles.heroShape : styles.heroOnlyShape} aria-hidden="true" {...projectPart(project.slug, "shape")}>{shape}</span>
             {hero ? (
               <div className={styles.heroPicture} data-lean="6" {...projectPart(project.slug, "picture")}>

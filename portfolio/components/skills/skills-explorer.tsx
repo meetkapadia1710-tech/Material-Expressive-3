@@ -163,12 +163,13 @@ export function SkillsExplorer({ categories, leetCodeStats = null }: { categorie
           <section
             key={category.id}
             id={`skills-section-${category.id}`}
-            className={`${styles.group} headerArt`}
+            className={styles.group}
             aria-labelledby={`skills-${category.id}-heading`}
             data-kind={items.some((item) => item.practice === "hands-on") ? "hands-on" : "learning"}
             style={{ "--columns": columns[place] ?? 12 } as CSSProperties}
             hidden={!shown[index].size}
             data-motion-item
+            data-shape-scope="hover"
           >
             <span className={styles.ground} data-motion-item="ground" aria-hidden="true" />
             <header>

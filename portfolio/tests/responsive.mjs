@@ -1110,8 +1110,8 @@ async function verifyPhase52Features() {
 
     await page.setViewportSize({ width: 1024, height: 820 });
     await page.goto(base + '/about', { waitUntil: 'load' });
-    await page.locator('#about-bio.headerArt [data-shared-morph]').waitFor({ state: 'attached' });
-    assert.equal(await page.locator('#about-bio.headerArt [data-shared-morph]').count(), 1);
+    await page.locator('#about-bio [data-shared-morph]').waitFor({ state: 'attached' });
+    assert.equal(await page.locator('#about-bio [data-shared-morph]').count(), 1);
 
     await page.setViewportSize({ width: 600, height: 820 });
     await page.goto(base + '/projects', { waitUntil: 'load' });

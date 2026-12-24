@@ -10,7 +10,7 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 
 ## The rules
 
-1. **Purpose.** Motion shows what was pressed, what changed or where something went. Otherwise leave it out.
+1. **Purpose.** Motion shows what was pressed, what changed or where something went. Otherwise leave it out. A passing mouse gets one movement as an answer, more only where it was asked for: project cards, the main button on Home, the next and previous cards.
 2. **Standout.** One per page. Everything else is quick feedback.
 3. **Reuse.** Keep the current springs, `MorphingShape`, `useItemMotion`, the navigation indicator, the ripple and the card-to-page transition. No second versions.
 4. **Transitions.** An item that opens grows from its source and returns to it. Pages move in navigation order. Everything can be interrupted and reversed.
@@ -71,7 +71,7 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 | The parts of a ring grow once, 120ms apart, each together with its bar. The number in the middle is the real one from the start. A choice makes one part thicker, the others quieter, and rolls the number | Our choice | `leetcode-widget.tsx`, with `data-seen` |
 | A calendar comes in as one wave, week by week, once | Our choice | `contribution-chart.tsx` **new** |
 | The day under the mouse or of the arrow keys gets round and grows by half. Its tooltip follows it from day to day | Our choice | `contribution-chart.tsx` **new** |
-| A link to a document gets rounder, and its arrow sets off the way it points, further when pressed. A document without a link stays still | Our choice | `achievements-page.module.css` |
+| A link to a document gets rounder. A document without a link stays still | Our choice | `achievements-page.module.css` |
 | Swiping between pictures is the browser's own scrolling | Our choice | `project-pictures.tsx` |
 | The arrow of a next or previous card moves 4px in its direction | Our choice | `project-detail.module.css` |
 | A shape leans up to 6px toward the mouse | Our choice | `data-lean` **new** for any shape; Home had its own |
@@ -219,7 +219,8 @@ The result of the contact form is another element than the button. It looks like
 - `<RollingText>` around one line of text. When a number in it changes, the new one pushes the old one out. Both stay solid and are cut at their line, so the number can be read at once. It is read aloud as normal text.
 - `<IconSwap icon="copy" on={copied} />`: the icon shrinks away while the check grows in, and back.
 - `data-seen="false"` on anything that moves once when it is first seen. It becomes `"true"` when most of it is on the screen, the page is at rest and the loader is gone (`lib/when-seen.ts`). Its styles do the rest. Prepare the first look only inside `@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference)`, so everyone else gets the finished one.
-- `data-shape-scope` on a row or card: the shape inside answers to hover, focus and press anywhere on it. When the card opens nothing, that is all it does: no lift, no ripple, no hand cursor.
+- `data-shape-scope` on a row or card: the shape inside answers to hover, focus and press anywhere on it. When the card opens nothing, that is all it does: no lift, no ripple, no hand cursor. With `data-shape-scope="hover"` it leaves out the press, for a box with controls of its own, such as a group of skills.
+- A shape without that mark stands still. That is right for the large ones at the top of a page.
 - `<EmptyState page mark="404">` is a whole page with one message. `public/offline.html` is its copy with a few lines of script of its own, because without a connection it can load nothing. Change both together: a test compares them.
 - Every `--shape-polygon-*` in `styles/shapes.css` starts at the top. If one starts elsewhere, it turns and shrinks to half its size on the way to the others. A test checks it.
 - `<MorphingShape plain>` for small shapes in a long list. They change with CSS alone. With `morphOnView="return"` and `order={index}` they morph once, one after the other.

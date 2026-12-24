@@ -22,7 +22,7 @@ export function LearningRoadmap() {
       <ol>
         {learningRoadmapTopics.map((topic, index) => (
           <li key={topic.id} data-stage={topic.stage} data-seen={index < current ? "false" : undefined}>
-            <MorphingShape className={styles.node} shape={topic.stage === "practicing" ? "cookie" : "circle"} hoverShape="roundedSquare"><Icon name={stageIcons[topic.stage]} /></MorphingShape>
+            <MorphingShape className={styles.node} shape={topic.stage === "practicing" ? "cookie" : "circle"}><Icon name={stageIcons[topic.stage]} /></MorphingShape>
             <div className={styles.topic}>
               <p className={styles.stage}>{[copy.stages[topic.stage], levelOf(topic.skill)].filter(Boolean).join(" · ")}</p>
               <h3>{topic.title}</h3>

@@ -209,7 +209,7 @@ export function ContactForm() {
       {sent ? (
         <div className={styles.sent}>
           <span ref={sentShape} className={styles.sentArt} aria-hidden="true">
-            <MorphingShape className={styles.sentShape} shape="cookie" hoverShape="clover"><LoadingIndicator /><Icon name="check" /></MorphingShape>
+            <MorphingShape className={styles.sentShape} shape="cookie"><LoadingIndicator /><Icon name="check" /></MorphingShape>
           </span>
           <h2 ref={sentTitle} tabIndex={-1}>{copy.sentTitle}</h2>
           <p>{copy.sentText}</p>

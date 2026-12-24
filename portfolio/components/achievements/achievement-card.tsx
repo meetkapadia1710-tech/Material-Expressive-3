@@ -37,7 +37,7 @@ function AchievementCard({ entry, icon, shape }: { entry: Achievement; icon: Ico
   return (
     <li className={styles.card}>
       <div className={styles.head}>
-        <MorphingShape className={styles.shape} shape={shape} hoverShape="circle"><Icon name={icon} /></MorphingShape>
+        <MorphingShape className={styles.shape} shape={shape}><Icon name={icon} /></MorphingShape>
         {entry.dateLabel ? <p>{entry.dateLabel}</p> : null}
         {entry.timeConstraint ? <span className="m3-tag m3-tag--inset">{entry.timeConstraint}</span> : null}
       </div>

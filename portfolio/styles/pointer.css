@@ -20,8 +20,6 @@
 /* Keyboard focus communicates the same affordance, without pointer-dependent motion. */
 .button-primary:focus-visible { background: var(--color-primary-container); color: var(--color-on-primary-container); }
 .button-dark:focus-visible { background: var(--color-surface-container-highest); color: var(--color-on-surface); }
-.project-card:focus-visible .project-title-link svg,
-.project-card:has(:focus-visible) .project-title-link svg { transform: translate(3px, -3px); }
 
 /* Keep an active card above siblings without changing the grid geometry. */
 [data-pointer-effect="card"]:focus-within { z-index: 1; }

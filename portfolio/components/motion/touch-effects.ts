@@ -302,7 +302,7 @@ export function mountTouchEffects(): () => void {
 
     const control = resolveTouchSurface(event.target);
     // What is no control only lets its shape answer: no ripple, nothing that looks clickable.
-    const surface = control ?? (event.target instanceof Element ? event.target.closest<HTMLElement>("[data-shape-scope]") : null);
+    const surface = control ?? (event.target instanceof Element ? event.target.closest<HTMLElement>('[data-shape-scope="true"]') : null);
     if (!surface) return;
 
     // Enforce at most one active ripple per surface.

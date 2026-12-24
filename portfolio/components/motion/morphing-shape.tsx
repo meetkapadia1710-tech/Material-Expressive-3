@@ -92,7 +92,7 @@ export function MorphingShape({
       observer?.disconnect();
       watchView();
       if (plain) return;
-      const scope = element.closest<HTMLElement>("[data-shape-scope], .brand, .project-card, .headerArt, .hero-building-banner") ?? element;
+      const scope = element.closest<HTMLElement>("[data-shape-scope], .brand, .project-card") ?? element;
       disconnect = connectShape(element, scope, {
         rest: shape, view: viewShape, hover: hoverShape,
         focus: focusShape, press: pressShape, selected: selectedShape,

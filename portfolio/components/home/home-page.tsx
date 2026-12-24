@@ -103,6 +103,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
               <Link
                 href={buildingStatus.href}
                 className="hero-building-banner"
+                data-shape-scope
                 aria-label={`${buildingStatus.tag} ${buildingStatus.project}, ${buildingStatus.desc}. Open project.`}
               >
                 <span className="hero-building-leading" aria-hidden="true">
@@ -175,7 +176,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
               interactive
               label={`${homeCopy.illustration.center} ${homeCopy.illustration.emphasis} Change the shape`}
               shape="cookie"
-              hoverShape="circle"
+              hoverShape="cookie"
               focusShape="circle"
               pressShape="roundedSquare"
               selectedShape="clover"
