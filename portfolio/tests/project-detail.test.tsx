@@ -10,7 +10,7 @@ import sitemap from "../app/sitemap";
 import { getProjectBySlug, getProjectPages, getPublicProjects, hasProjectDetails, projects, projectDetailCopy } from "../content/projects";
 import type { Project } from "../content/types";
 import { featureIcons } from "../lib/project-feature-icons";
-import { sectionAt, sectionStarts } from "../components/ui/section-nav";
+import { followJump, sectionAt, sectionStarts } from "../components/ui/section-nav";
 import { readingEasing, wavePath } from "../lib/reading-line";
 
 const render = (project: Project) => renderToStaticMarkup(<ProjectDetail project={project} previous={null} next={null} />);
@@ -153,6 +153,13 @@ test("the section being read follows the page, also for sections that end below 
   assert.deepEqual([1049, 1050, 1100, 1149, 1150, 1200].map(read), [1, 2, 3, 3, 4, 4]);
   assert.equal(at([100, 900], 2000)(890), 1);
   assert.equal(sectionAt([], 0), 0);
+});
+
+test("a clicked link stays marked on the way to its section, until the page goes somewhere else", () => {
+  const arrives = followJump();
+  assert.ok([900, 400, 2, 0, 30, 48].every(arrives), "it may land a little off");
+  assert.equal(arrives(49), false);
+  assert.deepEqual([900, 500, 540, 560].map(followJump()), [true, true, true, false], "the reader turned back halfway");
 });
 
 test("the reading line passes a link when the turn of its section begins", () => {

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Icon } from "@/components/icon";
 import { useToast } from "@/components/interface-controls";
+import { IconSwap } from "@/components/ui/icon-swap";
 import { achievementsPageCopy as copy } from "@/content/achievements";
 import { copyToClipboard } from "@/lib/clipboard";
 import { playTactileSound, triggerHaptic } from "@/lib/sound-engine";
@@ -31,7 +31,7 @@ export function CopyCredentialId({ id }: { id: string }) {
       setCopied(true);
       triggerHaptic("copy");
     }}>
-      <Icon name={copied ? "check" : "copy"} /><span><span className="sr-only">{copy.copyId} </span>ID {shortenId(id)}</span>
+      <IconSwap icon="copy" on={copied} /><span><span className="sr-only">{copy.copyId} </span>ID {shortenId(id)}</span>
     </button>
   );
 }

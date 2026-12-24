@@ -7,16 +7,16 @@ import styles from "./coding-profiles.module.css";
 import { SyncLabel } from "./sync-label";
 
 /** Each platform keeps one shape, also when the palette changes. */
-const platforms: Record<string, { mark: string; shape: ShapeName; hoverShape: ShapeName }> = {
-  leetcode: { mark: "LC", shape: "cookie", hoverShape: "roundedSquare" },
-  codechef: { mark: "CC", shape: "diamond", hoverShape: "circle" },
-  geeksforgeeks: { mark: "GFG", shape: "clover", hoverShape: "cookie" },
+const platforms: Record<string, { mark: string; shape: ShapeName; hoverShape: ShapeName; pressShape: ShapeName }> = {
+  leetcode: { mark: "LC", shape: "cookie", hoverShape: "roundedSquare", pressShape: "circle" },
+  codechef: { mark: "CC", shape: "diamond", hoverShape: "circle", pressShape: "roundedSquare" },
+  geeksforgeeks: { mark: "GFG", shape: "clover", hoverShape: "cookie", pressShape: "circle" },
 };
 
 /** The first number leads. The others support it. */
 export function PlatformProfileCard({ profile }: { profile: MergedCodingProfile }) {
   if (profile.provenance) assertDevCodingStatProvenance(profile, `PlatformProfileCard(${profile.id})`);
-  const platform = platforms[profile.id] ?? { mark: profile.label.slice(0, 2).toUpperCase(), shape: "roundedSquare", hoverShape: "circle" };
+  const platform = platforms[profile.id] ?? { mark: profile.label.slice(0, 2).toUpperCase(), shape: "roundedSquare", hoverShape: "circle", pressShape: "cookie" };
   const [lead, ...support] = [
     { label: copy.problemsLabel, value: profile.problemsSolved, qualifier: profile.problemsQualifier },
     { label: profile.linkId === "geeksforgeeks" ? copy.scoreLabel : copy.ratingLabel, value: profile.rating, qualifier: null },
@@ -25,7 +25,7 @@ export function PlatformProfileCard({ profile }: { profile: MergedCodingProfile 
 
   const content = <>
     <div className={styles.platformHead}>
-      <MorphingShape className={styles.mark} shape={platform.shape} hoverShape={platform.hoverShape}><span aria-hidden="true">{platform.mark}</span></MorphingShape>
+      <MorphingShape className={styles.mark} shape={platform.shape} hoverShape={platform.hoverShape} pressShape={platform.pressShape}><span aria-hidden="true">{platform.mark}</span></MorphingShape>
       <div className={styles.platformName}>
         <h3>{profile.label}</h3>
         {profile.handle ? <span>@{profile.handle}</span> : null}
@@ -42,6 +42,6 @@ export function PlatformProfileCard({ profile }: { profile: MergedCodingProfile 
   </>;
 
   return profile.href
-    ? <a className={`${styles.platform} m3-state headerArt`} href={profile.href} target="_blank" rel="noopener noreferrer" data-platform-scheme={profile.id}>{content}</a>
+    ? <a className={`${styles.platform} m3-state`} href={profile.href} target="_blank" rel="noopener noreferrer" data-platform-scheme={profile.id} data-shape-scope>{content}</a>
     : <div className={styles.platform} data-platform-scheme={profile.id}>{content}</div>;
 }

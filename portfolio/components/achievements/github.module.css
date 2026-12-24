@@ -19,8 +19,19 @@
 .months span { position: absolute; }
 .weekdays { grid-area: 2 / 1; display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); align-items: center; }
 .weekdays span { line-height: 1; }
-.chart svg { grid-area: 2 / 2; display: block; width: 100%; }
-.chart path { fill: var(--fill); stroke: var(--line); stroke-width: 1; }
+.chart svg { grid-area: 2 / 2; display: block; width: 100%; overflow: visible; }
+.chart :is(path, rect) { fill: var(--fill); stroke: var(--line); stroke-width: 1; }
+/* The days wait for their wave (contribution-chart.tsx). */
+@media screen { .chart [data-stage="near"] { opacity: 0; } }
+/* The marked day grows and gets round. The one before it is an ordinary day again at once: no trail. */
+.mark { transform-box: fill-box; transform-origin: center; pointer-events: none; }
+/* The newest week is at the edge of the calendar. */
+.mark[data-last] { transform-origin: 100% 50%; }
+.mark[data-shown="true"] { scale: 1.5; rx: 5px; }
+@media (prefers-reduced-motion: no-preference) {
+  .mark { transition: scale var(--m3-spatial-fast), rx var(--m3-spatial-fast); }
+  @starting-style { .mark[data-shown="true"] { scale: 1; rx: 2px; } }
+}
 .calendar [data-level="0"] { --fill: var(--github-heatmap-level-0); --line: var(--github-heatmap-level-0-border); }
 .calendar [data-level="1"] { --fill: var(--github-heatmap-level-1); --line: var(--github-heatmap-level-1-border); }
 .calendar [data-level="2"] { --fill: var(--github-heatmap-level-2); --line: var(--github-heatmap-level-2-border); }
@@ -29,7 +40,14 @@
 .legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-block: 8px; color: var(--color-on-surface-variant); font: var(--type-label-medium); }
 .legend i { width: 14px; height: 14px; border: 1px solid var(--line); border-radius: 3px; background: var(--fill); }
 .legend :is(span:first-child, i:last-of-type) { margin-inline-end: 4px; }
-.tooltip { position: absolute; z-index: 40; translate: -50% -100%; white-space: nowrap; pointer-events: none; }
+.tooltip { position: absolute; inset: 0 auto auto 0; z-index: 40; white-space: nowrap; pointer-events: none; }
+.tooltip[data-shown="false"] { opacity: 0; }
+/* It follows from day to day, and fades where nothing was before. */
+@media (prefers-reduced-motion: no-preference) {
+  .tooltip { transition: opacity var(--m3-effects-fast); }
+  .tooltip[data-moves] { transition: opacity var(--m3-effects-fast), translate var(--m3-spatial-fast); }
+  @starting-style { .tooltip { opacity: 0; } }
+}
 
 .lists { display: grid; gap: 32px; margin: 32px 0 16px; color: var(--color-on-surface); }
 .lists ul { display: grid; margin: 0; padding: 0; list-style: none; }

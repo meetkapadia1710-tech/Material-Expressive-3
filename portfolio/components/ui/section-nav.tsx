@@ -28,6 +28,19 @@ export function sectionStarts(landings: readonly number[], maxScroll: number) {
 
 export const sectionAt = (starts: readonly number[], scrollY: number) => Math.max(0, starts.findLastIndex((start) => scrollY >= start));
 
+/**
+ * Keeps a clicked link marked while the page is on its way to the section and rests there.
+ * Give it the distance that is left on every scroll: it says when the page goes somewhere else.
+ */
+export function followJump() {
+  let nearest = Infinity;
+  return (distance: number) => {
+    if (distance > nearest + LANDING_TOLERANCE_PX) return false;
+    nearest = Math.min(nearest, distance);
+    return true;
+  };
+}
+
 /** Where a jump to each section lands. */
 function measureLandings(sections: readonly PageSection[]) {
   const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
@@ -39,22 +52,36 @@ function measureLandings(sections: readonly PageSection[]) {
 
 function useSectionSpy(sections: readonly PageSection[], list: RefObject<HTMLUListElement | null>) {
   const [active, setActive] = useState(sections[0]?.id);
-  // Set by a click: it stays selected until the reader scrolls.
-  const chosen = useRef(false);
+  const landings = useRef<number[]>([]);
+  // Set by a click, until the reader scrolls.
+  const chosen = useRef<{ index: number; arrives: ReturnType<typeof followJump> } | null>(null);
 
   useEffect(() => {
     let starts: number[] = [];
-    const read = () => { if (!chosen.current) setActive(sections[sectionAt(starts, scrollY)]?.id); };
+    const release = () => { chosen.current = null; };
+    const read = () => {
+      if (chosen.current?.arrives(Math.abs(scrollY - landings.current[chosen.current.index]))) return;
+      release();
+      setActive(sections[sectionAt(starts, scrollY)]?.id);
+    };
     // The sections keep their places until the page changes its height, so scrolling measures nothing.
     const measure = () => {
       const maxScroll = document.documentElement.scrollHeight - innerHeight;
-      starts = maxScroll > 0 ? sectionStarts(measureLandings(sections), maxScroll) : [];
+      const places = measureLandings(sections);
+      starts = maxScroll > 0 ? sectionStarts(places, maxScroll) : [];
+      // The page may end before the last ones get to the top.
+      landings.current = places.map((place) => Math.min(Math.max(0, place), maxScroll));
+      if (chosen.current) chosen.current.arrives = followJump();
       if (list.current) drawReadingLine(list.current, starts, maxScroll);
       read();
     };
-    const release = () => { chosen.current = false; };
     const onKey = (event: KeyboardEvent) => { if (!event.defaultPrevented && SCROLL_KEYS.has(event.key)) release(); };
-    const onHash = () => { release(); read(); };
+    // The browser reports the click itself too, unless a script does the scrolling.
+    const onHash = () => {
+      if (chosen.current && location.hash === `#${sections[chosen.current.index].id}`) return;
+      release();
+      read();
+    };
 
     const observer = new ResizeObserver(measure);
     observer.observe(document.body);
@@ -73,7 +100,14 @@ function useSectionSpy(sections: readonly PageSection[], list: RefObject<HTMLULi
     };
   }, [sections, list]);
 
-  return { active, choose: (id: string) => { chosen.current = true; setActive(id); } };
+  const choose = (index: number) => {
+    const arrives = followJump();
+    // The page may be there already. Then nothing scrolls until the reader does.
+    arrives(Math.abs(scrollY - landings.current[index]));
+    chosen.current = { index, arrives };
+    setActive(sections[index].id);
+  };
+  return { active, choose };
 }
 
 /**
@@ -112,7 +146,7 @@ export function SectionNav({ sections, label, variant = "row", progress = false,
         <ul ref={list} className={styles.list}>
           <li className={styles.indicator} data-nav-indicator aria-hidden="true" />
           {progress ? <li className={styles.line} data-reading-line aria-hidden="true"><span className={styles.track} /><svg><path pathLength="1" /></svg></li> : null}
-          {sections.map(({ id, title, icon }) => (
+          {sections.map(({ id, title, icon }, index) => (
             <li key={id}>
               <a
                 className={`${styles.link} m3-state`}
@@ -122,7 +156,7 @@ export function SectionNav({ sections, label, variant = "row", progress = false,
                 onClick={(event) => {
                   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                   triggerFeedback("tab");
-                  choose(id);
+                  choose(index);
                 }}
               >
                 {icon ? <Icon name={icon} /> : null}

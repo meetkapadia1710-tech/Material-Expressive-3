@@ -4,6 +4,7 @@ import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AchievementsPage } from "../components/achievements/achievements-page";
+import { GitHubHeatmap } from "../components/achievements/github-heatmap";
 import { ringSegments } from "../components/achievements/leetcode-widget";
 import { achievementsData, getAchievementsContent, type AchievementsData } from "../lib/achievements";
 import { buildGFGProfileStats } from "../lib/geeksforgeeks";
@@ -147,6 +148,17 @@ test("the ring's segments are separated, add up to a full circle and never disap
     assert.ok(Math.abs(next - (start + length) - 32) < 1e-9);
   });
   assert.ok(ringSegments([1000, 1, 0]).every(({ length }) => length > 0));
+});
+
+test("the days of the calendar wait for their moment, and its months can be read without them", () => {
+  const day = (date: string, count: number) => ({ id: date, date, level: Math.min(4, count), count });
+  const html = renderToStaticMarkup(<GitHubHeatmap initialData={{
+    totalContributions: 4, currentStreak: 1, longestStreak: 2, maxDay: { date: "2026-11-30", count: 3 },
+    weeks: [[day("2026-11-29", 1), day("2026-11-30", 3)], [day("2026-12-06", 0)]],
+    monthLabels: [{ month: "Nov", weekIndex: 0 }],
+  }} />);
+  assert.match(html, /<svg viewBox="0 0 27.5 105" aria-hidden="true" data-stage="far"><\/svg>/);
+  assert.match(html, /November 2026<\/th><td>4<\/td>.*December 2026<\/th><td>0<\/td>/);
 });
 
 test("the page has one contents row and one difficulty control", () => {

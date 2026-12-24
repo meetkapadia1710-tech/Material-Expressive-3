@@ -1,3 +1,5 @@
+import { afterIntro } from "@/lib/intro-ready";
+
 /** Without a scroll event for this long, the page is at rest. */
 const REST_MS = 120;
 
@@ -15,8 +17,9 @@ export function whenSeen(element: Element, run: () => void) {
     addEventListener("scroll", wait, { passive: true });
     wait();
   }, { threshold: 0.6 });
-  const stop = () => { pause(); observer.disconnect(); };
-  observer.observe(element);
+  // Nobody sees it under the loader.
+  const cancel = afterIntro(() => observer.observe(element));
+  const stop = () => { cancel?.(); pause(); observer.disconnect(); };
   return stop;
 }
 

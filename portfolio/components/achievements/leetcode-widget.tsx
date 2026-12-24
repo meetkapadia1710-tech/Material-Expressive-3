@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { RollingText } from "@/components/ui/rolling-text";
 import { achievementsPageCopy, type LeetCodeBreakdown } from "@/content/achievements";
 import { assertDevCodingStatProvenance } from "@/lib/coding-stats-core";
 import { triggerFeedback } from "@/lib/sound-engine";
+import { mountSeenMarks } from "@/lib/when-seen";
 import styles from "./coding-profiles.module.css";
 import { SyncLabel } from "./sync-label";
 
@@ -33,31 +35,36 @@ export function ringSegments(counts: readonly number[]) {
 /** The hero moment of /achievements. Every number comes from the one stats source. */
 export function LeetCodeWidget({ stats }: { stats: LeetCodeBreakdown | null }) {
   const [choice, setChoice] = useState<"all" | Level>("all");
-  const [picked, setPicked] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
+  const shown = stats !== null;
+  // The numbers may arrive when the page has already looked for its marks.
+  useEffect(() => shown && panel.current ? mountSeenMarks(panel.current) : undefined, [shown]);
   if (!stats) return null;
   assertDevCodingStatProvenance(stats, "LeetCodeWidget");
 
   // The total is the sum of its parts, so the ring, the bars and the number always agree.
   const total = levels.reduce((sum, level) => sum + stats[level].count, 0) || stats.total;
   const segments = ringSegments(levels.map((level) => stats[level].count));
+  const state = (level: Level) => choice === level ? "on" : choice === "all" ? undefined : "off";
 
   return (
-    <div className={styles.hero} data-platform-scheme="leetcode" data-leetcode data-whole>
-      <div className={styles.ring}>
+    <div ref={panel} className={styles.hero} data-platform-scheme="leetcode" data-leetcode data-whole>
+      <div className={styles.ring} data-seen="false">
         <svg viewBox="0 0 240 240" role="img" aria-label={copy.ringLabel(total, stats.easy.count, stats.medium.count, stats.hard.count)}>
           {levels.map((level, index) => stats[level].count ? (
             <circle
               key={level}
               data-level={level}
-              data-state={choice === level ? "on" : choice === "all" ? undefined : "off"}
+              data-state={state(level)}
+              style={{ "--order": index } as CSSProperties}
               cx="120" cy="120" r={RADIUS} strokeWidth={STROKE}
               strokeDasharray={`${segments[index].length} ${CIRCUMFERENCE}`}
               strokeDashoffset={-segments[index].start}
             />
           ) : null)}
         </svg>
-        <p key={choice} className={styles.total} data-picked={picked || undefined} aria-hidden="true">
-          <strong>{choice === "all" ? total : stats[choice].count}</strong>
+        <p className={styles.total} aria-hidden="true">
+          <strong><RollingText>{`${choice === "all" ? total : stats[choice].count}`}</RollingText></strong>
           <span>{choice === "all" ? copy.solved : copy.levels[choice]}</span>
         </p>
       </div>
@@ -67,18 +74,18 @@ export function LeetCodeWidget({ stats }: { stats: LeetCodeBreakdown | null }) {
           <legend className="sr-only">{copy.difficulty}</legend>
           {choices.map((value) => (
             <label key={value} className="m3-connected-item m3-state">
-              <input className="sr-only" type="radio" name="leetcode-difficulty" value={value} checked={choice === value} onChange={() => { triggerFeedback("tab"); setPicked(true); setChoice(value); }} />
+              <input className="sr-only" type="radio" name="leetcode-difficulty" value={value} checked={choice === value} onChange={() => { triggerFeedback("tab"); setChoice(value); }} />
               {copy.levels[value]}
             </label>
           ))}
         </fieldset>
-        <ul className={styles.levels}>
-          {levels.map((level) => (
-            <li key={level} data-level={level} data-state={choice === level ? "on" : undefined}>
+        <ul className={styles.levels} data-seen="false">
+          {levels.map((level, index) => (
+            <li key={level} data-level={level} data-state={state(level)} style={{ "--order": index } as CSSProperties}>
               <span>{copy.levels[level]}</span>
-              <strong>{stats[level].count}</strong>
+              <strong><RollingText>{`${stats[level].count}`}</RollingText></strong>
               <small>{stats[level].percentage}%</small>
-              <span className={styles.bar} aria-hidden="true"><i style={{ "--share": `${stats[level].percentage}%` } as CSSProperties} /></span>
+              <span className={styles.bar} style={{ "--share": `${stats[level].percentage}%` } as CSSProperties} aria-hidden="true"><i /></span>
             </li>
           ))}
         </ul>

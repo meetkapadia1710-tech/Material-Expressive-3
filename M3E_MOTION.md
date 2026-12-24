@@ -63,6 +63,10 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 2, 3, 4 and 
 | A wavy line beside the contents shows how far the reader is | The wavy progress indicator is official [12]. Moving it with the scroll is our choice | `<SectionNav progress>` **new** |
 | A timeline: the line fills down to 60% of the screen. Each shape is a small ring until the line gets there, then it grows into its full form. The current entry grows most. Scrolling up turns it around | Our choice | `components/about/timeline.tsx` |
 | The path of the roadmap fills once when it is first seen, up to the current stage and no further | Our choice | `data-seen` **new** |
+| The parts of a ring grow once, 120ms apart, each together with its bar. The number in the middle is the real one from the start. A choice makes one part thicker, the others quieter, and rolls the number | Our choice | `leetcode-widget.tsx`, with `data-seen` |
+| A calendar comes in as one wave, week by week, once | Our choice | `contribution-chart.tsx` **new** |
+| The day under the mouse or of the arrow keys gets round and grows by half. Its tooltip follows it from day to day | Our choice | `contribution-chart.tsx` **new** |
+| A link to a document gets rounder, and its arrow sets off the way it points, further when pressed. A document without a link stays still | Our choice | `achievements-page.module.css` |
 | Swiping between pictures is the browser's own scrolling | Our choice | `project-pictures.tsx` |
 | The arrow of a next or previous card moves 4px in its direction | Our choice | `project-detail.module.css` |
 | A shape leans up to 6px toward the mouse | Our choice | `data-lean` **new** for any shape; Home had its own |
@@ -88,6 +92,8 @@ Measured on this site. Each of these was tried and taken out again.
 - **A scroll timeline on many items.** Every waiting item is restyled on every frame. Reveals dropped 23% of their frames that way, and 6% when they run on time.
 - **Turning an element that has a `clip-path`.** It needs a layer and a mask of its own, and all that is painted after it gets more layers: 22 instead of 5 on Home. Turn the points of the outline.
 - **`var()` in keyframes.** It is read again on every frame. Write the value out.
+- **Many parts that start together.** 53 weeks of the calendar, each with a fade and a rise of its own, dropped 2 to 8% of the frames. One soft edge that moves over the whole chart (`mask-position`) drops none.
+- **A bar that grows in width.** What stands beside it moves on every frame, and that counts as a layout shift (CLS). Make both as wide as the whole and clip them.
 - **A position that children take over with `inherit`.** Then any change on the parent restyles the children too. Give the style to the part that moves.
 - **A mark on a box, with a rule for what is inside it**, such as `[data-x] > :not(…)`. Setting the mark restyles all of the box: 468 elements in the middle of a page change. Mark the part that moves.
 - **A `::selection` rule for every element.** It restyles the whole page at both ends of a page change. Give it to `body`, which hands it down.
@@ -196,12 +202,13 @@ const change = (next) => { remember(); setFilters(next); };
 
 ### Small parts
 
-- `<RollingText>` around one line of text. Its numbers roll when they change. It is read aloud as normal text.
+- `<RollingText>` around one line of text. When a number in it changes, the new one pushes the old one out. Both stay solid and are cut at their line, so the number can be read at once. It is read aloud as normal text.
 - `<IconSwap icon="copy" on={copied} />`: the icon shrinks away while the check grows in, and back.
-- `data-seen="false"` on anything that moves once when it is first seen. It becomes `"true"` when most of it is on the screen and the page is at rest (`lib/when-seen.ts`). Its styles do the rest. Prepare the first look only inside `@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference)`, so everyone else gets the finished one.
+- `data-seen="false"` on anything that moves once when it is first seen. It becomes `"true"` when most of it is on the screen, the page is at rest and the loader is gone (`lib/when-seen.ts`). Its styles do the rest. Prepare the first look only inside `@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference)`, so everyone else gets the finished one.
 - `data-shape-scope` on a row or card: the shape inside answers to hover, focus and press anywhere on it. When the card opens nothing, that is all it does: no lift, no ripple, no hand cursor.
 - Every `--shape-polygon-*` in `styles/shapes.css` starts at the top. If one starts elsewhere, it turns and shrinks to half its size on the way to the others. A test checks it.
 - `<MorphingShape plain>` for small shapes in a long list. They change with CSS alone. With `morphOnView="return"` and `order={index}` they morph once, one after the other.
+- `<SectionNav>`: a pressed link is marked at once and stays marked on the way to its section and while the page rests there. When the page goes anywhere else, whatever scrolls it, the mark follows again.
 - `<SectionNav progress>`: the line ends beside the link of the section that is being read. The browser moves it. Without scroll timelines, or with reduced motion, there is no line.
 
 ### Mouse only
@@ -221,7 +228,7 @@ A proposal for the page prompts. What is there today, not new effects.
 | Project page | The card becomes the panel at the top, and returns | The shape behind the screenshot, the contents and their line, feature icons once, pictures out of their place, next and previous |
 | About | The timeline: its line fills with the scroll, and each shape grows from a ring into its full form when the line gets there | The clover turns and leans, schools and learning rows rise in, the icons of the community cards |
 | Skills | A chip grows into the list of its projects, and the list returns to the same chip | Filtering: skills travel while their groups change size. Skill types give way, group shapes once, the path up to the current stage once, code samples in the order of their tabs, "copy" into a check |
-| Achievements | The achievement shapes | Press feedback, heatmap stays still |
+| Achievements | The LeetCode ring: its parts grow one after the other, and a choice moves ring, bars and number together | The shapes of the platform cards, the calendar in one wave, its marked day and tooltip, document chips, "copy" into a check |
 | Contact | The shape that confirms a sent message | Press feedback, field labels |
 | Resume, 404, offline | None, or the one shape at the top | Press feedback |
 

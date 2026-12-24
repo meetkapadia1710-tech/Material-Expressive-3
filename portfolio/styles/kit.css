@@ -362,10 +362,12 @@
 .m3-badge { position: absolute; inset: 4px 4px auto auto; display: grid; place-items: center; min-width: 20px; height: 20px; padding-inline: 5px; border-radius: 10px; background: var(--color-primary); color: var(--color-on-primary); font: var(--type-label-small); pointer-events: none; }
 
 /* ---- A number that rolls over (rolling-text.tsx) ---------------------------- */
-.m3-roll { position: relative; display: inline-block; }
-.m3-roll > span { display: inline-block; }
-/* The number before, drawn on top while it leaves. It is not read out. */
-.m3-roll[data-before]::after { content: attr(data-before) / ""; position: absolute; inset: 0 auto auto 0; }
+.m3-roll { display: inline-block; }
+.m3-roll > span { position: relative; display: inline-block; }
+/* The number before is one line above or below the new one and leaves with its movement. It may be wider, on the same middle. It is not read out. */
+.m3-roll[data-roll] { clip-path: inset(0 -200%); }
+.m3-roll[data-roll] > span::after { content: attr(data-before) / ""; position: absolute; inset: -100% -200% auto; text-align: center; }
+.m3-roll[data-roll="down"] > span::after { top: 100%; }
 
 /* ---- An icon that turns into another one (icon-swap.tsx) ------------------- */
 .m3-swap { display: inline-grid; flex: none; }

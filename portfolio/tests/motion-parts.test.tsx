@@ -183,10 +183,16 @@ test("what moves once when it is seen waits until the page is at rest", (t) => {
     observe() { watching.add(this); }
     disconnect() { watching.delete(this); }
   }
-  stub(t, { IntersectionObserver: Observer, addEventListener: view.addEventListener.bind(view), removeEventListener: view.removeEventListener.bind(view) });
+  stub(t, {
+    IntersectionObserver: Observer, window: view, addEventListener: view.addEventListener.bind(view), removeEventListener: view.removeEventListener.bind(view),
+    document: { documentElement: { dataset: { introPending: "true" } } },
+  });
   const items = [{ dataset: { seen: "false" } }, { dataset: { seen: "false" } }];
   const seen = () => items.map(({ dataset }) => dataset.seen);
   const stop = mountSeenMarks({ querySelectorAll: () => items } as unknown as HTMLElement);
+  assert.equal(watching.size, 0, "nobody sees it under the loader");
+  view.dispatchEvent(new Event("portfolio-intro-finish"));
+  assert.equal(watching.size, 2);
   reports[0]([{ isIntersecting: true }]);
   t.mock.timers.tick(100);
   view.dispatchEvent(new Event("scroll"));

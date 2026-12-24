@@ -15,17 +15,25 @@
 .ring circle[data-state="on"] { stroke-width: 32px; }
 /* Only fading out is animated. A part that comes back is readable at once. */
 .ring circle[data-state="off"] { opacity: .3; transition: stroke-width var(--m3-spatial-fast), opacity var(--m3-effects-default); }
+/* Each part grows from its start, one after the other, and its bar with it. Once: new numbers only change them. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .ring circle, .bar i, .bar::after { animation: segment var(--m3-spatial-default) calc(var(--order) * 120ms) backwards; }
+  .bar i { animation-name: share; }
+  .bar::after { animation-name: remainder; }
+  @media (scripting: enabled) {
+    .ring[data-seen="false"] circle, .levels[data-seen="false"] i, .levels[data-seen="false"] .bar::after { animation-play-state: paused; }
+  }
+}
+@keyframes segment { from { stroke-width: 0; stroke-dasharray: .01 629; } }
+@keyframes share { from { clip-path: inset(0 100% 0 0 round 8px); } }
+@keyframes remainder { from { clip-path: inset(0 round 8px); } }
 .hero [data-level="easy"] { --level: var(--color-tertiary); }
 .hero [data-level="medium"] { --level: var(--color-primary); }
 .hero [data-level="hard"] { --level: var(--color-error); }
 
 .total { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; margin: 0; }
 .total strong { font: var(--type-hero-number); letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
-.total span { font: var(--type-title-small); }
-@media (prefers-reduced-motion: no-preference) {
-  .total[data-picked] { transition: scale var(--m3-spatial-fast), opacity var(--m3-effects-fast); }
-  @starting-style { .total[data-picked] { scale: .9; opacity: 0; } }
-}
+.total > span { font: var(--type-title-small); }
 
 .breakdown { display: grid; align-content: center; gap: 20px; min-width: 0; }
 .breakdown h3 { margin: 0; font: var(--type-headline-small); letter-spacing: -.035em; }
@@ -35,10 +43,13 @@
 .levels li { display: grid; grid-template-columns: minmax(0, 1fr) auto 56px; align-items: baseline; gap: 6px 12px; font: var(--type-title-small); }
 .levels strong { font: var(--type-stat-small); font-variant-numeric: tabular-nums; }
 .levels small { color: var(--color-on-surface-variant); font: var(--type-label-large); font-variant-numeric: tabular-nums; text-align: end; }
-.bar { grid-column: 1 / -1; display: flex; gap: 4px; height: 16px; transition: scale var(--m3-spatial-fast); }
-.bar i { flex: none; width: var(--share); min-width: 16px; border-radius: 8px; background: var(--level); }
-.bar::after { content: ""; flex: 1; border-radius: 8px; background: color-mix(in srgb, var(--level) 22%, transparent); }
+/* The level and what is left of the bar are both as wide as the bar and show their part of it, so nothing moves when they grow. */
+.bar { --end: max(var(--share), 16px); grid-column: 1 / -1; display: grid; height: 16px; transition: scale var(--m3-spatial-fast); }
+.bar i, .bar::after { grid-area: 1 / 1; }
+.bar i { clip-path: inset(0 calc(100% - var(--end)) 0 0 round 8px); background: var(--level); }
+.bar::after { content: ""; clip-path: inset(0 0 0 calc(var(--end) + 4px) round 8px); background: color-mix(in srgb, var(--level) 22%, transparent); }
 .levels li[data-state="on"] .bar { scale: 1 1.35; }
+.levels li[data-state="off"] .bar { opacity: .3; transition: scale var(--m3-spatial-fast), opacity var(--m3-effects-default); }
 
 /* ---- Platform cards ------------------------------------------------------------ */
 .platforms { display: grid; gap: 8px; margin-top: 8px; contain-intrinsic-block-size: 689px; }

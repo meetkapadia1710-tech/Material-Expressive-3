@@ -892,10 +892,10 @@ async function verifyPhase52Features() {
     assert.equal(await heatmap.evaluate((el) => getComputedStyle(el).overscrollBehaviorX), 'contain');
     const beforeKeyLeft = await heatmap.evaluate((el) => el.scrollLeft);
     await heatmap.focus();
-    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Home');
     await page.waitForTimeout(60);
     const afterKeyLeft = await heatmap.evaluate((el) => el.scrollLeft);
-    assert.ok(afterKeyLeft < beforeKeyLeft, 'Keyboard ArrowLeft must scroll heatmap horizontally');
+    assert.ok(afterKeyLeft < beforeKeyLeft, 'The calendar scrolls along with the day marked by key');
     assert.equal(await page.getByRole('navigation', { name: 'Achievements sections' }).locator('[data-scroll-fade="true"]').count(), 1);
 
     await page.goto(base + '/skills', { waitUntil: 'load' });
@@ -1267,6 +1267,190 @@ async function verifySkillsMotion() {
   console.log('Skills motion (chip and dialog, filtering halfway, path, samples) checked');
 }
 
+/** The ring grows once and in order, new numbers only change it, and a choice moves all of its parts. A tap on a section marks only that one. The calendar comes in once, and a marked day has its tooltip. */
+async function verifyAchievementsMotion() {
+  for (const kind of ['mouse', 'touch', 'reduced']) {
+    const touch = kind === 'touch';
+    const moves = kind !== 'reduced';
+    const context = await browser.newContext({ viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: touch, hasTouch: touch, reducedMotion: moves ? 'no-preference' : 'reduce', serviceWorkers: 'block' });
+    try {
+      await context.addInitScript((key) => {
+        sessionStorage.setItem(key, 'true');
+        const panel = () => document.querySelector('[data-leetcode]');
+        const number = (element) => Number(element.textContent);
+        window.ring = {
+          grown: 0,
+          wrong: [],
+          moved: [],
+          /** The parts as they are drawn: length, thickness, and the smallest gap between two round ends. */
+          parts() {
+            const parts = [...panel().querySelectorAll('circle')].map((circle) => {
+              const { strokeDasharray, strokeDashoffset, strokeWidth, opacity } = getComputedStyle(circle);
+              return { length: parseFloat(strokeDasharray), start: -parseFloat(strokeDashoffset), width: parseFloat(strokeWidth), opacity };
+            });
+            const around = 200 * Math.PI;
+            const gaps = parts.map(({ start, length, width }, index) => {
+              const next = parts[index + 1] ?? { ...parts[0], start: parts[0].start + around };
+              return next.start - next.width / 2 - (start + length + width / 2);
+            });
+            return { lengths: parts.map(({ length }) => length), widths: parts.map(({ width }) => width), opacities: parts.map(({ opacity }) => opacity), gap: Math.min(...gaps) };
+          },
+          total: () => number(panel().querySelector('p strong')),
+          counts: () => [...panel().querySelectorAll('li strong')].map(number),
+          /** Halfway through a motion, at each of these moments. */
+          at(times) {
+            const running = panel().getAnimations({ subtree: true });
+            running.forEach((animation) => animation.pause());
+            const seen = times.map((time) => { running.forEach((animation) => { animation.currentTime = Math.min(time, animation.effect.getComputedTiming().endTime - 0.01); }); return ring.parts(); });
+            running.forEach((animation) => { animation.currentTime = 0; animation.play(); });
+            return seen;
+          },
+        };
+        addEventListener('animationstart', ({ target, animationName }) => {
+          if (!target.matches('[data-leetcode] circle, [data-leetcode] li *') || !/segment|share|remainder/.test(animationName)) return;
+          ring.grown += 1;
+          ring.entrance ??= ring.at([60, 180, 260, 420, 730]);
+        }, true);
+        new PerformanceObserver((list) => {
+          for (const { sources } of list.getEntries()) ring.moved.push(...sources.filter(({ node }) => node?.closest?.('[data-leetcode], [data-heatmap]')).map(({ node }) => node.outerHTML.slice(0, 80)));
+        }).observe({ type: 'layout-shift', buffered: true });
+        const watch = () => {
+          requestAnimationFrame(watch);
+          if (!panel()?.querySelector('input[value=all]').checked) return;
+          if (ring.total() !== ring.counts().reduce((sum, count) => sum + count)) ring.wrong.push(ring.total());
+        };
+        watch();
+      }, introKey);
+      const page = await context.newPage();
+      const stats = await (await context.request.get(base + '/api/coding-stats')).json();
+      const solve = (easy, medium, hard) => { stats.leetcode = { source: 'live', fetchedAt: new Date().toISOString(), patterns: [], ...stats.leetcode, easy: { count: easy }, medium: { ...stats.leetcode?.medium, count: medium }, hard: { count: hard } }; };
+      solve(300, 200, 40);
+      await page.route('**/api/coding-stats', (route) => route.fulfill({ json: stats }));
+      await page.goto(base + '/achievements');
+      await page.waitForFunction(() => !dispatchEvent(new CustomEvent('portfolio:route-request', { detail: location.pathname, cancelable: true })));
+      const place = (selector, top) => page.locator(selector).evaluate((element, top) => scrollTo({ top: element.getBoundingClientRect().top + scrollY - top, behavior: 'instant' }), top);
+
+      await page.waitForFunction(() => document.querySelector('[data-leetcode]') && ring.total() === 540, null, { timeout: 8000 });
+      await place('[data-leetcode]', 90);
+      await page.waitForFunction(() => !document.querySelector('[data-leetcode] [data-seen="false"]') && !document.querySelector('[data-leetcode]').getAnimations({ subtree: true }).length);
+      const grown = moves ? 9 : 0;
+      const first = await page.evaluate(() => ({ grown: ring.grown, entrance: ring.entrance?.map(({ lengths, gap }) => [lengths.map((length) => length > 1), Math.round(gap)]) }));
+      assert.equal(first.grown, grown, `${kind}: every part and both halves of its bar grow once`);
+      if (moves) {
+        assert.deepEqual(first.entrance.map(([started]) => started), [[true, false, false], [true, true, false], [true, true, true], [true, true, true], [true, true, true]], `${kind}: one after the other`);
+        assert.ok(first.entrance.every(([, gap]) => gap >= 4), `${kind}: the parts never touch: ${JSON.stringify(first.entrance)}`);
+      }
+
+      solve(310, 205, 40);
+      await page.evaluate(() => dispatchEvent(new Event('online')));
+      await page.waitForFunction(() => ring.total() === 555);
+      await page.waitForTimeout(700);
+      const input = (value) => page.locator(`[data-leetcode] input[value=${value}]`);
+      const chosen = async (value) => {
+        await input(value).evaluate((element) => element.click());
+        const between = moves ? await page.evaluate(async () => { await new Promise(requestAnimationFrame); return Math.min(...ring.at([40, 80, 120, 200, 340]).map(({ gap }) => gap)); }) : 4;
+        await page.waitForTimeout(700);
+        return { ...await page.evaluate(() => ({ ...ring.parts(), total: ring.total() })), between };
+      };
+      const hard = await chosen('hard');
+      assert.deepEqual([hard.total, hard.widths, hard.opacities], [40, [24, 24, 32], ['0.3', '0.3', '1']], `${kind}: number, thickness and the quiet parts go together`);
+      assert.ok(hard.gap >= 3 && hard.between >= 3, `${kind}: a thick part does not touch the others: ${JSON.stringify(hard)}`);
+      for (const value of ['easy', 'medium', 'hard', 'all', 'medium', 'easy']) { await input(value).evaluate((element) => element.click()); await page.waitForTimeout(40); }
+      const easy = await chosen('all');
+      assert.deepEqual([easy.total, easy.widths, easy.opacities], [555, [24, 24, 24], ['1', '1', '1']], `${kind}: fast choices end on the last one`);
+      assert.deepEqual(await page.evaluate(() => [ring.grown, ring.wrong, document.querySelectorAll('[data-leetcode] [data-roll]').length]), [grown, [], 0], `${kind}: new numbers and choices do not replay the entrance, and the total is always the real one`);
+
+      const link = page.locator('main nav [data-nav-pill]').last();
+      const marked = () => page.evaluate(() => document.querySelector('main nav [aria-current]').dataset.navPill);
+      await page.evaluate(() => {
+        window.marks = [];
+        const look = () => { const { navPill } = document.querySelector('main nav [aria-current]').dataset; if (marks.at(-1) !== navPill) marks.push(navPill); requestAnimationFrame(look); };
+        look();
+      });
+      const target = await link.getAttribute('data-nav-pill');
+      for (let press = 1; press <= 2; press += 1) {
+        if (touch) await link.tap(); else await link.click();
+        await page.waitForTimeout(1300);
+        const passed = await page.evaluate(() => marks.splice(0));
+        assert.deepEqual([passed.length, passed.at(-1)], [press === 1 ? 2 : 1, target], `${kind}: a section link goes straight to its section, press ${press}: ${passed}`);
+      }
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      await page.waitForTimeout(150);
+      assert.notEqual(await marked(), target, `${kind}: after that the mark follows the page again`);
+
+      // The link has already shown the calendar.
+      await page.reload();
+      await page.waitForFunction(() => !dispatchEvent(new CustomEvent('portfolio:route-request', { detail: location.pathname, cancelable: true })));
+      await page.evaluate(() => {
+        window.waves = 0;
+        const chart = document.querySelector('[data-heatmap] svg');
+        const { animate } = chart;
+        chart.animate = (...given) => { waves += 1; return animate.apply(chart, given); };
+      });
+      for (let visit = 1; visit <= 2; visit += 1) {
+        await place('[data-heatmap]', 1500);
+        await page.waitForTimeout(150);
+        await place('[data-heatmap]', 140);
+        await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-heatmap] svg')).opacity === '1' && !document.querySelector('[data-heatmap] svg').getAnimations().length && document.querySelector('[data-heatmap] path'));
+      }
+      assert.equal(await page.evaluate(() => waves), moves ? 1 : 0, `${kind}: the weeks come in as one wave, once`);
+      assert.ok(await page.locator('[data-heatmap] svg > *').count() <= 5, 'No element for each day');
+
+      const region = page.locator('[data-heatmap] [role=region]');
+      const day = () => page.evaluate(() => {
+        const box = (element) => element?.getBoundingClientRect();
+        const tooltip = document.querySelector('[data-heatmap] .m3-tooltip');
+        const [mark, tip, panel, view] = [box(document.querySelector('[data-heatmap] rect')), box(tooltip), box(document.querySelector('[data-heatmap]')), box(document.querySelector('[data-heatmap] [role=region]'))];
+        return { text: tooltip?.textContent, shown: tooltip ? getComputedStyle(tooltip).opacity === '1' : false, count: document.querySelectorAll('[data-heatmap] rect').length, inView: Boolean(mark) && mark.left >= view.left - 1 && mark.right <= view.right + 1, above: Boolean(tip) && tip.bottom < mark.top && tip.left >= panel.left - 1 && tip.right <= panel.right + 1, size: mark?.width };
+      });
+      const chart = await page.locator('[data-heatmap] svg').boundingBox();
+      const step = chart.height / 7;
+      const texts = new Set();
+      for (const [column, row] of [[2, 1], [3, 1], [3, 4]]) {
+        const [x, y] = [chart.x + chart.width - (column + 0.5) * step, chart.y + (row + 0.5) * step];
+        if (touch) await page.touchscreen.tap(x, y); else await page.mouse.move(x, y);
+        await page.waitForTimeout(450);
+        const { text, ...look } = await day();
+        texts.add(text);
+        assert.deepEqual({ ...look, size: look.size > step * 0.9 }, { shown: true, count: 1, inView: true, above: true, size: true }, `${kind}: one day is marked, with its tooltip above it`);
+      }
+      assert.equal(texts.size, 3);
+      if (!touch) {
+        await page.mouse.move(2, 2);
+        await page.waitForTimeout(300);
+        assert.equal((await day()).shown, false, 'The tooltip leaves with the mouse');
+      }
+      await page.keyboard.press('Shift');
+      await region.focus();
+      await page.keyboard.press('End');
+      const newest = await day();
+      for (let press = 0; press < 30; press += 1) await page.keyboard.press('ArrowLeft');
+      await page.waitForTimeout(450);
+      const earlier = await day();
+      assert.ok(earlier.shown && earlier.inView && earlier.above && earlier.text !== newest.text, `${kind}: the arrow keys take the day along, and the calendar follows: ${JSON.stringify(earlier)}`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      assert.equal((await day()).shown, false);
+
+      if (!touch) {
+        const corner = (element) => getComputedStyle(element).borderRadius;
+        for (const [selector, opens] of [['ul[aria-label] a.m3-chip', true], ['ul[aria-label] li > span', false]]) {
+          const chip = page.locator(`main ${selector}`).first();
+          await chip.scrollIntoViewIfNeeded();
+          await page.mouse.move(2, 2);
+          await page.waitForTimeout(400);
+          const before = await chip.evaluate(corner);
+          await chip.hover();
+          await page.waitForTimeout(400);
+          assert.equal(await chip.evaluate(corner) !== before, opens && moves, `${kind}: only a chip that opens something changes its shape`);
+        }
+      }
+      assert.deepEqual(await page.evaluate(() => ring.moved), [], `${kind}: nothing in the ring or the calendar shifts`);
+    } finally { await context.close(); }
+  }
+  console.log('Achievements motion (ring, new numbers, choices, section links, calendar, chips) checked');
+}
+
 async function verifyPhase53MediaAndLightbox() {
   const consoleErrors = [];
   const collectErrors = (page) => {
@@ -1585,6 +1769,8 @@ try {
       catch (error) { failures.push(`Timeline: ${error.message}`); }
       try { await verifySkillsMotion(); }
       catch (error) { failures.push(`Skills motion: ${error.message}`); }
+      try { await verifyAchievementsMotion(); }
+      catch (error) { failures.push(`Achievements motion: ${error.message}`); }
       try { await verifyPhase53MediaAndLightbox(); }
       catch (error) { failures.push(`Phase 53 media & lightbox: ${error.message}`); }
     }

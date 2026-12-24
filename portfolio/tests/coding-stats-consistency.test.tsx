@@ -138,7 +138,7 @@ test("all coding stats consumers display identical single-source values without 
     <AchievementsPage data={achievementsData} codingStats={bundle}>
       {githubEl}
     </AchievementsPage>,
-  ).replace(/<!--.*?-->/g, "");
+  ).replace(/<!--.*?-->/g, "").replace(/<span class="m3-roll"><span>(\d+)<\/span><\/span>/g, "$1");
 
   // The card, the ring, its description and the bars all agree on 768 = 372 + 340 + 56
   assert.ok(achievementsHtml.includes(">768</dd>"));
