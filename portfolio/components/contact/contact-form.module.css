@@ -18,9 +18,7 @@
 .form[data-status="sent"] .fields { opacity: 0; }
 
 /* ---- Topics ----------------------------------------------------------------- */
-/* Halfway between the corners of a chip and of a selected one, so a press shows on both. */
 .topics { display: flex; gap: 8px; overflow-x: auto; }
-.topics > button { --press-corner: var(--shape-large); }
 .topics svg { width: 20px; height: 20px; }
 /* Only the check grows in. Two icons that take turns would cost a frame at each press. */
 @media (prefers-reduced-motion: no-preference) {
@@ -34,7 +32,8 @@
 }
 
 /* ---- Fields ----------------------------------------------------------------- */
-.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px 16px; }
+/* Lighter than the form. A field's own container is the same color as the form. */
+.controls { --field-container: var(--color-surface-container-lowest); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px 16px; }
 .wide { grid-column: 1 / -1; }
 
 /* ---- Send --------------------------------------------------------------------- */

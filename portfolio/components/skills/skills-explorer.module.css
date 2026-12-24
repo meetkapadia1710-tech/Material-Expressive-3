@@ -38,6 +38,8 @@
 /* A skill used in a project is a filled chip with a number. One that is not has no
    container at all, so it cannot pass for a control. */
 .group [class="m3-chip"] { --chip-container: var(--color-surface-container-lowest); --chip-outline: transparent; --chip-content: var(--color-on-surface); }
+/* Its hover tint is the color of the group, so its edge shows. */
+@media (hover: hover) and (pointer: fine) { .group [class="m3-chip"]:hover { --chip-outline: var(--color-outline-variant); } }
 .group li svg { flex: none; width: 18px; height: 18px; }
 /* The chip has turned into the dialog, and is back when that lands on it. */
 @media (prefers-reduced-motion: no-preference) {

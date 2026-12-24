@@ -31,6 +31,8 @@
 .documents :global(.m3-chip) { --chip-container: var(--color-surface-container-lowest); --chip-outline: transparent; --chip-content: var(--color-on-surface); max-width: 100%; padding-block: 6px; white-space: normal; text-align: start; }
 .documents svg { flex: none; width: 18px; height: 18px; color: var(--color-primary); }
 .document { display: flex; align-items: center; gap: 8px; min-height: 32px; padding-inline-end: 12px; font: var(--type-label-large); }
+/* Its hover tint is the color of the card, so its edge shows. */
+@media (hover: hover) and (pointer: fine) { .documents a:hover { --chip-outline: var(--color-outline-variant); } }
 /* What opens something gets round. */
 @media (prefers-reduced-motion: no-preference) {
   .documents a:focus-visible:not(:active) { border-radius: calc(var(--touch-target) / 2); }

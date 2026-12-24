@@ -215,22 +215,22 @@
 }
 
 /* ---- Filter chip --------------------------------------------------------- */
+/* 12px corners, 8px while pressed, round when selected. */
 .m3-chip {
-  /* Between the corners of a chip and of a selected one, so a press changes both. */
-  --press-corner: var(--shape-medium);
+  --press-corner: var(--shape-small);
   position: relative;
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
   gap: var(--chip-gap, 8px);
-  min-block-size: var(--chip-height, var(--touch-target));
+  min-block-size: var(--touch-target);
   padding: 0 var(--chip-padding, 16px);
   border: 1px solid var(--chip-outline, var(--color-outline-variant));
-  border-radius: var(--chip-radius, var(--shape-small));
+  border-radius: var(--shape-medium);
   background: var(--chip-container, transparent);
   color: var(--chip-content, var(--color-on-surface-variant));
-  font: var(--chip-font, var(--type-label-large));
+  font: var(--type-label-large);
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
@@ -243,15 +243,15 @@
 }
 /* `data-selected` is for a chip that opens a menu. */
 .m3-chip:is([aria-pressed="true"], [data-selected="true"]) {
-  border-color: var(--chip-selected-outline, transparent);
-  border-radius: var(--chip-selected-radius, calc(var(--touch-target) / 2));
+  border-color: transparent;
+  border-radius: calc(var(--touch-target) / 2);
   /* Not secondary-container: in Default that is 1.03:1 against the page. */
-  background: var(--chip-selected-container, var(--m3-selected-container));
-  color: var(--chip-selected-content, var(--color-primary));
-  box-shadow: var(--chip-selected-shadow, none);
+  background: var(--m3-selected-container);
+  color: var(--color-primary);
+  box-shadow: none;
 }
 .m3-chip:is(:active, [data-touch-pressed="true"]):not(:disabled) { border-radius: var(--press-corner); }
-.m3-chip:focus-visible { outline-offset: var(--chip-focus-offset, 2px); }
+.m3-chip:focus-visible { outline-offset: 2px; }
 .m3-chip:disabled { color: color-mix(in srgb, var(--color-on-surface) var(--m3-disabled-content), transparent); cursor: default; }
 
 /* ---- Search bar ---------------------------------------------------------- */
@@ -278,40 +278,45 @@
 .m3-search:has(input:focus-visible) { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 
 /* ---- Text field (filled) -------------------------------------------------- */
-/* The box has its height before its input is here, so the line under it stays put. */
+/* The expressive one of 2026: round, without a line. Its box has its height before its input is here. */
 .m3-field { --field-height: 56px; min-width: 0; }
 .m3-field[data-multiline] { --field-height: 176px; }
-.m3-field-box { position: relative; min-height: var(--field-height); border-radius: var(--shape-extra-small) var(--shape-extra-small) 0 0; background: var(--field-container, var(--color-surface-container-lowest)); color: var(--color-on-surface); transition: background-color var(--m3-effects-fast); }
-/* The indicator: 1px at rest, 3px with focus. */
-.m3-field-box::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--color-on-surface-variant); transform: scaleY(.3334); transform-origin: bottom; pointer-events: none; transition: transform var(--m3-spatial-fast), background-color var(--m3-effects-fast); }
+.m3-field-box { position: relative; min-height: var(--field-height); border-radius: var(--shape-large); background: var(--field-container, var(--color-surface-container)); color: var(--color-on-surface); transition: background-color var(--m3-effects-fast); }
+/* The ring of the field in use. The caret alone is easy to miss in a field with text. */
+.m3-field-box::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--color-primary); border-radius: inherit; opacity: 0; pointer-events: none; transition: opacity var(--m3-effects-fast); }
+.m3-field-box:focus-within::after { opacity: 1; }
+/* Under the mouse a hint of it: a tint would give the field the color of the form behind it. */
+@media (hover: hover) and (pointer: fine) { .m3-field-box:hover:not(:focus-within)::after { opacity: .4; } }
 .m3-field .m3-field-input { display: block; width: 100%; min-height: var(--field-height); padding: 24px 16px 8px; border: 0; border-radius: inherit; background: transparent; color: inherit; font: var(--type-body-large); outline: none; caret-color: var(--color-primary); }
-.m3-field textarea.m3-field-input { field-sizing: content; max-height: 60svh; padding-block: 0 12px; border-top: 28px solid transparent; background-clip: padding-box; resize: vertical; }
+/* The clear edges keep the text below the label, and the handle and the scroll bar out of the round corner. */
+.m3-field textarea.m3-field-input { field-sizing: content; max-height: 60svh; padding: 0 8px 4px 16px; border: solid transparent; border-width: 28px 8px 8px 0; background-clip: padding-box; resize: vertical; }
 /* It comes once the label is out of its way, and goes before the label is back. */
 .m3-field-input::placeholder { color: var(--color-on-surface-variant); opacity: 1; transition: opacity var(--m3-effects-fast) 100ms; }
 .m3-field-input:not(:focus)::placeholder { opacity: 0; transition-delay: 0s; }
 .m3-field-label { position: absolute; inset: 16px 16px auto; width: fit-content; max-width: calc(100% - 32px); color: var(--color-on-surface-variant); font: var(--type-body-large); cursor: text; transform: translateY(-9px) scale(.75); transform-origin: 0 0; transition: transform var(--m3-spatial-fast), color var(--m3-effects-fast); }
 .m3-field-box:has(> .m3-field-input:placeholder-shown:not(:focus, :autofill)) .m3-field-label { transform: none; }
-.m3-field-box > svg { position: absolute; inset: 16px 12px auto auto; width: 24px; height: 24px; color: var(--color-error); pointer-events: none; }
-.m3-field-support { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; min-height: 25px; padding: 4px 16px 0; color: var(--color-on-surface-variant); font: var(--type-body-small); transition: translate var(--m3-spatial-fast); }
+.m3-field-box > svg { position: absolute; inset: 16px 16px auto auto; width: 24px; height: 24px; color: var(--color-error); pointer-events: none; }
+.m3-field-support { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; min-height: 23px; padding: 2px 16px 0; color: var(--color-on-surface-variant); font: var(--type-body-small); }
 .m3-field-support p { grid-area: 1 / 1; margin: 0; }
 .m3-field-support p[data-room] { visibility: hidden; }
 .m3-field-count { grid-area: 1 / 2; margin-inline-start: 16px; font-variant-numeric: tabular-nums; }
-@media (hover: hover) and (pointer: fine) {
-  .m3-field-box:hover:not(:focus-within) { background: color-mix(in srgb, var(--color-on-surface) var(--m3-state-hover), var(--field-container, var(--color-surface-container-lowest))); }
-}
-.m3-field-box:focus-within::after { background: var(--color-primary); transform: none; }
-.m3-field-box:focus-within .m3-field-label { color: var(--color-primary); }
-/* The line gets 2px thicker, and the text under it gives way by as much. */
-.m3-field-box:focus-within + .m3-field-support:not(:empty) { translate: 0 2px; }
 /* An error fades in where the hint was. The room for one line is always there. */
 .m3-field[data-error] :is(.m3-field-support p, .m3-field-box > svg) { transition: opacity var(--m3-effects-slow); }
 @starting-style { .m3-field[data-error] :is(.m3-field-support p, .m3-field-box > svg) { opacity: 0; } }
 .m3-field[data-error] :is(.m3-field-label, .m3-field-support p) { color: var(--color-error); }
-.m3-field[data-error] .m3-field-box::after { background: var(--color-error); }
-.m3-field[data-error] .m3-field-input { padding-inline-end: 48px; caret-color: var(--color-error); }
-/* Browsers paint their own color on a filled-in field. This keeps ours. */
-.m3-field-input:autofill { -webkit-text-fill-color: var(--color-on-surface); transition: background-color 1e6s; }
-@media (forced-colors: active) { .m3-field-box { border: 1px solid; } .m3-field-box:focus-within { outline: 3px solid Highlight; } }
+/* Not error-container: in the seed palettes the red words on it would be 2:1. */
+.m3-field[data-error] .m3-field-box { background: color-mix(in srgb, var(--color-error) 20%, var(--field-container, var(--color-surface-container))); }
+.m3-field[data-error] .m3-field-box::after { border-color: var(--color-error); }
+.m3-field[data-error] .m3-field-input { padding-inline-end: 56px; caret-color: var(--color-error); }
+/* Browsers paint their own color on a filled-in field. This keeps ours, also with reduced motion. */
+.m3-field-input:autofill { -webkit-text-fill-color: var(--color-on-surface); transition: background-color 1e6s !important; }
+/* A field has no line of its own, so whoever asks for more contrast gets an edge. */
+@media (forced-colors: active), (prefers-contrast: more) { .m3-field-box { border: 1px solid; } }
+@media (forced-colors: active) {
+  .m3-field-box:focus-within { outline: 3px solid Highlight; }
+  /* This mode paints clear edges too. */
+  .m3-field textarea.m3-field-input { border-color: Canvas; }
+}
 
 /* ---- Loading indicator ----------------------------------------------------- */
 .m3-loading { display: grid; place-items: center; width: 48px; height: 48px; color: var(--color-primary); }
