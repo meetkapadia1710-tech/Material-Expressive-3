@@ -6,14 +6,13 @@ import type Lenis from "lenis";
 import { holdNoPage, holdPage } from "./held-page";
 import { mountScrollReveals } from "@/lib/scroll-reveal";
 import { mountSeenMarks } from "@/lib/when-seen";
-import { placeOfProject, ProjectHandover, projectBetween, returnToProject, type ProjectPlace } from "@/lib/shared-project";
+import { placeOf, returnTo, whileItSettles, type PagePlace } from "@/lib/page-place";
+import { ProjectHandover, projectBetween } from "@/lib/shared-project";
 import { registerViewTransition, skipActiveViewTransition, type ViewTransitionHandle } from "./view-transition-coordinator";
 import { interfaceCopy } from "@/content/interface";
 import { navigation } from "@/content/profile";
 import { projects } from "@/content/projects";
 
-/** Where a page was left. */
-type PagePlace = { top: number; project?: ProjectPlace | null };
 type RouteTransitionDocument = Document & { startViewTransition?: (update: () => void | Promise<void>) => ViewTransitionHandle };
 export type RouteIntent = { direction: 1 | -1; to: string };
 /** A page that was asked for and is not here yet. `enters`: React may put it in the document at any moment. */
@@ -32,12 +31,6 @@ const PLACES_KEY = "meet-portfolio-places";
 /** Kept for a reload too: phones reload a tab that was asleep. */
 function storedPlaces() {
   try { return new Map<string, PagePlace>(JSON.parse(sessionStorage.getItem(PLACES_KEY) ?? "[]")); } catch { return new Map<string, PagePlace>(); }
-}
-
-function returnTo({ top, project }: PagePlace) {
-  window.scrollTo({ top, behavior: "instant" });
-  // More exact: sections above it that nobody has seen yet only have a guessed height.
-  if (project) returnToProject(project);
 }
 
 /**
@@ -145,7 +138,7 @@ export function MotionRuntime() {
 
     const directionOf = (from: string, to: string) => routePosition(to) < routePosition(from) ? -1 : 1;
     const remember = (from: string, to: string) => {
-      places.current.set(from, { top: window.scrollY, project: placeOfProject(from, to) });
+      places.current.set(from, placeOf(from, to));
       try { sessionStorage.setItem(PLACES_KEY, JSON.stringify([...places.current])); } catch { /* No storage: only a reload forgets them. */ }
     };
     const leave = (from: string, to: string) => {
@@ -427,10 +420,8 @@ export function MotionRuntime() {
       }
     };
 
-    // In place in the first frame; the second pass corrects it once sections that
-    // were skipped have their real height.
     finish();
-    requestAnimationFrame(() => requestAnimationFrame(finish));
+    return main ? whileItSettles(main, finish) : undefined;
   }, [pathname]);
 
   // Idle prefetcher for main routes: respects Save-Data and 2G connections

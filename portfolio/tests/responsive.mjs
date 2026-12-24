@@ -363,6 +363,51 @@ async function verifyDesktopNavigation() {
   console.log('Browser zoom 200% completed');
 }
 
+/** "Back" shows the same part of a page at the same height, although sections that nobody has seen yet only have a guessed height. */
+async function verifyWayBack() {
+  await Promise.all([[390, 844], [768, 1024], [1440, 900]].map(async ([width, height]) => {
+    const touch = width < 840;
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: touch, hasTouch: touch });
+    try {
+      await context.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+      const page = await context.newPage();
+      // The heading closest to the middle of the screen, by its number, and how far down it is.
+      const heading = (known) => page.evaluate((known) => {
+        const tops = Array.from(document.querySelectorAll('main :is(h2, h3):not(dialog *)'), (element) => element.getClientRects().length ? element.getBoundingClientRect().top : Infinity);
+        const away = tops.map((top) => Math.abs(top - innerHeight / 2));
+        const index = known ?? away.indexOf(Math.min(...away));
+        return [index, Math.round(tops[index])];
+      }, known);
+      for (const path of ['/', '/projects', '/achievements']) {
+        await page.goto(base + path, { waitUntil: 'load' });
+        await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
+        for (const share of [0.6, 0.95]) {
+          for (let pass = 0; pass < 2; pass += 1) {
+            await page.evaluate((share) => scrollTo({ top: share * (document.documentElement.scrollHeight - innerHeight), behavior: 'instant' }), share);
+            await page.waitForTimeout(300);
+          }
+          await page.waitForTimeout(700);
+          const [index, before] = await heading();
+          for (let round = 1; round < 3; round += 1) {
+            await page.evaluate(() => dispatchEvent(new CustomEvent('portfolio:route-request', { detail: '/about', cancelable: true })));
+            await page.waitForURL(base + '/about');
+            await page.getByRole('heading', { name: 'About Meet.' }).waitFor();
+            await page.waitForTimeout(300);
+            await page.goBack();
+            await page.waitForFunction((path) => location.pathname === path && !document.documentElement.dataset.routeTransition, path);
+            await page.waitForTimeout(500);
+            const [, after] = await heading(index);
+            if (Math.abs(after - before) > 2) failures.push(`Back to ${path} at ${width}px, ${share * 100}% down, round ${round}: ${after - before}px off`);
+          }
+        }
+      }
+    } finally {
+      await context.close();
+    }
+  }));
+  console.log('The way back completed');
+}
+
 async function verifyOfflineFallback() {
   const context = await browser.newContext();
   try {
@@ -1746,6 +1791,8 @@ try {
     catch (error) { failures.push(`Adaptive navigation: ${error.message}`); }
     try { await verifyDesktopNavigation(); }
     catch (error) { failures.push(`Expanded navigation: ${error.message}`); }
+    try { await verifyWayBack(); }
+    catch (error) { failures.push(`The way back: ${error.stack ?? error.message}`); }
     try { await verifyOfflineFallback(); }
     catch (error) { failures.push(`Offline fallback: ${error.message}`); }
     try { await verifyContactForm(); }

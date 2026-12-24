@@ -119,6 +119,7 @@ From a script, call `requestRoute(href, router.push)` (`components/motion/reques
 Before you change `motion-runtime.tsx`:
 
 - On "back", a browser scrolls the old page first. So the scroll of an entry that is left belongs to the script, and that of the page that is here to the browser (`history.scrollRestoration`, one setting per entry).
+- The place on a page is a part of it (a project card or a section) and its height on the screen, not only a distance from the top (`lib/page-place.ts`). Sections that nobody has seen yet have a guessed height, so the distance alone was up to 1212px wrong. The page is put right in the same frame in which such a section gets its real height.
 - React draws a "back" in one piece, and throws the page away if it has to wait. So the event is stopped and sent again a moment later. If the new page is just coming in, Next.js needs it at once.
 - A link within the page makes an entry that Next.js does not know. "Back" to it changed the address but not the page, so `bootstrap-scripts.ts` gives it the state of the entry before.
 - Firefox forgets a `history.back()` in the same millisecond as a new entry. A page cannot prevent that.

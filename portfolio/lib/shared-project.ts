@@ -22,10 +22,10 @@ type Parts = Map<ProjectPart, HTMLElement>;
 interface Look { corners: string; color: string }
 
 /** The card of a project, or the panel on its page. */
-const panelOf = (slug: string) => document.querySelector<HTMLElement>(`main [data-project="${CSS.escape(slug)}"][data-part="panel"]`);
+export const panelOf = (slug: string) => document.querySelector<HTMLElement>(`main [data-project="${CSS.escape(slug)}"][data-part="panel"]`);
 
 /** The same, on a page that was just drawn: a section around it that the browser still skips is laid out for real. */
-function drawnPanelOf(slug: string) {
+export function drawnPanelOf(slug: string) {
   const panel = panelOf(slug);
   for (let box = panel; box; box = box.parentElement) {
     if (getComputedStyle(box).getPropertyValue("content-visibility") === "auto") box.style.setProperty("content-visibility", "visible");
@@ -33,30 +33,9 @@ function drawnPanelOf(slug: string) {
   return panel;
 }
 
-function isOnScreen(panel: HTMLElement) {
+export function isOnScreen(panel: HTMLElement) {
   const { width, top, bottom } = panel.getBoundingClientRect();
   return width > 0 && bottom > 0 && top < innerHeight;
-}
-
-/** From the top of the screen, in the layout: a card that is pressed at this moment is a little smaller. */
-function topOf(panel: HTMLElement) {
-  let top = -window.scrollY;
-  for (let box: Element | null = panel; box instanceof HTMLElement; box = box.offsetParent) top += box.offsetTop;
-  return top;
-}
-
-/** How far down the screen a project was left, to have it there again when the visitor comes back. */
-export interface ProjectPlace { slug: string; top: number }
-
-export function placeOfProject(from: string, to: string): ProjectPlace | null {
-  const slug = projectBetween(from, to);
-  const panel = slug && panelOf(slug);
-  return panel && isOnScreen(panel) ? { slug, top: topOf(panel) } : null;
-}
-
-export function returnToProject({ slug, top }: ProjectPlace) {
-  const panel = drawnPanelOf(slug);
-  if (panel?.offsetWidth) window.scrollBy({ top: topOf(panel) - top, behavior: "instant" });
 }
 
 /** Null when the panel is not on the screen: then there is nothing to follow. */
