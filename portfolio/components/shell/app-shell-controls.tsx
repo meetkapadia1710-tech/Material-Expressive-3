@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { MobileBottomBar } from "./mobile-bottom-bar";
+import { PhotoColorsCard } from "./photo-colors";
 import { ShortcutsModal } from "./shortcuts-modal";
 import { SwRegistrar } from "./sw-registrar";
 import {
@@ -165,6 +166,7 @@ export function AppShellClientControls() {
         hapticEnabled={hapticEnabled}
         onToggleHaptic={handleToggleHaptic}
       />
+      <PhotoColorsCard />
       <ShortcutsModal
         open={shortcutsOpen}
         source={shortcutsSource}

@@ -70,6 +70,8 @@
 
 /* ---- Compact: bottom bar ------------------------------------------------- */
 .edge {
+  /* A page with a toolbar has no bar (app/globals.css). */
+  display: var(--navigation-bar, block);
   position: fixed;
   inset: auto 0 0;
   z-index: 95;

@@ -6,11 +6,9 @@ import {
   SchemeContent,
 } from "@material/material-color-utilities";
 import type { DynamicColor, DynamicScheme } from "@material/material-color-utilities";
-import { applyColorRecordToDocument, clearColorRecordFromDocument, DYNAMIC_COLOR_STORAGE_KEY } from "./dynamic-color-state";
+import type { DynamicColorRecord } from "./dynamic-color-state";
 
-export { DYNAMIC_COLOR_STORAGE_KEY } from "./dynamic-color-state";
-export type DynamicColorRoles = Record<string, string>;
-export type DynamicColorRecord = { seed: string; light: DynamicColorRoles; dark: DynamicColorRoles };
+type DynamicColorRoles = Record<string, string>;
 
 const colorPattern = /^#[\da-f]{6}$/i;
 const textContrastPairs = [
@@ -105,14 +103,6 @@ function colorRoles(scheme: SchemeContent): DynamicColorRoles {
   };
 }
 
-export function applyDynamicColorRecord(record: DynamicColorRecord, theme: "light" | "dark") {
-  applyColorRecordToDocument(record, theme);
-}
-
-export function clearDynamicColorRoles() {
-  clearColorRecordFromDocument();
-}
-
 export function createDynamicColorRecord(seed: string): DynamicColorRecord | null {
   if (!colorPattern.test(seed)) return null;
   const generate = (isDark: boolean) => {
@@ -126,21 +116,4 @@ export function createDynamicColorRecord(seed: string): DynamicColorRecord | nul
   const light = generate(false);
   const dark = generate(true);
   return light && dark ? { seed: seed.toUpperCase(), light, dark } : null;
-}
-
-export function persistDynamicColorRecord(record: DynamicColorRecord) {
-  try {
-    localStorage.setItem(DYNAMIC_COLOR_STORAGE_KEY, JSON.stringify({ ...record, mode: "seed" }));
-    localStorage.removeItem("portfolio-color-seed");
-  }
-  catch { /* The current page can still use the in-memory palette if storage is unavailable. */ }
-}
-
-export function resetDynamicColorRecord() {
-  try {
-    localStorage.setItem(DYNAMIC_COLOR_STORAGE_KEY, JSON.stringify({ mode: "default" }));
-    // Remove the obsolete second source of truth introduced by an earlier picker version.
-    localStorage.removeItem("portfolio-color-seed");
-  } catch { /* The static Default palette still applies. */ }
-  clearDynamicColorRoles();
 }

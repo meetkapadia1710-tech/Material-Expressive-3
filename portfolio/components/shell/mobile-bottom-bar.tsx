@@ -32,6 +32,12 @@ export function MobileBottomBar(sheet: Omit<MoreBottomSheetProps, "open" | "sour
   const source = useDialogSource();
   const typing = useTyping();
   useEffect(() => { setMoreOpen(false); }, [pathname]);
+  // The colors of a photo are tried on the page, so the sheet makes room for it.
+  useEffect(() => {
+    const onPhoto = () => setMoreOpen(false);
+    window.addEventListener("portfolio:photo-colors", onPhoto);
+    return () => window.removeEventListener("portfolio:photo-colors", onPhoto);
+  }, []);
 
   return (
     <>

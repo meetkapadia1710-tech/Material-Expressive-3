@@ -1,11 +1,11 @@
-export type StoredDynamicColorRecord = {
+export type DynamicColorRecord = {
   seed: string;
   light: Record<string, string>;
   dark: Record<string, string>;
 };
 
-export const DYNAMIC_COLOR_STORAGE_KEY = "portfolio-color-palette";
-export const DEFAULT_COLOR_PALETTE_CHOICE = { mode: "default" } as const;
+const DYNAMIC_COLOR_STORAGE_KEY = "portfolio-color-palette";
+const DEFAULT_COLOR_PALETTE_CHOICE = { mode: "default" } as const;
 const hexColor = /^#[\da-f]{6}$/i;
 const roleNames = [
   "primary", "on-primary", "primary-container", "on-primary-container",
@@ -18,9 +18,9 @@ const roleNames = [
   "surface-tint", "shadow", "scrim",
 ];
 
-function isRecord(value: unknown): value is StoredDynamicColorRecord & { mode?: "seed" } {
+function isRecord(value: unknown): value is DynamicColorRecord & { mode?: "seed" } {
   if (!value || typeof value !== "object") return false;
-  const record = value as Partial<StoredDynamicColorRecord>;
+  const record = value as Partial<DynamicColorRecord>;
   const mode = (value as { mode?: unknown }).mode;
   if (mode !== undefined && mode !== "seed") return false;
   return typeof record.seed === "string" && hexColor.test(record.seed)
@@ -29,7 +29,7 @@ function isRecord(value: unknown): value is StoredDynamicColorRecord & { mode?: 
 
 export type StoredPaletteChoice =
   | typeof DEFAULT_COLOR_PALETTE_CHOICE
-  | { mode: "seed"; record: StoredDynamicColorRecord };
+  | { mode: "seed"; record: DynamicColorRecord };
 
 export function readStoredPaletteChoice(): StoredPaletteChoice {
   if (typeof window === "undefined") return DEFAULT_COLOR_PALETTE_CHOICE;
@@ -45,7 +45,16 @@ export function readStoredPaletteChoice(): StoredPaletteChoice {
   return DEFAULT_COLOR_PALETTE_CHOICE;
 }
 
-export function applyColorRecordToDocument(record: StoredDynamicColorRecord, theme: "light" | "dark") {
+/** Keeps the choice for the next visit. Null is the page's own palette. */
+export function storePaletteChoice(record: DynamicColorRecord | null) {
+  try {
+    localStorage.setItem(DYNAMIC_COLOR_STORAGE_KEY, JSON.stringify(record ? { ...record, mode: "seed" } : DEFAULT_COLOR_PALETTE_CHOICE));
+    // An earlier version of the picker kept its color here.
+    localStorage.removeItem("portfolio-color-seed");
+  } catch { /* Without storage it lasts as long as the page. */ }
+}
+
+export function applyColorRecordToDocument(record: DynamicColorRecord, theme: "light" | "dark") {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
   const colors = record[theme];

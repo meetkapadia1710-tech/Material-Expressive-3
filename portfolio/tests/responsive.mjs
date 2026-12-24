@@ -1484,6 +1484,172 @@ async function verifyProjectToolbar() {
   await plain.context().close();
 }
 
+/** "Use a photo" in the color picker, and the card with the colors in it. */
+async function verifyPhotoColors() {
+  const { colors } = interfaceCopy;
+  const open = async (path, options) => {
+    const context = await browser.newContext(options);
+    await context.addInitScript((key) => {
+      sessionStorage.setItem(key, 'true');
+      window.shifts = [];
+      new PerformanceObserver((list) => list.getEntries().forEach((entry) => { if (!entry.hadRecentInput) window.shifts.push(entry.value); })).observe({ type: 'layout-shift' });
+    }, introKey);
+    const page = await context.newPage();
+    page.setDefaultTimeout(10_000);
+    page.on('pageerror', (error) => failures.push(`Colors from a photo: ${error.message}`));
+    await page.goto(base + path, { waitUntil: 'load' });
+    await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
+    return page;
+  };
+  /** A sunset over dark hills, or a gray wall. Drawn by the browser, larger than a phone's screen. */
+  const draw = async (page, kind) => ({ name: `${kind}.png`, mimeType: 'image/png', buffer: Buffer.from(await page.evaluate((what) => {
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [1600, 1200];
+    const context = canvas.getContext('2d');
+    const fill = (color, ...box) => { context.fillStyle = color; context.fillRect(...box); };
+    if (what === 'wall') { fill('#6b6b6b', 0, 0, 1600, 1200); fill('#d0d0d0', 0, 0, 1600, 300); }
+    else { fill('#d65a4a', 0, 0, 1600, 420); fill('#f3a24c', 0, 420, 1600, 260); fill('#4a2a58', 0, 680, 1600, 520); }
+    return canvas.toDataURL('image/png').split(',')[1];
+  }, kind), 'base64') });
+  const small = (page) => page.viewportSize().width < 840;
+  const picker = (page) => page.locator(small(page) ? 'dialog details:has(input[type=file])' : '.header-palette details');
+  const openPicker = async (page) => {
+    if (small(page)) await page.getByRole('button', { name: 'More navigation and settings' }).click();
+    await picker(page).locator('summary').click();
+    await picker(page).getByRole('button', { name: colors.photo }).waitFor();
+  };
+  const choose = async (page, file) => { await openPicker(page); await picker(page).locator('input[type=file]').setInputFiles(file); };
+  const card = (page) => page.getByRole('region', { name: colors.photoTitle });
+  const dots = (page) => card(page).getByRole('radio');
+  const seedOf = (page) => page.evaluate(() => document.documentElement.dataset.colorSeed ?? null);
+  /** Until the page has this color and nothing moves any more. */
+  const wears = async (page, seed) => {
+    await page.waitForFunction((color) => (document.documentElement.dataset.colorSeed ?? null) === color, seed);
+    await page.waitForFunction(() => !document.getAnimations().some((animation) => animation.playState === 'running' && animation.timeline === document.timeline && animation.effect.getTiming().iterations !== Infinity));
+  };
+  /** What is wrong with the place of the card. */
+  const place = (page) => card(page).evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const wrong = [];
+    if (box.left < 8 || box.right > document.documentElement.clientWidth - 8 || box.top < 0) wrong.push(`it leaves the screen: ${box.left} ${box.top} ${box.right}`);
+    for (const bar of document.querySelectorAll('nav[data-fixed-ui], [data-page-toolbar] > *')) {
+      const { left, right, top, bottom } = bar.getBoundingClientRect();
+      if (right - left && left < box.right && right > box.left && top < box.bottom && bottom > box.top) wrong.push('it covers a bar');
+    }
+    for (const control of element.querySelectorAll('button')) {
+      const { left, top, width, height } = control.getBoundingClientRect();
+      if (Math.min(width, height) < 48) wrong.push(`${control.ariaLabel}: ${width}x${height}`);
+      if (!control.contains(document.elementFromPoint(left + width / 2, top + height / 2))) wrong.push(`${control.ariaLabel} cannot be pressed`);
+    }
+    const parts = [...element.querySelectorAll('h2, img, button')].map((part) => part.getBoundingClientRect());
+    for (const [index, first] of parts.entries()) for (const second of parts.slice(index + 1)) if (first.left < second.right - .5 && first.right > second.left + .5 && first.top < second.bottom - .5 && first.bottom > second.top + .5) wrong.push('two parts of it overlap');
+    return wrong;
+  });
+
+  for (const [width, height, colorScheme] of [[320, 640, 'light'], [360, 780, 'dark'], [390, 844, 'light'], [768, 1024, 'dark'], [1440, 900, 'light']]) {
+    const at = `${width}px ${colorScheme}`;
+    const page = await open('/', { viewport: { width, height }, colorScheme, isMobile: width < 600, hasTouch: width < 840 });
+    const sunset = await draw(page, 'sunset');
+    await openPicker(page);
+    await page.getByText(colors.photoNote).last().waitFor();
+    // From here on nothing may leave the device: only parts of the site itself are loaded.
+    const sent = [];
+    page.on('request', (request) => { if (request.method() !== 'GET' || request.postDataBuffer() || new URL(request.url()).origin !== new URL(base).origin && !request.url().startsWith('data:') || request.url().length > 2000 && !request.url().startsWith('data:')) sent.push(`${request.method()} ${request.url().slice(0, 80)}`); });
+    await picker(page).locator('input[type=file]').setInputFiles(sunset);
+    await card(page).waitFor();
+    await wears(page, '#D65A4A');
+    assert.deepEqual(await place(page), [], at);
+    assert.deepEqual(await dots(page).evaluateAll((all) => all.map((dot) => dot.ariaChecked)), ['true', ...Array(await dots(page).count() - 1).fill('false')], at);
+    assert(await dots(page).count() > 1, `${at}: one color to choose from`);
+    assert.equal(await page.locator('dialog[open], details[open]:has(input[type=file])').count(), 0, `${at}: the picker is closed`);
+    assert(await card(page).evaluate((element) => element === document.activeElement), `${at}: the focus is on the card`);
+    const other = await dots(page).nth(1).getAttribute('aria-label');
+    await dots(page).nth(1).click();
+    await wears(page, other);
+    assert.equal(await dots(page).nth(1).getAttribute('aria-checked'), 'true', at);
+    const axe = await new AxeBuilder({ page }).include('[data-photo-colors]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    assert.deepEqual(axe.violations.map((violation) => violation.id), [], at);
+
+    // It comes along to other pages, and their end stays clear of it.
+    await page.waitForFunction(() => !dispatchEvent(new CustomEvent('portfolio:route-request', { detail: '/projects/repograde', cancelable: true })));
+    await page.waitForURL(`${base}/projects/repograde`);
+    await page.waitForFunction(() => !document.documentElement.dataset.routeTransition && document.activeElement.matches('main h1'));
+    assert.deepEqual(await place(page), [], `${at}: on a project page`);
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await page.waitForTimeout(400);
+    const [end, top] = await page.evaluate(() => [Math.max(...[...document.querySelectorAll('.site-footer :is(a, button)')].map((control) => control.getBoundingClientRect().bottom)), document.querySelector('[data-photo-colors]').getBoundingClientRect().top]);
+    assert(end <= top, `${at}: it covers the end of the page`);
+
+    await card(page).getByRole('button', { name: colors.closePhoto }).click();
+    await card(page).waitFor({ state: 'detached' });
+    assert(await page.evaluate((phone) => document.activeElement.matches(phone ? '#main-content' : '.header-palette summary, nav [aria-haspopup]'), width < 600), `${at}: the focus is lost`);
+    assert.equal(await seedOf(page), other, `${at}: the colors stay`);
+    assert.deepEqual(sent, [], at);
+    assert.deepEqual(await page.evaluate(() => window.shifts), [], `${at}: something jumped`);
+    // Of the photo itself nothing is kept.
+    assert.deepEqual(await page.evaluate(() => [localStorage, sessionStorage].flatMap((store) => Object.entries(store)).filter(([, value]) => /data:|blob:/.test(value) || value.length > 6000).map(([key]) => key)), [], at);
+    await page.reload({ waitUntil: 'load' });
+    assert.equal(await seedOf(page), other, `${at}: also after a reload`);
+    assert.equal(await card(page).count(), 0);
+    await page.context().close();
+  }
+
+  // With the keyboard, and with reduced motion.
+  const keys = await open('/', { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const sunset = await draw(keys, 'sunset');
+  const asked = keys.waitForEvent('filechooser');
+  await keys.locator('.header-palette summary').focus();
+  await keys.keyboard.press('Enter');
+  const button = picker(keys).getByRole('button', { name: colors.photo });
+  await keys.keyboard.press('Tab');
+  await keys.keyboard.press('Tab');
+  assert(await button.evaluate((element) => element === document.activeElement), 'Tab leads to the photo');
+  await keys.keyboard.press('Enter');
+  await (await asked).setFiles(sunset);
+  await card(keys).waitFor();
+  await wears(keys, '#D65A4A');
+  await keys.keyboard.press('Tab');
+  assert.equal(await keys.evaluate(() => document.activeElement.ariaLabel), colors.closePhoto);
+  await keys.keyboard.press('Tab');
+  const all = await dots(keys).evaluateAll((list) => list.map((dot) => dot.ariaLabel));
+  for (const [key, index] of [['ArrowRight', 1], ['ArrowLeft', 0], ['ArrowLeft', all.length - 1], ['ArrowDown', 0]]) {
+    await keys.keyboard.press(key);
+    await wears(keys, all[index]);
+    assert.equal(await keys.evaluate(() => document.activeElement.ariaLabel), all[index], key);
+  }
+  // Quick keys: the last one counts.
+  for (let press = 0; press < all.length + 1; press += 1) await keys.keyboard.press('ArrowRight');
+  await wears(keys, all[1]);
+  await keys.waitForTimeout(300);
+  assert.equal(await seedOf(keys), all[1], 'after quick keys');
+  await keys.keyboard.press('Escape');
+  await card(keys).waitFor({ state: 'detached' });
+  assert(await keys.locator('.header-palette summary').evaluate((summary) => summary === document.activeElement), 'the focus goes back to the picker');
+  await keys.context().close();
+
+  // The same photo again, another one while the card is there, one that is none, and the picker beside it.
+  const page = await open('/', { viewport: { width: 1440, height: 900 } });
+  const [first, wall] = [await draw(page, 'sunset'), await draw(page, 'wall')];
+  for (const [file, seed] of [[first, '#D65A4A'], [first, '#D65A4A'], [wall, '#6B6B6B'], [first, '#D65A4A']]) {
+    await choose(page, file);
+    await wears(page, seed);
+    assert.equal(await card(page).count(), 1);
+    assert.equal(await dots(page).first().getAttribute('aria-label'), seed);
+  }
+  await choose(page, { name: 'broken.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('this is not a picture') });
+  await page.getByText(colors.unreadablePhoto).waitFor();
+  assert.equal(await seedOf(page), '#D65A4A', 'a broken file changes nothing');
+  await picker(page).getByRole('radio', { name: /^Lagoon/ }).click();
+  await wears(page, '#006A60');
+  assert.equal(await dots(page).and(page.locator('[aria-checked=true]')).count(), 0, 'another color is chosen in the picker');
+  await dots(page).first().click();
+  await wears(page, '#D65A4A');
+  await page.locator('.theme-control').getByRole('radio', { name: 'Dark' }).check({ force: true });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+  assert.equal(await seedOf(page), '#D65A4A', 'dark in the same colors');
+  await page.context().close();
+}
+
 async function verifyTimeline() {
   for (const kind of ['mouse', 'touch', 'reduced']) {
     const touch = kind === 'touch';
@@ -2553,6 +2719,8 @@ try {
       catch (error) { failures.push(`Project pages: ${error.message}`); }
       try { await verifyProjectToolbar(); }
       catch (error) { failures.push(`The toolbar of a project: ${error.message}`); }
+      try { await verifyPhotoColors(); }
+      catch (error) { failures.push(`Colors from a photo: ${error.message}`); }
       try { await verifyTimeline(); }
       catch (error) { failures.push(`Timeline: ${error.message}`); }
       try { await verifyCarousel(); }

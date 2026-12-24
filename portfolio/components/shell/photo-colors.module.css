@@ -1,0 +1,62 @@
+/* The colors of a photo over the page. A floating card in place of a standard bottom sheet: our choice. */
+.card {
+  position: fixed;
+  z-index: 89;
+  inset: auto calc(24px + var(--safe-right)) 0 auto;
+  /* Where it stands. Moved and not placed, so that it glides when the bar below it changes with the page. */
+  --stand: 0 calc(-24px - var(--safe-bottom));
+  translate: var(--stand);
+  display: grid;
+  grid-template: "picture title close" 1fr "picture colors colors" auto / auto 1fr auto;
+  column-gap: 12px;
+  width: min(400px, calc(100% - 2 * var(--page-inset)));
+  padding: 16px;
+  border-radius: var(--shape-extra-large);
+  background: var(--color-surface-container-high);
+  color: var(--color-on-surface);
+  box-shadow: var(--m3-elevation-3);
+}
+.card:focus { outline: none; }
+.card h2 { grid-area: title; margin: 0; font: var(--type-title-large); }
+.close { grid-area: close; margin: -8px -8px 0 0; }
+
+.picture { grid-area: picture; width: 112px; aspect-ratio: 1; clip-path: var(--shape-polygon-cookie); }
+.picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.colors { grid-area: colors; display: flex; }
+.colors button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: var(--shape-full); background: none; color: var(--seed-on-color); cursor: pointer; }
+.colors button:focus-visible { outline-offset: -2px; }
+/* An outline and the color on it, both cut to one form, so that pale colors can be seen too. */
+.colors button > span:not([data-touch-layer]) { position: relative; display: grid; place-items: center; width: 36px; height: 36px; background: var(--color-outline); clip-path: var(--shape-polygon-circle); }
+.colors button > span:not([data-touch-layer])::before { content: ""; position: absolute; inset: 1px; background: var(--seed-color); clip-path: inherit; }
+/* The color in use takes the form of the photo. */
+.colors button[aria-checked="true"] > span:not([data-touch-layer]) { clip-path: var(--shape-polygon-cookie); scale: 1.2; }
+.colors svg { position: relative; width: 18px; height: 18px; }
+
+@media (--compact) {
+  .card { --stand: 0 calc(-8px - var(--bottom-bar-height) - var(--safe-bottom)); inset-inline: var(--page-inset); width: auto; }
+}
+@media (width < 380px) {
+  .picture { width: 88px; }
+  .card h2 { font: var(--type-title-medium); }
+}
+@media (width < 350px) {
+  .card { grid-template-areas: "picture title close" "colors colors colors"; }
+  .picture { width: 56px; }
+  .colors { justify-content: space-between; margin-top: 8px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card { opacity: 0; translate: 0 calc(100% + 48px); transition: translate var(--m3-spatial-fast), opacity var(--m3-effects-fast); }
+  .card[data-open] { opacity: 1; translate: var(--stand); transition: translate var(--m3-spatial-default), opacity var(--m3-effects-default); }
+  @starting-style { .card[data-open] { opacity: 0; translate: 0 calc(100% + 48px); } }
+  .colors button > span:not([data-touch-layer]) { transition: clip-path var(--m3-spatial-default), scale var(--m3-spatial-default); }
+  /* One after the other, once the photo is there. */
+  .colors button { animation: color-in var(--m3-spatial-default) calc(150ms + 60ms * var(--order)) backwards; }
+  @keyframes color-in { from { scale: 0; } }
+}
+@media print { .card { display: none; } }
+@media (forced-colors: active) {
+  .card { border: 1px solid; }
+  .colors button { forced-color-adjust: none; }
+}

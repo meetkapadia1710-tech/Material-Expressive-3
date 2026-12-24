@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createDynamicColorRecord } from "../lib/dynamic-colors";
+import { palettesFrom, seedsFrom } from "../lib/photo-palettes";
 
 function luminance(hex: string) {
   const channels = hex.slice(1).match(/.{2}/g)!.map((value) => parseInt(value, 16) / 255)
@@ -56,4 +57,26 @@ test("seed-derived HCT palettes provide complete light and dark semantic roles w
 
 test("invalid seeds are rejected instead of generating an unverified palette", () => {
   assert.equal(createDynamicColorRecord("not-a-color"), null);
+});
+
+/** Pixels of these colors, in these amounts. */
+const photo = (...parts: [color: number, count: number][]) => parts.flatMap(([color, count]) => Array.from({ length: count }, () => color));
+const [SKY, SUN, HILLS, NIGHT] = [0xffd65a4a, 0xfff3a24c, 0xff4a2a58, 0xff16121a];
+
+test("a photo gives up to four colors that can carry a theme, and the sky wins over darker hills that fill more of it", () => {
+  const seeds = seedsFrom(photo([SKY, 1100], [SUN, 700], [HILLS, 1500], [NIGHT, 800]));
+  assert.equal(seeds[0], "#D65A4A");
+  assert.ok(seeds.length > 1 && seeds.length <= 4 && new Set(seeds).size === seeds.length, seeds.join());
+  assert.ok(seeds.includes("#4A2A58"), "the hills are there too");
+  assert.deepEqual(palettesFrom(photo([SKY, 1100], [SUN, 700], [HILLS, 1500], [NIGHT, 800])).map(({ seed }) => seed), seeds, "each of them keeps every text readable");
+});
+
+test("a small bright thing does not take over a photo", () => {
+  assert.equal(seedsFrom(photo([0xff2f7fb5, 3900], [0xffff5a1f, 80]))[0], "#2F7FB5");
+});
+
+test("a photo without color gives its most common gray, and one that cannot be seen gives nothing", () => {
+  assert.deepEqual(seedsFrom(photo([0xff3c3c3c, 2000], [0xffc8c8c8, 900])), ["#3C3C3C"]);
+  for (const gray of [0xff000000, 0xffffffff]) assert.equal(palettesFrom([gray]).length, 1, "also at both ends");
+  assert.throws(() => seedsFrom([]));
 });

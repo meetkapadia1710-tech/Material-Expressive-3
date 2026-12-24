@@ -4,7 +4,7 @@
  * The navigation indicator is the shell's one accent; everything here is tonal.
  */
 
-.site-shell { max-width: 1600px; margin: auto; }
+.site-shell { max-width: 1600px; margin: auto; padding-bottom: var(--card-room); }
 
 /* ---- Header -------------------------------------------------------------- */
 .site-header {
@@ -61,7 +61,7 @@
 }
 
 @media (--compact) {
-  .site-shell { padding-bottom: calc(var(--bottom-bar-height) + var(--safe-bottom)); }
+  .site-shell { padding-bottom: calc(var(--bottom-bar-height) + var(--card-room) + var(--safe-bottom)); }
   .site-header { padding-block: calc(8px + var(--safe-top)) 8px; }
 }
 @media (--medium) {
@@ -145,7 +145,7 @@
 }
 
 /* ---- Toasts -------------------------------------------------------------- */
-.toast-region { position: fixed; inset: auto 20px max(24px, var(--safe-bottom)); z-index: 100; display: grid; place-items: end center; pointer-events: none; }
+.toast-region { position: fixed; inset: auto 20px calc(max(24px, var(--safe-bottom)) + var(--card-room)); z-index: 100; display: grid; place-items: end center; pointer-events: none; }
 /* All on one spot. A newer one lifts the others by its height (interface-controls.tsx). */
 .toast {
   grid-area: 1 / 1;
@@ -165,7 +165,7 @@
 .toast .m3-icon-button { color: inherit; }
 .toast .m3-icon-button:focus-visible { outline-color: currentColor; outline-offset: -3px; }
 @media (--medium) { .toast-region { inset-inline-start: calc(var(--navigation-rail-width) + 20px); } }
-@media (--compact) { .toast-region { inset-inline: var(--page-inset); bottom: calc(var(--bottom-bar-height) + var(--safe-bottom) + 8px); } }
+@media (--compact) { .toast-region { inset-inline: var(--page-inset); bottom: calc(var(--bottom-bar-height) + var(--card-room) + var(--safe-bottom) + 8px); } }
 /* Always upward: in from below, up for a newer one, and out at the top. */
 @media (prefers-reduced-motion: no-preference) {
   .toast { opacity: 0; transform: translateY(-16px); transition: translate var(--m3-spatial-default), transform var(--m3-spatial-fast), opacity var(--m3-effects-fast); }

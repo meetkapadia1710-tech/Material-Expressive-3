@@ -21,6 +21,8 @@
 .defaultSwatchColors i:nth-child(2) { right: 2px; bottom: 2px; background: var(--picker-default-lime); }
 .defaultSwatchColors b { position: absolute; inset: 0; display: grid; place-items: center; color: var(--color-on-primary-container); }
 .defaultSwatchColors b svg { filter: drop-shadow(0 0 2px var(--color-surface-container-lowest)) drop-shadow(0 0 2px var(--color-surface-container-lowest)); }
+.photo { width: 100%; margin-top: 12px; }
+.note { margin: 4px 0 0; color: var(--color-on-surface-variant); font: var(--type-label-small); text-align: center; }
 .custom { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; margin-top: 8px; font: var(--type-body-medium); }
 .custom input { width: 56px; height: var(--touch-target); padding: 4px; border: 0; border-radius: var(--shape-medium); background: var(--color-surface-container-lowest); cursor: pointer; }
 .custom input:focus-visible { outline-offset: 2px; }

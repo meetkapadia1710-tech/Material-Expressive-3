@@ -4,7 +4,7 @@ import { interfaceCopy as copy } from "@/content/interface";
 import { Icon, type IconName } from "./icon";
 import { IconButton } from "./ui/icon-button";
 import { registerViewTransition, skipActiveViewTransition } from "./motion/view-transition-coordinator";
-import { applyStoredColorScheme } from "@/lib/dynamic-color-state";
+import { applyColorRecordToDocument, applyStoredColorScheme, clearColorRecordFromDocument, storePaletteChoice, type DynamicColorRecord } from "@/lib/dynamic-color-state";
 import { afterExit } from "@/lib/after-exit";
 import { copyToClipboard } from "@/lib/clipboard";
 import { playTactileSound, triggerFeedback, triggerHaptic } from "@/lib/sound-engine";
@@ -40,8 +40,8 @@ function themeControl() {
 }
 
 /**
- * New colors for the whole page. A theme spreads from its control. A palette
- * blends every color at the same time, because no color is newer than another.
+ * New colors for the whole page. A theme spreads from its control. A palette blends every color
+ * at the same time, unless it comes from somewhere on the page (`origin`), such as a photo.
  */
 export function runColorChange(kind: "theme" | "palette", update: () => void, origin?: HTMLElement | null) {
   const root = document.documentElement;
@@ -61,18 +61,18 @@ export function runColorChange(kind: "theme" | "palette", update: () => void, or
 
   if (viewTransitionDocument.startViewTransition) {
     delete root.dataset.colorTransitioning;
-    if (kind === "theme") {
+    const spreads = kind === "theme" || Boolean(origin);
+    if (spreads) {
       const rect = (origin ?? themeControl())?.getBoundingClientRect();
       // From the nearest edge when the control has scrolled away.
       const x = rect ? Math.min(window.innerWidth, Math.max(0, rect.left + rect.width / 2)) : window.innerWidth / 2;
       const y = rect ? Math.min(window.innerHeight, Math.max(0, rect.top + rect.height / 2)) : window.innerHeight / 2;
       const radius = Math.ceil(Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)));
-      root.style.setProperty("--theme-reveal-x", `${x}px`);
-      root.style.setProperty("--theme-reveal-y", `${y}px`);
+      root.style.setProperty("--theme-reveal-from", `${x}px ${y}px`);
       root.style.setProperty("--theme-reveal-radius", `${radius}px`);
     }
     skipActiveViewTransition();
-    root.dataset.colorChange = kind;
+    root.dataset.colorChange = spreads ? "theme" : "palette";
     const transition = viewTransitionDocument.startViewTransition(update);
     registerViewTransition("theme", transition);
     return;
@@ -81,6 +81,30 @@ export function runColorChange(kind: "theme" | "palette", update: () => void, or
   root.dataset.colorTransitioning = "true";
   update();
   colorTransitionTimer = window.setTimeout(() => { delete root.dataset.colorTransitioning; }, 300);
+}
+
+let latestPalette = 0;
+
+/** Puts the whole page in a palette. Null is the page's own. */
+export function applyPalette(palette: DynamicColorRecord | null, origin?: HTMLElement | null) {
+  ++latestPalette;
+  runColorChange("palette", () => {
+    storePaletteChoice(palette);
+    if (palette) applyColorRecordToDocument(palette, document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+    else clearColorRecordFromDocument();
+    window.dispatchEvent(new Event("portfolio:global-color-applied"));
+  }, origin);
+}
+
+/** The palette that grows from one color. False when it would be hard to read, null when a newer choice has overtaken it. */
+export async function applySeed(seed: string) {
+  const request = ++latestPalette;
+  const { createDynamicColorRecord } = await import("@/lib/dynamic-colors");
+  if (request !== latestPalette) return null;
+  const palette = createDynamicColorRecord(seed);
+  if (!palette) return false;
+  applyPalette(palette);
+  return true;
 }
 
 export function setThemeChoice(value: ThemeChoice, origin?: HTMLElement | null) {
