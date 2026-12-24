@@ -87,7 +87,7 @@ The project goes beyond typical static portfolios by treating the developer port
 | **Language**      | [TypeScript 5.8](https://www.typescriptlang.org/) | Strict end-to-end type safety                                                                                         |
 | **Design System** | Google Material 3 Expressive                      | Custom design tokens, spring timing functions, and asymmetric containers                                              |
 | **Color Engine**  | `@material/material-color-utilities`              | Perceptually uniform HCT (Hue-Chroma-Tone) tonal palettes                                                             |
-| **Typography**    | Fontsource Manrope & DM Sans                      | Self-hosted variable typography (zero external CDN network requests)                                                  |
+| **Typography**    | Google Sans Flex (round) & DM Sans                | Self-hosted variable typography (zero external CDN network requests)                                                  |
 | **Forms & Email** | [Web3Forms](https://web3forms.com/)               | Direct browser web forms with server-side proxy fallback                                                              |
 | **Audio**         | HTML5 Web Audio API                               | Synthesized tactile micro-interaction sounds (no heavy audio assets)                                                  |
 | **Testing**       | Node.js Test Runner + `tsx` + Playwright          | 151 automated unit/integration tests, screenshot capture, full viewport/axe/contrast/lightbox suite, and loader guard |

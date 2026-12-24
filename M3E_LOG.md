@@ -2,6 +2,63 @@
 
 Newest first.
 
+## Round typeface (24 December 2026)
+
+On the branch `m3e-type`, from `m3e-color` (`a6236e8`). Not merged, not deployed, not on GitHub yet. The row for a real phone is 30 in `DEVICE_TEST_SHEET.md`.
+
+### 1. What changed
+
+Titles, headings and key numbers are in Google Sans Flex with fully round letter ends, instead of Manrope. The small text stays in DM Sans. The rules are in `M3E_RULES.md`, "Type".
+
+- **Why two typefaces.** Material 3 asks for an expressive one in display and headline styles and a plain one in body and label (m3.material.io/styles/typography/type-scale-tokens and /applying-type, read on 24 December 2026). With the round headings in place, changing the small text too was almost invisible, and it would have brought new line breaks everywhere.
+- **Our own cut of the font, 24.1 KB** (Manrope: 24.8 KB). The ready-made file has 71 KB and is only round where the browser supports a special font setting. In ours the roundness is part of the letters, so every browser draws it. It holds the weights 400 to 800 and the plain Latin letters. Its drawing grid is the usual 1000 units instead of 2000, which saves a tenth and cannot be seen. `portfolio/scripts/heading-font.py` makes it, and also the copy inside `offline.html`. The license is beside the font.
+- **New weights: 550, 750 and 800** (before: 600 to 650, 750 and 800). The strokes of Google Sans Flex are much thicker at the same number: its 500 is as bold as Manrope's 600. So page titles stand out more now, and the headings below them stay calm.
+- **Letter spacing in three tokens.** 50 single values in the pages are gone.
+
+### 2. What the wider letters needed
+
+| Where | Problem | Now |
+| --- | --- | --- |
+| Hero shape on Home | "thoughtful." reached 37.0 % of the shape's size from its middle. The narrowest outline leaves 37 % | The words are 4 % smaller and reach 35.7 % (before: 35.8 %) |
+| Clock on Home | The room kept free for the time was too small, so the time zone would have jumped when the time appears | 7.5 digits wide instead of 6.4 |
+| Shape beside "Achievements." on a 320px phone | It shrank from 35 to 23px | 33px: the gap is 8px instead of 16 below 380px |
+| Printed résumé | Its headings became too heavy | 550 instead of 700. Still two pages |
+| Offline page | A returning visitor would have kept the old one | The cache version is `v5` |
+
+The loader is unchanged. Its number was drawn in DM Sans before and still is, because one of the two font names in its rule does not exist.
+
+### 3. Results
+
+**Checks.** 188 unit tests, lint, types, build. The responsive suite in 18 parts, three at a time: all pass, one of them (the intro check) only on its own in the second round, because Windows had slowed the tests down (see "Loading"). The loader test passes: 13.6 % and 1.7 % of the steps without a new picture on the slowed processor (loader and pass), before 15.1 % and 1.8 %. The WCAG 2.2 A and AA rules on 13 pages, light and dark, 390 and 1440px: no finding.
+
+**Nothing moves.** 9 pages at 390, 768 and 1440px, with the fonts on time, 1.2 seconds late and missing, and Home with the loader: 87 page loads, done twice. No font moved anything. The one shift was the loader's own, see below.
+
+**Nothing breaks.** 10 pages at the same three widths are as tall as before, with one exception: on a phone, one heading on About fits on one line now. No word is cut off, and no page is wider than the screen, down to 320px.
+
+**By eye.** Every kind of page at 390 or 1440px, six of them also at 768 and Home and Achievements at 320px, some in light, some in dark or in Berry. Also the search, the preview, the skill list, the More sheet, the color picker, the printed résumé and the offline page. In Chrome and Firefox it looks the same. The Safari engine for Windows draws the round letters and the right widths, but no font weight at all, not even in the small text and not before this change either. So the weights on an iPhone are not checked.
+
+**Seen on the way, not changed.** On an overloaded computer the shape of the loader can jump by 38px, because the lower half of the loader arrives one picture later. The build before does it just as often (2 of 80 overloaded visits, now 3 of 80). In 60 visits at normal load it did not happen.
+
+**Loading.** Accessibility 100 and CLS 0 in every run. Every difference in the time of the largest element is smaller than the difference between two runs of the same version. A visit loads 0.8 KB less font than before.
+
+| Median | LCP before | LCP now | Longest task before | Now |
+| --- | --- | --- | --- | --- |
+| Home, Lighthouse | 0.91 s | 0.91 s | 163 ms | 161 ms |
+| Contact, Lighthouse | 1.06 s | 1.06 s | 157 ms | 194 ms |
+| Achievements, Lighthouse | 1.06 s | 1.06 s | 159 ms | 185 ms |
+| Home, slow processor | 1.39 s | 1.42 s | 267 ms | 297 ms |
+| RepoGrade, slow processor | 1.15 s | 1.15 s | 224 ms | 206 ms |
+| About, slow processor | 1.08 s | 1.05 s | 194 ms | 198 ms |
+
+- Lighthouse: 2 to 3 runs per page and version, because only 16 of 27 ran on a quiet computer at full speed. Slow processor: 8 loads each, really 4 times slower, with 1.6 Mbps.
+- Frames while scrolling and on page changes were not measured again: no motion has changed.
+- **How to measure on this computer.** When another window is in front, Windows runs the tests in its power-saving mode, at under half the speed. That made the loader test miss a limit once, and it had looked like heat before. The numbers above were measured with that mode switched off for the test programs.
+
+### 4. Open
+
+- Row 30 on a real phone, above all on an iPhone.
+- The loader's number keeps the small-text font. To change it, the font name in `.intro-loader-number` in `app/globals.css` has to be `var(--display)`, and its column width has to be measured again.
+
 ## Color, fields and chips (24 December 2026)
 
 On the branch `m3e-color`, from `m3e-motion` (`bb74d96`). Not merged and not deployed. The rows for a real phone are 27 to 29 in `DEVICE_TEST_SHEET.md`.

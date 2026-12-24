@@ -135,9 +135,13 @@ Use the pairs in CSS as `transition: transform var(--m3-spatial-fast), opacity v
 
 - Role names follow M3. This site's sizes are our choice; see `portfolio/styles/typography.css`.
 - Official scale (size/line): display 57/64, 45/52, 36/44; headline 32/40, 28/36, 24/32; title 22/28, 16/24, 14/20; body 16/24, 14/20, 12/16; label 14/20, 12/16, 11/16.
+- **Two typefaces.** Official: an expressive one for display and headline styles, a plain one for body and label, because small text must stay easy to read (m3.material.io/styles/typography/type-scale-tokens). Our choice: Google Sans Flex with full roundness, which matches the round shapes, for display, headline, title and key numbers. DM Sans for everything else.
+- **Weights of the heading font** (our choice): 550 for normal styles, 750 for emphasized ones, 800 for key numbers. The words in the hero shape are 400 next to 800, the lead is 450. This font is much bolder than others at the same number, so do not carry weights over from another font.
+- **Letter spacing of the heading font** (our choice): only `--type-display-tracking` (also for key numbers), `--type-headline-tracking` and `--type-title-tracking` (also for the lead).
+- The heading font has the plain Latin letters, digits and common signs. Anything else shows in the stand-in font. To add a character or a weight, change and run `portfolio/scripts/heading-font.py`. It also cuts the copy in `offline.html`.
 - `--type-lead` is for a page's opening sentence, `--type-code` for code, and `--type-hero-number` for the one number that is a hero moment (our choice).
 - Do not size text with container units such as `cqi` where the number matters: Chromium can draw it at 0px for a moment after the window changes.
-- Use a `--type-*` token. No raw `font-size` or `font-weight` in a page.
+- Use a `--type-*` token. No raw `font-size`, `font-weight` or `letter-spacing` in a page.
 - Visible text never changes font. The web fonts use `font-display: optional`, with stand-ins of matching width in `portfolio/styles/font-fallbacks.css`. A font that arrives late waits for the next page (`portfolio/lib/late-fonts.ts`). A new font or weight needs its own stand-in.
 
 ### Component sizes

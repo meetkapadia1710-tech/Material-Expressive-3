@@ -59,3 +59,13 @@ Run these on the preview of this branch. It exists once the branch is on GitHub.
 | 27 | `/projects`, in light and in dark | **Project colors:** Every card has its own color, and it suits the picture on it. Tap a card: the same color stays all the way to the top of its page. Go to the end of the page: the next project has its own color too. Every text is easy to read, also outdoors. | | | |
 | 28 | `/contact` | **Fields:** The boxes have round corners and no line, and you can still see at once where to tap. Tap **Send Message** with empty fields: the wrong ones turn light red and are easy to tell from the others. | | | |
 | 29 | `/` (the filters above the projects) | **Chips:** Press and hold a filter: its corners get squarer. Let go: it is selected and round. | | | |
+
+---
+
+## Typeface (branch `m3e-type`)
+
+Run this on the preview of this branch. It exists once the branch is on GitHub. How the letters are drawn on an iPhone could not be tried on a Windows computer.
+
+| # | URL Path | Check & What to Look For | iPhone (Safari) — Pass / Fail | Android (Chrome) — Pass / Fail | Screenshot |
+| --- | --- | --- | --- | --- | --- |
+| 30 | `/` (fresh private/incognito tab), then `/about` and `/achievements` | **Round headings:** Titles, headings and large numbers have round letter ends, the small text does not. The titles of the pages are clearly bolder than the headings below them. Nothing moves when the letters appear, and no word is cut off at the edge. Turn the phone sideways: the same. | | | |
