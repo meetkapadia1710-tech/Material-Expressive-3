@@ -19,9 +19,9 @@ This repository contains the complete full-stack codebase for Meet Kapadia's per
 The project goes beyond typical static portfolios by treating the developer portfolio as a high-fidelity digital product with:
 
 - **Zero CSS framework bloat**: 100% vanilla CSS Modules coupled with semantic Material 3 custom properties and design tokens.
-- **HCT Algorithmic Theming**: Real-time color generation using `@material/material-color-utilities` ensuring perceptually uniform contrast in both Light and Dark modes.
+- **HCT Algorithmic Theming**: Real-time color generation using `@material/material-color-utilities` ensuring perceptually uniform contrast in both Light and Dark modes. Visitors choose a preset, any color, or a photo, which is read on their own device and never sent.
 - **Strict Ethical Content Layer**: A single source of truth (`portfolio/content/`) with verification flags (`provided` vs `unverified`), ensuring no exaggerated metrics or fabricated achievements.
-- **Production Reliability**: 151 automated unit/integration tests (`node --test` / `tsx`), idempotent single-WebP screenshot capture (`npm run shots`), plus Playwright responsive/contrast/lightbox/zoom verification (`test:responsive`) and loader frame-pacing checks (`test:loader`).
+- **Production Reliability**: 200 automated unit/integration tests (`node --test` / `tsx`), idempotent single-WebP screenshot capture (`npm run shots`), plus Playwright responsive/contrast/lightbox/zoom verification (`test:responsive`) and loader frame-pacing checks (`test:loader`).
 
 ---
 
@@ -30,7 +30,7 @@ The project goes beyond typical static portfolios by treating the developer port
 ### 1. Home (`/`)
 
 - **Editorial Hero & Typography**: Bold display hierarchy featuring high-contrast text treatments, a Top 8 featured project count tile derived from content, and optional building banner support when a project sets `currentlyBuilding`.
-- **Featured Showcase**: Deep-dive cards into lead projects with stack badges, status chips, and direct links to full case studies.
+- **Featured Showcase**: A Material 3 carousel with the eight selected projects. One is large and in front, and opens into its case study.
 - **Curated Toolkits**: Instant preview of core programming languages, database architectures, and systems fundamentals.
 
 ### 2. Projects Catalog & Case Studies (`/projects` & `/projects/[slug]`)
@@ -39,6 +39,7 @@ The project goes beyond typical static portfolios by treating the developer port
 - **Custom M3 Select Controls**: Custom floating surface dropdowns with 20px corner radii, spring-rotating chevrons, and full WAI-ARIA 1.2 listbox keyboard accessibility.
 - **Multi-Filter Intersection**: Simultaneous filtering across five categories and development statuses (_Shipped_, _In Progress_, _Concept_, _Prototype_).
 - **Static Case Studies (SSG)**: 16 statically generated detail routes (`/projects/[slug]`) featuring responsive desktop/mobile screenshot frames, an accessible keyboard/swipe lightbox, multi-link support, and case-study breakdowns.
+- **Floating Toolbar on Phones**: Screenshots, share, next project and the live site (or the code) within reach of the thumb. It takes the place of the bottom navigation there.
 - **Dynamic OpenGraph Cards**: Automated social sharing image generation with embedded project thumbnails via `next/og` and `sharp` for every project slug.
 
 ### 3. Digital Resume (`/resume`)
@@ -68,6 +69,7 @@ The project goes beyond typical static portfolios by treating the developer port
 ### 6. Skills Matrix (`/skills`)
 
 - Data-driven skills breakdown separating verified production experience (_Hands-on_) from continuous learning topics and academic computer science fundamentals.
+- A wall of shapes: every skill has one of the 35 forms from Material's library, redrawn for this site. A skill that was used in a project unfolds into the list of its projects.
 
 ### 7. Achievements & Competitive Programming (`/achievements`)
 

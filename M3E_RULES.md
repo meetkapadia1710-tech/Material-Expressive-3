@@ -25,11 +25,11 @@ Never write a second version of anything in this table. If a part cannot do what
 | Need | Use | Where |
 | --- | --- | --- |
 | Button | `.button` with `button-primary`, `button-tonal`, `button-secondary` (outlined), `button-text` or `button-dark`. Add `m3-state` and an official size: `button--small`, `--medium` or `--large`. `disabled` has its own look | `portfolio/app/globals.css`, `portfolio/styles/kit.css` |
-| Icon button, including every close and clear button | `<IconButton>`, `standard` or `tonal`; `size="medium"` beside medium buttons. `<IconLink>` when it is a link | `portfolio/components/ui/icon-button.tsx` |
+| Icon button, including every close and clear button | `<IconButton>`, `standard`, `tonal` or `filled`; `size="medium"` beside medium buttons, and `wide` for the one that matters most there. `<IconLink>` when it is a link | `portfolio/components/ui/icon-button.tsx` |
 | Filter chip | `<FilterChip selected>` | `portfolio/components/ui/filter-chip.tsx` |
-| Static label | `m3-tag`, plus `--primary`, or `--tertiary` for something to notice such as "Prototype"; `--inset` on a card; `--quiet` near buttons. No outline | `portfolio/styles/kit.css` |
+| Static label | `m3-tag`, plus `--tertiary` for something to notice such as "Prototype"; `--inset` on a card; `--quiet` near buttons. No outline | `portfolio/styles/kit.css` |
 | Switch | `<Switch>` | `portfolio/components/ui/switch.tsx` |
-| Dialog | `<Modal>`; `compact="sheet"` or `"fullscreen"` below 600px. Pass `open` to get the closing motion too, `source` from `useDialogSource` to grow from what was pressed, and `accent` for the colors of a project | `portfolio/components/ui/modal.tsx`, `portfolio/lib/grow-from-source.ts` |
+| Dialog | `<Modal>`; `compact="sheet"` or `"fullscreen"` below 600px. Pass `open` to get the closing motion too, `source` from `useDialogSource` to grow from what was pressed (with its `forms` when that is no box), and `accent` for the colors of a project | `portfolio/components/ui/modal.tsx`, `portfolio/lib/grow-from-source.ts` |
 | Bottom sheet | `<Modal variant="sheet">` with `<SheetDragHandle>`. How it follows the finger is in `portfolio/lib/sheet-drag.ts` | `portfolio/components/ui/sheet-drag-handle.tsx` |
 | Main navigation, in any form | `<DestinationNav>`. Labels and icons come from `destinations.ts` | `portfolio/components/shell/destination-nav.tsx`, `destinations.ts` |
 | Navigation indicator that slides and morphs | `slideNavigationIndicator` | `portfolio/lib/shapes/navigation-indicator.ts` |
@@ -43,17 +43,21 @@ Never write a second version of anything in this table. If a part cannot do what
 | Filter sheet | `<FilterSheet>` | `portfolio/components/shell/filter-sheet.tsx` |
 | Menu to pick one value | `<MaterialSelect>`: a chip that opens an M3 menu, with arrow keys and type-ahead | `portfolio/components/ui/material-select.tsx` |
 | Search bar | `<SearchField>` | `portfolio/components/ui/search-field.tsx` |
-| Page title, one line and a shape | `<PageHeader>` | `portfolio/components/ui/page-header.tsx` |
+| The colored panel a page opens with | `<PageHeader>`: title, one line and a form. `<Stage>` when more stands on it. A new page needs a pair of colors of its own | `portfolio/components/ui/page-header.tsx`, `stage.tsx`, `portfolio/styles/stage.css` |
+| A surface in one of Material's 35 forms | `<MaterialForm>`, with `<FormOutlines>` once on the page, in a server component. `turnInto` and `turnBack` change it into another form, `useTurningForms` does that for all buttons of a list | `portfolio/components/motion/material-form.tsx`, `portfolio/lib/shapes/material-shapes.ts`, `change-form.ts` |
+| Carousel | `mountCarousel`, on a row that also scrolls and snaps without it. `<ProjectCarousel>` shows how its parts are marked | `portfolio/lib/carousel.ts`, `portfolio/components/home/project-carousel.tsx`, `portfolio/styles/carousel.css` |
+| Floating toolbar with one large button, below 600px | `<ProjectToolbar>`. Whatever has `data-page-toolbar` takes the place of the navigation bar | `portfolio/components/projects/project-toolbar.tsx` |
+| Sharing a page | `shareLink`: the phone's own share sheet, or the link is copied | `portfolio/lib/share.ts` |
 | Contents of a long page | `<SectionNav variant="row" / "side">`. Ordinary `#` links, scroll-spy and the shared indicator. `progress` adds the line that shows how far the reader is. The page adds the stickiness | `portfolio/components/ui/section-nav.tsx` |
 | Screenshot that opens large | `<ProjectPicture>` inside `<ProjectPictures>`. Always give the picture's width and height | `portfolio/components/projects/project-pictures.tsx` |
 | Project card that becomes its page | `projectPart(slug, part)` on the panel, shape, picture and title | `portfolio/lib/shared-project.ts` |
-| Text field | `<TextField>`, with label, supporting text, error and count | `portfolio/components/ui/text-field.tsx` |
+| Text field | `<TextField>`, with label, supporting text, error and count. It brings its own styles | `portfolio/components/ui/text-field.tsx`, `portfolio/styles/text-field.css` |
 | Waiting, up to about five seconds | `<LoadingIndicator>` | `portfolio/components/ui/loading-indicator.tsx` |
 | Nothing to show | `<EmptyState>`, with the way out as buttons. `page` when it is the whole page | `portfolio/components/ui/empty-state.tsx` |
 | Project card surface, picture and link | `.project-card`, `.project-media`, `.project-title-link` | `portfolio/styles/project-card.css` |
 | Colors of a project | `data-project-accent={project.slug}` on whatever stands for the project: card, page, row icon. The color comes from its `accentSeed` in `content/projects.ts`; run `npm run colors` after a change | `portfolio/lib/project-colors.ts`, `portfolio/styles/project-colors.css` |
 | Project status, shape and icon | `<ProjectStatus>`, `projectShape`, `projectIcon`, `statusIcons` | `portfolio/components/projects/project-status.tsx`, `portfolio/lib/project-identity.ts` |
-| Items that travel when a list is filtered | `useItemMotion` with `data-motion-item`, also for items inside a group that moves itself. Hide items, never remove them | `portfolio/components/motion/use-item-motion.ts` |
+| Items that travel when a list is filtered | `useItemMotion` with `data-motion-item`, also on the headings between them. Hide items, never remove them | `portfolio/components/motion/use-item-motion.ts` |
 | Items that rise in on scroll, once | `data-reveal` on the item, not on its text | `portfolio/lib/scroll-reveal.ts`, `portfolio/styles/motion.css` |
 | Shape that leans toward the mouse, light on a large card | `data-lean` around the shape, `<span data-light />` as the last child of the card | `portfolio/components/motion/pointer-effects.ts`, `portfolio/styles/pointer.css` |
 | Count on an icon button | `m3-badge` | `portfolio/styles/kit.css` |
@@ -64,6 +68,9 @@ Never write a second version of anything in this table. If a part cannot do what
 | Touch ripple | Automatic for kit parts. Add other selectors to `TOUCH_SURFACE_SELECTOR` | `portfolio/components/motion/touch-effects.ts` |
 | Toast | `useToast()`. Two at most, the newer one below | `portfolio/components/interface-controls.tsx` |
 | New theme or palette | `runColorChange` | `portfolio/components/interface-controls.tsx` |
+| Colors from a photo | `readPhoto`, and `<PhotoColorsCard>` to try them on the page | `portfolio/lib/photo-colors.ts`, `portfolio/components/shell/photo-colors.tsx` |
+| A size that follows the page | `--page-width`, never a size container (see "Sizes that follow the page") | `portfolio/app/globals.css` |
+| A script that runs before the first paint | `<StartScripts>`. From a server component it would be sent twice | `portfolio/components/shell/start-scripts.tsx` |
 | Going to a page from a script | `requestRoute` | `portfolio/components/motion/request-route.ts` |
 | Icon | `<Icon name>`. No inline SVG and no "×" or "✕" text | `portfolio/components/icon.tsx` |
 
@@ -89,6 +96,8 @@ Some pages still set `--chip-*` or `--tag-*` variables. They hold that page's ol
 - Do not put decorative shapes behind text-heavy content (official).
 - A shape wider than about 120px or one without a script, needs `--shape-curve-cookie` or `--shape-curve-clover`. The `--shape-polygon-*` outlines are 32 straight lines and show corners at that size. `<MorphingShape>` uses the curves by itself. A test compares them with the shape library.
 - Do not use `scalloped` for anything large: its 16 lobes are pointed. Use `cookie`.
+- **Material's 35 forms** have official names (m3.material.io/styles/shape/overview-principles). Their outlines are drawn by us, so do not present them as official. For anything larger than an icon use `<MaterialForm>`: its outline is exact at every size.
+- What a form holds must fit into it. `shapeReach` says how much room there is in every direction, and `lib/skill-looks.ts` finds the largest letters that fit. A test checks every skill.
 - Cards use 12px (official). Larger card corners are our choice and belong to a hero moment only.
 
 ### Motion
@@ -129,6 +138,8 @@ Use the pairs in CSS as `transition: transform var(--m3-spatial-fast), opacity v
 - Quiet selection, for a choice that must not compete: `--m3-selected-container`, a 16% `primary` tint of `surface-container` (our choice). The theme control, color swatches, search results and filter chips use it. In the seed palettes every container role stands out about 5:1, so do not use one for something that should stay calm.
 - Lists on a dialog or sheet: `surface-container-lowest` (our choice).
 - **Colors of a project** (our choice, made with Material's HCT color space). Only the hue comes from the project: from its picture or its site, or one that suits it when it has neither. Tone and chroma are the same for all, so no card is louder than the next, and one contrast check holds for every project. A card is one tile in `primary-container`, and so is the top of its page. Shapes, badges and buttons are `primary`. The page around them keeps the palette the visitor chose. A project without a page has no color.
+- **Colors a page opens with** (our choice, from official pairs): one role for the panel and another one for the form, each with its own text color, in `styles/stage.css`. In the dark the main colors are light and would glare at that size, so the panel takes a container color and the form is bright. A palette made from one color needs pairs of its own. Buttons on the panel use the page's two colors.
+- **Colors from a photo** follow Google's steps: make it small, find its colors with `QuantizerCelebi`, rate them with `Score` (m3.material.io/styles/color/dynamic/user-generated-source and material-color-utilities, "Extracting colors"). Our choice: colorful pixels count for more, and up to four colors to try. The photo is read on the visitor's device, never sent and never stored.
 - **Default palette steps** (our colors, Material's spacing of about 2 tones in light): low `#F5F2EC`, container `#F0EDE6`, high `#EBE6DD`, highest `#E6E0D5`; dark `#26232D`, `#2D2935`, `#36313F`, `#3F3A4A`. Show nesting with the next step, not with an outline. Outlines stay on filter chips and secondary buttons (official).
 
 ### Type
@@ -139,10 +150,11 @@ Use the pairs in CSS as `transition: transform var(--m3-spatial-fast), opacity v
 - **Weights of the heading font** (our choice): 550 for normal styles, 750 for emphasized ones, 800 for key numbers. The words in the hero shape are 400 next to 800, the lead is 450. This font is much bolder than others at the same number, so do not carry weights over from another font.
 - **Letter spacing of the heading font** (our choice): only `--type-display-tracking` (also for key numbers), `--type-headline-tracking` and `--type-title-tracking` (also for the lead).
 - The heading font has the plain Latin letters, digits and common signs. Anything else shows in the stand-in font. To add a character or a weight, change and run `portfolio/scripts/heading-font.py`. It also cuts the copy in `offline.html`.
-- `--type-lead` is for a page's opening sentence, `--type-code` for code, and `--type-hero-number` for the one number that is a hero moment (our choice).
-- Do not size text with container units such as `cqi` where the number matters: Chromium can draw it at 0px for a moment after the window changes.
+- `--type-stage` is for the title on a page's colored panel and `--type-stage-text` for the line below it. `--type-lead` is for a page's opening sentence, `--type-code` for code, and `--type-hero-number` for the one number that is a hero moment (our choice).
+- Never size text with container units such as `cqi`: Chromium can draw it at 0px for a moment after the window changes, and the page appears later.
 - Use a `--type-*` token. No raw `font-size`, `font-weight` or `letter-spacing` in a page.
 - Visible text never changes font. The web fonts use `font-display: optional`, with stand-ins of matching width in `portfolio/styles/font-fallbacks.css`. A font that arrives late waits for the next page (`portfolio/lib/late-fonts.ts`). A new font or weight needs its own stand-in.
+- What stays on the screen while the page changes, such as the name in the header, has the width of its real font from the start. Otherwise it pushes its neighbors when the font takes over.
 
 ### Component sizes
 
@@ -153,7 +165,7 @@ Use the pairs in CSS as `transition: transform var(--m3-spatial-fast), opacity v
 | Button, large | 96px high, 48px sides, 32px icon, 16px corner when pressed | Same. One per page, for its main action (our choice) |
 | Button without a size | None | 52px (our choice). Give it a size in the page's own pass |
 | Icon button, small | 40px container, 24px icon, 48px target | 48px container, 24px icon (our choice) |
-| Icon button, medium | 56px container, 24px icon, 12px corner when pressed | Same |
+| Icon button, medium | 56px container, 24px icon, 12px corner when pressed | Same. Wide: 72px |
 | Filter chip | 32px high, 12px corner, 8px when pressed, round when selected (new in 2026) | Same corners, 48px high (height is our choice) |
 | Switch | 52×32px, handle 16 / 24 / 28px | Same |
 | Overlay corners | Dialog and sheet 28px, menu and snackbar 4px | Dialog and sheet the same; menu, color picker and toast 16px (our choice) |
@@ -162,6 +174,9 @@ Use the pairs in CSS as `transition: transform var(--m3-spatial-fast), opacity v
 | Text field | 56px high, 16px corners, no line; in use it shows the raised label and the caret (new in 2026) | Same, on `surface-container-lowest`. In use also a 2px `primary` ring, and a hint of it under the mouse (our choice) |
 | Navigation bar | 64px high, 56×32px indicator | Same |
 | Navigation rail | 96px wide, 56×32px indicator | Same |
+| Floating toolbar | 64px high, at least 16px from the edges, 48px targets. Not together with a navigation bar. When the page scrolls it may stay, leave or fold | Same, in `primary-container` (the official "vibrant" colors). It stays |
+| Large button beside it (FAB) | 56, 80 or 96px, with 16, 20 or 28px corners and a 24, 28 or 36px icon | 80px, and 56px on screens under 360px |
+| Carousel | 28px corners, 8px gaps, 8px above and below, small items 40 to 56px wide. "Hero" is one large and one small item, "multi-browse" has a medium one too | Same. "Hero" below 720px. From 1064px on there is a fourth item |
 | Connected button group | 2px gaps, 8px inner corners, 4px when pressed, round when selected | Same, 48px high |
 | Loading indicator | 48px container, 38px shape | Same; larger inside the large button. The timing is our choice |
 
@@ -183,6 +198,16 @@ A browser can paint before all the HTML is here, so a later part must not move a
 - Give rows and columns that fill later a fixed size or place.
 - Where that is not possible (centered, shared or reordered space), mark the parent `data-whole` and end it with `<span data-whole-end hidden />`. It is painted once it is complete. Use it only for a few KB of HTML.
 
+### Sizes that follow the page
+
+- Use `--page-width`: what is left between the margins of the page. It is exact because the site keeps the place of the scrollbar free (`scrollbar-gutter`).
+- **No `container-type` and no `cqi`, `cqw` or `cqh`** in anything that is drawn when a page opens. With them, Chrome lays out the whole page before its fonts are there, and then once more. That cost 100 to 300 ms on a slow phone. A test names the two files that may use them: a closed dialog, and the last section of a long page.
+- Playwright hides scrollbars but keeps their place, and then `100vw` is 15px too wide. Start it with `ignoreDefaultArgs: ["--hide-scrollbars"]`.
+
+### Low windows
+
+A phone held sideways, or a page zoomed to 200%, leaves less than 480px of height (`--short-window`). Look at every new opening there: the title must be on the first screen, and nothing may lie on it.
+
 ### Section links and sticky parts
 
 - Every section that has an address needs a `scroll-margin-top` that clears whatever sticks above it. The page itself adds 36px.
@@ -192,8 +217,9 @@ A browser can paint before all the HTML is here, so a later part must not move a
 
 - Below 600px, cards and groups under the first screen use `content-visibility: var(--skipped-sections, auto)` with an estimate near their real height. Without it the first paint waits for all of them.
 - Drop the estimate as soon as a filter changes what is shown.
-- The browser still lays out everything within about 1.5 screens below the first one. Give parts that are always there the class `next-frame` and a `contain-intrinsic-block-size`: they are laid out one frame after the first paint. No script is needed.
+- The browser still lays out everything within about 1.5 screens below the first one. Give parts that are always there the class `next-frame`: they are laid out one frame after the first paint. No script is needed. They need their real height for that one frame, from their own size as on the wall of skills, or as `contain-intrinsic-block-size`.
 - Content in such a section can be clipped and positioned by it. Place floating parts with `position: absolute`, not `fixed`.
+- What only appears after an action is loaded then (`lazy`), and asked for by what leads to it, so that nobody waits. The card with the colors of a photo does that.
 - A card that can be skipped cannot take its rows from the grid (`grid-template-rows: subgrid`): Chrome then lays its parts on top of each other. Below 600px, give it rows of its own.
 
 ### Cards that share their rows

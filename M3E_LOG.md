@@ -2,6 +2,96 @@
 
 Newest first.
 
+## Big shapes and color (25 December 2026)
+
+On the branch `m3e-bold`, from `m3e-type` (`b4cd866`). Not merged and not deployed. The rows for a real phone are 31 to 36 in `DEVICE_TEST_SHEET.md`. `M3E_RULES.md` and `M3E_MOTION.md` say for each part what is official and what is our choice.
+
+### 1. What is new
+
+| | What a visitor sees | Commit |
+| --- | --- | --- |
+| **Colored openings** | Every page except Home and the single projects opens with a large panel in a pair of colors of its own. The edge cuts off a huge form, up to 535px wide and 280px on a phone. Under the mouse or after a tap it turns into another form, and on the next page into the form of that page. The 404 and the offline page have one too | `523ac3d` |
+| **Wall of skills** | Each of the 49 skills is a form, and all 35 of Material's library are there. 27 skills unfold into the list of their projects and fold up again | `151f617` |
+| **Carousel on Home** | One selected project is large, and the next ones wait beside it. They grow into their next size while the row moves | `199bd12` |
+| **Toolbar on project pages, on phones** | Back to all projects, screenshots, share and the next project near the thumb, and one large button for the live site or the code. It takes the place of the navigation bar, because Material never shows both | `7fb04ef` |
+| **Colors from a photo** | "Use a photo" in the color picker. Up to four of its colors can be tried on the whole site. The photo is read on the device, never sent and never stored | `ef1d41f` |
+
+- **Home is shorter:** 5,501px instead of 9,363 at 390px, and 4,775 instead of 6,536 at 1440px.
+- **What Home does not show any more:** the technologies, the status, the buttons for the live site and the code, and the label "Lead project". On phones and in low windows also not the description. Except for the label, all of it is still on Projects and on the page of the project.
+
+### 2. Tried and taken back
+
+| What | Why | Instead |
+| --- | --- | --- |
+| Folding the toolbar while the page scrolls, as Material suggests | 0.5 to 1.1 % of the steps without a new picture, 0.0 without it | It stays, which Material allows |
+| Sizes from size containers (`cqi`) | Chrome laid out the page before its fonts were there and then once more. Pages appeared 0.1 to 0.3 s later | `--page-width` |
+| Finding the colors of a photo on the page itself | The page stood still for 0.6 s on a slow phone | A worker. The longest task is 78 ms |
+| Working out the large form when the mouse gets there | 0.7 % of the steps without a new picture | It is ready one second after the page, now 0.0 |
+| Sending the 35 forms only to pages that show them | Next.js sends the parts of the 404 page with every page, so they came back, on some pages twice | 4 KB (zipped) on every page |
+
+### 3. Found and fixed
+
+| Where | Problem | Now |
+| --- | --- | --- |
+| Skills, project preview and filters in Safari. Older than this branch | After a tap, Safari says that a mouse made the click, and it counts every tap as the first. A quick double tap on a skill opened the project that lay under the finger: 3 of 3 times in Safari's engine, also in the version before | 0 of 3. The checks in Chrome use taps like those in Safari (`1b5dc09`) |
+| The same on a slow device, also with a mouse. Older | The second click was judged by when its turn came | By when it happened (`6c12621`) |
+| Header. Older | Fonts that came late made the name 4px wider and pushed the navigation along | It has the width of its own font from the start (`6c12621`) |
+| 404 page on a phone held sideways. Older | Its title was below the first screen | On the first screen, beside the form. All pages are checked in low windows (`6c12621`) |
+| Every page. Older | The scripts in the head were sent twice | 7 KB less, zipped (`440a1e1`) |
+| Light and dark, and every press. Older | A change of theme worked out every element twice, and two rules looked through the whole page at each press | See "Frames" (`ef1d41f`) |
+| Every page. New in this branch | One helper in the wrong file had split the styles. Every page waited for one more stylesheet, and Home for two | Home has one again, every other page two. The browser checks count them (`440a1e1`) |
+| Contact on a computer, in dark. New in this branch | The form reaches down to the e-mail address, cut off by the edge of its panel. The accessibility rules do not see the cut and took the form for the ground of the address. It was always easy to read | The address lies above the panel. The suite tries the rules on every page at 1440px too, not only at 390 |
+
+### 4. Results
+
+**Checks.** 200 unit tests, lint, types, build. The responsive suite in 23 parts, three at a time: all pass. The WCAG 2.2 A and AA rules on 13 pages, light and dark, 390 and 1440px, and on the new parts while they are in use: no finding. The contrast of 6,229 words and icons on the new parts in all 9 palettes, light and dark: nothing too weak, except a button that is off, for which there is no limit.
+
+**Other engines.** All five parts work in the engines of Safari and Firefox: 18 checks in each, and ten ways from page to page in Safari's. The picture is the same as in Chrome, except for the weight of the letters, which Safari's engine for Windows does not draw.
+
+**Fonts.** 87 page loads at 390, 768 and 1440px, with the fonts on time, 1.2 s late and missing, and on Home also with the loader: nothing moved.
+
+**Loading** on a phone with a processor that is really 4 times slower and 1.6 Mbps, 7 or 8 loads each. CLS is 0 everywhere.
+
+| Median | LCP before | LCP now | Longest task before | Now |
+| --- | --- | --- | --- | --- |
+| Home | 1.39 s | 1.13 s | 265 ms | 215 ms |
+| Projects | 1.13 s | 1.14 s | 204 ms | 204 ms |
+| RepoGrade | 1.13 s | 1.10 s | 207 ms | 204 ms |
+| About | 1.10 s | 1.09 s | 209 ms | 204 ms |
+| Skills | 1.21 s | 1.20 s | 208 ms | 206 ms |
+| Achievements | 1.08 s | 1.07 s | 208 ms | 199 ms |
+| Contact | 1.05 s | 1.02 s | 196 ms | 210 ms |
+| Resume | 1.02 s | 1.02 s | 207 ms | 199 ms |
+
+**Lighthouse,** 3 runs for each page and version: Accessibility 100 and CLS 0 everywhere. LCP 0.91 s on Home and 1.06 s on five other pages, both as before. On the two pages whose largest element is a picture, its estimate is higher (5 runs): Projects 3.92 s instead of 3.67, RepoGrade 3.79 instead of 3.46. When these pages are really loaded slowly, the picture appears at the same time as before, see the table. Lighthouse adds up every script that arrives before the picture, and there is one more now, and 6 KB more. With HTTP/2, which the live site uses, the estimates were 2.78 instead of 2.56 s and 2.48 instead of 2.53.
+
+**Loader.** It was not touched, and its test passes. Steps without a new picture on the slowed processor: loader 17.4 %, before 15.1. Single runs of the same build go from 10.9 to 22.1. Cards 1.7 %, before 1.7.
+
+**Frames,** counted as in the motion section below. Share of steps without a new picture:
+
+| What happens | Before | Now |
+| --- | --- | --- |
+| Scrolling Home, Projects, Skills | 0.0, 0.0, 0.0 % | 0.0, 0.0, 0.0 % |
+| Swiping Home, Skills, About, RepoGrade | 0.4, 0.0, 0.0, 0.7 | 0.0, 0.0, 0.0, 0.8 |
+| Page change with a mouse, with a finger | 10.5, 33.5 | 10.8, 31.8 |
+| The mouse on the large form | 0.2 | 0.0 |
+| Opening and closing a skill | 19.1 | 14.4 |
+| Filtering the skills | 13.6 | 13.7 |
+| Through the projects on Home, finger and mouse | 1.4, 0.7 | 1.0, 0.7 |
+| The filters on Home | 10.8 | 9.2 |
+| Opening a project and going back, mouse and finger | 20.3, 21.9 | 21.7, 22.4 |
+| Switching between light and dark | 17.0 | 11.9 |
+| Another palette | 11.9 | 11.1 |
+| Two photos, one after the other | – | 21.8 |
+
+- **Longer tasks, on the slowed processor.** Opening a project with the mouse: 181 ms instead of 164. Opening the first skill: 208 to 214 ms, once 293, instead of 193 to 219. Closing is not slower. The wall has 7 % more parts, and Chrome works out the style of every part when a dialog opens.
+- **A slip while measuring.** The helper that keeps the test programs out of Windows' power-saving mode did not cover the server of the new build during the loading runs and the first Lighthouse runs. So these values of the new build are, if anything, too high. The 5 runs above were made with both at full speed.
+
+### 5. Open
+
+- Rows 31 to 36 on a real phone. The share sheet, the camera and the weight of the letters on an iPhone cannot be tried on a computer.
+- Lighthouse's estimate for Projects and RepoGrade, see above.
+
 ## Round typeface (24 December 2026)
 
 On the branch `m3e-type`, from `m3e-color` (`a6236e8`). Not merged and not deployed. The row for a real phone is 30 in `DEVICE_TEST_SHEET.md`.
