@@ -131,7 +131,7 @@ export function ProjectCatalog({ entries }: { entries: readonly Project[] }) {
       </div>
       <div className={styles.filterRow}>
         <MaterialSelect id="project-category" label={copy.filters.category} value={filters.category} onChange={(category) => change({ category })} options={categoryOptions} controls="project-results" />
-        <ScrollFade className={styles.statusChips} role="group" aria-label={copy.filters.status}>{statusChips}</ScrollFade>
+        <ScrollFade className={styles.statusChips} role="group" aria-label={copy.filters.status} data-whole>{statusChips}<span data-whole-end hidden /></ScrollFade>
       </div>
       {applied.length ? (
         <ScrollFade className={styles.appliedFilters}>
@@ -149,15 +149,15 @@ export function ProjectCatalog({ entries }: { entries: readonly Project[] }) {
       <fieldset><legend>{copy.filters.status}</legend>{statusChips}</fieldset>
     </FilterSheet>
 
-    <div className={styles.summaryRow}>
+    <div className={styles.summaryRow} data-whole>
       <p role="status" aria-live="polite" aria-atomic="true"><RollingText>{copy.resultsLabel(visible.size, entries.length)}</RollingText></p>
       {filtered ? <button type="button" className="button button-text button--small m3-state" onClick={() => { triggerFeedback("toggle"); clearAll(); }}>{copy.filters.clear}</button> : null}
       {visibleGroups.length ? (
-        <ScrollFade as="nav" className={styles.groupLinks} aria-label={copy.groupNavigationLabel} data-whole>
+        <ScrollFade as="nav" className={styles.groupLinks} aria-label={copy.groupNavigationLabel}>
           {visibleGroups.map((group) => <a key={group} className="button button-text button--small m3-state" href={`#projects-${group}`}>{copy.groups[group].title}<Icon name="chevron-down" /></a>)}
-          <span data-whole-end hidden />
         </ScrollFade>
       ) : null}
+      <span data-whole-end hidden />
     </div>
 
     <div id="project-results" className={styles.results} ref={results} data-catalog-filtered={touched || undefined}>

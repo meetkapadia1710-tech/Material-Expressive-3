@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createServer, get } from 'node:http';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import AxeBuilder from '@axe-core/playwright';
@@ -1488,7 +1489,7 @@ async function verifyProjectToolbar() {
   const toolbar = (page) => page.getByRole('toolbar', { name: 'Project actions' });
   // What can be seen and pressed, and what is wrong with it.
   const look = (page) => page.locator('[data-page-toolbar]').evaluate((bar) => {
-    const parts = [...bar.children].map((part) => ({ part, box: (part.matches('[class*=action]') ? part.firstElementChild : part).getBoundingClientRect(), shown: getComputedStyle(part).opacity === '1' && getComputedStyle(part).visibility === 'visible' }));
+    const parts = [...bar.children].filter((part) => !part.hidden).map((part) => ({ part, box: (part.matches('[class*=action]') ? part.firstElementChild : part).getBoundingClientRect(), shown: getComputedStyle(part).opacity === '1' && getComputedStyle(part).visibility === 'visible' }));
     const shown = parts.filter((entry) => entry.shown);
     const wrong = [];
     for (const { box } of shown) if (box.left < 16 || box.right > innerWidth - 16 || box.bottom > innerHeight - 15.5) wrong.push(`too near to the edge: ${box.left} ${box.right} ${box.bottom}`);
@@ -1597,7 +1598,7 @@ async function verifyProjectToolbar() {
   const keys = await open('/projects/repograde', { viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   await keys.locator('#project-features').evaluate((part) => part.scrollIntoView({ block: 'start', behavior: 'instant' }));
   await scroll(keys, 120);
-  assert.deepEqual(await keys.locator('[data-page-toolbar] > *').evaluateAll((parts) => parts.map((part) => /translate|scale/.test(getComputedStyle(part).transitionProperty))), [false, false], 'with reduced motion it only fades');
+  assert.deepEqual(await keys.locator('[data-page-toolbar] > :not([hidden])').evaluateAll((parts) => parts.map((part) => /translate|scale/.test(getComputedStyle(part).transitionProperty))), [false, false], 'with reduced motion it only fades');
   await keys.locator('nav[aria-label="Previous and next projects"] a').first().focus();
   await keys.keyboard.press('Shift+Tab');
   const focused = () => keys.evaluate(() => document.activeElement.ariaLabel);
@@ -2728,6 +2729,59 @@ async function verifyStandInFonts() {
   console.log('Stand-in font checks completed');
 }
 
+/** On a slow network a page comes in pieces, and the browser shows what it has. Nothing may jump when the rest comes. */
+async function verifyPagesInPieces() {
+  const pieces = 12;
+  const loads = routes.flatMap((route) => [390, 1440].flatMap((width) => Array.from({ length: pieces }, (_, index) => ({ route, width, at: (index + .5) / pieces }))));
+  // Stands between the browser and the site, and keeps the second half of a page back until `rest` is called.
+  const network = createServer((request, response) => {
+    get(base + request.url, { headers: { ...request.headers, host: new URL(base).host, 'accept-encoding': 'identity' } }, async (answer) => {
+      const body = Buffer.concat(await answer.toArray());
+      response.writeHead(answer.statusCode, answer.headers);
+      const load = /text\/html/.test(answer.headers['content-type']) && loads[request.headers['x-load']];
+      if (!load) { response.end(body); return; }
+      const start = body.indexOf('<body');
+      const cut = Math.round(start + (body.lastIndexOf('</nav>') - start) * load.at);
+      response.write(body.subarray(0, cut));
+      load.rest = () => response.end(body.subarray(cut));
+    }).on('error', () => response.destroy());
+  });
+  await new Promise((ready) => network.listen(0, '127.0.0.1', ready));
+  const address = `http://127.0.0.1:${network.address().port}`;
+  const queue = [...loads.entries()];
+  const jumps = [];
+  let shown = 0;
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    for (let next = queue.pop(); next; next = queue.pop()) {
+      const [index, load] = next;
+      const phone = load.width < 600;
+      const context = await browser.newContext({ viewport: { width: load.width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, serviceWorkers: 'block', extraHTTPHeaders: { 'x-load': String(index) } });
+      await context.addInitScript((introKey) => {
+        sessionStorage.setItem(introKey, 'true');
+        window.jumps = [];
+        const nameOf = ({ node }) => node?.className?.baseVal ?? node?.className ?? node?.nodeName;
+        // Less is a 0 in every report. The name on a form of Skills, for one, moves by 10px when just this form is cut in two.
+        const counts = ({ value }) => value >= .0005;
+        new PerformanceObserver((list) => window.jumps.push(...list.getEntries().filter(counts).map(({ value, sources }) => `${value.toFixed(4)} ${sources.map(nameOf).join(', ')}`))).observe({ type: 'layout-shift', buffered: true });
+      }, introKey);
+      const page = await context.newPage();
+      await page.goto(address + load.route, { waitUntil: 'commit' });
+      const seen = await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length, null, { timeout: 2000 }).then(() => true, () => false);
+      if (seen) shown += 1;
+      await page.waitForTimeout(80);
+      load.rest();
+      await page.waitForLoadState('load');
+      await page.waitForTimeout(150);
+      for (const jump of await page.evaluate(() => window.jumps)) jumps.push(`${load.route} ${load.width}px, cut at ${load.at.toFixed(2)}: ${jump}`);
+      await context.close();
+    }
+  }));
+  network.close();
+  assert(shown > loads.length / 2, `only ${shown} of ${loads.length} pages were seen half finished`);
+  assert.deepEqual(jumps, []);
+  console.log(`Pages in pieces checked (${shown} of ${loads.length} seen half finished)`);
+}
+
 async function verifyLandscapeSweep() {
   for (const scheme of ['light', 'dark']) {
     for (const width of landscapeSweepWidths) {
@@ -2867,6 +2921,8 @@ try {
     if (!touchSmoke) {
       try { await verifyStandInFonts(); }
       catch (error) { failures.push(`Stand-in fonts: ${error.message}`); }
+      try { await verifyPagesInPieces(); }
+      catch (error) { failures.push(`Pages in pieces: ${error.message}`); }
       try { await verifyLandscapeSweep(); }
       catch (error) { failures.push(`Landscape sweep: ${error.message}`); }
       try { await verifyBrowserZoom(); }

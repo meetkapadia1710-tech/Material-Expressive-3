@@ -34,7 +34,7 @@ export function Stage({ page, form, change, icon, mark, as: Box = "div", growing
         </span>
       </span>
       {children}
-      {growing ? null : <span data-whole-end hidden />}
+      <span data-whole-end hidden />
     </Box>
   );
 }

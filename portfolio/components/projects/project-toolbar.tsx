@@ -59,7 +59,7 @@ export function ProjectToolbar({ picture, next, action }: {
 
   const opensOutside = action && !action.href.startsWith("#");
   return (
-    <div ref={toolbar} className={styles.toolbar} role="toolbar" aria-label={copy.toolbar.label} data-fixed-ui data-page-toolbar data-alone={!action || undefined} data-docked="" onKeyDown={onKeyDown}>
+    <div ref={toolbar} className={styles.toolbar} role="toolbar" aria-label={copy.toolbar.label} data-fixed-ui data-page-toolbar data-whole data-alone={!action || undefined} data-docked="" onKeyDown={onKeyDown}>
       <div className={styles.bar}>
         <IconLink className={styles.back} icon="arrow-right" href="/projects" aria-label={siteCopy.backToProjects} data-tooltip={siteCopy.backToProjects} data-returns />
         {picture ? <IconButton className={styles.scripted} icon="image" aria-label={copy.toolbar.pictures} data-tooltip={copy.toolbar.pictures} aria-haspopup="dialog" onClick={(event) => openPicture(picture, event.currentTarget)} /> : null}
@@ -71,6 +71,7 @@ export function ProjectToolbar({ picture, next, action }: {
           <a className={`${styles.fab} m3-state`} href={action.href} aria-label={opensOutside ? `${action.label} (opens in new tab)` : action.label} data-tooltip={action.label} {...(opensOutside ? { target: "_blank", rel: "noopener noreferrer" } : {})}><Icon name={action.icon} /></a>
         </div>
       ) : null}
+      <span data-whole-end hidden />
     </div>
   );
 }

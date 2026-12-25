@@ -5,7 +5,7 @@
 
 .page .contacts { padding-bottom: 12px; }
 .contacts { display: flex; flex-wrap: wrap; column-gap: 20px; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
-.contacts :is(li, a) { display: flex; align-items: center; gap: 8px; min-height: var(--touch-target); min-width: 0; overflow-wrap: anywhere; }
+.contacts :is(li, a):where(:not([hidden])) { display: flex; align-items: center; gap: 8px; min-height: var(--touch-target); min-width: 0; overflow-wrap: anywhere; }
 .contacts svg { flex: none; width: 20px; height: 20px; }
 
 .section { display: grid; gap: 12px 32px; padding-block: 20px; border-top: 1px solid var(--color-outline-variant); }
@@ -61,7 +61,7 @@
   .page .contacts { padding-bottom: 6pt; }
   .contacts { margin-top: 3pt; column-gap: 5pt; font: var(--type-body-small); }
   .contacts :is(li, a) { min-height: 0; gap: 5pt; }
-  .contacts li:not(:last-child)::after { content: "·"; }
+  .contacts li:not(:has(+ [hidden]))::after { content: "·"; }
   .section { display: block; padding-block: 7pt; }
   .section h2 { margin-bottom: 4pt; break-after: avoid; }
   .entries, .entries:is([data-section]) { grid-template-columns: minmax(0, 1fr); gap: 6pt; }

@@ -42,11 +42,12 @@ export function ResumePage({ codingStats = null }: { codingStats?: CodingStatsBu
           <p>{resume.headline}</p>
           <ResumeActions resume={resume} />
         </Stage>
-        <ul className={styles.contacts}>
+        <ul className={styles.contacts} data-whole>
           <li><Icon name="map" />{resume.location}</li>
           {resume.contacts.map(({ id, text, href }) => (
             <li key={id}><a href={href} {...id === "email" ? {} : { target: "_blank", rel: "noopener noreferrer" }}><Icon name={contactIcons[id]} />{text}</a></li>
           ))}
+          <li data-whole-end hidden />
         </ul>
       </header>
       {resume.sections.map((section) => <Section key={section.id} {...section} />)}

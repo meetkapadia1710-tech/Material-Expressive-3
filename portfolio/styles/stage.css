@@ -117,6 +117,8 @@
     gap: clamp(32px, 4vw, 56px);
     & > form { margin-block: -8px; }
     & .stage-art { top: auto; right: auto; bottom: calc(-9 * var(--stage-unit)); left: calc(-9 * var(--stage-unit)); width: calc(41 * var(--stage-unit)); }
+    /* At the bottom of a panel that is still arriving it would move down with every line. */
+    &:not(:has(> [data-whole-end])) .stage-art { visibility: hidden; }
   }
 }
 @media (width < 1000px) {

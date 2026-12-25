@@ -26,7 +26,7 @@ export function SiteFooter() {
         <p className="footer-name">{profile.name}</p>
         <p className="footer-note">{siteCopy.footerNote}</p>
       </div>
-      <nav aria-labelledby="footer-links-title">
+      <nav aria-labelledby="footer-links-title" data-whole>
         <p id="footer-links-title" className="footer-heading">{siteCopy.footerLabel}</p>
         <div className="footer-groups">
           <ul>{footerLinkIds.filter((id) => id !== "email").map((id) => <FooterLink key={id} id={id} />)}</ul>
@@ -35,6 +35,7 @@ export function SiteFooter() {
             {links.email.value ? <li><CopyEmail email={links.email.value} className="footer-link m3-state" icon="copy" /></li> : null}
           </ul>
         </div>
+        <span data-whole-end hidden />
       </nav>
     </footer>
   );

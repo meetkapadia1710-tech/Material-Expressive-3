@@ -7,8 +7,13 @@ import ProjectsPage from "../app/projects/page";
 import { AboutPage } from "../components/about/about-page";
 import { AchievementsPage } from "../components/achievements/achievements-page";
 import { ContactPage } from "../components/contact/contact-page";
+import { HomePage } from "../components/home/home-page";
+import { ProjectDetail } from "../components/projects/project-detail";
 import { ResumePage } from "../components/resume/resume-page";
+import { SiteFooter } from "../components/site-footer";
 import { SkillsPage } from "../components/skills/skills-page";
+import { getProjectBySlug } from "../content/projects";
+import { getAdjacentProjects } from "../lib/project-detail";
 import { materialShapes, shapeChange, shapeOutline, shapePath } from "../lib/shapes/material-shapes";
 import { colorRules, colorsIn, contrast, palettes } from "./palettes";
 
@@ -55,6 +60,27 @@ test("every page opens with its title on a color of its own, and a form that is 
     assert.ok(stage.includes(`data-form="${form}" style="clip-path:url(#form-${form})"`), page);
     assert.ok(stage.includes('<span class="stage-ground" data-decoration="true" aria-hidden="true">'), page);
   }
+});
+
+test("what waits until all of it is here ends with the mark that shows it", () => {
+  const project = <ProjectDetail project={getProjectBySlug("repograde")!} {...getAdjacentProjects("repograde")} />;
+  let waiting = 0;
+  for (const [page, element] of Object.entries({ ...pages, project, home: <HomePage />, footer: <SiteFooter /> })) {
+    const open = [{ waits: false, last: "" }];
+    for (const [, closes, attributes, empty] of renderToStaticMarkup(element).matchAll(/<(\/?)[a-z][\w-]*((?:"[^"]*"|[^">])*?)(\/?)>/gi)) {
+      if (closes) {
+        const { waits, last } = open.pop()!;
+        if (!waits) continue;
+        waiting += 1;
+        assert.ok(last.includes("data-whole-end"), `${page}: a part would never appear`);
+      } else {
+        open.at(-1)!.last = attributes;
+        if (!empty) open.push({ waits: attributes.includes('data-whole="true"'), last: "" });
+      }
+    }
+    assert.equal(open.length, 1, page);
+  }
+  assert.ok(waiting > 15, `${waiting}`);
 });
 
 test("the words on the color, on the form and on the buttons can be read in every palette", () => {

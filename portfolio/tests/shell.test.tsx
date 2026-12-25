@@ -43,7 +43,7 @@ test("the indicator's edges land on target, barely overshoot, and keep their spe
 
 test("the footer keeps its links and names its group", () => {
   const html = renderToStaticMarkup(<SiteFooter />);
-  assert.match(html, /<nav aria-labelledby="footer-links-title">/);
+  assert.match(html, /<nav aria-labelledby="footer-links-title"/);
   for (const text of ["GitHub", "LinkedIn", "Email", "Find me elsewhere"]) assert.ok(html.includes(text), text);
   assert.equal((html.match(/<a /g) ?? []).length, 3);
   assert.equal((html.match(/<button/g) ?? []).length, 1);

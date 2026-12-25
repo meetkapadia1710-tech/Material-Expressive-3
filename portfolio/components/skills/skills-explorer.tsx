@@ -151,10 +151,11 @@ export function SkillsExplorer({ categories, looks, leetCodeStats = null }: {
       <fieldset><legend>{copy.categoryLabel}</legend>{categoryChips}</fieldset>
     </FilterSheet>
 
-    <div className={styles.summary}>
+    <div className={styles.summary} data-whole>
       <p role="status" aria-live="polite" aria-atomic="true"><RollingText>{copy.resultsLabel(count, total)}</RollingText></p>
       {filtered ? <button type="button" className="button button-text button--small m3-state" onClick={() => { triggerFeedback("toggle"); clearAll(); }}>{interfaceCopy.clearFilters}</button> : null}
       <p className={styles.legend}><Icon name="layers" />{copy.projectsLegend}</p>
+      <span data-whole-end hidden />
     </div>
 
     <div id="skill-groups" className={styles.wall} ref={root}>
