@@ -2695,11 +2695,11 @@ try {
       assert.equal(await page.locator('html').getAttribute('data-theme'), scheme);
       if (seed) assert.equal(await page.locator('html').getAttribute('data-color-seed'), seed);
       await capture(page, route, width, scheme, seed, audit && [360, 390].includes(width));
-      if (!audit && !landscape && width === 390 && !seed) {
+      if (!audit && !landscape && [390, 1440].includes(width) && !seed) {
         const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         const violations = result.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }));
-        axeResults.push({ route, scheme, violations });
-        if (violations.length) failures.push(`${route} ${scheme} axe: ${violations.map((violation) => violation.id).join(', ')}`);
+        axeResults.push({ route, scheme, width, violations });
+        if (violations.length) failures.push(`${route} ${width} ${scheme} axe: ${violations.map((violation) => violation.id).join(', ')}`);
       }
     }
     if (!audit && !landscape && width === 390 && scheme === 'light' && !seed) {

@@ -2,7 +2,8 @@
 .page { padding-bottom: 24px; }
 
 .aside { display: grid; align-content: start; justify-items: start; }
-.links { width: 100%; --list-container: var(--color-surface-container); }
+/* Above the panel before it. Its form reaches down to here, cut off by the edge, and contrast checkers do not know about the cut. */
+.links { position: relative; width: 100%; --list-container: var(--color-surface-container); }
 .links :global(.m3-list-item) { min-height: 64px; }
 .links :global(.m3-list-text) { font: var(--type-body-large); }
 /* One row with two controls side by side. The row is the surface, so neither lies on the other. */
