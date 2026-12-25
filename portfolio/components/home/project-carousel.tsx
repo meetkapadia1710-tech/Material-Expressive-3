@@ -50,12 +50,10 @@ interface ProjectCarouselProps {
   projects: readonly Project[];
   /** What they were chosen by. Another filter starts at its first project. */
   filter: string;
-  /** How many there are on the page with all projects. */
-  total: number;
 }
 
 /** The selected projects as an M3 carousel: the one in front is large, the next ones wait beside it. */
-export function ProjectCarousel({ projects, filter, total }: ProjectCarouselProps) {
+export function ProjectCarousel({ projects, filter }: ProjectCarouselProps) {
   const list = useRef<HTMLUListElement>(null);
   const carousel = useRef<Carousel>(null);
   const [current, setCurrent] = useState(0);
@@ -95,7 +93,7 @@ export function ProjectCarousel({ projects, filter, total }: ProjectCarouselProp
             <IconButton icon="arrow-right" size="medium" variant={atEnd ? "tonal" : "filled"} wide={!atEnd} aria-label={copy.nextLabel} data-tooltip={copy.nextLabel} aria-controls="project-carousel" aria-disabled={atEnd || undefined} onClick={() => go(1)} />
           </div>
         ) : null}
-        <Link className="button button-tonal button--medium m3-state" href="/projects">{copy.allLabel(total)}</Link>
+        <Link className="button button-tonal button--medium m3-state" href="/projects">{copy.allLabel}</Link>
       </div>
       {/* The buttons keep the focus, so this tells what they brought to the front. */}
       <p className="sr-only" role="status">{usesButtons && projects[current] ? copy.position(projects[current].name, current + 1, projects.length) : null}</p>

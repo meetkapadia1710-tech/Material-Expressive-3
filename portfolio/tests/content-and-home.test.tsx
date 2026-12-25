@@ -127,7 +127,7 @@ test("Currently building banner handles static projects and empty states gracefu
 
 test("a card with unknown optional fields renders only its known identity and detail link", () => {
   const project = { ...projects[0], tagline: null, kind: null, status: null, statusDetail: null, stack: null, features: null, repoUrl: null, liveUrl: null, media: null, challenges: null };
-  const html = renderToStaticMarkup(<ProjectCarousel projects={[project]} total={1} filter="all" />);
+  const html = renderToStaticMarkup(<ProjectCarousel projects={[project]} filter="all" />);
   assert.ok(html.includes(project.name));
   assert.ok(html.includes(`href="/projects/${project.slug}"`));
   assert.equal(html.slice(0, html.indexOf("</ul>")).match(/<p /g)?.length, 1);

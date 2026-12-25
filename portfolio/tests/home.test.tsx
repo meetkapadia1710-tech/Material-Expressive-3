@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AvailabilityCard } from "../components/home/availability-card";
 import { HomePage } from "../components/home/home-page";
 import { homeCopy, profile } from "../content/profile";
-import { getFeaturedProjects, getPublicProjects } from "../content/projects";
+import { getFeaturedProjects } from "../content/projects";
 import { getHomeStats } from "../lib/home-stats";
 import { buildLeetCodeStats } from "../lib/leetcode";
 import { projectColumns } from "../lib/project-grid";
@@ -107,7 +107,7 @@ test("the carousel lists every selected project with one link, the first one in 
   // At the start there is only one way to go.
   const buttons = [...carousel.slice(carousel.indexOf("</ul>")).matchAll(/<button [^>]*>/g)].map(([button]) => button);
   assert.deepEqual(buttons.map((button) => [button.includes('aria-disabled="true"'), button.includes("m3-icon-button--filled")]), [[true, false], [false, true]]);
-  assert.ok(carousel.includes(`>${homeCopy.projects.allLabel(getPublicProjects().length)}</a>`));
+  assert.ok(carousel.includes(`>${homeCopy.projects.allLabel}</a>`));
 });
 
 test("skills and contact each offer a single action", () => {

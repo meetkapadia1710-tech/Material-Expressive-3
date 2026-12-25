@@ -59,6 +59,6 @@ test("everything on a project's tile is easy to read, also under the pointer and
 test("a card, a page and the two cards at its end each have the color of their own project", () => {
   const [first, second, third] = getProjectPages();
   const accents = (html: string) => Array.from(html.matchAll(/data-project-accent="([^"]*)"/g), (match) => match[1]);
-  assert.deepEqual(accents(renderToStaticMarkup(<ProjectCarousel projects={[first, second]} total={2} filter="all" />)), [first.slug, second.slug]);
+  assert.deepEqual(accents(renderToStaticMarkup(<ProjectCarousel projects={[first, second]} filter="all" />)), [first.slug, second.slug]);
   assert.deepEqual(accents(renderToStaticMarkup(<ProjectDetail project={second} previous={first} next={third} />)), [second.slug, first.slug, third.slug]);
 });

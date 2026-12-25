@@ -4,7 +4,7 @@ import { useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { links } from "@/content/links";
 import { homeCopy, profile } from "@/content/profile";
-import { getCurrentlyBuildingProject, getFeaturedProjects, getProjectBySlug, getPublicProjects } from "@/content/projects";
+import { getCurrentlyBuildingProject, getFeaturedProjects, getProjectBySlug } from "@/content/projects";
 import { skills } from "@/content/skills";
 import type { LeetCodeStats } from "@/lib/leetcode";
 import { Icon } from "../icon";
@@ -292,7 +292,7 @@ export function HomePage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSta
             })}
           </ScrollFade>
 
-          <ProjectCarousel projects={visibleProjects} filter={activeCategory} total={getPublicProjects().length} />
+          <ProjectCarousel projects={visibleProjects} filter={activeCategory} />
         </section>
       ) : null}
 
