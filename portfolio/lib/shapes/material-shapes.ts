@@ -218,6 +218,20 @@ export function shapeChange(from: MaterialShapeName, to: MaterialShapeName): rea
   return [a, b];
 }
 
+/** Several forms for one that goes on turning: all around the middle of the first. None reaches further than that one, or out of the box. */
+export function shapesInTurn(names: readonly MaterialShapeName[]): string[] {
+  const all = names.map(outlineOf);
+  const { center } = all[0];
+  const reach = ({ points, center: own }: Outline) => Math.max(...points.map((point) => between(own, point)));
+  const room = (from: number, step: number) => (step > 0 ? 100 - from : from) / Math.abs(step);
+  const around = all.map((outline): Outline => {
+    const steps = outline.points.map(([x, y]): Point => [x - outline.center[0], y - outline.center[1]]);
+    const scale = Math.min(1, reach(all[0]) / reach(outline), ...steps.flatMap(([x, y]) => [room(center[0], x), room(center[1], y)]));
+    return { ...outline, center, points: steps.map(([x, y]): Point => [center[0] + x * scale, center[1] + y * scale]) };
+  });
+  return onSameRays(around);
+}
+
 /** Two forms, and a rectangle around them that cuts nothing off, not even a shadow. */
 export function shapesInBox(one: MaterialShapeName, other: MaterialShapeName) {
   const [far, near] = [105, -5];

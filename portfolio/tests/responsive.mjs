@@ -6,6 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { chromium } from 'playwright';
 import { interfaceCopy } from '../content/interface.ts';
+import { homeCopy } from '../content/profile.ts';
 import { createDynamicColorRecord } from '../lib/dynamic-colors.ts';
 
 const routes = ['/', '/projects', '/projects/repograde', '/projects/bd-buildcon-bhumi-developers', '/about', '/skills', '/achievements', '/contact', '/resume', '/phase-38-404'];
@@ -42,7 +43,7 @@ function inspectLayout() {
   const flags = { overflow: [], overlaps: [], small: [], clipped: [], covered: [], overlays: [] };
   const controls = [];
   const managedBounds = (element) => {
-    const parent = element.parentElement?.closest('[data-scroll-region], [data-decoration]');
+    const parent = element.parentElement?.closest('[data-scroll-region], [data-decoration], .hero');
     if (!parent) return null;
     const style = getComputedStyle(parent);
     const rect = parent.getBoundingClientRect();
@@ -91,20 +92,24 @@ function inspectLayout() {
     const title = card.querySelector('h3')?.getBoundingClientRect();
     if (picture?.width && title && Math.min(picture.right, title.right) - Math.max(picture.left, title.left) > 1 && Math.min(picture.bottom, title.bottom) - Math.max(picture.top, title.top) > 1) flags.covered.push(card.querySelector('h3').textContent);
   }
-  // The color a page opens with: its title is on the first screen, and its words stand beside or below the form, not on it.
-  const title = document.querySelector('main .stage h1');
+  // The color a page opens with: its title is on the first screen, on Home also the buttons (not while a phone's keyboard is open), and its words stand beside or below the form, not on it.
+  const opening = document.querySelector('main .stage, main .hero');
+  const last = opening?.querySelector(viewport >= 600 || innerHeight >= 480 ? '.hero-actions' : 'h1') ?? opening?.querySelector('h1');
   const bar = [...document.querySelectorAll('nav[data-fixed-ui]')].find((element) => element.offsetWidth > viewport / 2);
-  if (title && title.getBoundingClientRect().bottom + scrollY > (bar?.getBoundingClientRect().top ?? innerHeight)) flags.covered.push(`${title.textContent} (below the first screen)`);
+  if (last && last.getBoundingClientRect().bottom + scrollY > (bar?.getBoundingClientRect().top ?? innerHeight)) flags.covered.push(`${last.textContent} (below the first screen)`);
+  // On Home the name is there twice, once on the color and once on the form. Together they look like one.
+  const [name, copy] = ['.hero-name', '.poster-copy'].map((selector) => opening?.querySelector(selector)?.getBoundingClientRect());
+  if (copy && Math.hypot(name.left - copy.left, name.top - copy.top) > .5) flags.covered.push(`the name is ${(copy.left - name.left).toFixed(1)}px and ${(copy.top - name.top).toFixed(1)}px beside itself`);
   const place = scrollY;
-  const words = document.createTreeWalker(document.querySelector('main .stage') ?? document.createElement('p'), NodeFilter.SHOW_TEXT);
+  const words = document.createTreeWalker(opening ?? document.createElement('p'), NodeFilter.SHOW_TEXT);
   while (words.nextNode()) {
     const range = document.createRange();
     range.selectNodeContents(words.currentNode);
-    if (!words.currentNode.data.trim() || words.currentNode.parentElement.closest('form, a, button, .stage-ground')) continue;
+    if (!words.currentNode.data.trim() || words.currentNode.parentElement.closest('form, a, button, .stage-ground, .hero-name, .hero-art-frame')) continue;
     // Only what is on the screen can be asked for.
     if (range.getBoundingClientRect().bottom > innerHeight) words.currentNode.parentElement.scrollIntoView({ block: 'center', behavior: 'instant' });
     for (const { left, right, top, bottom } of range.getClientRects()) {
-      if ([left + 1, (left + right) / 2, right - 1].some((x) => [top + (bottom - top) / 4, bottom - (bottom - top) / 4].some((y) => document.elementsFromPoint(x, y).some((element) => element.matches('.stage-form'))))) flags.covered.push(`${words.currentNode.data.slice(0, 40)} (on the form)`);
+      if ([left + 1, (left + right) / 2, right - 1].some((x) => [top + (bottom - top) / 4, bottom - (bottom - top) / 4].some((y) => document.elementsFromPoint(x, y).some((element) => element.matches('.stage-form, .poster-form'))))) flags.covered.push(`${words.currentNode.data.slice(0, 40)} (on the form)`);
     }
   }
   if (scrollY !== place) scrollTo({ top: place, behavior: 'instant' });
@@ -161,8 +166,8 @@ async function verifyOverlayStates(page) {
     return { width, height };
   }));
   assert(actions.every(action => action.height >= 48));
+  assert.equal(actions.length, 3);
   assert.equal(actions[1].width, actions[2].width);
-  if (actions.length === 5) assert.equal(actions[3].width, actions[4].width);
   const client = await page.context().newCDPSession(page);
   const tab = page.getByRole('navigation', { name: 'Mobile Navigation' }).getByRole('link', { name: 'Projects' });
   const tabBox = await tab.boundingBox();
@@ -542,6 +547,120 @@ async function verifyStages() {
     }
   }));
   console.log('The color every page opens with completed');
+}
+
+/** Home opens with a poster. Its form never rests, unless somebody stops it or wants no motion. The widgets below it lead on, and one of them is a clock. */
+async function verifyHome() {
+  const { stopLabel, moveLabel } = homeCopy.illustration;
+  const arrive = async (page) => {
+    await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
+    await page.locator('.hero-art-frame').waitFor({ state: 'attached' });
+  };
+  const visit = async (width, height, options, work) => {
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: width < 840, hasTouch: width < 840, ...options });
+    try {
+      if (width < 840) await context.addInitScript(tapsAsInSafari);
+      await context.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', ({ message }) => errors.push(message));
+      await work(page);
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  };
+  const poster = (page) => page.evaluate(() => {
+    const form = document.querySelector('.poster-form');
+    return {
+      outline: getComputedStyle(form).clipPath,
+      turns: form.getAnimations().some(({ animationName, playState }) => animationName === 'poster-turn' && playState === 'running'),
+    };
+  });
+  const moves = (page) => page.locator('.hero-art-frame[data-moving]').waitFor({ state: 'attached' });
+  const changed = (page, outline) => page.waitForFunction((outline) => getComputedStyle(document.querySelector('.poster-form')).clipPath !== outline, outline);
+
+  await Promise.all([
+    ...[[1440, 900], [390, 844]].map(([width, height]) => visit(width, height, {}, async (page) => {
+      const touch = width < 840;
+      const press = (control) => touch ? control.tap() : control.click();
+      await page.goto(base, { waitUntil: 'load' });
+      await arrive(page);
+      await moves(page);
+      assert.ok((await poster(page)).turns, `the form turns by itself at ${width}px`);
+      await press(page.getByRole('button', { name: stopLabel }));
+      await page.waitForFunction(() => document.querySelector('.poster-form').getAnimations().every(({ playState }) => playState !== 'running'));
+      // It still answers a press.
+      const { x, y, width: wide, height: tall } = await page.locator('.hero-art-frame').boundingBox();
+      const at = [x + wide * .45, y + tall * .45];
+      const { outline } = await poster(page);
+      await (touch ? page.touchscreen.tap(...at) : page.mouse.click(...at));
+      await changed(page, outline);
+      assert.equal((await poster(page)).turns, false, `the button stops it at ${width}px`);
+
+      const links = page.locator('.widgets a');
+      const pages = await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')));
+      assert.equal(new Set(pages).size, 5);
+      for (const href of touch ? [] : pages) {
+        const [path, id] = href.split('#');
+        assert.ok(!id || (await (await fetch(base + path)).text()).includes(`id="${id}"`), `${href} exists`);
+      }
+      for (let index = 0; !touch && index < pages.length; index += 1) {
+        const form = links.nth(index).locator('[data-change]');
+        if (!await form.count()) continue;
+        const own = await form.evaluate((element) => getComputedStyle(element).clipPath);
+        await links.nth(index).hover();
+        await page.waitForFunction(([element, own]) => getComputedStyle(element).clipPath !== own, [await form.elementHandle(), own]);
+        await page.mouse.move(2, 2);
+        await page.waitForFunction(([element, own]) => getComputedStyle(element).clipPath === own, [await form.elementHandle(), own]);
+      }
+
+      await press(page.locator('.widgets a[href="/projects"]'));
+      await page.waitForURL(`${base}/projects`);
+      await page.locator('[data-stage="projects"]').waitFor();
+      await page.goBack();
+      await arrive(page);
+      const go = page.getByRole('button', { name: moveLabel });
+      await go.waitFor();
+      assert.equal((await poster(page)).turns, false, `who has stopped it finds it stopped at ${width}px`);
+      await press(go);
+      await moves(page);
+      assert.ok((await poster(page)).turns, `it goes on at ${width}px`);
+    })),
+    visit(768, 1024, { reducedMotion: 'reduce' }, async (page) => {
+      await page.goto(base, { waitUntil: 'load' });
+      await arrive(page);
+      const { outline } = await poster(page);
+      const { x, y, width, height } = await page.locator('.hero-art-frame').boundingBox();
+      await page.touchscreen.tap(x + width * .45, y + height * .45);
+      assert.deepEqual(await poster(page), { outline, turns: false }, 'without motion the form stands still');
+      assert.equal(await page.getByRole('button', { name: stopLabel }).count(), 0, 'and there is nothing to stop');
+      // Small, low, tall and nearly square windows, a zoomed page and half a screen: words and buttons are on the first screen, and the two names are one.
+      for (const [width, height] of [[320, 568], [375, 553], [667, 375], [700, 690], [768, 830], [823, 514], [840, 900], [960, 970], [1024, 1366], [1280, 640], [2560, 1300]]) {
+        await page.setViewportSize({ width, height });
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+        assert.deepEqual((await page.evaluate(inspectLayout)).covered, [], `the poster at ${width}×${height}px`);
+      }
+    }),
+    visit(1024, 768, { timezoneId: 'America/New_York' }, async (page) => {
+      // Two minutes to midnight in India, where the owner of the page is.
+      await page.clock.install({ time: new Date('2026-12-25T18:28:10Z') });
+      await page.goto(base, { waitUntil: 'load' });
+      await arrive(page);
+      await moves(page);
+      const { outline } = await poster(page);
+      await page.clock.fastForward(6_000);
+      await changed(page, outline);
+      await page.locator('.widgets').scrollIntoViewIfNeeded();
+      await page.locator('.clock-dial[data-running]').waitFor({ state: 'attached' });
+      const read = () => page.evaluate(() => [document.querySelector('.clock-digits').textContent, ...[...document.querySelectorAll('[data-hand]')].map((hand) => parseFloat(hand.style.rotate))]);
+      assert.deepEqual(await read(), ['11:58 PM', 359, 348]);
+      await page.clock.fastForward(120_000);
+      await page.waitForFunction(() => document.querySelector('.clock-digits').textContent !== '11:58 PM');
+      assert.deepEqual(await read(), ['12:00 AM', 360, 360], 'the hands go on, not all the way back');
+    }),
+  ]);
+  console.log('Home (poster, widgets, clock) checked');
 }
 
 async function verifyOfflineFallback() {
@@ -1098,7 +1217,7 @@ async function verifyPhase52Features() {
       const { borderTopLeftRadius, scale } = getComputedStyle(el);
       return { corner: parseFloat(borderTopLeftRadius), size: Number(scale) || 1 };
     });
-    assert.deepEqual(await look(primaryBtn), { corner: 16, size: 0.986 }, 'A pressed button changes its corners and its size');
+    assert.deepEqual(await look(primaryBtn), { corner: 12, size: 0.97 }, 'A pressed button changes its corners and its size');
     await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await page.waitForFunction(() => document.querySelectorAll('.touch-ripple, [data-touch-layer]').length === 0, null, { timeout: 2000 });
 
@@ -2382,7 +2501,7 @@ async function verifyPhase53MediaAndLightbox() {
   // The first paint waits for every stylesheet. A single import can add one to every page (M3E_MOTION.md, "One more stylesheet").
   for (const route of ['/', '/projects', '/projects/repograde', '/about', '/skills', '/achievements', '/contact', '/resume']) {
     const sheets = (await (await fetch(base + route)).text()).split('rel="stylesheet"').length - 1;
-    assert.ok(sheets >= 1 && sheets <= (route === '/' ? 1 : 2), `${route} waits for ${sheets} stylesheets`);
+    assert.equal(sheets, 2, `${route} waits for ${sheets} stylesheets: the one of all pages and its own`);
   }
 
   for (const [route, budgetBytes] of [['/', 300 * 1024], ['/projects', 400 * 1024]]) {
@@ -2425,6 +2544,8 @@ async function verifyPhase53MediaAndLightbox() {
       const imgAudit = await page.evaluate(() =>
         [...document.querySelectorAll('main img')].map((img) => ({
           alt: img.getAttribute('alt') ?? '',
+          // The picture on the widget is part of a link whose words say what it is.
+          decorative: img.getAttribute('alt') === '' && img.closest('.widget-photo') !== null,
           complete: img.complete,
           naturalWidth: img.naturalWidth,
           src: img.currentSrc || img.getAttribute('src') || '',
@@ -2433,7 +2554,7 @@ async function verifyPhase53MediaAndLightbox() {
       assert.ok(imgAudit.length > 0, `${route} expected project images`);
       for (const img of imgAudit) {
         assert.ok(img.complete && img.naturalWidth > 0, `${route} broken image: ${img.src}`);
-        assert.ok(img.alt.trim().length > 0, `${route} missing alt text on ${img.src}`);
+        assert.ok(img.decorative || img.alt.trim().length > 0, `${route} missing alt text on ${img.src}`);
       }
       assert.ok(imageBytes > 0 && imageBytes <= budgetBytes, `${route} transferred ${imageBytes} image bytes (budget ${budgetBytes})`);
 
@@ -2739,6 +2860,8 @@ try {
     catch (error) { failures.push(`Offline fallback: ${error.message}`); }
     try { await verifyStages(); }
     catch (error) { failures.push(`The color every page opens with: ${error.message}`); }
+    try { await verifyHome(); }
+    catch (error) { failures.push(`Home: ${error.stack ?? error.message}`); }
     try { await verifyContactForm(); }
     catch (error) { failures.push(`Contact form: ${error.message}`); }
     if (!touchSmoke) {

@@ -114,6 +114,8 @@
 .m3-icon-button svg { width: 24px; height: 24px; }
 .m3-icon-button--medium { --press-corner: var(--shape-medium); width: 56px; height: 56px; border-radius: 28px; }
 .m3-icon-button--wide { width: 72px; }
+.m3-icon-button--outlined { border-color: var(--color-outline); }
+.m3-icon-button--square { border-radius: var(--shape-large); }
 .m3-icon-button--tonal { background: var(--color-surface-container); }
 .m3-icon-button--filled { background: var(--color-primary); color: var(--color-on-primary); }
 .m3-icon-button:focus-visible { outline-offset: 2px; }
@@ -412,7 +414,7 @@
 .m3-tag--tertiary { --tag-container: var(--color-tertiary-container); --tag-content: var(--color-on-tertiary-container); }
 
 /* ---- Tooltip: `data-tooltip` on the control, see components/ui/tooltip.tsx -- */
-.m3-tooltip { max-width: 200px; margin: 0; padding: 4px 8px; border: 0; border-radius: var(--shape-extra-small); background: var(--color-inverse-surface); color: var(--color-inverse-on-surface); font: var(--type-body-small); }
+.m3-tooltip { width: max-content; max-width: 200px; margin: 0; padding: 4px 8px; border: 0; border-radius: var(--shape-extra-small); background: var(--color-inverse-surface); color: var(--color-inverse-on-surface); font: var(--type-body-small); }
 .m3-tooltip[popover] { position: fixed; inset: auto; }
 @media (prefers-reduced-motion: no-preference) {
   .m3-tooltip:popover-open { transition: opacity var(--m3-effects-fast); }

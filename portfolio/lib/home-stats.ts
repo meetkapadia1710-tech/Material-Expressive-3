@@ -3,46 +3,40 @@ import type { profile } from "@/content/profile";
 import type { LeetCodeStats } from "./leetcode";
 import { getProjectLiveLinks } from "./project-media";
 
-export type HomeStat = {
-  id: "leetcode" | "projects" | "cgpa";
-  value: string;
-  label: string;
-  detail: string;
-};
+/** A number, the words beside it, and what only screen readers hear, because it does not fit. */
+export type HomeStat = { value: string; label: string; detail: string; levels?: readonly (readonly [name: string, count: number])[] };
 
-/** The key numbers on Home. A number without data behind it is left out. */
-export function getHomeStats({ projects, leetCodeStats, education }: {
+/** The key numbers on Home. One without data behind it is null, and its widget is left out. */
+export function getHomeStats({ projects, leetCodeStats, contributions, education }: {
   projects: readonly Project[];
   leetCodeStats: LeetCodeStats | null;
+  /** On GitHub, in the last year. */
+  contributions: number | null;
   education: typeof profile.education;
-}): HomeStat[] {
-  const stats: HomeStat[] = [];
-  if (leetCodeStats) {
-    const { easy, medium, hard } = leetCodeStats;
-    stats.push({
-      id: "leetcode",
-      value: leetCodeStats.totalDisplay,
-      label: "LeetCode Problems",
-      detail: `${easy.count} Easy · ${medium.count} Med · ${hard.count} Hard`,
-    });
-  }
-  if (projects.length) {
-    const live = projects.filter((project) => getProjectLiveLinks(project).length).length;
-    const source = projects.filter((project) => project.repoUrl).length;
-    stats.push({
-      id: "projects",
-      value: String(projects.length),
-      label: "Selected Projects",
-      detail: [live && `${live} live`, source && `${source} with source code`].filter(Boolean).join(" · "),
-    });
-  }
-  if (education.cgpa !== null) {
-    stats.push({
-      id: "cgpa",
+}) {
+  const live = projects.filter((project) => getProjectLiveLinks(project).length).length;
+  const source = projects.filter((project) => project.repoUrl).length;
+  return {
+    cgpa: education.cgpa === null ? null : {
       value: String(education.cgpa),
-      label: `CGPA${education.cgpaScale !== null ? ` out of ${education.cgpaScale}` : ""} · ${education.degree}`,
+      label: `CGPA${education.cgpaScale === null ? "" : ` out of ${education.cgpaScale}`} · ${education.degree}`,
       detail: `${education.institution} (${education.startYear}–${education.endYear})`,
-    });
-  }
-  return stats;
+    },
+    leetcode: leetCodeStats && {
+      value: leetCodeStats.totalDisplay,
+      label: "LeetCode problems",
+      detail: "",
+      levels: [["Easy", leetCodeStats.easy.count], ["Medium", leetCodeStats.medium.count], ["Hard", leetCodeStats.hard.count]],
+    },
+    github: contributions === null ? null : {
+      value: contributions.toLocaleString("en-US"),
+      label: "contributions in the last year",
+      detail: "on GitHub",
+    },
+    projects: !projects.length ? null : {
+      value: String(projects.length),
+      label: "projects",
+      detail: [live && `${live} live`, source && `${source} with source code`].filter(Boolean).join(" · "),
+    },
+  } satisfies Record<string, HomeStat | null>;
 }

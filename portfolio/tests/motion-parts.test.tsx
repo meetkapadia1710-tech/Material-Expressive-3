@@ -223,7 +223,7 @@ test("the moving parts are off with reduced motion and never fade text", () => {
 test("only a mouse can lean a shape or light a card, and the light stays under the text", () => {
   const pointer = css("styles/pointer.css");
   const mouse = pointer.slice(pointer.indexOf("@media (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)"), pointer.indexOf("\n}\n"));
-  for (const part of ['[data-lean] > [data-pointer-effect="lean"]', '[data-pointer-effect="card"] > [data-light]']) assert.ok(mouse.includes(part), part);
+  for (const part of ['[data-pointer-effect="lean"], [data-lean-hold]', '[data-pointer-effect="card"] > [data-light]']) assert.ok(mouse.includes(part), part);
   assert.match(mouse, /> \[data-light\] \{[^}]*z-index: -1/);
   assert.match(pointer, /^\s*\[data-light\] \{ display: none; \}/);
 });

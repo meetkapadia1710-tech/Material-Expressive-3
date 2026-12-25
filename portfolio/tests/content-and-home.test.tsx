@@ -96,7 +96,7 @@ test("Home uses content, the project scroll target, all featured routes and skil
   assert.ok(!html.includes("DSA &amp; System Design Mastery"));
 
   // Greeting row with responsive location
-  assert.ok(html.includes('class="eyebrow hero-eyebrow"'));
+  assert.ok(html.includes('class="hero-eyebrow"'));
   assert.ok(html.includes('class="hero-greeting-part"'));
   assert.ok(html.includes(profile.location.label));
 });

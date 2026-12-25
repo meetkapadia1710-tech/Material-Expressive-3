@@ -6,11 +6,9 @@
 @import "../styles/shapes.css";
 @import "../styles/pointer.css";
 @import "../styles/project-card.css";
-@import "../styles/home.css";
 @import "../styles/kit.css";
 @import "../styles/stage.css";
 @import "../styles/shell.css";
-@import "../styles/carousel.css";
 
 :root {
   --display: var(--font-display-local), "Display Fallback", "Display Fallback Android", sans-serif;
@@ -137,14 +135,6 @@ svg { flex-shrink: 0; }
 /* Only the outline, and only while no script moves it (lib/shapes/shape-motion.ts). A shape that leans needs a transition of its own. */
 .shape-morph:where(:not([data-shared-morph])) { transition: clip-path var(--motion-duration-standard) var(--spring); }
 .shape-morph[data-morphed="true"] { --morph-state: view; clip-path: var(--morph-view); }
-.shape-morph-button { border: 0; padding: 0; cursor: pointer; }
-@media (hover: hover) and (pointer: fine) {
-  .shape-morph-button:hover { --morph-state: hover; clip-path: var(--morph-hover); }
-}
-.shape-morph-button:focus-visible { --morph-state: focus; clip-path: var(--morph-focus); }
-.shape-morph-button[data-selected="true"] { --morph-state: selected; clip-path: var(--morph-selected); }
-.shape-morph-button:is(:active, [data-touch-pressed="true"]) { --morph-state: press; clip-path: var(--morph-press); }
-.shape-morph-button[data-touch-morph] { transition: scale var(--m3-spatial-fast); }
 /* A shape inside one of these answers for all of it. `data-shape-scope` is the general mark, "hover" leaves out the press. */
 :is(.brand, .project-card, [data-shape-scope]):is(:focus-visible, :has(:focus-visible)) .shape-morph { --morph-state: focus; clip-path: var(--morph-focus); }
 @media (hover: hover) and (pointer: fine) {

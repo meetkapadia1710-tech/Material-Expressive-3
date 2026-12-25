@@ -63,7 +63,9 @@ export type IconName =
   | "send"
   | "alert"
   | "refresh"
-  | "print";
+  | "print"
+  | "pause"
+  | "play";
 
 const filledNavigation: Partial<Record<IconName, ReactNode>> = {
   home: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" />,
@@ -118,6 +120,8 @@ export function Icon({ name, className = "", filled = false }: { name: IconName;
     copy: <><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></>,
     share: <><circle cx="18" cy="5.5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="18.5" r="2.5" /><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1" /></>,
     check: <polyline points="20 6 9 17 4 12" />,
+    pause: <path d="M8 5v14M16 5v14" />,
+    play: <path d="M7 4.5v15l12-7.5Z" />,
     clock: <><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></>,
     zap: <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />,
     briefcase: <><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></>,

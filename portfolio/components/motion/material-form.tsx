@@ -1,4 +1,4 @@
-import type { CSSProperties, Ref } from "react";
+import type { ComponentPropsWithRef } from "react";
 import { shapePath, type MaterialShapeName } from "@/lib/shapes/material-shapes";
 
 /**
@@ -15,7 +15,9 @@ export function FormOutlines({ names, size = 400 }: { names: Iterable<MaterialSh
   );
 }
 
-/** A surface cut to one of Material's forms. lib/shapes/change-form.ts turns it into others, use-turning-forms.ts into `change`. */
-export function MaterialForm({ name, change, className, ref }: { name: MaterialShapeName; change?: MaterialShapeName; className?: string; ref?: Ref<HTMLSpanElement> }) {
-  return <span ref={ref} className={className} data-form={name} data-change={change} style={{ clipPath: `url(#form-${name})` } as CSSProperties} />;
+type MaterialFormProps = Omit<ComponentPropsWithRef<"span">, "style"> & { name: MaterialShapeName; change?: MaterialShapeName };
+
+/** A surface cut to one of Material's forms, and what it holds. lib/shapes/change-form.ts turns it into others, use-turning-forms.ts into `change`. */
+export function MaterialForm({ name, change, ...props }: MaterialFormProps) {
+  return <span {...props} data-form={name} data-change={change} style={{ clipPath: `url(#form-${name})` }} />;
 }

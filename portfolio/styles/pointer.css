@@ -12,9 +12,9 @@
   /* In place of the even hover tint, not on top of it: together they left small text 3.9:1. */
   [data-light][data-pointer-active] { opacity: .12; }
   [data-pointer-effect="magnetic"].button { transition: translate var(--motion-duration-fast) var(--motion-project-effects-easing), transform var(--motion-duration-navigation) var(--spring); }
-  /* The box stays still and is what gets measured; the shape in it leans. Words that
-     must not move are a sibling of the shape, marked `data-lean-still`. */
-  [data-lean] > [data-pointer-effect="lean"] { transition: translate var(--motion-duration-pointer) var(--motion-project-effects-easing); }
+  /* The box stays still and is what gets measured; the shape in it leans. Words that must not
+     move are a sibling of the shape, marked `data-lean-still`, or stay behind in it, `data-lean-hold`. */
+  [data-pointer-effect="lean"], [data-lean-hold] { transition: translate var(--motion-duration-pointer) var(--motion-project-effects-easing); }
   [data-pointer-reset] { transition: none !important; }
 }
 /* Keyboard focus communicates the same affordance, without pointer-dependent motion. */

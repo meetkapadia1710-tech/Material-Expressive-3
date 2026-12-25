@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 import { connectShape } from "@/lib/shapes/shape-motion";
 import type { ShapeName } from "@/lib/shapes/rounded-polygons";
@@ -32,9 +32,6 @@ type MorphingShapeProps = {
   hoverShape?: ShapeName;
   focusShape?: ShapeName;
   pressShape?: ShapeName;
-  selectedShape?: ShapeName;
-  /** As the page scrolls the shape turns a quarter, and its outline becomes this one. */
-  scrollShape?: ShapeName;
   /** Morph into `viewShape` once, when first seen and the page is at rest. With "return" it then comes back to `shape`. */
   morphOnView?: boolean | "return";
   /** Its place in a list. Shapes that morph when first seen follow each other in this order. */
@@ -42,8 +39,6 @@ type MorphingShapeProps = {
   /** For small shapes in a list: they change with CSS transitions alone. */
   plain?: boolean;
   morphed?: boolean;
-  interactive?: boolean;
-  label?: string;
 };
 
 export function MorphingShape({
@@ -54,16 +49,11 @@ export function MorphingShape({
   hoverShape = "circle",
   focusShape = "blob",
   pressShape = "cookie",
-  selectedShape = "blob",
-  scrollShape,
   morphOnView = false,
   order = 0,
   plain = false,
   morphed = false,
-  interactive = false,
-  label = "Change decorative shape",
 }: MorphingShapeProps) {
-  const [selected, setSelected] = useState(false);
   const elementRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const element = elementRef.current;
@@ -95,14 +85,13 @@ export function MorphingShape({
       const scope = element.closest<HTMLElement>("[data-shape-scope], .brand, .project-card") ?? element;
       disconnect = connectShape(element, scope, {
         rest: shape, view: viewShape, hover: hoverShape,
-        focus: focusShape, press: pressShape, selected: selectedShape,
-        ...(scrollShape && { scroll: scrollShape }),
+        focus: focusShape, press: pressShape,
       });
     };
 
     const scheduleConnect = () => {
       const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
-      if (finePointer || interactive) {
+      if (finePointer) {
         frameId = requestAnimationFrame(() => {
           timerId = setTimeout(connect, 0);
         });
@@ -131,7 +120,7 @@ export function MorphingShape({
       observer?.disconnect();
       disconnect?.();
     };
-  }, [shape, viewShape, hoverShape, focusShape, pressShape, selectedShape, scrollShape, morphOnView, order, plain, interactive]);
+  }, [shape, viewShape, hoverShape, focusShape, pressShape, morphOnView, order, plain]);
   const shapes = plain ? polygons : curves;
   const style = {
     "--morph-rest": shapes[shape],
@@ -139,13 +128,6 @@ export function MorphingShape({
     "--morph-hover": shapes[hoverShape],
     "--morph-focus": shapes[focusShape],
     "--morph-press": shapes[pressShape],
-    "--morph-selected": shapes[selectedShape],
   } as CSSProperties & Record<string, string>;
-  const classes = `shape-morph${interactive ? " shape-morph-button" : ""}${scrollShape ? " shape-morph-scroll" : ""}${className ? ` ${className}` : ""}`;
-
-  if (interactive) {
-    return <button ref={node => { elementRef.current = node; }} type="button" className={classes} style={style} aria-label={label} aria-pressed={selected} data-selected={selected || undefined} onClick={() => setSelected((current) => !current)}>{children}</button>;
-  }
-
-  return <span ref={node => { elementRef.current = node; }} className={classes} style={style} aria-hidden="true" data-morphed={morphed ? "true" : undefined}>{children}</span>;
+  return <span ref={node => { elementRef.current = node; }} className={className ? `shape-morph ${className}` : "shape-morph"} style={style} aria-hidden="true" data-morphed={morphed ? "true" : undefined}>{children}</span>;
 }

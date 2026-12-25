@@ -55,13 +55,3 @@
   [data-reveal-ready="in"] { translate: none; animation: m3-reveal var(--m3-spatial-default) calc(var(--reveal-order) * var(--motion-stagger-step)) backwards; }
 }
 @keyframes m3-reveal { from { translate: 0 32px; } }
-
-/* A <MorphingShape> with a `scrollShape` turns a quarter and changes its outline while the
-   page scrolls away from it. lib/shapes/shape-motion.ts writes the frames of the current
-   state; the one here only makes the animation exist. */
-@media screen and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .shape-morph-scroll[data-shared-morph] { animation: shape-scroll linear both; animation-timeline: scroll(root); animation-range: 0px 640px; }
-  }
-}
-@keyframes shape-scroll { to { clip-path: var(--morph-rest); } }

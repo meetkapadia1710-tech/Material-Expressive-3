@@ -1,0 +1,147 @@
+/*
+ * What there is to know at a glance, like the widgets on a phone's home screen
+ * (components/home/widgets.tsx). Every one is a form of its own in an official pair of colors.
+ */
+.widgets {
+  --clock: var(--color-primary); --on-clock: var(--color-on-primary); --clock-hand: var(--color-secondary); --clock-pill: var(--color-secondary); --on-clock-pill: var(--color-on-secondary);
+  --open: var(--color-secondary); --on-open: var(--color-on-secondary); --mail: var(--color-primary); --on-mail: var(--color-on-primary);
+  --grade: var(--color-tertiary); --on-grade: var(--color-on-tertiary);
+  --solved: var(--color-tertiary-container); --on-solved: var(--color-on-tertiary-container); --easy: var(--color-primary); --medium: var(--color-tertiary); --hard: var(--color-on-tertiary-container);
+  --commits: var(--color-primary-container); --on-commits: var(--color-on-primary-container);
+}
+/* In the dark the main colors are light, and the green and the purple are equally bright. */
+:root[data-theme="dark"] .widgets { --clock-hand: var(--color-primary-container); --mail: var(--color-primary-container); --on-mail: var(--color-on-primary-container); --medium: var(--color-secondary); }
+/* In a palette made from one color the containers have that color, and the main ones are its darkest or its lightest tone. */
+:root[data-color-palette="seed"] .widgets {
+  --clock-hand: var(--color-inverse-primary); --clock-pill: var(--color-tertiary-container); --on-clock-pill: var(--color-on-tertiary-container);
+  --open: var(--color-primary-container); --on-open: var(--color-on-primary-container); --mail: var(--color-inverse-primary); --on-mail: var(--color-primary);
+  --grade: var(--color-tertiary-container); --on-grade: var(--color-on-tertiary-container);
+  --solved: color-mix(in srgb, var(--color-primary-container) 20%, var(--color-surface-container)); --on-solved: var(--color-on-surface); --medium: var(--color-tertiary); --hard: var(--color-on-surface);
+  --commits: var(--color-inverse-primary); --on-commits: var(--color-primary);
+}
+:root[data-color-palette="seed"][data-theme="dark"] .widgets {
+  --open: var(--color-primary); --on-open: var(--color-on-primary); --mail: var(--color-inverse-primary); --on-mail: var(--color-primary);
+  --clock: var(--color-inverse-primary); --on-clock: var(--color-primary); --clock-hand: var(--color-tertiary); --clock-pill: var(--color-tertiary); --on-clock-pill: var(--color-on-tertiary);
+  --commits: var(--color-primary-container); --on-commits: var(--color-on-primary-container);
+}
+
+/* A hundredth of a widget. */
+@property --u { syntax: "<length>"; inherits: true; initial-value: 1px; }
+.widgets { --columns: 2; --gap: 10px; --u: calc((var(--page-width) - (var(--columns) - 1) * var(--gap)) / var(--columns) / 100); display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: var(--gap); margin-block: 0; padding: 0; list-style: none; }
+/* Its height, for the frame in which a phone has not laid it out yet: three rows, and the wide one that grows with its words. */
+.widgets { contain-intrinsic-block-size: calc(308 * var(--u) + max(76 * var(--u), 46 * var(--u) + 55px) + 3 * var(--gap)); }
+/* On a computer they begin below the first screen too. Laid out with the rest of the page, they held up the loader's first picture. */
+@media (--expanded) { .widgets { animation: next-frame 1ms step-end; } }
+.widget { position: relative; isolation: isolate; min-width: 0; aspect-ratio: 1; }
+.widget--wide { grid-column: span 2; aspect-ratio: auto; }
+@media (width >= 744px) {
+  .widgets { --columns: 4; --gap: 12px; contain-intrinsic-block-size: calc(200 * var(--u) + var(--gap)); }
+  /* Without one of the wide ones, the last two stand in the middle of their row. */
+  .widget:has(> .widget-commits):nth-child(4) { grid-column-start: 2; }
+}
+
+.widget-link { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; isolation: isolate; border-radius: 24%; text-align: center; }
+.widget-link:focus-visible { outline-offset: 0; }
+/* As tall as its digits, also for visitors who read with taller lines. */
+.widget-number { display: grid; place-content: center; height: .9em; font: var(--type-shape-number); font-size: calc(37 * var(--u)); letter-spacing: var(--type-display-tracking); }
+.widget-label { font: var(--type-shape-label); font-size: max(13px, 5.8 * var(--u)); font-weight: 550; text-wrap: balance; }
+.widget-link .widget-label { max-width: 11em; margin-top: calc(6 * var(--u)); }
+
+/* Below the words, but a part of the link. */
+.widget-form, .widget-photo { position: absolute; z-index: -1; inset: 0; }
+:is(.widget-form, .widget-photo)::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity var(--m3-effects-fast); }
+@media (hover: hover) and (pointer: fine) { .widget a:hover :is(.widget-form, .widget-photo)::after { opacity: var(--m3-state-hover); } }
+.widget a:focus-visible :is(.widget-form, .widget-photo)::after { opacity: var(--m3-state-focus); }
+.widget a:active :is(.widget-form, .widget-photo)::after { opacity: var(--m3-state-press); }
+
+.widget-grade { color: var(--on-grade); }
+.widget-grade .widget-form { background: var(--grade); }
+.widget-commits { color: var(--on-commits); }
+.widget-commits .widget-form { background: var(--commits); }
+
+/* ---- Clock ------------------------------------------------------------------- */
+.widget-clock { background: var(--clock); }
+.clock-dial { position: absolute; inset: 0; color: color-mix(in srgb, var(--on-clock) 85%, var(--clock)); font: 750 calc(10.4 * var(--u))/1 var(--display); }
+.clock-dial b { position: absolute; top: 50%; left: 14.8%; font-weight: inherit; translate: -50% -50%; }
+.clock-dial b:nth-child(1) { top: 14.8%; left: 50%; }
+.clock-dial b:nth-child(2) { left: 85.2%; }
+.clock-dial i { --wide: 4.8%; --long: 31%; visibility: hidden; position: absolute; bottom: calc(50% - var(--wide) / 2); left: calc(50% - var(--wide) / 2); width: var(--wide); height: var(--long); border-radius: 99px; background: var(--on-clock); transform-origin: 50% calc(100% - 2.4 * var(--u)); transition: rotate var(--m3-spatial-slow); }
+.clock-dial i[data-hand="hour"] { --wide: 7.4%; --long: 22%; background: var(--clock-hand); transform-origin: 50% calc(100% - 3.7 * var(--u)); }
+.clock-dial[data-running] i { visibility: visible; }
+.clock-dial::after { content: ""; position: absolute; inset: 47.4%; border-radius: 50%; background: var(--clock); }
+.clock-time { position: absolute; right: 0; bottom: 3%; margin: 0; padding: .55em 1.1em; border-radius: 99px; background: var(--clock-pill); color: var(--on-clock-pill); font: var(--type-shape-label); font-size: max(13px, 6.6 * var(--u)); font-weight: 700; white-space: nowrap; }
+/* Wide enough for any time, so nothing moves when it arrives. */
+.clock-digits { display: inline-block; min-inline-size: 4.45em; font-variant-numeric: tabular-nums; }
+
+/* ---- Open to internships ------------------------------------------------------- */
+.widget-open { display: flex; align-items: center; justify-content: space-between; gap: calc(6 * var(--u)); min-height: calc(76 * var(--u)); padding: 10px calc(9 * var(--u)) 10px calc(17 * var(--u)); border-radius: calc(50 * var(--u)); background: var(--open); color: var(--on-open); }
+.widget-title { margin: 0 0 calc(4 * var(--u)); font: var(--type-shape-title); font-size: calc(13.2 * var(--u)); font-weight: 700; line-height: 1.06; letter-spacing: var(--type-headline-tracking); text-wrap: balance; }
+.whole-word { white-space: nowrap; }
+.widget-open .widget-label { max-width: 12em; margin: 0; font-weight: 450; line-height: 1.35; text-wrap: wrap; }
+.widget-mail { flex: none; color: var(--on-mail); }
+.widget-mail::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.widget-mail > span { position: relative; display: grid; place-items: center; isolation: isolate; width: calc(56 * var(--u)); aspect-ratio: 1; }
+.widget-mail .widget-form { background: var(--mail); }
+.widget-mail svg { width: 34%; height: 34%; }
+/* The link covers the whole widget, so that has the ring. */
+.widget-mail:focus-visible { outline: none; }
+.widget-open:has(:focus-visible) { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+
+/* ---- LeetCode --------------------------------------------------------------------- */
+.widget:has(> .widget-solved) { min-height: calc(108 * var(--u)); }
+.widget-solved { position: absolute; inset: 0; display: grid; grid-template: "number label" auto "wave wave" auto "levels levels" auto / auto minmax(0, 1fr); align-content: space-between; align-items: end; padding: calc(12 * var(--u)) calc(14 * var(--u)); border-radius: calc(23 * var(--u)); background: var(--solved); color: var(--on-solved); }
+.widget-solved:focus-visible { outline-offset: 2px; }
+.widget-solved .widget-number { grid-area: number; font-size: calc(46 * var(--u)); }
+.widget-solved .widget-label { grid-area: label; justify-self: end; max-width: 6em; font-size: max(15px, 7.4 * var(--u)); text-align: end; }
+.level-wave { grid-area: wave; width: 100%; height: auto; overflow: visible; }
+.level-wave path { fill: none; stroke: var(--easy); stroke-width: 22; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: var(--length) 200; stroke-dashoffset: var(--from); }
+.level-wave path:nth-child(2) { stroke: var(--medium); }
+.level-wave path:nth-child(3) { stroke: var(--hard); }
+.widget-levels { grid-area: levels; display: flex; justify-content: space-between; gap: 8px; font: var(--type-shape-label); font-size: max(13px, 5.8 * var(--u)); font-weight: 550; font-variant-numeric: tabular-nums; }
+
+/* ---- Projects ------------------------------------------------------------------------ */
+.widget-projects { color: var(--color-on-primary); }
+.widget-photo { background: var(--color-surface-container-high); }
+.widget-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 42% 50%; }
+.widget-badge { position: absolute; right: -1.5%; bottom: -2.5%; display: grid; place-content: center; isolation: isolate; width: 50%; height: 50%; }
+.widget-badge .widget-form { background: var(--color-primary); }
+.widget-badge strong { font: var(--type-shape-number); font-size: calc(18.5 * var(--u)); letter-spacing: var(--type-display-tracking); }
+.widget-badge strong + span { font: var(--type-shape-label); font-size: max(12px, 5.2 * var(--u)); }
+
+@media (width >= 744px) {
+  .widget-open { min-height: 0; padding: 0 calc(10 * var(--u)) 0 calc(19 * var(--u)); }
+  .widget-title { font-size: calc(15 * var(--u)); }
+  .widget-mail > span { width: calc(72 * var(--u)); }
+  .widget:has(> .widget-solved) { min-height: 0; }
+  .widget-solved { border-radius: calc(21 * var(--u)); }
+  .widget-solved .widget-number { font-size: calc(50 * var(--u)); }
+}
+
+/* The wave draws itself when it is first seen, one level after the other, and corners answer to the mouse. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .level-wave path { animation: draw-level var(--m3-spatial-default) backwards; }
+  .level-wave path:nth-child(2) { animation-delay: 120ms; }
+  .level-wave path:nth-child(3) { animation-delay: 240ms; }
+  @media (scripting: enabled) { .level-wave[data-seen="false"] path { animation-play-state: paused; } }
+  .widget-open, .widget-solved { transition: border-radius var(--m3-spatial-default); }
+  @media (hover: hover) and (pointer: fine) {
+    .widget-open:hover { border-radius: calc(24 * var(--u)); }
+    .widget-solved:hover { border-radius: calc(40 * var(--u)); }
+  }
+}
+@keyframes draw-level { from { stroke-width: 0; stroke-dasharray: 0 200; } }
+@media print {
+  .widgets { display: block; }
+  .widget { aspect-ratio: auto; min-height: 0 !important; margin-block: 8px; padding: 0; background: none; color: inherit; }
+  .widget :is(a, p, .widget-badge, .widget-levels) { position: static; display: block; padding: 0; background: none; color: inherit; font-size: 12pt; text-align: start; }
+  .widget :is(strong, span) { display: inline; font-size: 12pt !important; }
+  .widget :is(.widget-form, .widget-photo, .clock-dial, .level-wave, .widget-mail) { display: none; }
+}
+@media (forced-colors: active) {
+  .widget :is(.widget-form, .widget-photo) { background: none; }
+  .widget a { border: 2px solid LinkText; }
+  .widget-mail { border: 0 !important; }
+  .widget-open { border: 2px solid LinkText; }
+  .clock-dial { border: 2px solid; border-radius: 50%; }
+  .clock-dial i { background: CanvasText; }
+}

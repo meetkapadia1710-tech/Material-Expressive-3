@@ -50,7 +50,6 @@
   /* The one number that is a hero moment. */
   --type-hero-number: 800 clamp(76px, 7.2vw, 104px)/1 var(--display);
   --type-stat-large: 800 clamp(32px, 3.6vw, 48px)/1.1 var(--display);
-  --type-stat: 800 34px/1 var(--display);
   --type-stat-small: 800 24px/1 var(--display);
   --type-button-medium: 600 16px/1.5 var(--body);
   --type-button-large: 600 24px/1.35 var(--body);

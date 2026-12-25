@@ -1,0 +1,220 @@
+/*
+ * The poster Home opens with (components/home/poster.tsx). It fills the first screen: the name as
+ * large as it fits, and in front of it a form that turns and becomes other forms. The name is there
+ * twice, on the panel and in the form, each time in the color that shows best, so a letter changes
+ * its color exactly where the form is.
+ */
+.hero { --poster: var(--color-primary); --on-poster: var(--color-on-primary); --poster-name: var(--color-secondary); --on-poster-name: var(--color-on-secondary); --poster-form: var(--color-primary-container); --on-poster-form: var(--color-on-primary-container); }
+/* In the dark a large light panel would glare, so the panel is dark and the form is bright (as in stage.css). */
+:root[data-theme="dark"] .hero { --poster: var(--color-primary-container); --on-poster: var(--color-on-primary-container); --poster-form: var(--color-primary); --on-poster-form: var(--color-on-primary); }
+:root[data-color-palette="seed"] .hero { --poster: var(--color-primary-container); --on-poster: var(--color-on-primary-container); --poster-name: var(--color-on-primary-container); --on-poster-name: var(--color-primary-container); --poster-form: var(--color-inverse-primary); --on-poster-form: var(--color-primary); }
+:root[data-color-palette="seed"][data-theme="dark"] .hero { --poster: var(--color-inverse-primary); --on-poster: var(--color-primary); --poster-name: var(--color-tertiary); --on-poster-name: var(--color-on-tertiary); --poster-form: var(--color-primary); --on-poster-form: var(--color-on-primary); }
+
+/* Worked out once, here, and not again wherever they are used. */
+@property --poster-width { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --poster-full { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --poster-letters { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --poster-headline { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --art { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --art-middle { syntax: "<length>"; inherits: true; initial-value: 0px; }
+
+/* ---- Beside each other: the words at the top left, the form at the right ------ */
+.hero {
+  /* Nearly as wide as the window. */
+  --poster-out: min(158px, max(var(--page-inset) - 10px, (100vw - 1240px) / 2 - 28px));
+  --poster-width: calc(var(--page-width) + 2 * var(--poster-out));
+  /* What the header and a narrow edge below leave of the window, unless that is very tall. */
+  --poster-height: min(100svh - 98px - var(--safe-top), .68 * var(--poster-width));
+  --poster-side: clamp(40px, 4.2vw, 60px);
+  --poster-top: clamp(24px, 5svh, 48px);
+  --poster-foot: clamp(24px, 4.4svh, 40px);
+  --poster-corner: 64px;
+  --poster-button: 56px;
+  --poster-gap: 24px;
+  --poster-lines: 2;
+  /* 100vw counts a scrollbar too, and in CSS nobody can tell if there is one: half of it. */
+  --poster-bar: 0px;
+  /* The letters are 2.556 times as wide as their font size. The headline gets the width that is left
+     beside the form, 16.2 times its font size for two lines or 11.9 times for three. That is enough
+     also on Linux, where every letter can be as wide as whole pixels. */
+  --poster-full: calc((var(--poster-width) - 2 * var(--poster-side) - var(--poster-bar)) / 2.556);
+  --poster-column: calc(1.02 * var(--poster-width) - 1.01 * var(--art-most) - var(--poster-side) - 16px);
+  --poster-headline: max(23px, var(--poster-column) / 16.2);
+  --poster-letters: clamp(.7 * var(--poster-full), (var(--poster-height) - var(--poster-top) - 32px - var(--poster-lines) * 1.08 * var(--poster-headline) - 20px - var(--poster-button) - var(--poster-gap) - var(--poster-foot)) / .74, var(--poster-full));
+  --art-most: calc(1.63 * var(--poster-full));
+  --art: min(1.8 * var(--poster-letters), var(--art-most));
+  /* From the panel's left edge. The panel cuts a little of the form off. */
+  --art-middle: calc(1.02 * var(--poster-width) - .505 * var(--art));
+  /* From the bottom of the letters' box to that of the form's. */
+  --art-rise: calc(.84 * var(--poster-letters) - .49 * var(--art));
+  /* Where the letters begin, and the grid area they are in. Also from the panel's left edge. */
+  --name-start: var(--poster-side);
+  --name-area: var(--poster-side);
+  --message-size: .11;
+  --message-x: .07;
+  --message-y: -.07;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template: "hello" auto "head" auto "actions" auto "room" minmax(var(--poster-gap), 1fr) "name" auto / minmax(0, 1fr);
+  width: calc(min(1240px, 100% - 2 * var(--page-inset)) + 2 * var(--poster-out));
+  min-height: var(--poster-height);
+  margin: 4px auto 40px;
+  padding: var(--poster-top) var(--poster-side) var(--poster-foot);
+  overflow: hidden;
+  overflow: clip;
+  border-radius: var(--poster-corner);
+  background: var(--poster);
+  color: var(--on-poster);
+}
+.hero :focus-visible { outline-color: var(--on-poster); }
+
+.hero-eyebrow { grid-area: hello; display: flex; flex-wrap: wrap; gap: 0 .5em; min-height: 24px; margin: 0 48px 8px 0; font: var(--type-title-small); }
+.hero-eyebrow .location::before { content: "·"; margin-inline-end: .5em; }
+.hero h1 { grid-area: head; max-width: calc(var(--art-middle) - .505 * var(--art) - var(--poster-side) - 16px); margin: 0; font: 750 var(--poster-headline)/1.08 var(--display); letter-spacing: -.035em; text-wrap: balance; }
+/* Above the form, and no wider than what they hold: the form beside them has to feel a press. */
+.hero-eyebrow, .hero h1, .hero-actions { position: relative; z-index: 1; justify-self: start; }
+
+/* The letters stand on the last line of the panel. Their box ends .03 times their size below that line, also for
+   visitors who read with taller lines. */
+.hero-name, .poster-copy { display: grid; align-content: center; height: .74em; font: 750 var(--poster-letters)/.74 var(--display); letter-spacing: -.045em; white-space: nowrap; }
+.hero-name { grid-area: name; margin: 0 0 0 calc(var(--name-start) - var(--name-area) - .0625 * var(--poster-letters)); color: var(--poster-name); }
+
+/* ---- The form, and the name once more in it ----------------------------------- */
+.hero-art-frame { position: absolute; grid-area: name; bottom: var(--art-rise); left: calc(var(--art-middle) - var(--art) / 2 - var(--name-area)); width: var(--art); height: var(--art); }
+.poster-form, .poster-still { position: absolute; inset: 0; transform-origin: 50% 50.99%; }
+/* Firefox stretches an outline from an SVG over everything in the box, also what reaches out of it, like the name. */
+.poster-form { overflow: clip; background: var(--poster-form); }
+.poster-copy { position: absolute; bottom: calc(-1 * var(--art-rise)); left: calc(var(--name-start) - .0625 * var(--poster-letters) - var(--art-middle) + var(--art) / 2); color: var(--poster); user-select: none; }
+.poster-copy::before { content: attr(data-name); }
+/* Its middle is `--message-x` beside that of the form, but its end never so far to the right that the panel cuts it off. */
+.art-message { position: absolute; top: calc(50.99% + var(--message-y) * var(--art)); right: max((.5 - var(--message-x) - 2.65 * var(--message-size)) * var(--art), (.5 - .2 * var(--message-size)) * var(--art) - var(--poster-width) + var(--art-middle) + 12px); margin: 0; translate: 0 -50%; rotate: -7deg; font: var(--type-hero-shape); font-size: calc(var(--message-size) * var(--art)); letter-spacing: var(--type-display-tracking); text-align: center; white-space: nowrap; color: var(--on-poster-form); pointer-events: none; }
+.art-message em { font: var(--type-hero-shape-emphasized); }
+
+/* It turns, and what is in it turns back at the same speed. Both on layers of their own: nothing is drawn again. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .poster-form, .poster-still { will-change: transform; animation: poster-turn 72s linear infinite paused; }
+  .poster-still { animation-direction: reverse; }
+  .hero-art-frame[data-moving] :is(.poster-form, .poster-still) { animation-play-state: running; }
+}
+@keyframes poster-turn { to { transform: rotate(1turn); } }
+
+/* On the panel's own color, like the outlined buttons, so it stays easy to see when the form comes near. */
+.hero .poster-pause { position: absolute; z-index: 1; top: 16px; right: 16px; background: var(--poster); color: var(--on-poster); }
+@media (prefers-reduced-motion: reduce) { .hero .poster-pause { display: none; } }
+
+/* ---- Buttons ------------------------------------------------------------------ */
+.hero-actions { grid-area: actions; display: flex; gap: 8px; margin-top: 20px; }
+.hero-actions .button.m3-state { &, &:is(:hover, :focus-visible) { background: var(--poster-name); color: var(--on-poster-name); } }
+.hero-actions .m3-icon-button { border-color: currentColor; background: var(--poster); color: inherit; }
+/* The main button: its corners draw in and its arrow sets off, and a press goes further. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-actions .button > svg { transition: translate var(--m3-spatial-fast); }
+  .hero-actions .button:focus-visible:not(:active) { border-radius: calc(var(--button-height) / 3); }
+  .hero-actions .button:focus-visible > svg { translate: 4px 0; }
+  @media (hover: hover) and (pointer: fine) {
+    .hero-actions .button:hover:not(:active) { border-radius: calc(var(--button-height) / 3); }
+    .hero-actions .button:hover > svg { translate: 4px 0; }
+  }
+  .hero-actions .button:is(:active, [data-touch-pressed="true"]) > svg { translate: 10px 0; }
+}
+
+@media (600px <= width < 1320px) { .hero { --poster-bar: 8px; } }
+/* Not much room for the words beside it. */
+@media (--header-tight) { .hero { --art-most: calc(1.5 * var(--poster-full)); } }
+/* Even less: the form ends where the three buttons do, and they are a little narrower. The panel is at least as tall as letters of the full width need it. */
+@media (--medium) and (min-aspect-ratio: 1/1) {
+  .hero {
+    --poster-height: min(100svh - 82px - var(--safe-top), max(.68 * var(--poster-width), .29 * var(--poster-width) + 258px));
+    --art-most: max(1.2 * var(--poster-full), min(1.5 * var(--poster-full), 1.01 * var(--poster-width) - 360px));
+  }
+  .hero-actions .button { --button-space: 16px; }
+  .hero-actions .m3-icon-button { width: 48px; }
+}
+
+/* ---- Three lines of headline where the window is not that flat ----------------- */
+@media (--medium), (840px <= width < 1360px) and (max-aspect-ratio: 5/3), (1360px <= width < 1640px) and (height >= 850px), (width >= 1640px) and (height >= 930px) {
+  .hero { --poster-lines: 3; --poster-headline: calc(var(--poster-column) / 11.9); }
+}
+/* And large buttons, the next official size, where they fit. Beside them the form is a little smaller. */
+@media (1360px <= width < 1640px) and (height >= 850px), (width >= 1640px) and (height >= 930px), (width >= 750px) and (max-aspect-ratio: 9/10) and (height >= 860px) {
+  .hero { --poster-button: 96px; --art-most: calc(1.54 * var(--poster-full)); }
+  .hero-actions .button { --button-height: 96px; --button-space: 48px; --button-gap: 12px; --button-icon: 32px; --button-label: var(--type-button-large); --press-corner: var(--shape-large); }
+  .hero-actions .m3-icon-button { --press-corner: var(--shape-large); width: 96px; height: 96px; border-width: 2px; border-radius: var(--shape-extra-large); }
+  .hero-actions .m3-icon-button svg { width: 32px; height: 32px; }
+}
+
+/* ---- Below each other: phones, and larger windows that are tall enough for it ---- */
+@media (--compact), (--medium) and (max-aspect-ratio: 1/1), (--expanded) and (max-aspect-ratio: 9/10) {
+  .hero {
+    --poster-side: 24px;
+    --poster-top: 24px;
+    --poster-foot: 20px;
+    --poster-corner: 44px;
+    --poster-lines: 3;
+    --poster-headline: min((var(--poster-width) - 2 * var(--poster-side) - 2 * var(--poster-bar)) / 11.9, 60px);
+    /* The letters go a little further out than the text. */
+    --poster-full: calc((var(--poster-width) - 1.5 * var(--poster-side) - var(--poster-bar)) / 2.556);
+    --poster-letters: var(--poster-full);
+    --art: clamp(.5 * var(--poster-width), var(--poster-height) - var(--poster-top) - 32px - var(--poster-lines) * 1.12 * var(--poster-headline) - 12px - .03 * var(--poster-letters) + 14px - 22px - var(--poster-button) - var(--poster-foot), 1.18 * var(--poster-width));
+    --art-middle: calc(.7 * var(--poster-width));
+    --art-rise: calc(.03 * var(--poster-letters) - 14px);
+    --name-start: calc(.75 * var(--poster-side));
+    --message-size: .105;
+    --message-x: -.07;
+    --message-y: -.1;
+    grid-template: "hello" auto "head" auto "room" minmax(calc(var(--art) - .71 * var(--poster-letters) - 2px), 1fr) "name" auto "actions" auto / minmax(0, 1fr);
+  }
+  .hero h1 { max-width: none; line-height: 1.12; }
+  .hero-actions { flex-wrap: wrap; margin-top: 22px; }
+}
+@media (--medium) and (max-aspect-ratio: 1/1) { .hero { --poster-height: min(100svh - 82px - var(--safe-top), 2 * var(--poster-width)); } }
+@media (--compact) {
+  .hero { --poster-height: calc(100svh - 72px - var(--safe-top) - var(--bottom-bar-height) - var(--safe-bottom)); margin-block: 4px 28px; }
+  .hero-actions { justify-self: stretch; }
+  .hero-actions .button { flex: 1; --button-space: 8px; white-space: nowrap; }
+  .hero .poster-pause { top: 10px; right: 10px; }
+}
+@media (--compact) and (height < 620px) { .hero { --poster-top: 16px; --poster-foot: 16px; --message-size: .085; --message-x: -.04; --message-y: -.2; } }
+/* The narrow official width, for the words on the button beside them. */
+@media (width < 380px) { .hero-actions .m3-icon-button { width: 48px; } }
+@media (width < 350px) {
+  .hero-actions { gap: 6px; }
+  .hero-actions .button { --button-space: 5px; & > svg { display: none; } }
+}
+@media (--medium) and (max-aspect-ratio: 1/1), (--expanded) and (max-aspect-ratio: 9/10) { .hero { --poster-side: 40px; --poster-top: 40px; --poster-foot: 32px; --poster-corner: 52px; } }
+
+/* ---- A phone held sideways: the words at the left, the name and the form at the right ---- */
+@media (width >= 600px) and (--short-window) {
+  .hero {
+    --poster-side: 28px;
+    --poster-top: 24px;
+    --poster-foot: 24px;
+    --poster-corner: 44px;
+    /* At least as wide as the three buttons. */
+    --name-area: max(.5 * var(--poster-width), 350px);
+    --name-start: var(--name-area);
+    --poster-full: calc((var(--poster-width) - var(--name-area) - var(--poster-side) - var(--poster-bar)) / 2.556);
+    --poster-letters: var(--poster-full);
+    --poster-headline: calc((var(--name-area) - var(--poster-side) - 16px) / 11.9);
+    --art: min(1.25 * (var(--poster-width) - var(--name-area)), 1.15 * var(--poster-height));
+    --art-middle: max(var(--name-area) + .505 * var(--art), 1.03 * var(--poster-width) - .505 * var(--art));
+    --art-rise: calc(.5 * var(--poster-height) - var(--poster-foot) - .49 * var(--art));
+    --message-size: .11;
+    --message-x: 0;
+    --message-y: -.12;
+    grid-template: "hello name" auto "head name" auto "actions name" 1fr / calc(var(--name-area) - var(--poster-side)) minmax(0, 1fr);
+  }
+  .hero h1 { max-width: none; }
+  .hero-name { align-self: end; }
+  .hero-actions { align-self: end; margin-top: 16px; }
+  .hero-actions .button { --button-space: 16px; white-space: nowrap; }
+  .hero-actions .m3-icon-button { width: 48px; }
+}
+
+@media print {
+  .hero { display: block; width: min(1240px, 100% - 2 * var(--page-inset)); min-height: 0; margin: 0 auto 24px; padding: 0; overflow: visible; border-radius: 0; background: none; color: inherit; }
+  .hero-name { margin: 0 0 12px; font-size: 64px; color: inherit; }
+  .hero :is(.hero-art-frame, .poster-pause, .hero-actions) { display: none; }
+}
+@media (forced-colors: active) { .hero { border: 1px solid; } }

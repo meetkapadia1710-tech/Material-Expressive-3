@@ -6,9 +6,9 @@ import type { MaterialShapeName } from "@/lib/shapes/material-shapes";
 const RELEASE_MS = 200;
 
 /**
- * Buttons that hold a `<MaterialForm change="…">`: the form turns into the other one under the
- * mouse, with the keyboard focus and while a finger is on it. One at a time, and one listener
- * for all of them.
+ * Buttons and links that hold a `<MaterialForm change="…">`: the form turns into the other one
+ * under the mouse, with the keyboard focus and while a finger is on it. One at a time, and one
+ * listener for all of them.
  */
 export function useTurningForms(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
@@ -24,7 +24,7 @@ export function useTurningForms(root: RefObject<HTMLElement | null>) {
       }
       turned = next;
     };
-    const formOf = (target: EventTarget | null) => target instanceof Element ? target.closest("button")?.querySelector<HTMLElement>("[data-change]") ?? null : null;
+    const formOf = (target: EventTarget | null) => target instanceof Element ? target.closest("a, button")?.querySelector<HTMLElement>("[data-change]") ?? null : null;
     const events: { [Type in keyof HTMLElementEventMap]?: (event: HTMLElementEventMap[Type]) => void } = {
       // The mouse has to move. A form that only scrolls past below it stays as it is.
       pointermove: ({ pointerType, target, movementX, movementY }) => { if (pointerType === "mouse" && (movementX || movementY)) turn(formOf(target)); },
