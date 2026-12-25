@@ -41,6 +41,7 @@ On the branch `m3e-bold`, from `m3e-type` (`b4cd866`). Not merged and not deploy
 | Light and dark, and every press. Older | A change of theme worked out every element twice, and two rules looked through the whole page at each press | See "Frames" (`ef1d41f`) |
 | Every page. New in this branch | One helper in the wrong file had split the styles. Every page waited for one more stylesheet, and Home for two | Home has one again, every other page two. The browser checks count them (`440a1e1`) |
 | Contact on a computer, in dark. New in this branch | The form reaches down to the e-mail address, cut off by the edge of its panel. The accessibility rules do not see the cut and took the form for the ground of the address. It was always easy to read | The address lies above the panel. The suite tries the rules on every page at 1440px too, not only at 390 |
+| Home. New in this branch | The button below the carousel said "All 16 projects", counting only the public ones, but its page lists 21 | "All projects", as before |
 
 ### 4. Results
 
