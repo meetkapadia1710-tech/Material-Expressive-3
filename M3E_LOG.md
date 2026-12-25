@@ -50,7 +50,7 @@ On the branch `m3e-bold`, from `m3e-type` (`b4cd866`). Not merged and not deploy
 
 **Other engines.** All five parts work in the engines of Safari and Firefox: 18 checks in each, and ten ways from page to page in Safari's. The picture is the same as in Chrome, except for the weight of the letters, which Safari's engine for Windows does not draw.
 
-**Fonts.** 87 page loads at 390, 768 and 1440px, with the fonts on time, 1.2 s late and missing, and on Home also with the loader: nothing moved.
+**Fonts.** 87 page loads at 390, 768 and 1440px, with the fonts on time, 1.2 s late and missing, and on Home also with the loader: nothing moved. That is in Chrome. First visits over a line of 1.6 Mbps, four pages each: in the engines of Safari and Firefox too, the fonts are there before the first picture. In Firefox's the words take their final width within 0.1 s of it.
 
 **Loading** on a phone with a processor that is really 4 times slower and 1.6 Mbps, 7 or 8 loads each. CLS is 0 everywhere.
 
@@ -93,6 +93,7 @@ On the branch `m3e-bold`, from `m3e-type` (`b4cd866`). Not merged and not deploy
 
 - Rows 31 to 36 on a real phone. The share sheet, the camera and the weight of the letters on an iPhone cannot be tried on a computer.
 - Lighthouse's estimate for Projects and RepoGrade, see above.
+- Fonts that come clearly after the first picture, in Safari and Firefox. Older than this branch. The script for late fonts works only in Chrome, because the other two report such a font as failed. In Safari's engine the text then changed while it was visible, and Firefox's kept the stand-in until a reload. It takes a line that stalls, so it should be rare.
 
 ## Round typeface (24 December 2026)
 
