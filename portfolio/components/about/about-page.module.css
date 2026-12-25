@@ -112,9 +112,6 @@
 .note { margin: 12px 0 8px; font: var(--type-body-medium); }
 
 @media (width >= 600px) {
-  .hero { padding: 40px 40px 44px; }
-  .heroArt { inset: 32px 32px auto auto; width: 144px; }
-  .page .hero h2 { min-height: 136px; }
   .panel { padding: 32px 16px 24px; }
 }
 @media (--medium) {
@@ -125,10 +122,6 @@
 }
 @media (--expanded) {
   .header { padding-block: 16px 28px; }
-  .hero { padding: 64px 56px; border-radius: var(--shape-extra-extra-large); }
-  .page .hero h2 { min-height: 0; margin-bottom: 20px; }
-  .hero > :is(h2, p) { max-width: min(62%, 66ch); }
-  .heroArt { inset: 50% 56px auto auto; width: 26%; translate: 0 -50%; }
   /* The timeline is the tallest of the three. The other two share the column beside
      it and take up its full height, so neither side ends early. */
   .background { grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr); gap: 48px 40px; margin-top: 64px; }

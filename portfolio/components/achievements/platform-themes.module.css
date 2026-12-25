@@ -1,7 +1,8 @@
-/* Scoped Platform Color Schemes (LeetCode, CodeChef, GitHub, GeeksforGeeks) */
+/* The color schemes of LeetCode, CodeChef, GitHub and GeeksforGeeks, for the parts of /achievements in their colors.
+   A module, so that it shares a file with the other styles of the page. */
 
 /* LEETCODE - Light Mode */
-[data-platform-scheme="leetcode"] {
+.page [data-platform-scheme="leetcode"] {
   --color-primary: #814E00;
   --color-on-primary: #FFFFFF;
   --color-primary-container: #9C5F00;
@@ -42,7 +43,7 @@
 }
 
 /* LEETCODE - Dark Mode */
-:root[data-theme="dark"] [data-platform-scheme="leetcode"] {
+:root[data-theme="dark"] .page [data-platform-scheme="leetcode"] {
   --color-primary: #FFA116;
   --color-on-primary: #2B1700;
   --color-primary-container: #673D00;
@@ -83,7 +84,7 @@
 }
 
 /* CODECHEF - Light Mode */
-[data-platform-scheme="codechef"] {
+.page [data-platform-scheme="codechef"] {
   --color-primary: #4D2F23;
   --color-on-primary: #FFFFFF;
   --color-primary-container: #795548;
@@ -124,7 +125,7 @@
 }
 
 /* CODECHEF - Dark Mode */
-:root[data-theme="dark"] [data-platform-scheme="codechef"] {
+:root[data-theme="dark"] .page [data-platform-scheme="codechef"] {
   --color-primary: #FFD3C4;
   --color-on-primary: #3A1E14;
   --color-primary-container: #B18778;
@@ -165,7 +166,7 @@
 }
 
 /* GITHUB - Light Mode */
-[data-platform-scheme="github"] {
+.page [data-platform-scheme="github"] {
   --color-primary: #333639;
   --color-on-primary: #FFFFFF;
   --color-primary-container: #4A4D50;
@@ -216,7 +217,7 @@
 }
 
 /* GITHUB - Dark Mode */
-:root[data-theme="dark"] [data-platform-scheme="github"] {
+:root[data-theme="dark"] .page [data-platform-scheme="github"] {
   --color-primary: #DADCE0;
   --color-on-primary: #232629;
   --color-primary-container: #8E9194;
@@ -267,7 +268,7 @@
 }
 
 /* GEEKSFORGEEKS - Light Mode */
-[data-platform-scheme="geeksforgeeks"] {
+.page [data-platform-scheme="geeksforgeeks"] {
   --color-primary: #004016;
   --color-on-primary: #FFFFFF;
   --color-primary-container: #1B7D38;
@@ -308,7 +309,7 @@
 }
 
 /* GEEKSFORGEEKS - Dark Mode */
-:root[data-theme="dark"] [data-platform-scheme="geeksforgeeks"] {
+:root[data-theme="dark"] .page [data-platform-scheme="geeksforgeeks"] {
   --color-primary: #93F19E;
   --color-on-primary: #002D0D;
   --color-primary-container: #46A359;

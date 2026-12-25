@@ -81,10 +81,10 @@ test("Default keeps its hand-designed roles", () => {
 });
 
 test("platform-scoped schemes provide verified contrast across all four platforms in both modes", () => {
-  const platformCss = readFileSync(new URL("../styles/platform-themes.css", import.meta.url), "utf8");
+  const platformCss = readFileSync(new URL("../components/achievements/platform-themes.module.css", import.meta.url), "utf8");
   for (const platform of ["leetcode", "codechef", "github", "geeksforgeeks"]) {
-    const lightMatch = platformCss.match(new RegExp(`\\[data-platform-scheme="${platform}"\\]\\s*\\{([\\s\\S]*?)\\n\\}`));
-    const darkMatch = platformCss.match(new RegExp(`:root\\[data-theme="dark"\\] \\[data-platform-scheme="${platform}"\\]\\s*\\{([\\s\\S]*?)\\n\\}`));
+    const lightMatch = platformCss.match(new RegExp(`^\\.page \\[data-platform-scheme="${platform}"\\]\\s*\\{([\\s\\S]*?)\\n\\}`, "m"));
+    const darkMatch = platformCss.match(new RegExp(`:root\\[data-theme="dark"\\] \\.page \\[data-platform-scheme="${platform}"\\]\\s*\\{([\\s\\S]*?)\\n\\}`));
     assert.ok(lightMatch, `Missing light block for ${platform}`);
     assert.ok(darkMatch, `Missing dark block for ${platform}`);
 
@@ -100,7 +100,7 @@ test("platform-scoped schemes provide verified contrast across all four platform
   }
 
   // Verify GitHub heatmap tonal ramp is monotonically separated
-  const darkMatch = platformCss.match(/:root\[data-theme="dark"\] \[data-platform-scheme="github"\]\s*\{([\s\S]*?)\n\}/)?.[1];
+  const darkMatch = platformCss.match(/:root\[data-theme="dark"\] \.page \[data-platform-scheme="github"\]\s*\{([\s\S]*?)\n\}/)?.[1];
   assert.ok(darkMatch);
   const l1 = darkMatch.match(/--github-heatmap-level-1:\s*(#[\da-f]{6})/i)?.[1];
   const l2 = darkMatch.match(/--github-heatmap-level-2:\s*(#[\da-f]{6})/i)?.[1];

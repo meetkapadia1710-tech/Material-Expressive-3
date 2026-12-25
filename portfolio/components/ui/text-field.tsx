@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef } from "react";
 import { Icon } from "@/components/icon";
 import { interfaceCopy } from "@/content/interface";
+import "@/styles/text-field.css";
 
 type FieldText = {
   id: string;

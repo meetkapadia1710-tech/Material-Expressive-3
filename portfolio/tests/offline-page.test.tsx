@@ -32,7 +32,9 @@ test("the offline page carries the site's own colors, forms and sizes", () => {
   assert.ok(page.includes(`--rest: ${rest};`) && page.includes(`--turned: ${turned};`));
   const type = read("styles/typography.css");
   for (const size of ["clamp(50px, 8.05vw, 116px)", "clamp(2.125rem, 11.3vw, 2.875rem)"]) assert.ok(page.includes(size) && type.includes(size), size);
-  for (const place of ["top: -6cqi; right: -9cqi; width: 46cqi", "top: max(-18cqi, -72px); right: max(-20cqi, -80px); width: min(87cqi, 340px)"]) assert.ok(page.includes(place) && stage.includes(place), place);
+  // This page is nothing but its panel, so `1cqi` is a hundredth of the panel's room here.
+  const places = stage.replace(/calc\((-?[\d.]+) \* var\(--stage-unit\)\)/g, "$1cqi").replace(/(-?[\d.]+) \* var\(--stage-unit\)/g, "$1cqi");
+  for (const place of ["top: -6cqi; right: -9cqi; width: 46cqi", "top: max(-18cqi, -72px); right: max(-20cqi, -80px); width: min(87cqi, 340px)"]) assert.ok(page.includes(place) && places.includes(place), place);
 });
 
 test("the offline page loads nothing and offers the same ways out as the 404 page", () => {

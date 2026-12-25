@@ -7,7 +7,7 @@ import { IconButton } from "../components/ui/icon-button";
 import { Switch } from "../components/ui/switch";
 import { SPRING_PRESETS } from "../lib/shapes/spring-driver";
 
-const kit = ["styles/kit.css", "styles/stage.css", "styles/shell.css", "styles/home.css", "styles/project-card.css", "components/home/project-carousel.module.css", "components/projects/project-catalog.module.css", "components/projects/project-preview.module.css", "components/projects/project-detail.module.css", "components/projects/project-gallery.module.css", "components/projects/project-pictures.module.css", "components/projects/project-toolbar.module.css", "components/ui/section-nav.module.css", "components/about/about-page.module.css", "components/skills/skills-explorer.module.css", "components/skills/skill-dialog.module.css", "components/skills/learning-roadmap.module.css", "components/skills/code-samples.module.css", "components/achievements/achievements-page.module.css", "components/achievements/coding-profiles.module.css", "components/achievements/github.module.css", "components/shell/destination-nav.module.css", "components/shell/photo-colors.module.css", "components/shell/more-bottom-sheet.module.css", "components/color-seed-picker.module.css", "components/command-palette.module.css"]
+const kit = ["styles/kit.css", "styles/text-field.css", "styles/stage.css", "styles/shell.css", "styles/home.css", "styles/project-card.css", "styles/carousel.css", "components/projects/project-catalog.module.css", "components/projects/project-preview.module.css", "components/projects/project-detail.module.css", "components/projects/project-gallery.module.css", "components/projects/project-pictures.module.css", "components/projects/project-toolbar.module.css", "components/ui/section-nav.module.css", "components/about/about-page.module.css", "components/skills/skills-explorer.module.css", "components/skills/skill-dialog.module.css", "components/skills/learning-roadmap.module.css", "components/skills/code-samples.module.css", "components/achievements/achievements-page.module.css", "components/achievements/coding-profiles.module.css", "components/achievements/github.module.css", "components/shell/destination-nav.module.css", "components/shell/photo-colors.module.css", "components/shell/more-bottom-sheet.module.css", "components/color-seed-picker.module.css", "components/command-palette.module.css"]
   .map((file) => readFileSync(file, "utf8")).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
 
 test("springs match the M3 Expressive damping ratios, and effects never overshoot", () => {
@@ -18,7 +18,7 @@ test("springs match the M3 Expressive damping ratios, and effects never overshoo
 });
 
 test("the kit uses roles and tokens that exist", () => {
-  const css = ["app/globals.css", ...readdirSync("styles").map((file) => `styles/${file}`)].map((file) => readFileSync(file, "utf8")).join("\n");
+  const css = ["app/globals.css", "components/achievements/platform-themes.module.css", ...readdirSync("styles").map((file) => `styles/${file}`)].map((file) => readFileSync(file, "utf8")).join("\n");
   // Set inline: the color picker's swatches, the number of tiles on Home, a screenshot's shape, what a shape turns into, the length of a progress bar, where a dialog grows from and the place in a row of what moves one after the other.
   const inline = ["--seed-color", "--seed-on-color", "--stat-count", "--ratio", "--morph-view", "--morph-hover", "--share", "--from", "--order"];
   const defined = new Set([...inline, ...[...(css + kit).matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1])]);
@@ -30,6 +30,16 @@ test("the kit uses roles and tokens that exist", () => {
 test("spatial curves never drive color or opacity in the kit", () => {
   assert.doesNotMatch(kit, /(?:opacity|color|shadow) var\(--m3-spatial/);
   assert.doesNotMatch(kit, /(?:transform|translate|scale|radius) var\(--m3-effects/);
+});
+
+test("no page is a size container while it loads", () => {
+  // With one, the browser lays out the whole page before its fonts are there, and then once more. Sizes follow `--page-width`.
+  const stylesheets = ["app", "components", "styles"].flatMap((folder) => readdirSync(folder, { recursive: true, encoding: "utf8" })
+    .filter((file) => file.endsWith(".css")).map((file) => `${folder}/${file.replaceAll("\\", "/")}`));
+  assert.ok(stylesheets.length > 30);
+  const containers = stylesheets.filter((file) => /(?<![\w-])container(?:-type)?\s*:|\dcq(?:[bhiw]|min|max)\b/.test(readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "")));
+  // Not there at first: a closed dialog, and the last section of a long page.
+  assert.deepEqual(containers.sort(), ["components/achievements/github.module.css", "components/projects/project-pictures.module.css"]);
 });
 
 test("no control leans on the browser's own title tooltip", () => {

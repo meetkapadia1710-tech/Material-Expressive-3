@@ -1,5 +1,4 @@
 @import "../styles/themes.css";
-@import "../styles/platform-themes.css";
 @import "../styles/project-colors.css";
 @import "../styles/font-fallbacks.css";
 @import "../styles/typography.css";
@@ -11,6 +10,7 @@
 @import "../styles/kit.css";
 @import "../styles/stage.css";
 @import "../styles/shell.css";
+@import "../styles/carousel.css";
 
 :root {
   --display: var(--font-display-local), "Display Fallback", "Display Fallback Android", sans-serif;
@@ -35,6 +35,9 @@
   --safe-left: env(safe-area-inset-left, 0px);
   --bottom-bar-height: 0px;
   --page-inset: max(var(--layout-margin), var(--safe-left), var(--safe-right));
+  /* What is left between the margins, for sizes that follow the page. Without `container-type`: with it the
+     browser lays out the whole page before its fonts are there, and then once more (M3E_MOTION.md). */
+  --page-width: min(1240px, 100vw - var(--navigation-rail-width, 0px) - 2 * var(--page-inset));
 }
 
 *, *::before, *::after { box-sizing: border-box; }

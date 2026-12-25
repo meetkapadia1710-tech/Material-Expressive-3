@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { lazy, Suspense, useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { MobileBottomBar } from "./mobile-bottom-bar";
-import { PhotoColorsCard } from "./photo-colors";
 import { ShortcutsModal } from "./shortcuts-modal";
 import { SwRegistrar } from "./sw-registrar";
 import {
@@ -20,6 +19,21 @@ import { toggleThemeChoice } from "@/components/interface-controls";
 import { TooltipLayer } from "@/components/ui/tooltip";
 import { requestRoute } from "@/components/motion/request-route";
 import { useDialogSource } from "@/lib/grow-from-source";
+import type { PhotoColors } from "@/lib/photo-colors";
+
+/** Only for visitors who choose a photo. The picker asks for it while it reads the photo. */
+const PhotoColorsCard = lazy(() => import("./photo-colors").then((loaded) => ({ default: loaded.PhotoColorsCard })));
+
+function PhotoColorsRoom() {
+  const [photo, setPhoto] = useState<PhotoColors | null>(null);
+  const clear = useCallback(() => setPhoto(null), []);
+  useEffect(() => {
+    const onPhoto = (event: Event) => setPhoto((event as CustomEvent<PhotoColors>).detail);
+    window.addEventListener("portfolio:photo-colors", onPhoto);
+    return () => window.removeEventListener("portfolio:photo-colors", onPhoto);
+  }, []);
+  return photo ? <Suspense fallback={null}><PhotoColorsCard photo={photo} onGone={clear} /></Suspense> : null;
+}
 
 export function AppShellClientControls() {
   const router = useRouter();
@@ -166,7 +180,7 @@ export function AppShellClientControls() {
         hapticEnabled={hapticEnabled}
         onToggleHaptic={handleToggleHaptic}
       />
-      <PhotoColorsCard />
+      <PhotoColorsRoom />
       <ShortcutsModal
         open={shortcutsOpen}
         source={shortcutsSource}

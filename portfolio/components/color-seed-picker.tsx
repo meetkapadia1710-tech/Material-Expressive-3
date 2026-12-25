@@ -4,21 +4,13 @@ import { useCallback, useEffect, useId, useRef, useState, type ChangeEvent, type
 import { interfaceCopy } from "@/content/interface";
 import { Icon } from "@/components/icon";
 import { applyPalette, applySeed, useToast } from "@/components/interface-controls";
-import { readStoredPaletteChoice } from "@/lib/dynamic-color-state";
+import { onSeedColor, readStoredPaletteChoice } from "@/lib/dynamic-color-state";
 import type { PhotoColors } from "@/lib/photo-colors";
 import { triggerFeedback } from "@/lib/sound-engine";
 import styles from "./color-seed-picker.module.css";
 
 const presetSeeds = interfaceCopy.colors.presets;
 const defaultSeed = presetSeeds[0].seed;
-
-/** Black or white, for a check mark on a color. */
-export function onSeedColor(seed: string) {
-  const channels = seed.slice(1).match(/.{2}/g)?.map((part) => Number.parseInt(part, 16) / 255) ?? [0, 0, 0];
-  const [red, green, blue] = channels.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
-  const brightness = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-  return brightness > 0.179 ? "#1B1B1F" : "#FFFFFF";
-}
 
 export function ColorSeedPicker({ inline = false }: { inline?: boolean } = {}) {
   const rootRef = useRef<HTMLDetailsElement>(null);
@@ -83,7 +75,7 @@ export function ColorSeedPicker({ inline = false }: { inline?: boolean } = {}) {
     if (!photo) return;
     setBusy(interfaceCopy.colors.readingPhoto);
     try {
-      const { readPhoto } = await import("@/lib/photo-colors");
+      const [{ readPhoto }] = await Promise.all([import("@/lib/photo-colors"), import("@/components/shell/photo-colors")]);
       window.dispatchEvent(new CustomEvent<PhotoColors>("portfolio:photo-colors", { detail: await readPhoto(photo) }));
       rootRef.current?.removeAttribute("open");
     } catch {

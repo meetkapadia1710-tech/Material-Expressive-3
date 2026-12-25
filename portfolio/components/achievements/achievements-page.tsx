@@ -8,6 +8,7 @@ import type { CodingStatsBundle } from "@/lib/coding-stats";
 import { AchievementCards, AchievementSection } from "./achievement-card";
 import styles from "./achievements-page.module.css";
 import { CodingProfilesSection } from "./coding-profiles-section";
+import platforms from "./platform-themes.module.css";
 
 export function AchievementsPage({ data = achievementsData, codingStats, children }: {
   data?: AchievementsData;
@@ -27,7 +28,7 @@ export function AchievementsPage({ data = achievementsData, codingStats, childre
   ];
 
   return (
-    <article className="page-width">
+    <article className={`page-width ${platforms.page}`}>
       <PageHeader title={copy.title} text={copy.description} page="achievements" icon="trophy" form="sunny" change="cookie7" />
       {sections.length > 1 ? <SectionNav className={styles.nav} sections={sections} label={copy.navigation.label} /> : null}
 

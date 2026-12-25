@@ -157,16 +157,18 @@ export function SkillsExplorer({ categories, looks, leetCodeStats = null }: {
       <p className={styles.legend}><Icon name="layers" />{copy.projectsLegend}</p>
     </div>
 
-    <div className={styles.room}><div id="skill-groups" className={styles.wall} ref={root}>
+    <div id="skill-groups" className={styles.wall} ref={root}>
       {groups.map(({ category, items }, index) => {
         const off = ({ name }: SkillItem) => !shown[index].has(name);
         const hidden = !shown[index].size;
         const practices = practiceOrder.filter((practice) => items.some((item) => item.practice === practice));
         const only = practices.length === 1 && copy.practiceLabels[practices[0]] !== category.name ? copy.practiceLabels[practices[0]] : null;
         const look = looks.groups[category.id];
+        // On a phone only the first group is in view when the page opens.
+        const later = index ? "next-frame" : "";
         return (
           <section key={category.id} id={`skills-section-${category.id}`} className={`${styles.group} ${styles.tone}`} data-tone={index % TONES} aria-labelledby={`skills-${category.id}-heading`} hidden={hidden}>
-            <header className={styles.big} hidden={hidden} data-motion-item>
+            <header className={`${styles.big} ${later}`} hidden={hidden} data-motion-item>
               <MaterialForm className={styles.form} name={look.form} />
               <span className={styles.count} aria-hidden="true">{items.length}</span>
               <h2 id={`skills-${category.id}-heading`}>{category.name}</h2>
@@ -176,7 +178,7 @@ export function SkillsExplorer({ categories, looks, leetCodeStats = null }: {
               const list = items.filter((item) => item.practice === practice);
               return (
                 <div key={practice} className={styles.practice} data-practice={practice} hidden={list.every(off)}>
-                  {practices.length > 1 ? <h3 hidden={list.every(off)} data-motion-item>{copy.practiceLabels[practice]}</h3> : null}
+                  {practices.length > 1 ? <h3 className={later} hidden={list.every(off)} data-motion-item>{copy.practiceLabels[practice]}</h3> : null}
                   <ul>
                     {list.map((item) => {
                       const detail = getSkillDetail(item.name, leetCodeStats);
@@ -188,7 +190,7 @@ export function SkillsExplorer({ categories, looks, leetCodeStats = null }: {
                         {item.level ? <small>{` ${item.level}`}</small> : null}
                       </>;
                       return (
-                        <li key={item.name} hidden={off(item)} data-motion-item data-away={skill?.name === item.name || undefined}>
+                        <li key={item.name} className={later} hidden={off(item)} data-motion-item data-away={skill?.name === item.name || undefined}>
                           {detail && projects ? (
                             <button type="button" className={styles.tile} style={place} aria-haspopup="dialog" aria-label={[item.name, item.level, copy.projectsLabel(projects)].filter(Boolean).join(", ")} onClick={(event) => { opener.from(event.currentTarget); opener.forms = [change, form]; setSkill({ ...detail, ...item, form, tone: index % TONES }); }}>
                               <MaterialForm className={styles.form} name={form} change={change} />{words}
@@ -211,7 +213,7 @@ export function SkillsExplorer({ categories, looks, leetCodeStats = null }: {
           <button type="button" className="button button-primary button--medium m3-state" onClick={clearAll}>{interfaceCopy.clearFilters}</button>
         </EmptyState>
       )}
-    </div></div>
+    </div>
     <SkillDialog skill={skill} source={opener} onClose={closeSkill} />
   </>;
 }

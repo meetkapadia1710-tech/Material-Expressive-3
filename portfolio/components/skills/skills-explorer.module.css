@@ -19,24 +19,23 @@
 /* ---- The wall ---------------------------------------------------------------- */
 /* One grid for all: the big forms go left, right and into the middle, and the small ones
    fill every place around them. lib/skill-looks.ts says which form and how large the words. */
-.room { container: wall / inline-size; }
 .wall { --columns: 3; --gap: 6px; position: relative; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); grid-auto-flow: dense; gap: var(--gap); }
-@container wall (width < 264px) { .wall { --columns: 2; } }
-@container wall (width >= 440px) { .wall { --columns: 4; --gap: 8px; } }
-@container wall (width >= 552px) { .wall { --columns: 5; } }
-@container wall (width >= 664px) { .wall { --columns: 6; } }
-@container wall (width >= 776px) { .wall { --columns: 7; } }
-@container wall (width >= 888px) { .wall { --columns: 8; } }
-@container wall (width >= 1000px) { .wall { --columns: 9; } }
-/* A hundredth of a tile. Worked out once for each group: a container for each tile would cost a lot whenever a dialog opens. */
+@media (width < 312px) { .wall { --columns: 2; } }
+@media (width >= 488px) { .wall { --columns: 4; --gap: 8px; } }
+@media (width >= 712px) { .wall { --columns: 5; } }
+@media (width >= 824px) { .wall { --columns: 6; } }
+@media (--expanded) { .wall { --columns: 7; } }
+@media (width >= 952px) { .wall { --columns: 8; } }
+@media (width >= 1064px) { .wall { --columns: 9; } }
+/* A hundredth of a tile. */
 @property --unit { syntax: "<length>"; inherits: true; initial-value: 1px; }
-.group { --unit: calc((100cqi - (var(--columns) - 1) * var(--gap)) / var(--columns) / 100); }
+.wall { --unit: calc((var(--page-width) - (var(--columns) - 1) * var(--gap)) / var(--columns) / 100); }
 .wall > * { grid-column: 1 / -1; }
 .group:not([hidden]), .practice:not([hidden]), .group ul { display: contents; }
 .group li, .group h3, .big { position: relative; min-width: 0; margin: 0; aspect-ratio: 1; list-style: none; }
 .big { grid-column: span 2; grid-row: span 2; }
 .group:nth-child(even of :not([hidden])) > .big { grid-column: -3 / span 2; }
-@container wall (width >= 440px) {
+@media (width >= 488px) {
   .group:nth-child(3n + 1 of :not([hidden])) > .big { grid-column: 1 / span 2; }
   .group:nth-child(3n + 2 of :not([hidden])) > .big { grid-column: -3 / span 2; }
   .group:nth-child(3n of :not([hidden])) > .big { grid-column: 3 / span 2; }

@@ -8,7 +8,10 @@
   display: grid;
   /* The empty rows center the words beside the shape. */
   grid-template: ". art" 1fr "head art" auto "text art" auto "actions art" auto "end art" 1fr ". more" auto / minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: clamp(32px, 14vw - 88px, 72px);
+  --hero-gap: clamp(32px, 14vw - 88px, 72px);
+  /* How large the hero shape is. */
+  --art: min(580px, (var(--page-width) - var(--hero-gap)) / 2);
+  column-gap: var(--hero-gap);
   padding-block: 24px 40px;
 }
 .hero-heading { grid-area: head; }
@@ -60,9 +63,9 @@
 .hero-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; padding-top: 12px; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
 .hero-more p { margin: 0; }
 
-/* The hero shape, and the words on it. `.hero-art` measures it, so the words scale with it.
+/* The hero shape, and the words on it, which scale with it.
    They need 36% of its size from the middle; the narrowest outline leaves 37%. */
-.hero-art { display: grid; container-type: inline-size; aspect-ratio: 1; max-inline-size: 580px; margin-inline: auto; }
+.hero-art { display: grid; aspect-ratio: 1; max-inline-size: var(--art); margin-inline: auto; }
 .hero-art > * { grid-area: 1 / 1; }
 /* The outline changes with every scrolled frame. On a layer of its own, that does not redraw the page. */
 @supports (animation-timeline: scroll()) {
@@ -73,11 +76,11 @@
 .bloom:not([data-shared-morph]) { clip-path: var(--shape-curve-cookie); }
 /* The clip hides the shape's own focus ring, so the frame around it draws one. */
 .hero-art:has(.bloom:focus-visible) { border-radius: 50%; outline: 3px solid var(--color-primary); outline-offset: 2px; }
-.art-message { place-self: center; rotate: -7deg; font: var(--type-hero-shape); letter-spacing: var(--type-display-tracking); text-align: center; color: var(--color-on-primary); pointer-events: none; }
+.art-message { place-self: center; rotate: -7deg; font: var(--type-hero-shape); font-size: calc(.13 * var(--art)); letter-spacing: var(--type-display-tracking); text-align: center; color: var(--color-on-primary); pointer-events: none; }
 .art-message em { font: var(--type-hero-shape-emphasized); }
 
 @media (--below-expanded) {
-  .hero { grid-template: "head head" auto "art actions" auto "text text" auto "more more" auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; row-gap: 24px; padding-block: 16px 32px; }
+  .hero { grid-template: "head head" auto "art actions" auto "text text" auto "more more" auto / minmax(0, 1fr) minmax(0, 1fr); --hero-gap: 24px; row-gap: 24px; padding-block: 16px 32px; }
   .hero h1 { max-width: 30ch; margin-bottom: 0; }
   .hero-actions { align-content: center; gap: 8px; padding-top: 0; }
   .hero-actions::before { content: none; }
@@ -88,10 +91,9 @@
 }
 /* Narrower than this, the large button does not fit beside the shape. */
 @media (width < 720px) {
-  .hero { grid-template: "head" auto "art" auto "actions" auto "text" auto "more" auto / minmax(0, 1fr); row-gap: 20px; padding-block: 8px 24px; }
+  /* The shape follows the screen height, so the main button stays above the bottom bar. */
+  .hero { --art: min(var(--page-width), clamp(200px, 36svh, 320px)); grid-template: "head" auto "art" auto "actions" auto "text" auto "more" auto / minmax(0, 1fr); row-gap: 20px; padding-block: 8px 24px; }
   .hero-name { margin-bottom: 8px; }
-  /* Follows the screen height, so the main button stays above the bottom bar. */
-  .hero-art { inline-size: min(100%, clamp(200px, 36svh, 320px)); }
   .hero-actions .button.button--medium { flex: 1 1 calc(50% - 4px); padding-inline: 8px; }
 }
 

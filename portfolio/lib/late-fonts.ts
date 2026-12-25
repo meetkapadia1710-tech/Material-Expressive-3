@@ -38,8 +38,13 @@ function faces(families){
   return found;
 }
 document.addEventListener("DOMContentLoaded",function(){
-  var style=getComputedStyle(root),families=["--font-display-local","--font-body-local"].map(function(name){return style.getPropertyValue(name).split(",")[0].replace(/["']/g,"").trim()});
+  // Their names come from the list of fonts. Asking for a style would lay out the page before they are here.
+  var families=[];
+  document.fonts.forEach(function(face){var family=face.family.replace(/["']/g,"");if(face.display==="optional"&&families.indexOf(family)===-1)families.push(family)});
   Promise.all(families.map(function(family){return document.fonts.load("400 16px "+family)})).then(function(){
+    // The first paint does not wait for this.
+    return new Promise(function(painted){requestAnimationFrame(function(){setTimeout(painted)})});
+  }).then(function(){
     var late=missed(families);
     if(!late.length)return;
     return Promise.all(faces(late).map(function(face){return face.load()})).then(function(loaded){

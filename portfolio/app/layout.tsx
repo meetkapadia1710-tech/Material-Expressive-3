@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { themeBootstrapScript, introGateScript, historyScript } from "@/lib/bootstrap-scripts";
-import { lateFontsScript } from "@/lib/late-fonts";
+import { StartScripts } from "@/components/shell/start-scripts";
 import { getSiteOrigin } from "@/lib/site-url";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -40,12 +39,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   // The head bootstrap owns the shell's session-dependent initial inert attribute.
   return <html suppressHydrationWarning lang="en" data-color-palette="default" className={`${displayFont.variable} ${bodyFont.variable}`}>
-    <head>
-      <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
-      <script dangerouslySetInnerHTML={{ __html: historyScript }} />
-      <script dangerouslySetInnerHTML={{ __html: introGateScript }} />
-      <script dangerouslySetInnerHTML={{ __html: lateFontsScript }} />
-    </head>
+    <head><StartScripts /></head>
     <body suppressHydrationWarning><ToastProvider><DeferredMotionRuntime /><IntroArt /><div id="portfolio-app" suppressHydrationWarning><a href="#main-content" className="skip-link">{siteCopy.skipLink}</a><div className="site-shell"><SiteNavigation codingEntries={codingEntries} /><main id="main-content" tabIndex={-1} suppressHydrationWarning><RouteTransitionContent>{children}</RouteTransitionContent></main><PerPage><SiteFooter /></PerPage></div><AppShellClientControls /></div></ToastProvider></body>
   </html>;
 }

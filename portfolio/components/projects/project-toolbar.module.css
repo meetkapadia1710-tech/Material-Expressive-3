@@ -6,7 +6,6 @@
   .toolbar {
     --fab: 80px;
     --gap: 8px;
-    container-type: inline-size;
     position: fixed;
     inset: auto calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
     z-index: 90;
@@ -48,7 +47,7 @@
   .fab svg { width: 28px; height: 28px; }
 
   /* The bar has the row for itself, in the middle, until the big button comes. */
-  .toolbar[data-docked]:not([data-alone]) .bar { translate: calc(50% + var(--fab) + var(--gap) - 50cqi) 0; }
+  .toolbar[data-docked]:not([data-alone]) .bar { translate: calc(50% + var(--fab) + var(--gap) - (100vw - 32px - var(--safe-left) - var(--safe-right)) / 2) 0; }
   .toolbar[data-docked] .action { opacity: 0; visibility: hidden; }
   .action { transition: opacity var(--m3-effects-fast), visibility var(--m3-effects-fast); }
   @media (prefers-reduced-motion: no-preference) {

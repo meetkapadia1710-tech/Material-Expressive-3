@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { onSeedColor } from "@/components/color-seed-picker";
 import { Icon } from "@/components/icon";
 import { applyPalette } from "@/components/interface-controls";
 import { playMotion } from "@/components/motion/motion-tokens";
 import { IconButton } from "@/components/ui/icon-button";
 import { interfaceCopy } from "@/content/interface";
 import { afterExit } from "@/lib/after-exit";
-import { readStoredPaletteChoice, type DynamicColorRecord } from "@/lib/dynamic-color-state";
+import { onSeedColor, readStoredPaletteChoice, type DynamicColorRecord } from "@/lib/dynamic-color-state";
 import type { PhotoColors } from "@/lib/photo-colors";
 import { triggerFeedback } from "@/lib/sound-engine";
 import styles from "./photo-colors.module.css";
@@ -19,37 +18,32 @@ const { colors: copy } = interfaceCopy;
  * The photo a visitor chose (color-seed-picker.tsx) and the colors in it. The card stands over the
  * page and blocks nothing, so that every color can be tried on the whole site, page after page.
  */
-export function PhotoColorsCard() {
+export function PhotoColorsCard({ photo, onGone }: { photo: PhotoColors; onGone: () => void }) {
   const card = useRef<HTMLElement>(null);
   const picture = useRef<HTMLSpanElement>(null);
-  const [photo, setPhoto] = useState<PhotoColors | null>(null);
-  const [open, setOpen] = useState(false);
+  /** The photo whose card was closed. Another photo opens it again. */
+  const [closed, setClosed] = useState<PhotoColors | null>(null);
+  const open = closed !== photo;
   /** The color the page has now, from here or from the picker. */
   const [seed, setSeed] = useState<string | null>(null);
 
   useEffect(() => {
-    const onPhoto = (event: Event) => {
-      setPhoto((event as CustomEvent<PhotoColors>).detail);
-      setOpen(true);
-    };
     const onColors = () => {
       const choice = readStoredPaletteChoice();
       setSeed(choice.mode === "seed" ? choice.record.seed.toUpperCase() : null);
     };
-    window.addEventListener("portfolio:photo-colors", onPhoto);
     window.addEventListener("portfolio:global-color-applied", onColors);
-    return () => {
-      window.removeEventListener("portfolio:photo-colors", onPhoto);
-      window.removeEventListener("portfolio:global-color-applied", onColors);
-    };
+    return () => window.removeEventListener("portfolio:global-color-applied", onColors);
   }, []);
 
   // Room for the card (app/globals.css). With `:has()` the browser would look through the page again at every press.
-  useLayoutEffect(() => { document.documentElement.toggleAttribute("data-card-room", Boolean(photo)); }, [photo]);
+  useLayoutEffect(() => {
+    document.documentElement.setAttribute("data-card-room", "");
+    return () => document.documentElement.removeAttribute("data-card-room");
+  }, []);
 
   // First the card comes with the photo. Then the colors spread from the photo over the page.
   useLayoutEffect(() => {
-    if (!photo) return;
     let live = true;
     const element = card.current!;
     element.focus({ preventScroll: true });
@@ -63,7 +57,7 @@ export function PhotoColorsCard() {
     return () => { live = false; };
   }, [photo]);
 
-  useEffect(() => open || !card.current ? undefined : afterExit(card.current, () => setPhoto(null)), [open]);
+  useEffect(() => open || !card.current ? undefined : afterExit(card.current, onGone), [open, onGone]);
 
   function choose(palette: DynamicColorRecord, origin?: HTMLElement | null) {
     setSeed(palette.seed);
@@ -78,10 +72,9 @@ export function PhotoColorsCard() {
       // A project's page has neither on a phone.
       (Array.from(openers).find((control) => control.offsetWidth) ?? document.getElementById("main-content"))?.focus({ preventScroll: true });
     }
-    setOpen(false);
+    setClosed(photo);
   }
 
-  if (!photo) return null;
   const { palettes } = photo;
   const current = Math.max(0, palettes.findIndex((palette) => palette.seed === seed));
 

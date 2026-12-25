@@ -699,6 +699,13 @@ async function verifyNavigationRail() {
 }
 
 async function verifyIntroLayout(seed, scheme, width) {
+  // The loader ends by itself after 1.5 seconds. On a busy computer that can come before the button is pressed: then once more.
+  for (let visit = 1; !await skipIntro(seed, scheme, width); visit += 1) assert.ok(visit < 5, 'The loader ended by itself each time');
+  console.log(`Intro ${width} ${scheme} ${seed ?? 'Default'} checked`);
+}
+
+/** One visit. False when the loader was gone before its button was pressed. */
+async function skipIntro(seed, scheme, width) {
   const context = await browser.newContext({
     viewport: { width, height: width < 768 ? 640 : 820 },
     isMobile: width < 1024, hasTouch: width < 1024,
@@ -719,7 +726,10 @@ async function verifyIntroLayout(seed, scheme, width) {
       const viewport = window.visualViewport;
       const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
       const root = document.documentElement;
+      button.addEventListener('click', () => { window.introSkipped = true; });
       return {
+        x: rect.x + rect.width / 2, y: rect.y + rect.height / 2,
+        ended: !root.dataset.introPending || Boolean(root.dataset.introExiting),
         fits: rect.left >= viewport.offsetLeft && rect.top >= viewport.offsetTop &&
           rect.right <= viewport.offsetLeft + viewport.width && rect.bottom <= viewport.offsetTop + viewport.height,
         targetSize: rect.width >= 44 && rect.height >= 44,
@@ -729,14 +739,15 @@ async function verifyIntroLayout(seed, scheme, width) {
         seed: root.dataset.colorSeed,
       };
     });
+    if (geometry.ended) return false;
     assert.ok(geometry.fits && geometry.targetSize && geometry.unoccluded, JSON.stringify(geometry));
     assert.equal(geometry.theme, scheme);
     assert.equal(geometry.palette, palette.mode);
     if (seed) assert.equal(geometry.seed, seed);
-    if (width < 1024) await skip.tap();
-    else await skip.click();
+    if (width < 1024) await page.touchscreen.tap(geometry.x, geometry.y);
+    else await page.mouse.click(geometry.x, geometry.y);
     await page.locator('#portfolio-intro').waitFor({ state: 'hidden' });
-    console.log(`Intro ${width} ${scheme} ${seed ?? 'Default'} checked`);
+    return await page.evaluate(() => Boolean(window.introSkipped));
   } finally { await context.close(); }
 }
 
@@ -2357,6 +2368,12 @@ async function verifyPhase53MediaAndLightbox() {
     page.on('pageerror', (err) => consoleErrors.push(String(err)));
   };
 
+  // The first paint waits for every stylesheet. A single import can add one to every page (M3E_MOTION.md, "One more stylesheet").
+  for (const route of ['/', '/projects', '/projects/repograde', '/about', '/skills', '/achievements', '/contact', '/resume']) {
+    const sheets = (await (await fetch(base + route)).text()).split('rel="stylesheet"').length - 1;
+    assert.ok(sheets >= 1 && sheets <= (route === '/' ? 1 : 2), `${route} waits for ${sheets} stylesheets`);
+  }
+
   for (const [route, budgetBytes] of [['/', 300 * 1024], ['/projects', 400 * 1024]]) {
     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, reducedMotion: 'reduce' });
     try {
@@ -2634,7 +2651,8 @@ try {
     await delay(500);
   }
   await mkdir(output, { recursive: true });
-  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  // Playwright hides scrollbars, but the page still keeps their place free (`scrollbar-gutter`): `100vw` would be too wide.
+  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, ignoreDefaultArgs: ['--hide-scrollbars'] });
   watchWidth(browser);
   if (process.argv.includes('--phase52-only')) {
     await verifyPhase52Features();
