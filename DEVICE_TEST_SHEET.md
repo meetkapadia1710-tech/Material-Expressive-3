@@ -74,7 +74,7 @@ Run this on the preview of this branch: https://material-expressive-3-git-m3e-ty
 
 ## Color, shapes and photos (branch `m3e-bold`)
 
-Run these on the preview of this branch. It exists once the branch is on GitHub. On a computer, all five parts passed in Chrome and in the engines of Safari and Firefox, with simulated touch. What a computer cannot show is how they feel in the hand, the phone's own share sheet, and the camera. Rows 20 and 26 describe Skills and the 404 page as they were before: on this branch, rows 32 and 31 take their place.
+Run these on the preview of this branch: https://material-expressive-3-git-m3e-bold-meet-kapadia-s-projects.vercel.app. It asks for your Vercel login once, so sign in on each phone first. On a computer, all five parts passed in Chrome and in the engines of Safari and Firefox, with simulated touch. What a computer cannot show is how they feel in the hand, the phone's own share sheet, and the camera. Rows 20 and 26 describe Skills and the 404 page as they were before: on this branch, rows 32 and 31 take their place.
 
 | # | URL Path | Check & What to Look For | iPhone (Safari) — Pass / Fail | Android (Chrome) — Pass / Fail | Screenshot |
 | --- | --- | --- | --- | --- | --- |
