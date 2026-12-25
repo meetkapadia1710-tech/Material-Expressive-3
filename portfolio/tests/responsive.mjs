@@ -2568,11 +2568,6 @@ async function verifyStandInFonts() {
       await page.goto(base + route, { waitUntil: 'load' });
       await capture(page, route, 'stand-in fonts 320', 'light', null, false);
     }
-    assert.ok(await page.evaluate(() => {
-      const context = document.createElement('canvas').getContext('2d');
-      context.font = '14px sans-serif';
-      return [...'abcdefgh'].some((letter) => context.measureText(letter).width % 1);
-    }), 'letters have their exact width, as for a visitor');
   } finally { await context.close(); }
 
   // Fonts that come late wait for the next page. What stays on the screen then does not move.
@@ -2596,9 +2591,17 @@ async function verifyStandInFonts() {
       arrive();
       await page.waitForLoadState('load');
       await page.waitForTimeout(500);
+      // The header stays. Chrome only counts what moves by 3px or more, so its parts are measured as well.
+      await page.evaluate(() => {
+        window.places = () => [...document.querySelectorAll('.site-header :is(a, button)')].map((part) => { const { left, width } = part.getBoundingClientRect(); return { part: part.textContent, left, width }; });
+        window.before = window.places();
+      });
       await page.waitForFunction(() => !dispatchEvent(new CustomEvent('portfolio:route-request', { detail: '/about', cancelable: true })));
       await page.waitForFunction(() => !document.documentElement.dataset.routeTransition && document.activeElement.matches('main h1'));
-      assert.deepEqual(await page.evaluate(() => [window.__portfolioFonts.adopted, window.shifts]), [true, []], `late fonts at ${width}px: they come with the next page and move nothing`);
+      assert.deepEqual(await page.evaluate(() => [window.__portfolioFonts.adopted, window.shifts, window.places().flatMap(({ part, left, width }, index) => {
+        const [moved, wider] = [left - window.before[index].left, width - window.before[index].width];
+        return Math.max(Math.abs(moved), Math.abs(wider)) < .1 ? [] : `${part}: ${moved.toFixed(2)}px along, ${wider.toFixed(2)}px wider`;
+      })]), [true, [], []], `late fonts at ${width}px: they come with the next page and move nothing`);
     } finally { await context.close(); }
   }));
   console.log('Stand-in font checks completed');
@@ -2670,8 +2673,7 @@ try {
   }
   await mkdir(output, { recursive: true });
   // Playwright hides scrollbars, but the page still keeps their place free (`scrollbar-gutter`): `100vw` would be too wide.
-  // On Linux, Chrome without a window bends every letter to whole pixels (crrev.com/536535). For a visitor, words have their exact width.
-  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, ignoreDefaultArgs: ['--hide-scrollbars'], args: ['--font-render-hinting=none'] });
+  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, ignoreDefaultArgs: ['--hide-scrollbars'] });
   watchWidth(browser);
   if (process.argv.includes('--phase52-only')) {
     await verifyPhase52Features();

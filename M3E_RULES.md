@@ -153,7 +153,7 @@ Use the pairs in CSS as `transition: transform var(--m3-spatial-fast), opacity v
 - `--type-stage` is for the title on a page's colored panel and `--type-stage-text` for the line below it. `--type-lead` is for a page's opening sentence, `--type-code` for code, and `--type-hero-number` for the one number that is a hero moment (our choice).
 - Never size text with container units such as `cqi`: Chromium can draw it at 0px for a moment after the window changes, and the page appears later.
 - Use a `--type-*` token. No raw `font-size`, `font-weight` or `letter-spacing` in a page.
-- Visible text never changes font. The web fonts use `font-display: optional`, with stand-ins of matching width in `portfolio/styles/font-fallbacks.css`. A font that arrives late waits for the next page (`portfolio/lib/late-fonts.ts`). A new font or weight needs its own stand-in.
+- Visible text never changes font. The web fonts use `font-display: optional`, with stand-ins of matching width in `portfolio/styles/font-fallbacks.css`. A font that arrives late waits for the next page (`portfolio/lib/late-fonts.ts`). The header stays then, so each word in its navigation keeps the room it had. A new font or weight needs its own stand-in.
 - What stays on the screen while the page changes, such as the name in the header, has the width of its real font from the start. Otherwise it pushes its neighbors when the font takes over.
 
 ### Component sizes

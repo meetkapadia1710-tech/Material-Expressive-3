@@ -36,6 +36,7 @@ On the branch `m3e-bold`, from `m3e-type` (`b4cd866`). Not merged and not deploy
 | Skills, project preview and filters in Safari. Older than this branch | After a tap, Safari says that a mouse made the click, and it counts every tap as the first. A quick double tap on a skill opened the project that lay under the finger: 3 of 3 times in Safari's engine, also in the version before | 0 of 3. The checks in Chrome use taps like those in Safari (`1b5dc09`) |
 | The same on a slow device, also with a mouse. Older | The second click was judged by when its turn came | By when it happened (`6c12621`) |
 | Header. Older | Fonts that came late made the name 4px wider and pushed the navigation along | It has the width of its own font from the start (`6c12621`) |
+| Header. Older | With such fonts the words of the navigation got wider or narrower too. Parts of it stepped up to 2px aside as the next page opened, on Linux 4px: there Chrome draws letters in whole pixels on a screen of normal density. Too little to be counted here, but GitHub's checks run on Linux and failed. Worked out with whole letters, the score is GitHub's to the last digit | Each word keeps the room it had. Nothing in the header moves, not even with letters 4 % wider or narrower. The suite compares the places themselves, so it finds this on every computer. A first attempt had only told the test browser to draw exact letters (`79b7eb3`). That hid it, and is taken back |
 | 404 page on a phone held sideways. Older | Its title was below the first screen | On the first screen, beside the form. All pages are checked in low windows (`6c12621`) |
 | Every page. Older | The scripts in the head were sent twice | 7 KB less, zipped (`440a1e1`) |
 | Light and dark, and every press. Older | A change of theme worked out every element twice, and two rules looked through the whole page at each press | See "Frames" (`ef1d41f`) |
@@ -46,8 +47,6 @@ On the branch `m3e-bold`, from `m3e-type` (`b4cd866`). Not merged and not deploy
 ### 4. Results
 
 **Checks.** 200 unit tests, lint, types, build. The responsive suite in 23 parts, three at a time: all pass. The WCAG 2.2 A and AA rules on 13 pages, light and dark, 390 and 1440px, and on the new parts while they are in use: no finding. The contrast of 6,229 words and icons on the new parts in all 9 palettes, light and dark: nothing too weak, except a button that is off, for which there is no limit.
-
-**On GitHub.** The first run failed at one check, the new one for fonts that come late: at 1440px something moved by a few pixels. It never did here, not even on a processor 6 times slower (24 runs). Chrome without a window bends every letter to whole pixels on Linux, so words there are wider or narrower than for a visitor. The suite now starts it without that, checks that letters have their exact width, and names what moved if something does.
 
 **Other engines.** All five parts work in the engines of Safari and Firefox: 18 checks in each, and ten ways from page to page in Safari's. The picture is the same as in Chrome, except for the weight of the letters, which Safari's engine for Windows does not draw.
 

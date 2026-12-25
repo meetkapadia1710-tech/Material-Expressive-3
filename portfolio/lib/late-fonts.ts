@@ -3,11 +3,17 @@
  * never changes font, so nothing moves. The cost is that a font which arrives
  * late stays unused until the next full page load. This script keeps it ready
  * and switches to it when no visible text can jump: while the intro still
- * covers the page, or as the next page is drawn (`adoptLateFonts`).
+ * covers the page, or as the next page is drawn (`adoptLateFonts`). The header
+ * stays then, so each word in its navigation keeps the room it had.
  */
 export const lateFontsScript = `(function(){try{
 if(!document.fonts||!window.FontFace)return;
-var root=document.documentElement,waiting=[],state=window.__portfolioFonts={adopted:false,adopt:function(){if(!waiting.length)return;waiting.forEach(function(face){document.fonts.add(face)});waiting=[];state.adopted=true}};
+var root=document.documentElement,waiting=[],words=[],state=window.__portfolioFonts={adopted:false,adopt:function(){
+  if(!waiting.length)return;
+  waiting.forEach(function(face){document.fonts.add(face)});waiting=[];
+  words.forEach(function(word){word.label.style.inlineSize=word.room+"em"});
+  state.adopted=true;
+}};
 // All widths are read in one go, so the page is laid out once.
 function missed(families){
   var box=document.createElement("div");
@@ -49,7 +55,13 @@ document.addEventListener("DOMContentLoaded",function(){
     if(!late.length)return;
     return Promise.all(faces(late).map(function(face){return face.load()})).then(function(loaded){
       waiting=loaded;
-      if(!root.dataset.introPending||root.dataset.introExiting)return;
+      if(!root.dataset.introPending||root.dataset.introExiting){
+        document.querySelectorAll(".site-header [data-label]").forEach(function(label){
+          var room=label.getBoundingClientRect().width/parseFloat(getComputedStyle(label).fontSize);
+          if(room)words.push({label:label,room:room});
+        });
+        return;
+      }
       root.dataset.fontSwap="";state.adopt();
       requestAnimationFrame(function(){requestAnimationFrame(function(){delete root.dataset.fontSwap})});
     });

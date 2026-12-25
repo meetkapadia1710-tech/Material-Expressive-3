@@ -334,7 +334,8 @@ One thing does not follow the rules: the loader's Skip button lifts and leans to
 - A guard against a second click compares `event.timeStamp`, not the time at which its turn came. On a slow phone the two are far apart.
 - Whether it was a finger is told by `pointerdown`, not by the click. After a tap, Safari says that a mouse made the click, and it counts every tap as the first. The suite runs in Chrome, so its checks with a finger use `tapsAsInSafari`.
 - Safari's engine in Playwright draws without the graphics card on Windows, and then crashes in page changes. Safari does not. Start it with `ignoreDefaultArgs: ["--disable-accelerated-compositing"]`. It also draws every weight of a font thin, in the right width.
-- On Linux, and so on GitHub, Chrome without a window bends every letter to whole pixels (crrev.com/536535). For a visitor, words have their exact width. The suite starts it with `--font-render-hinting=none` and checks that this works.
+- Chrome counts only what moves by 3px or more. A check that something stays where it is compares its place before and after.
+- Words are not equally wide everywhere. On Linux, so also on GitHub, Chrome draws letters in whole pixels on a screen of normal density. If a check fails only there, first ask whether visitors on Linux see it too.
 - Measure a swipe with real touch events. `Input.synthesizeScrollGesture` with the source "touch" scrolls nothing in headless Chromium, so it always reports a perfect result. Count only the frames in which the page scrolls: at rest, Chromium also counts frames without anything new to show.
 - Measure a press with raw mouse events (`mouse.down`, `mouse.up`). Playwright's `click()` first runs checks inside the page, and at a quarter of the speed those cost more than the page.
 - The counter for lost frames can report some for `clip-path` right after a page change although a film shows none. If only the counter complains, film it.

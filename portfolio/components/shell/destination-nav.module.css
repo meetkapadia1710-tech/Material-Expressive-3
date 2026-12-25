@@ -33,8 +33,10 @@
 }
 .icon svg { inline-size: 24px; block-size: 24px; }
 
+/* With late fonts it can be a little narrower than its word (lib/late-fonts.ts), so that stays in the middle. */
 .label {
   display: grid;
+  justify-content: center;
   justify-items: center;
   font: var(--type-label-small);
   line-height: 16px;
