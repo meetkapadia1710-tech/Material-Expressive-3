@@ -18,6 +18,11 @@ function change(element: HTMLElement, own: MaterialShapeName, other: MaterialSha
   return animation;
 }
 
+/** Works out both outlines ahead of time. On a slow device the first turn would lose a frame to it. */
+export function prepareTurn(own: MaterialShapeName, other: MaterialShapeName) {
+  if (!still()) shapeChange(own, other);
+}
+
 /** An element with a form (`<MaterialForm>`) turns into another one and stays that way. */
 export function turnInto(element: HTMLElement, own: MaterialShapeName, other: MaterialShapeName, token = "--m3-spatial-default") {
   if (!still()) change(element, own, other, true, token);

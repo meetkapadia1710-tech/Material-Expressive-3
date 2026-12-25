@@ -2,13 +2,15 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { MaterialForm } from "@/components/motion/material-form";
-import { turnBack, turnInto } from "@/lib/shapes/change-form";
+import { prepareTurn, turnBack, turnInto } from "@/lib/shapes/change-form";
 import type { MaterialShapeName } from "@/lib/shapes/material-shapes";
 
 /** The form of the page before this one. The first page has none. */
 let before: MaterialShapeName | undefined;
 /** The new page fades in first. */
 const ARRIVE_DELAY_MS = 100;
+/** The page has arrived by then. */
+const PREPARE_AFTER_MS = 1000;
 const TAP_MS = 450;
 
 /**
@@ -47,12 +49,14 @@ export function StageForm({ form, change }: { form: MaterialShapeName; change: M
       turn(true);
       timer = window.setTimeout(() => turn(false), TAP_MS);
     };
+    const preparing = window.setTimeout(() => prepareTurn(form, change), PREPARE_AFTER_MS);
     element.addEventListener("pointermove", onMove);
     element.addEventListener("pointerleave", onLeave);
     element.addEventListener("pointerdown", onPress);
     element.addEventListener("click", onTap);
     return () => {
       window.clearTimeout(timer);
+      window.clearTimeout(preparing);
       element.removeEventListener("pointermove", onMove);
       element.removeEventListener("pointerleave", onLeave);
       element.removeEventListener("pointerdown", onPress);
