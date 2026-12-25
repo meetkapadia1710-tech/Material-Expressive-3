@@ -2568,6 +2568,11 @@ async function verifyStandInFonts() {
       await page.goto(base + route, { waitUntil: 'load' });
       await capture(page, route, 'stand-in fonts 320', 'light', null, false);
     }
+    assert.ok(await page.evaluate(() => {
+      const context = document.createElement('canvas').getContext('2d');
+      context.font = '14px sans-serif';
+      return [...'abcdefgh'].some((letter) => context.measureText(letter).width % 1);
+    }), 'letters have their exact width, as for a visitor');
   } finally { await context.close(); }
 
   // Fonts that come late wait for the next page. What stays on the screen then does not move.
@@ -2577,7 +2582,9 @@ async function verifyStandInFonts() {
       await context.addInitScript((key) => {
         sessionStorage.setItem(key, 'true');
         window.shifts = [];
-        new PerformanceObserver((list) => window.shifts.push(...list.getEntries().filter(({ hadRecentInput }) => !hadRecentInput).map(({ value }) => value))).observe({ type: 'layout-shift', buffered: true });
+        const place = ({ x, y, width, height }) => [x, y, width, height].map(Math.round).join(' ');
+        new PerformanceObserver((list) => window.shifts.push(...list.getEntries().filter(({ hadRecentInput }) => !hadRecentInput).map(({ value, sources }) =>
+          [value, ...sources.map(({ node, previousRect, currentRect }) => `${node?.nodeName}.${node?.className ?? ''} "${node?.textContent.slice(0, 30)}" ${place(previousRect)} -> ${place(currentRect)}`)]))).observe({ type: 'layout-shift', buffered: true });
       }, introKey);
       let arrive;
       const late = new Promise((resolve) => { arrive = resolve; });
@@ -2663,7 +2670,8 @@ try {
   }
   await mkdir(output, { recursive: true });
   // Playwright hides scrollbars, but the page still keeps their place free (`scrollbar-gutter`): `100vw` would be too wide.
-  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, ignoreDefaultArgs: ['--hide-scrollbars'] });
+  // On Linux, Chrome without a window bends every letter to whole pixels (crrev.com/536535). For a visitor, words have their exact width.
+  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, ignoreDefaultArgs: ['--hide-scrollbars'], args: ['--font-render-hinting=none'] });
   watchWidth(browser);
   if (process.argv.includes('--phase52-only')) {
     await verifyPhase52Features();

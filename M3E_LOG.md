@@ -47,6 +47,8 @@ On the branch `m3e-bold`, from `m3e-type` (`b4cd866`). Not merged and not deploy
 
 **Checks.** 200 unit tests, lint, types, build. The responsive suite in 23 parts, three at a time: all pass. The WCAG 2.2 A and AA rules on 13 pages, light and dark, 390 and 1440px, and on the new parts while they are in use: no finding. The contrast of 6,229 words and icons on the new parts in all 9 palettes, light and dark: nothing too weak, except a button that is off, for which there is no limit.
 
+**On GitHub.** The first run failed at one check, the new one for fonts that come late: at 1440px something moved by a few pixels. It never did here, not even on a processor 6 times slower (24 runs). Chrome without a window bends every letter to whole pixels on Linux, so words there are wider or narrower than for a visitor. The suite now starts it without that, checks that letters have their exact width, and names what moved if something does.
+
 **Other engines.** All five parts work in the engines of Safari and Firefox: 18 checks in each, and ten ways from page to page in Safari's. The picture is the same as in Chrome, except for the weight of the letters, which Safari's engine for Windows does not draw.
 
 **Fonts.** 87 page loads at 390, 768 and 1440px, with the fonts on time, 1.2 s late and missing, and on Home also with the loader: nothing moved.
