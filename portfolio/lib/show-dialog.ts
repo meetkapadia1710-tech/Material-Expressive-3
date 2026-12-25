@@ -1,10 +1,14 @@
 import type { MouseEvent } from "react";
 
 const opened = new WeakMap<Element, number>();
+/** What pressed last in an open dialog. Asked at the press: Safari says of every click that a mouse made it. */
+let pointer = "";
+const onPress = (event: PointerEvent) => { pointer = event.pointerType; };
 
 /** Opens every dialog of the site. The dialog takes `ignoreEcho` as its `onClickCapture`. */
 export function showDialog(dialog: HTMLDialogElement) {
   opened.set(dialog, performance.now());
+  dialog.addEventListener("pointerdown", onPress, { capture: true, passive: true });
   dialog.showModal();
 }
 
@@ -14,7 +18,7 @@ export function showDialog(dialog: HTMLDialogElement) {
  * tap as the first, and a key counts none: that one is meant.
  */
 export function ignoreEcho(event: MouseEvent<HTMLDialogElement>) {
-  const finger = event.detail === 1 && (event.nativeEvent as PointerEvent).pointerType !== "mouse";
+  const finger = event.detail === 1 && pointer !== "mouse";
   const lasts = event.detail > 1 ? 500 : finger ? 300 : 0;
   // When it happened, not when its turn came: a busy device answers late.
   if (event.timeStamp - (opened.get(event.currentTarget) ?? 0) >= lasts) return;

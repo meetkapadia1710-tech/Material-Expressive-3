@@ -21,6 +21,13 @@ const landscapeSweepWidths = [568, 599, 600, 768, 839, 840, 844];
 const schemes = audit || touchSmoke ? ['light'] : ['light', 'dark'];
 const seeds = audit || touchSmoke ? [null] : [null, ...interfaceCopy.colors.presets.map((preset) => preset.seed)];
 const introKey = 'meet-portfolio-intro-seen-v4';
+/** After a tap, Safari says that a mouse made the click, and it counts every tap as the first. */
+const tapsAsInSafari = () => {
+  for (const [{ prototype }, name, answer] of [[PointerEvent, 'pointerType', () => 'mouse'], [UIEvent, 'detail', (count) => Math.min(count, 1)]]) {
+    const { get, ...own } = Object.getOwnPropertyDescriptor(prototype, name);
+    Object.defineProperty(prototype, name, { ...own, get() { return this.type === 'click' ? answer(get.call(this)) : get.call(this); } });
+  }
+};
 const cases = [];
 const axeResults = [];
 const failures = [];
@@ -458,6 +465,7 @@ async function verifyStages() {
     const touch = width < 840;
     const context = await browser.newContext({ viewport: { width, height }, isMobile: touch, hasTouch: touch, reducedMotion: still ? 'reduce' : 'no-preference' });
     try {
+      if (touch) await context.addInitScript(tapsAsInSafari);
       await context.addInitScript((key) => {
         sessionStorage.setItem(key, 'true');
         window.shifts = [];
@@ -1720,6 +1728,7 @@ async function verifySkillsMotion() {
     const moves = kind !== 'reduced';
     const context = await browser.newContext({ viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: touch, hasTouch: touch, reducedMotion: moves ? 'no-preference' : 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
     try {
+      if (touch) await context.addInitScript(tapsAsInSafari);
       await context.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
       const page = await context.newPage();
       await page.goto(base + '/skills');
@@ -1758,17 +1767,19 @@ async function verifySkillsMotion() {
         const grows = 'grow' in box().dataset;
         await settled();
         const away = getComputedStyle(element.closest('li')).opacity;
+        const link = box().querySelector('a').getBoundingClientRect();
         box().querySelector('.m3-icon-button').click();
         await null;
         const closes = distance(true);
         await settled();
         await new Promise((resolve) => setTimeout(resolve, 300));
-        return { opens, grows, away, closes, gone: !box(), back: getComputedStyle(element.closest('li')).opacity, focused: document.activeElement === element };
+        return { opens, grows, away, closes, gone: !box(), back: getComputedStyle(element.closest('li')).opacity, focused: document.activeElement === element, link: link.top + link.height / 2 };
       });
       assert.deepEqual([dialog.grows, dialog.away, dialog.gone, dialog.back, dialog.focused], [moves, moves ? '0' : '1', true, '1', true], `${kind}: the chip is the dialog: ${JSON.stringify(dialog)}`);
       if (moves) assert.ok(dialog.opens <= 1 && dialog.closes <= 1, `${kind}: the dialog starts and ends as the chip: ${JSON.stringify(dialog)}`);
 
-      // The second click of a double click must not close the dialog again or press what is under it by then.
+      // The second click of a double click must not close the dialog again or press what is under it by then, here a link.
+      await chip.evaluate((element, link) => { const { top, height } = element.getBoundingClientRect(); scrollTo({ top: scrollY + top + height / 2 - link, behavior: 'instant' }); }, dialog.link);
       const { x, y, width, height } = await chip.boundingBox();
       await page.mouse.move(x + width / 2, y + height / 2);
       // Nobody waits for the first click to be answered.

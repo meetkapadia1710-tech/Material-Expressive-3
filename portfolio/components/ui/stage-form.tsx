@@ -39,18 +39,23 @@ export function StageForm({ form, change }: { form: MaterialShapeName; change: M
     // The mouse has to move. A form that only scrolls past below it stays as it is.
     const onMove = ({ pointerType, movementX, movementY }: PointerEvent) => { if (pointerType === "mouse" && (movementX || movementY)) turn(true); };
     const onLeave = ({ pointerType }: PointerEvent) => { if (pointerType === "mouse") turn(false); };
-    const onTap = (event: MouseEvent) => {
-      if ((event as PointerEvent).pointerType === "mouse") return;
+    // Asked at the press: Safari says of every click that a mouse made it.
+    let finger = false;
+    const onPress = ({ pointerType }: PointerEvent) => { finger = pointerType !== "mouse"; };
+    const onTap = () => {
+      if (!finger) return;
       turn(true);
       timer = window.setTimeout(() => turn(false), TAP_MS);
     };
     element.addEventListener("pointermove", onMove);
     element.addEventListener("pointerleave", onLeave);
+    element.addEventListener("pointerdown", onPress);
     element.addEventListener("click", onTap);
     return () => {
       window.clearTimeout(timer);
       element.removeEventListener("pointermove", onMove);
       element.removeEventListener("pointerleave", onLeave);
+      element.removeEventListener("pointerdown", onPress);
       element.removeEventListener("click", onTap);
     };
   }, [form, change]);

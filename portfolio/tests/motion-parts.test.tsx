@@ -71,7 +71,7 @@ test("where a dialog starts counts for one opening only", (t) => {
   let opened = 0;
   const growing = { transitionProperty: "transform", effect: { setKeyframes: ({ transform }: { transform: string[] }) => starts.push(transform) } };
   const place = { offsetLeft: dialog.left, offsetTop: dialog.top, offsetWidth: dialog.width, offsetHeight: dialog.height };
-  const element = { ...place, dataset, getAnimations: () => [{ transitionProperty: "opacity" }, growing], showModal: () => { opened += 1; } } as unknown as HTMLDialogElement;
+  const element = { ...place, dataset, getAnimations: () => [{ transitionProperty: "opacity" }, growing], addEventListener: () => undefined, showModal: () => { opened += 1; } } as unknown as HTMLDialogElement;
   const source = new DialogSource();
   source.box = { left: 20, top: 40, width: 280, height: 200 };
   openFromSource(element, source);
@@ -338,10 +338,13 @@ test("two toasts fit, a third sends the oldest away, and a message is never ther
 test("the second click of a double click presses nothing in the dialog it opened", (t) => {
   let now = 1000;
   t.mock.method(performance, "now", () => now);
-  const dialog = { showModal: () => undefined } as unknown as HTMLDialogElement;
+  let press: (event: { pointerType: string }) => void = () => {};
+  const dialog = { showModal: () => undefined, addEventListener: (_: string, listener: typeof press) => { press = listener; } } as unknown as HTMLDialogElement;
   const passes = (detail: number, pointerType: string, timeStamp = now) => {
     let stopped = 0;
-    ignoreEcho({ detail, timeStamp, currentTarget: dialog, nativeEvent: { pointerType }, preventDefault: () => { stopped += 1; }, stopPropagation: () => { stopped += 1; } } as unknown as MouseEvent<HTMLDialogElement>);
+    if (detail) press({ pointerType });
+    // The click itself is always one of a mouse, as in Safari.
+    ignoreEcho({ detail, timeStamp, currentTarget: dialog, nativeEvent: { pointerType: "mouse" }, preventDefault: () => { stopped += 1; }, stopPropagation: () => { stopped += 1; } } as unknown as MouseEvent<HTMLDialogElement>);
     assert.ok(stopped === 0 || stopped === 2);
     return stopped === 0;
   };
