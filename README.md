@@ -3,7 +3,7 @@
 [![Live Production](https://img.shields.io/badge/Live%20Demo-meet--material--portfolio.vercel.app-6750A4?style=for-the-badge&logo=vercel&logoColor=white)](https://meet-material-portfolio.vercel.app/)
 [![Next.js](<https://img.shields.io/badge/Next.js-16.4%20(Turbopack)-black?style=for-the-badge&logo=next.js>)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8%20Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tests Passing](https://img.shields.io/badge/Tests-151%2F151%20Passing-22c55e?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
+[![Tests Passing](https://img.shields.io/badge/Tests-204%2F204%20Passing-22c55e?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
 [![Accessibility](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-blueviolet?style=for-the-badge)](https://meet-material-portfolio.vercel.app/)
 
 > **Live Deployment:** [https://meet-material-portfolio.vercel.app/](https://meet-material-portfolio.vercel.app/)
@@ -29,7 +29,8 @@ The project goes beyond typical static portfolios by treating the developer port
 
 ### 1. Home (`/`)
 
-- **Editorial Hero & Typography**: Bold display hierarchy featuring high-contrast text treatments, a Top 8 featured project count tile derived from content, and optional building banner support when a project sets `currentlyBuilding`.
+- **Poster**: The first screen is the name, as large as it fits, on a color. One of Material's forms turns over it, becomes another one every few seconds and changes the color of the letters it covers. A button stops it, and it stands still for visitors who want less motion. Below it stand the introduction and an optional banner for the project that sets `currentlyBuilding`.
+- **Widgets**: A running clock, availability, CGPA, LeetCode, GitHub and the projects, each as a colorful form. All but the clock lead to more. Every number comes from the content files or from the data that Achievements shows.
 - **Featured Showcase**: A Material 3 carousel with the eight selected projects. One is large and in front, and opens into its case study.
 - **Curated Toolkits**: Instant preview of core programming languages, database architectures, and systems fundamentals.
 
@@ -92,7 +93,7 @@ The project goes beyond typical static portfolios by treating the developer port
 | **Typography**    | Google Sans Flex (round) & DM Sans                | Self-hosted variable typography (zero external CDN network requests)                                                  |
 | **Forms & Email** | [Web3Forms](https://web3forms.com/)               | Direct browser web forms with server-side proxy fallback                                                              |
 | **Audio**         | HTML5 Web Audio API                               | Synthesized tactile micro-interaction sounds (no heavy audio assets)                                                  |
-| **Testing**       | Node.js Test Runner + `tsx` + Playwright          | 151 automated unit/integration tests, screenshot capture, full viewport/axe/contrast/lightbox suite, and loader guard |
+| **Testing**       | Node.js Test Runner + `tsx` + Playwright          | 204 automated unit/integration tests, screenshot capture, full viewport/axe/contrast/lightbox suite, and loader guard |
 | **Deployment**    | [Vercel](https://vercel.com/)                     | Edge network hosting, continuous integration, and global CDN caching                                                  |
 
 ---
@@ -124,7 +125,7 @@ The project goes beyond typical static portfolios by treating the developer port
 │   │   ├── shapes/                  # Polygon shape generators and shared spring driver
 │   │   ├── project-catalog.ts       # Multi-criteria project filtering logic
 │   │   └── theme-tokens.ts          # HCT color palette mathematics
-│   └── tests/                       # 151 unit tests + Playwright responsive/lightbox/loader suites
+│   └── tests/                       # 204 unit tests + Playwright responsive/lightbox/loader suites
 ├── knowledge-base/                  # Material 3 Expressive research documentation
 └── README.md                        # Root repository guide
 ```
@@ -180,7 +181,7 @@ The codebase includes an extensive automated test harness to ensure strict adher
 npm run lint --prefix portfolio
 npm run typecheck --prefix portfolio
 
-# Run all 151 unit and integration tests
+# Run all 204 unit and integration tests
 npm test --prefix portfolio
 
 # Capture single-WebP desktop/mobile project screenshots from live URLs/repos

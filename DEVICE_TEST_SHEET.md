@@ -84,3 +84,16 @@ Run these on the preview of this branch: https://material-expressive-3-git-m3e-b
 | 34 | `/projects/repograde`, then `/projects/hindsight` | **Toolbar:** It stands where the bottom bar was, and keeps clear of the home indicator. At the top of the page it is in the middle. Scroll down until the button for the live site (or the code) is gone: a large button grows in beside it. **Share:** the phone's own share sheet opens, and closing it shows no message. **Screenshots:** the picture opens out of its place. The arrows lead to all projects and to the next one, and on the list the bottom bar is back. | | | |
 | 35 | Any page: **More** -> the colors -> **Use a photo** | **Colors from a photo:** Take one from the library, then one with the camera. After a moment a card with the photo comes up, and its first color spreads over the page. Tap the other colors, and change the page while the card is open: the card stays, and it covers no button. Close it: the colors stay, also after loading the page again. Do it once in airplane mode: it works the same way. **Default** in the same place brings the site's own colors back. | | | |
 | 36 | Rows 31 to 35 again, with less motion (see row 25) | **Reduced motion:** The forms stand still, the carousel is an ordinary row of equal items, the dialog and the card only fade, and a new color changes at once. | | | |
+
+---
+
+## The new Home (branch `m3e-home`)
+
+This branch is not on GitHub yet, so it has no preview yet. On a computer, all of it passed in Chrome and in the engines of Safari and Firefox, with simulated touch. Rows 12 and 13 describe Home as it was before: on this branch, rows 37 and 39 take their place.
+
+| # | URL Path | Check & What to Look For | iPhone (Safari) — Pass / Fail | Android (Chrome) — Pass / Fail | Screenshot |
+| --- | --- | --- | --- | --- | --- |
+| 37 | `/` (fresh private/incognito tab) | **Poster:** After the loading screen, "Meet." fills the width of the screen. The large form behind it turns slowly and becomes another one every six seconds, without a stutter. Where it lies behind the letters, they have another color. Look at the edge of the form for a while: no letter is doubled or has a gap there. All three buttons are above the bottom bar. Turn the phone sideways and load the page again: the name, the line and the buttons are on the first screen. | | | |
+| 38 | `/` | **Touch and pause:** Tap the form, then a few times quickly: it becomes the next one each time. Tap the round button with the two bars: the form stops. Open another page and go back: it is still at rest. Tap the button again: it goes on. Put the browser in the background for a minute and come back: it goes on as before, without a jump. | | | |
+| 39 | `/` (the widgets below the poster) | **Widgets:** The clock shows the time in India, and its hands swing there once. Wait for the next minute: they go on. Press CGPA, the mail sign, GitHub and Projects: the form changes under the finger, and the right place opens. LeetCode has a wave instead of a form. Go back each time: the page is where you left it. Every word on the widgets is easy to read, in light and in dark. | | | |
+| 40 | Rows 37 to 39 again, with less motion (see row 25) | **Reduced motion:** The form stands still, and there is no button to stop it. Nothing changes under the finger. The clock is right all the same. | | | |

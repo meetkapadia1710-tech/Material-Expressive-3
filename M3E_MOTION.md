@@ -52,9 +52,12 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 12 to 26 and
 | In a standard group, the pressed button gets wider and its neighbors narrower | Official [6]. It says 15% wider. Ours is 6px on each side that has a neighbor | `m3-group` **new** |
 | In a connected group, only the pressed button changes its shape | Official [6] | `m3-connected` |
 | The theme options and the skill types give way to each other all the same | Our choice | `m3-connected m3-group` |
-| A shape changes when it is pressed, selected or hovered | Official [5] | `<MorphingShape>`, and for the forms on Skills `useTurningForms` **new** |
+| A shape changes when it is pressed, selected or hovered | Official [5] | `<MorphingShape>`, and for the forms on Skills and the widgets on Home `useTurningForms` **new** |
 | A page arrives with the form of the page before, which turns into its own | Our choice | `<Stage>` **new** |
 | The large form of a page turns while the page scrolls away from it: 80° over the first 700px | Our choice | `styles/stage.css` **new** |
+| Home's form turns all the time, once in 72 seconds. Every six seconds it swings on by 40° and becomes the next of four forms, and a press does the same at once | Our choice. A loop of forms that turn into each other is official for the loading indicator [17] | `poster-shape.tsx` **new** |
+| A button stops it. Whoever has pressed it finds the form at rest on the way back, too | WCAG 2.2 asks for a way to stop what moves by itself for more than five seconds (2.2.2). Material's own site has such a switch, too | The same |
+| The letters of the name change their color where the form lies behind them | Our choice | The same |
 | Carousel: every item grows or shrinks into its next size while the row moves, and one is in front whenever it rests | Official [14] | `lib/carousel.ts` **new** |
 | What an item of the carousel says waits until it is in front | Our choice | `styles/carousel.css` **new** |
 | Another filter: the row of the carousel comes in as a whole, from 92% of its size | Our choice | `project-carousel.tsx` **new** |
@@ -69,20 +72,22 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 12 to 26 and
 | Behind the icon of a profile link, a small shape shows only on hover, focus and press | Our choice | `contact-page.tsx` |
 | A touch that turns into a scroll, or slides off, does nothing | Our choice | `touch-effects.ts` |
 | Items rise 32px into place when they scroll in, once. Those that come in together follow each other, 35ms apart | Our choice | `data-reveal` **new** |
-| A large shape turns a quarter and changes its outline while the page scrolls away from it | Our choice | `<MorphingShape scrollShape>` **new** |
 | A small shape morphs once when it is first seen, as soon as the page is at rest | Our choice | `<MorphingShape morphOnView>` **new** |
 | Shapes in a list do that one after the other, 45ms apart | Our choice | The same, with `order` **new** |
 | The shape behind a screenshot moves slower than the page: 96px over the first 800px | Our choice | `project-detail.module.css` |
 | A wavy line beside the contents shows how far the reader is | The wavy progress indicator is official [12]. Moving it with the scroll is our choice | `<SectionNav progress>` **new** |
 | A timeline: the line fills down to 60% of the screen. Each shape is a small ring until the line gets there, then it grows into its full form. The current entry grows most. Scrolling up turns it around | Our choice | `components/about/timeline.tsx` |
 | The path of the roadmap fills once when it is first seen, up to the current stage and no further | Our choice | `data-seen` **new** |
+| On Home, the wave of LeetCode draws itself once, one level after the other, 120ms apart | The wavy line is official [12]. Drawing it once is our choice | `styles/widgets.css`, with `data-seen` **new** |
+| The hands of the clock swing from twelve to the time when they are first seen. From then on they go forward with every minute, also past twelve | Our choice | `clock-widget.tsx` **new** |
+| The two wide widgets change their corners under the mouse: the round one gets squarer, the square one rounder | Our choice, on the official shape change under a mouse [5] | `styles/widgets.css` **new** |
 | The parts of a ring grow once, 120ms apart, each together with its bar. The number in the middle is the real one from the start. A choice makes one part thicker, the others quieter, and rolls the number | Our choice | `leetcode-widget.tsx`, with `data-seen` |
 | A calendar comes in as one wave, week by week, once | Our choice | `contribution-chart.tsx` **new** |
 | The day under the mouse or of the arrow keys gets round and grows by half. Its tooltip follows it from day to day | Our choice | `contribution-chart.tsx` **new** |
 | A link to a document gets rounder. A document without a link stays still | Our choice | `achievements-page.module.css` |
 | Swiping between pictures is the browser's own scrolling | Our choice | `project-pictures.tsx` |
 | The arrow of a next or previous card moves 4px in its direction | Our choice | `project-detail.module.css` |
-| A shape leans up to 6px toward the mouse, the large form of a page up to 12px | Our choice | `data-lean` **new** for any shape; Home had its own |
+| A shape leans up to 6px toward the mouse, the large form of a page up to 12px, that of Home up to 20px | Our choice | `data-lean` **new** for any shape |
 | A soft light follows the mouse on a large card | Our choice | `data-light` **new**: the code was there, but no card could use it |
 | On Home, a circle under the mouse shows a second layer of the statement | Exception to rule 7, asked for. Touch shows the finished words | `svg-mask-effect.tsx` |
 | Reduced motion: fades instead of sliding or scaling, no parallax or shape morph | Official [4] | Built into every part |
@@ -103,7 +108,7 @@ Measured on this site. Each of these was tried and taken out again.
 - **An inherited value that changes on the root**, or reading a size right after changing the root. Either restyles all 700 to 900 elements, about 200 ms on a slow phone. Every `--name` is inherited unless `@property` says `inherits: false`. Then give it to the few parts that need it, as `--card-room` does.
 - **A clip over the whole page.** Every frame draws the page again. The theme circle takes 380ms, not the 500ms of the default spring.
 - **A scroll timeline on many items.** Every waiting item is restyled on every frame. Reveals dropped 23% of their frames that way, and 6% when they run on time.
-- **Turning an element that has a `clip-path`.** It needs a layer and a mask of its own, and all that is painted after it gets more layers: 22 instead of 5 on Home. Turn the points of the outline.
+- **Turning an element that has a `clip-path`.** It needs a layer and a mask of its own, and all that is painted after it gets more layers: 22 instead of 5 on Home. Turn the points of the outline. The poster on Home turns its form all the same. There is only one, and only the few words and buttons of the poster are painted after it: 7 more layers on a computer and 5 on a phone. `will-change` makes them before anything moves, and it misses no frames.
 - **`var()` in keyframes.** It is read again on every frame. Write the value out.
 - **Many parts that start together.** 53 weeks of the calendar, each with a fade and a rise of its own, dropped 2 to 8% of the frames. One soft edge that moves over the whole chart (`mask-position`) drops none.
 - **A bar that grows in width.** What stands beside it moves on every frame, and that counts as a layout shift (CLS). Make both as wide as the whole and clip them.
@@ -127,10 +132,10 @@ Measured on this site. Each of these was tried and taken out again.
 Also measured here, on a processor that is really 4 times slower, with 1.6 Mbps.
 
 - **A size container** (`container-type`), or `cqi` and its relatives, on something that is there when a page opens. Chrome then lays out the whole page as soon as the HTML is complete, before the fonts are there, and once more with them: 100 to 300 ms on the pages with a colored panel. Sizes come from `--page-width` instead.
-- **Many small parts just below the first screen.** Chrome lays out about a screen and a half more than can be seen. The wall of skills has about 60 forms, each with its own outline and size: 300 ms. All groups but the first have `next-frame` now.
+- **Many small parts just below the first screen.** Chrome lays out about a screen and a half more than can be seen. The wall of skills has about 60 forms, each with its own outline and size: 300 ms. All groups but the first have `next-frame` now. The six widgets on Home took about 70 of the 166 ms that the first layout of the page needed, and have it too. They have it at every width: on a computer they held up the first picture of the loader by three frames.
 - **Reading a style before the first paint** (`getComputedStyle`), such as the name of a font. It makes the browser lay out the page to answer. `document.fonts` knows the names without that. What the first paint does not need waits for it: `requestAnimationFrame`, then `setTimeout`.
 - **Scripts in a server component.** They are in the HTML, and all of their text is in the page's data once more: 7 KB, zipped. `<StartScripts>` is a client component whose text the build leaves out of the browser's files.
-- **One more stylesheet.** The first paint waits for all of them. Home has one, every other page two, and it should stay that way. The build never joins the global styles with a CSS module that a second part loads by itself. A single helper, imported from the color picker by the card for photos, was enough to split the first file on every page. So: what Home shows is in `styles/`, what one other page shows is in a module or beside its component, and a helper that two parts share lives in `lib/`. To check, count the `rel="stylesheet"` links in the HTML of a build.
+- **One more stylesheet.** The first paint waits for all of them. Every page has two, and it should stay that way: the one of all pages (`app/globals.css`) and its own. Home's own is made of four files in `styles/`, imported in `home-page.tsx`. They were in the first one before, so that Home had only one to wait for. With the poster and the widgets that one got so large that the build cut it in two, on every page. Now the other pages load 3 KB less than before, zipped. The build never joins the global styles with a CSS module that a second part loads by itself. A single helper, imported from the color picker by the card for photos, was enough to split the first file on every page. So a helper that two parts share lives in `lib/`. To check, count the `rel="stylesheet"` links in the HTML of a build, as the responsive suite does.
 - **Code for something that only a few open**, such as the card for a photo. `lazy()` loads it, and whatever leads there asks for it ahead.
 
 The browser never says why it lays out a page. A recording with the category `disabled-by-default-devtools.timeline` shows each layout with its time and size.
@@ -203,7 +208,7 @@ const opener = useDialogSource(); // lib/grow-from-source.ts
 ```
 
 - The form is so large that the edge of the panel cuts it off. It leans toward the mouse, turns into `change` under it or for a moment after a tap, and turns with the scroll. The icon or the letters on it stay still.
-- `<PageHeader>` waits until all of its words are there, because they stand at the bottom. When they start at the top, use `<Stage growing>`: then the first ones are there at once.
+- `<PageHeader>` waits until all of its words are there, because they stand at the bottom. When they start at the top, use `<Stage growing>`: then the first ones are there at once. A form at the bottom of such a panel waits for the end of it, or it would move down with every line.
 - `--stage-unit` is a hundredth of the room for the words. Everything on the panel follows it.
 - `public/offline.html` is a copy of the 404 page with a few lines of script of its own, because without a connection it can load nothing. Change both together, and raise `CACHE_VERSION` in `public/sw.js`. A test compares them.
 
@@ -247,15 +252,27 @@ const opener = useDialogSource(); // lib/grow-from-source.ts
 - What the visitor jumps over just stands there. What leaves the screen while it rises is in place at once. Nothing rises a second time.
 - Nothing rises without that mark. The reveal that once did it for whole pages is gone.
 
-### A shape that follows the scroll
+### The poster on Home
 
-- `<MorphingShape scrollShape="clover">`: over the first 640px of scrolling the shape turns a quarter and becomes a clover, and goes back the same way. Hover, press and selection keep working on top of it.
-- Only the outline turns. Words go next to the shape, not into it.
-- Chrome and Edge 115, Safari 26 and Firefox 159 have scroll timelines [8]. In older browsers, and with reduced motion, the shape just stands there.
+- The name is there twice: once on the color, and once in the form, in the color of the panel. The form turns, and the second name turns back at the same speed, so both stay in one place. Where the form is, one sees the second one. The outline cuts it off, no script does.
+- Three things move the form, each on a property of its own, so none waits for another: the endless turn (`transform`, CSS), the swing with the change of form (`rotate` and `clip-path`, `playMotion`) and the lean (`translate`). The words in it do the opposite of each: `.poster-still` for the first two, `data-lean-hold` for the last.
+- A form has to turn around its own middle, `50% 50.99%`, not around that of its box. The four forms are made to fit into one circle, so none sticks out while it turns (`shapesInTurn`).
+- Firefox stretches an outline from an `<svg>` over everything in the element, also over what reaches out of it. So the form has `overflow: clip`.
+- It rests while it is off the screen, in a hidden tab, with reduced motion and after a press on the button.
+- There are three layouts: words beside the form, words above it (phones, and windows that are tall enough), and a phone held sideways. All sizes come from the width of the window, in `styles/poster.css`: the letters are 2.556 times as wide as their font size.
+- The words are never on the form, the buttons are on the first screen, and the two names are one. The responsive suite checks all three, also in nearly square and in zoomed windows.
+- Whatever stands above the form is no wider than its contents. Otherwise it takes the press that is meant for the form.
+- To change the forms, change `POSTER_FORMS` in `lib/home-forms.ts`.
+
+### The widgets on Home
+
+- Each one is an item of a list with a form, one number and one place it leads to (`components/home/widgets.tsx`). Without its number a widget is not there, and the rest closes up.
+- Everything in a widget is measured in `--u`, a hundredth of its width. So they look the same at every size, and only small words have a smallest size of 12 to 15px.
+- For a form that turns into another one, add `change` to its `<MaterialForm>`. `<TurningForms>` around them does the rest.
 
 ### A line that fills with the scroll
 
-- The line is CSS alone: a `view()` timeline. The shapes beside it have `data-ahead` until an `IntersectionObserver` sees them above the same place on the screen.
+- The line is CSS alone: a `view()` timeline. Chrome and Edge 115, Safari 26 and Firefox 159 have it [8]. The shapes beside it have `data-ahead` until an `IntersectionObserver` sees them above the same place on the screen.
 - Why not all in CSS: a scroll timeline sets values, but it starts no spring. In Safari and Firefox a transition does not begin when a keyframe changes its value.
 - The finished timeline is the normal look. The rings exist only where scroll timelines and scripts work and motion is wanted. So there is nothing to undo without them, on paper or with reduced motion.
 - `data-ahead` is there from the first paint. The first look at the page sets everything without a spring (`data-still`), so "back" opens it as it was left.
@@ -300,7 +317,7 @@ The result of the contact form is another element than the button. It looks like
 
 ### Mouse only
 
-- `data-lean` on the still box around a shape: the shape glides up to 6px toward the mouse. Words on it are a second child with `data-lean-still`, and stay where they are. A rule that switches a transition off for the whole shape also stops the glide, and it jumps from place to place: name only the property that must not move by itself. The number is the way from one side to the other: `data-lean="6"` for a screenshot is up to 3px, `data-lean="24"` for the form of a page up to 12px.
+- `data-lean` on the still box around a shape: the shape glides up to 6px toward the mouse. Words on it are a second child with `data-lean-still`, and stay where they are. A rule that switches a transition off for the whole shape also stops the glide, and it jumps from place to place: name only the property that must not move by itself. The number is the way from one side to the other: `data-lean="6"` for a screenshot is up to 3px, `data-lean="24"` for the form of a page up to 12px. When not the first child should lean, mark the one that does with `data-lean-part`, and what must stay in place inside it with `data-lean-hold`.
 - `<span data-light />` as the last child of a large card with its own background. The light lies under the content and takes the place of the even hover tint: both together left small text with too little contrast.
 - Both stop when the element leaves the screen, on scroll, on Tab, in a hidden tab and with reduced motion.
 
@@ -311,7 +328,7 @@ This is the complete list. An effect that is not in it is a mistake, or belongs 
 | Page | Standout | Answers to a mouse, a finger or a key | By itself, or with the scroll |
 | --- | --- | --- | --- |
 | Every page | The selection slides to its new place, and the page follows in the same direction. The form of the last page turns into that of the new one | Ripple and state layer. A pressed control changes its corners, under a finger also its size. The logo changes its shape. Search, More, palette and shortcuts open out of their button and return to it. The theme options give way. A theme spreads from its control, a palette blends in, the color of a photo spreads from the photo. Sheets follow the finger. Toasts go up | The header gets its surface. The large form at the top turns with the scroll |
-| Home | The carousel: items grow and shrink into their next size as the row moves | The hero shape leans and changes when it is pressed. The project in front: shape, picture and light. It opens into its page. The arrow of the main button. The shape on the building banner. The second layer of the statement. The 3D pass opens out of its button | The hero shape turns with the scroll. The number shapes, once. What is below the first screen rises in, once |
+| Home | The form of the poster: it turns, becomes another one every few seconds, and colors the letters of the name on its way | The form leans, and changes when it is pressed. The arrow of the main button. The forms and the corners of the widgets. The carousel: items grow and shrink into their next size as the row moves. The project in front: shape, picture and light. It opens into its page. The shape on the building banner. The second layer of the statement. The 3D pass opens out of its button | The form of the poster. The hands of the clock, and the wave of LeetCode, once. What is below the first screen rises in, once |
 | Projects | Filtering: cards travel, grow in and shrink away as one group | The form leans and changes. Cards: shape, picture, light and shadow. A card opens into its page. The icons of the rows. The search bar and the chips. The menu opens out of its chip, the preview out of its card or row | The count rolls after a filter. The shape of the empty list, once |
 | Project page | The card becomes the panel at the top, and returns | On a phone, the toolbar: its large button grows in when the one on the page has left. The screenshot leans. Pictures open out of their place and can be swiped. Next and previous: the shape, the arrow, and the page comes from that side | The shape behind the screenshot is slower than the page. The mark and the wavy line beside the contents. The feature icons, once |
 | About | The timeline: its line fills, and each shape grows from a ring into its full form | The form leans and changes. The icons of the community cards | Schools and learning rows rise in, once |
@@ -360,3 +377,4 @@ One thing does not follow the rules: the loader's Skip button lifts and leans to
 14. https://m3.material.io/components/carousel/specs and https://m3.material.io/components/carousel/guidelines
 15. https://m3.material.io/components/toolbars/guidelines
 16. https://m3.material.io/styles/color/dynamic/user-generated-source
+17. https://m3.material.io/components/loading-indicator/guidelines

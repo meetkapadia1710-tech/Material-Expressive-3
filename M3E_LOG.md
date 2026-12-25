@@ -2,6 +2,88 @@
 
 Newest first.
 
+## Home as a poster, with widgets (26 December 2026)
+
+On the branch `m3e-home`, from `m3e-bold` (`0fce3b8`). Not pushed, not merged and not deployed. The rows for a real phone are 37 to 40 in `DEVICE_TEST_SHEET.md`. `M3E_RULES.md` and `M3E_MOTION.md` say for each part what is official and what is our choice.
+
+### 1. What is new
+
+| | What a visitor sees |
+| --- | --- |
+| **Poster** | "Meet." is as wide as the screen. A large form lies over it, turns slowly and becomes another one every six seconds. The letters change their color exactly where the form is. It leans toward the mouse, a press makes it change at once, and a button stops it. The headline and the three buttons are on the first screen, down to phones of 320 by 568px |
+| **Widgets** | Instead of four gray boxes: a clock that runs, the CGPA, "Open to internships", LeetCode, GitHub and the projects. Each one has a color of its own and a form, LeetCode a wave. Each but the clock opens the place where there is more. The forms change under the mouse, with the keyboard and under a finger |
+
+- **What moved:** the introduction, the tags, the links to GitHub and LinkedIn, the 3D pass and the banner "Currently building" stand below the poster now. The résumé and Contact are two square buttons beside "Explore My Work".
+- **New on Home:** the contributions on GitHub, the same number as on Achievements. How many of the LeetCode problems are easy, medium and hard is a wave now.
+- **What Home does not show any more, but still tells a screen reader:** how many of the projects are live or have their code online, the college beside the CGPA, and the UTC offset beside the time. The buttons for the résumé and Contact show a sign instead of words, with the name in a tooltip.
+- **Not touched:** the loading screen, all palettes, the header, the carousel and everything below it.
+
+### 2. Tried and taken back
+
+| What | Why | Instead |
+| --- | --- | --- |
+| Laying the widgets out together with the first picture | On a slow phone the first layout took 166 ms instead of 98, and the name appeared 0.15 s later. Nobody sees the widgets in the first picture | They wait for the next frame (`next-frame`), with their exact height, so nothing moves. The first layout is 96 ms now. Computers got the same later, see below |
+| All styles of Home in the file of all pages | It got so large that the build cut it in two, so every page waited for one more file | Home has a file of its own. The other pages load 3 KB less than before |
+| Working out the four forms of the poster a second after the page | It was meant to save the one frame that the first turning widget costs, and hardly did. On a slow phone it is up to 60 ms of work while the page still loads | They are worked out with the first change. That misses no frame, because the form turns on by itself meanwhile |
+
+### 3. Found and fixed
+
+| Where | Problem | Now |
+| --- | --- | --- |
+| Home on a computer. New in this branch | The row with the three buttons was as wide as the panel and lay invisibly over the form. A press beside the buttons did nothing | The row ends with its last button. The new browser check found it, and it presses there every time now |
+| Home in nearly square windows, such as half of a Full HD screen, and in low ones between 600 and 839px. New in this branch | The buttons ended just below the first screen | There the words stand beside the form, as in wide windows. The suite now asks for the buttons on the first screen, not only for the title, and that found it |
+| Loading screen on a computer. New in this branch | On a slow processor its first picture came three frames later, because the page below it had more to lay out. Its test still passed. Only 20 runs of each version in turn showed the difference: 20.2 % of the steps without a new picture, 17.3 before | The widgets wait for the next frame here too: 15.6 %, 18.4 before in the same runs. The loading screen itself was not touched |
+| Contact, the toolbar of a project, Résumé, Projects and the footer. Older, `m3e-bold` has it too | On a slow connection a page comes in pieces. When the rest came, something jumped: the form on Contact by 620px (CLS 0.08), the toolbar by up to 166px (0.02), an address on Résumé into the next line (0.02), the others by a few pixels. One of the 87 page loads for the fonts showed it | These parts wait until they are complete. Nine pages were cut in two at up to 100 places each, at 390, 768 and 1440px: nothing jumps in 2,250 page loads. What still moves, such as a name on a form of Skills when just this form is cut in two, scores 0.00003 or less. The suite cuts every page at 12 places now. Home had no such jump |
+| Paper | The new Home was cut off at the right, and showed the signs for pause and mail | It prints the words and numbers only |
+| Windows under 320px | The last of the three buttons was cut off | They go on in a second row |
+| Wider lines and letters, as some visitors set them | Numbers and the name slid down | They stay in their place. The name is cut off at the right then, but it also stands in the header |
+| Tooltip on every page. Older | Beside the edge of the screen it was squeezed, and broke into two lines | It keeps its width and moves aside |
+| Firefox | An outline from an SVG is stretched over what reaches out of its element. The form was too large there | `overflow: clip`, now a rule in `M3E_RULES.md` |
+
+### 4. Results
+
+**Checks.** 204 unit tests, lint, types, build. The responsive suite in 25 parts, three at a time: all pass. New in it are the poster, the widgets, the clock, windows that are nearly square, low or zoomed, and pages that arrive in two pieces. The WCAG 2.2 A and AA rules on Home while it is in use, in 15 palettes, light and dark, at 390 and 1440px: 60 runs, no finding. A new unit test checks the contrast of every pair of colors on the poster and the widgets in all palettes.
+
+**Mouse, touch, keyboard, reduced motion, rapid input, back and forward** on Home: all work. 14 quick presses on the form, 9 on the pause button and 30 quick moves over the widgets leave everything as it should be.
+
+**Other engines.** The poster in six window sizes and the widgets look the same in the engines of Safari and Firefox, except for the weight of the letters, which Safari's engine for Windows does not draw.
+
+**Fonts.** 87 page loads with the fonts on time, 1.2 s late and missing: nothing moves. Chrome on Linux can draw letters as wide as whole pixels. Worked out for 261 window sizes, the headline then still has 1 % to spare in its lines.
+
+**Loading** on a phone with a processor that is really 4 times slower and 1.6 Mbps. CLS is 0 everywhere.
+
+| Median | LCP before | LCP now | Longest task before | Now | Blocked before | Now |
+| --- | --- | --- | --- | --- | --- | --- |
+| Home, 19 loads each | 1.16 s | 1.16 s | 221 ms | 228 ms | 338 ms | 282 ms |
+| Projects, 5 | 1.15 s | 1.10 s | 207 ms | 218 ms | 259 ms | 239 ms |
+| About, 4 or 5 | 1.13 s | 1.17 s | 219 ms | 223 ms | 331 ms | 206 ms |
+| Skills, 4 | 1.28 s | 1.22 s | 219 ms | 229 ms | 359 ms | 381 ms |
+
+Home sends 35 KB less, because most of it needs no script any more.
+
+**Lighthouse.** Accessibility 100 and CLS 0 on Home, Projects and Achievements. Home over HTTP/2, which the live site uses, 5 runs each: score 96 as before, LCP 1.10 s, before 1.13. Over HTTP/1.1 its estimate is 1.06 s instead of 0.91, as on the other pages: Home has two stylesheets now, like them, and there the second one costs a connection of its own. Its Speed Index is higher, 3.99 s instead of 1.66. It compares every moment with the last picture. That is full of color now and keeps moving, and the loading screen before it is not.
+
+**Frames,** counted as in the motion section below. Share of steps without a new picture on the slowed processor:
+
+| What happens | Before | Now |
+| --- | --- | --- |
+| Scrolling Home with the wheel | 0.0 % | 0.0 % |
+| Swiping Home, 8 rounds | 1.0 | 0.5 |
+| Page change with a mouse | 12.2 | 11.9 |
+| Page change with a finger | 37.2 | 27.6 |
+| Pressing the large form, mouse and finger | 2.6, 2.4 | 0.0, 0.0 |
+| The mouse on the large form | 0.0 | 0.0 |
+| The form turns, nobody does anything, 1440 and 390px | – | 0.0, 0.1 |
+| The mouse over all widgets | – | 0.8 |
+| Loading screen on a computer, 20 runs each | 18.4 | 15.6 |
+
+- **The widgets under the mouse** miss one frame, once: when the first form turns, its outlines are worked out.
+- **The page is longer:** 4,449px instead of 3,766 at 1440px, and 5,126 instead of 4,808 at 390px. The poster takes the whole first screen, and what stood beside the form before stands below it now.
+
+### 5. Open
+
+- Rows 37 to 40 on a real phone.
+
 ## Big shapes and color (25 December 2026)
 
 On the branch `m3e-bold`, from `m3e-type` (`b4cd866`). Not merged and not deployed. The rows for a real phone are 31 to 36 in `DEVICE_TEST_SHEET.md`. `M3E_RULES.md` and `M3E_MOTION.md` say for each part what is official and what is our choice.
