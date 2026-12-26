@@ -35,11 +35,11 @@
   /* 100vw counts a scrollbar too, and in CSS nobody can tell if there is one: half of it. */
   --poster-bar: 0px;
   /* The letters are 2.556 times as wide as their font size. The headline gets the width that is left
-     beside the form, 16.2 times its font size for two lines or 11.9 times for three. That is enough
+     beside the form, 16.5 times its font size for two lines or 12.6 times for three. That is enough
      also on Linux, where every letter can be as wide as whole pixels. */
   --poster-full: calc((var(--poster-width) - 2 * var(--poster-side) - var(--poster-bar)) / 2.556);
   --poster-column: calc(1.02 * var(--poster-width) - 1.01 * var(--art-most) - var(--poster-side) - 16px);
-  --poster-headline: max(23px, var(--poster-column) / 16.2);
+  --poster-headline: max(23px, var(--poster-column) / 16.5);
   --poster-letters: clamp(.7 * var(--poster-full), (var(--poster-height) - var(--poster-top) - 32px - var(--poster-lines) * 1.08 * var(--poster-headline) - 20px - var(--poster-button) - var(--poster-gap) - var(--poster-foot)) / .74, var(--poster-full));
   --art-most: calc(1.63 * var(--poster-full));
   --art: min(1.8 * var(--poster-letters), var(--art-most));
@@ -134,7 +134,7 @@
 
 /* ---- Three lines of headline where the window is not that flat ----------------- */
 @media (--medium), (840px <= width < 1360px) and (max-aspect-ratio: 5/3), (1360px <= width < 1640px) and (height >= 850px), (width >= 1640px) and (height >= 930px) {
-  .hero { --poster-lines: 3; --poster-headline: calc(var(--poster-column) / 11.9); }
+  .hero { --poster-lines: 3; --poster-headline: calc(var(--poster-column) / 12.6); }
 }
 /* And large buttons, the next official size, where they fit. Beside them the form is a little smaller. */
 @media (1360px <= width < 1640px) and (height >= 850px), (width >= 1640px) and (height >= 930px), (width >= 750px) and (max-aspect-ratio: 9/10) and (height >= 860px) {
@@ -152,7 +152,7 @@
     --poster-foot: 20px;
     --poster-corner: 44px;
     --poster-lines: 3;
-    --poster-headline: min((var(--poster-width) - 2 * var(--poster-side) - 2 * var(--poster-bar)) / 11.9, 60px);
+    --poster-headline: min((var(--poster-width) - 2 * var(--poster-side) - 2 * var(--poster-bar)) / 12.6, 60px);
     /* The letters go a little further out than the text. */
     --poster-full: calc((var(--poster-width) - 1.5 * var(--poster-side) - var(--poster-bar)) / 2.556);
     --poster-letters: var(--poster-full);
@@ -171,15 +171,20 @@
 @media (--medium) and (max-aspect-ratio: 1/1) { .hero { --poster-height: min(100svh - 82px - var(--safe-top), 2 * var(--poster-width)); } }
 @media (--compact) {
   .hero { --poster-height: calc(100svh - 72px - var(--safe-top) - var(--bottom-bar-height) - var(--safe-bottom)); margin-block: 4px 28px; }
+  .hero-eyebrow { margin-inline-end: 40px; }
   .hero-actions { justify-self: stretch; }
   .hero-actions .button { flex: 1; --button-space: 8px; white-space: nowrap; }
   .hero .poster-pause { top: 10px; right: 10px; }
 }
 @media (--compact) and (height < 620px) { .hero { --poster-top: 16px; --poster-foot: 16px; --message-size: .085; --message-x: -.04; --message-y: -.2; } }
 /* The narrow official width, for the words on the button beside them. */
-@media (width < 380px) { .hero-actions .m3-icon-button { width: 48px; } }
-@media (width < 350px) {
+@media (width < 380px) {
   .hero-actions { gap: 6px; }
+  .hero-actions .button { --button-space: 6px; }
+  .hero-actions .m3-icon-button { width: 48px; }
+}
+@media (width < 360px) {
+  .hero-eyebrow { gap: 0 .35em; }
   .hero-actions .button { --button-space: 5px; & > svg { display: none; } }
 }
 @media (--medium) and (max-aspect-ratio: 1/1), (--expanded) and (max-aspect-ratio: 9/10) { .hero { --poster-side: 40px; --poster-top: 40px; --poster-foot: 32px; --poster-corner: 52px; } }
@@ -196,7 +201,7 @@
     --name-start: var(--name-area);
     --poster-full: calc((var(--poster-width) - var(--name-area) - var(--poster-side) - var(--poster-bar)) / 2.556);
     --poster-letters: var(--poster-full);
-    --poster-headline: calc((var(--name-area) - var(--poster-side) - 16px) / 11.9);
+    --poster-headline: calc((var(--name-area) - var(--poster-side) - 16px) / 12.6);
     --art: min(1.25 * (var(--poster-width) - var(--name-area)), 1.15 * var(--poster-height));
     --art-middle: max(var(--name-area) + .505 * var(--art), 1.03 * var(--poster-width) - .505 * var(--art));
     --art-rise: calc(.5 * var(--poster-height) - var(--poster-foot) - .49 * var(--art));
