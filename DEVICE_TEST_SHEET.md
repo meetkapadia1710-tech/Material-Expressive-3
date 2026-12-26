@@ -1,10 +1,12 @@
 # Real-Device Test Sheet (iOS Safari & Android Chrome)
 
-Run this ordered checklist against the deployed preview (for example `https://meet-material-portfolio.vercel.app`) on:
+Run this ordered checklist on the live site, https://meet-material-portfolio.vercel.app, on:
 1. **Real iPhone (iOS Safari)** — portrait + landscape, notch / Dynamic Island + Safari bottom address bar.
 2. **Real Android Phone (Android Chrome)** — portrait + landscape, gesture navigation bar + vibration hardware.
 
 Record **Pass / Fail** and attach or name a **Screenshot** for each row.
+
+Everything below is on the live site since 26 December 2026, so no preview and no login is needed. Rows 12, 13, 20 and 26 describe pages as they were before. Leave them out: rows 37, 39, 32 and 31 take their place.
 
 ---
 
@@ -24,9 +26,7 @@ Record **Pass / Fail** and attach or name a **Screenshot** for each row.
 
 ---
 
-## Motion (branch `m3e-motion`)
-
-Run these on the preview of the branch, not on the live site: https://material-expressive-3-git-m3e-motion-meet-kapadia-s-projects.vercel.app. It asks for your Vercel login once, so sign in on each phone first.
+## Motion
 
 The motions were tested on a computer, in Chrome and in the engines of Safari and Firefox, with simulated touch. What only a real phone can show is how they feel, and rows 15, 17 and 21 most of all. If a row fails, copy it to "Phone problems to fix first" in `M3E_MOTION.md`.
 
@@ -50,9 +50,7 @@ The motions were tested on a computer, in Chrome and in the engines of Safari an
 
 ---
 
-## Color (branch `m3e-color`)
-
-Run these on the preview of this branch. It exists once the branch is on GitHub.
+## Color
 
 | # | URL Path | Check & What to Look For | iPhone (Safari) — Pass / Fail | Android (Chrome) — Pass / Fail | Screenshot |
 | --- | --- | --- | --- | --- | --- |
@@ -62,9 +60,9 @@ Run these on the preview of this branch. It exists once the branch is on GitHub.
 
 ---
 
-## Typeface (branch `m3e-type`)
+## Typeface
 
-Run this on the preview of this branch: https://material-expressive-3-git-m3e-type-meet-kapadia-s-projects.vercel.app. It asks for your Vercel login once, so sign in on each phone first. How the letters are drawn on an iPhone could not be tried on a Windows computer.
+How the letters are drawn on an iPhone could not be tried on a Windows computer.
 
 | # | URL Path | Check & What to Look For | iPhone (Safari) — Pass / Fail | Android (Chrome) — Pass / Fail | Screenshot |
 | --- | --- | --- | --- | --- | --- |
@@ -72,9 +70,9 @@ Run this on the preview of this branch: https://material-expressive-3-git-m3e-ty
 
 ---
 
-## Color, shapes and photos (branch `m3e-bold`)
+## Color, shapes and photos
 
-Run these on the preview of this branch: https://material-expressive-3-git-m3e-bold-meet-kapadia-s-projects.vercel.app. It asks for your Vercel login once, so sign in on each phone first. On a computer, all five parts passed in Chrome and in the engines of Safari and Firefox, with simulated touch. What a computer cannot show is how they feel in the hand, the phone's own share sheet, and the camera. Rows 20 and 26 describe Skills and the 404 page as they were before: on this branch, rows 32 and 31 take their place.
+On a computer, all five parts passed in Chrome and in the engines of Safari and Firefox, with simulated touch. What a computer cannot show is how they feel in the hand, the phone's own share sheet, and the camera.
 
 | # | URL Path | Check & What to Look For | iPhone (Safari) — Pass / Fail | Android (Chrome) — Pass / Fail | Screenshot |
 | --- | --- | --- | --- | --- | --- |
@@ -87,9 +85,9 @@ Run these on the preview of this branch: https://material-expressive-3-git-m3e-b
 
 ---
 
-## The new Home (branch `m3e-home`)
+## The new Home
 
-This branch is not on GitHub yet, so it has no preview yet. On a computer, all of it passed in Chrome and in the engines of Safari and Firefox, with simulated touch. Rows 12 and 13 describe Home as it was before: on this branch, rows 37 and 39 take their place.
+On a computer, all of it passed in Chrome and in the engines of Safari and Firefox, with simulated touch.
 
 | # | URL Path | Check & What to Look For | iPhone (Safari) — Pass / Fail | Android (Chrome) — Pass / Fail | Screenshot |
 | --- | --- | --- | --- | --- | --- |
