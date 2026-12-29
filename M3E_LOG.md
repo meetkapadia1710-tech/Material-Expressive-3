@@ -2,6 +2,48 @@
 
 Newest first.
 
+## Faster taps, and links straight to a section (30 December 2026)
+
+On the branch `m3e-fluid`. Not pushed, not merged and not deployed. Nothing looks different. The rules are in `M3E_MOTION.md` under "What costs frames".
+
+### 1. What changed
+
+| Where | Cause | Now |
+| --- | --- | --- |
+| Every dialog on phones and tablets | The browser works out the styles of the whole page when a dialog opens. Only parts more than half a screen away were left out, and no tiles on Skills | Everything that is not on the screen is left out until the dialog closes, the tiles too. It is decided at the press, before the dialog is in the document |
+| Opening More | Its 113 elements were made at the tap, and the bar measured its indicator just before the sheet opened, so the browser laid out the page twice | React makes the sheet ahead when it has nothing else to do. The sheet opens first, then the indicator measures |
+| Opening a skill | All of about 50 tiles were drawn again | Only the tile that was pressed |
+| A tap on a section, such as on Achievements | An inherited value changed for the whole page: 510 elements | Not needed once everything is laid out, so it stays off then |
+| A link from another site straight to a section, on tablets | The typeface arrived while the page was on its way, and the sections above became shorter. It ended up to 200px too far | For one second the page follows the section, until the visitor touches anything. A reload is left alone |
+
+### 2. Results
+
+A phone of 390 by 844px at three times the pixels. The version before and this one ran in turn, a new visit for every tap. From the moment the finger lifts to the next picture, medians. Google calls up to 200 ms good.
+
+| Tap | Processor 4 times slower, before | Now | 6 times slower, before | Now |
+| --- | --- | --- | --- | --- |
+| More, on Home | 264 ms | 184 ms | 352 ms | 272 ms |
+| More, on About | 184 ms | 136 ms | 312 ms | 248 ms |
+| A skill | 184 ms | 184 ms | 352 ms | 300 ms |
+| A section on Achievements | 136 ms | 96 ms | 264 ms | 164 ms |
+| The filters on Projects | 112 ms | 88 ms | 176 ms | 164 ms |
+| The filters on Skills | not measured | not measured | 220 ms | 176 ms |
+| Quick preview of a project | 144 ms | 128 ms | 252 ms | 248 ms |
+| Easy, Medium, Hard | 128 ms | 128 ms | 184 ms | 196 ms |
+
+3 runs each at 4 times, 8 at 6 times. Two runs of the same version differ by up to 40 ms, so the last two rows are unchanged. At 4 times, which is what Google's own test uses, every tap is below 200 ms. At 6 times More, a skill and the quick preview are not. What is left there is mostly what stands on the screen, and leaving that out would show.
+
+**Links straight to a section,** with a typeface that arrives 80 to 600 ms late: at 390, 600, 768 and 1440px all end at the section. Before, they ended 81px too far at 600px and 198px too far at 768px.
+
+**Tried and left out.** Laying out the texts of a dialog once beforehand: no gain that can be told from the noise. Rewriting expensive CSS rules: matching all rules takes 5 of 91 ms, so there is nothing to win.
+
+**Checks.** 206 unit tests, lint, types, build, the loading screen's own test, and the whole responsive suite in four parts. It has two new checks: direct links while the typeface is late, and the tiles on Skills that rest behind a dialog. Both fail on the version before. No layout shift in 88 page changes and in 48 windows with jumps. Scrolling Skills, Achievements and Projects drops as few frames as before. 390, 768 and 1440px with mouse, touch, keyboard, reduced motion, quick presses, back and forward: all work. The five longest pages are pixel for pixel the same at the three widths, apart from the times they show: the clock on Home and the last update on Achievements. No error in the browser on 120 visits.
+
+### 3. Open
+
+- Measured in Chrome on a processor that was slowed down, not on a phone. Rows 44 and 45 in `DEVICE_TEST_SHEET.md` are for that.
+- When the typeface comes too late for a visit, the page keeps its stand-in fonts, and Home is 27px longer on a phone. The version before does the same.
+
 ## Smoother on phones, page by page (29 December 2026)
 
 On the branch `m3e-fluid`, from `main` (`740935a`). Not pushed, not merged and not deployed. Nothing looks different; the colors, the content, the layout and the loading screen were not touched. The rules are in `M3E_MOTION.md` under "What costs frames".
@@ -79,7 +121,7 @@ A phone of 390 by 844px at three times the pixels, on a processor slowed down 6 
 
 - All of this is measured in Chrome with a processor that was slowed down, not on a phone. Rows 41 to 43 in `DEVICE_TEST_SHEET.md` are for that.
 - Changing between light and dark still drops 22 to 24 frames while the color spreads, as before. The whole page changes its color there.
-- Older: opened cold on a tablet, a link straight to a section such as `/achievements#achievement-github` lands about 200px too far. The typeface arrives while the page is on its way there. From within the site it lands right.
+- Older: opened cold on a tablet, a link straight to a section lands about 200px too far. Fixed on 30 December, see above.
 
 ## Home as a poster, with widgets (26 December 2026)
 
