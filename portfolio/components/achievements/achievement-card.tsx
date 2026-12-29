@@ -4,14 +4,9 @@ import { MorphingShape, type ShapeName } from "@/components/motion/morphing-shap
 import { achievementsPageCopy as copy } from "@/content/achievements";
 import type { Achievement } from "@/content/types";
 import { isRealCredentialId } from "@/lib/achievements";
+import { documentIcon } from "@/lib/document-icon";
 import styles from "./achievements-page.module.css";
 import { CopyCredentialId } from "./copy-credential-id";
-
-function documentIcon(label: string): IconName {
-  if (/github|repo|code/i.test(label)) return "github";
-  if (/case.study|project|demo/i.test(label)) return "layers";
-  return /verify/i.test(label) ? "shield" : "file";
-}
 
 /** A document that can be opened is a chip. One that cannot is only named. */
 function DocumentLabel({ label, url }: { label: string; url: string | null }) {
@@ -25,7 +20,7 @@ function DocumentLabel({ label, url }: { label: string; url: string | null }) {
 }
 
 /**
- * One card for experience, hackathons and certifications. Every part has its own row
+ * One card for certifications. Every part has its own row
  * in the grid of the list, so the same parts line up from card to card.
  */
 function AchievementCard({ entry, icon, shape }: { entry: Achievement; icon: IconName; shape: ShapeName }) {

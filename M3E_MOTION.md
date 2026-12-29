@@ -15,7 +15,7 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 12 to 26 and
 3. **Reuse.** Keep the current springs, `MorphingShape`, `MaterialForm`, `useItemMotion`, the navigation indicator, the ripple and the card-to-page transition. No second versions.
 4. **Transitions.** An item that opens grows from its source and returns to it. Pages move in navigation order. Everything can be interrupted and reversed.
 5. **Press.** Shape and size respond within one frame. In button groups, neighbors give way slightly. A cancelled touch does nothing.
-6. **Scroll.** Native scrolling on touch. Reveals run once, and never on the first screen or the largest item. Content is visible without scripts. CSS scroll timelines where supported, with a static fallback. Reveals are the exception, because of rule 11: they run on time.
+6. **Scroll.** Native scrolling on touch. Reveals run once, and never on the first screen or the largest item. Content is visible without scripts. CSS scroll timelines where supported [8], with a static fallback. Reveals are the exception, because of rule 11: they run on time.
 7. **Cursor.** Mouse only, and our choice. Allowed: a shape that leans slightly toward the pointer, and a soft highlight that follows it on large cards. No custom cursor, trails or moving text.
 8. **Reduced motion.** Short fades or instant changes. Instant means no transition at all (`app/globals.css`), not a very short one.
 9. **Cost.** Animate `transform` and `opacity` where possible. Shape morphs only on small areas or on the page's standout. Nothing runs offscreen or in a hidden tab.
@@ -78,7 +78,8 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 12 to 26 and
 | Shapes in a list do that one after the other, 45ms apart | Our choice | The same, with `order` **new** |
 | The shape behind a screenshot moves slower than the page: 96px over the first 800px | Our choice | `project-detail.module.css` |
 | A wavy line beside the contents shows how far the reader is | The wavy progress indicator is official [12]. Moving it with the scroll is our choice | `<SectionNav progress>` **new** |
-| A timeline: the line fills down to 60% of the screen. Each shape is a small ring until the line gets there, then it grows into its full form. The current entry grows most. Scrolling up turns it around | Our choice | `components/about/timeline.tsx` |
+| A tile of color rises in, and its form opens with it: from 40% of its size, on the same spring. Once | Our choice | `<ColorTile>`, `portfolio/styles/tiles.css` |
+| The form of a tile turns 24° while a mouse is over the tile. The tile stays as it is, because nothing opens | Our choice | The same |
 | The path of the roadmap fills once when it is first seen, up to the current stage and no further | Our choice | `data-seen` **new** |
 | On Home, the wave of LeetCode draws itself once, one level after the other, 120ms apart | The wavy line is official [12]. Drawing it once is our choice | `styles/widgets.css`, with `data-seen` **new** |
 | The hands of the clock swing from twelve to the time when they are first seen. From then on they go forward with every minute, also past twelve | Our choice | `clock-widget.tsx` **new** |
@@ -285,13 +286,6 @@ const opener = useDialogSource(); // lib/grow-from-source.ts
 - Everything in a widget is measured in `--u`, a hundredth of its width. So they look the same at every size, and only small words have a smallest size of 12 to 15px.
 - For a form that turns into another one, add `change` to its `<MaterialForm>`. `<TurningForms>` around them does the rest.
 
-### A line that fills with the scroll
-
-- The line is CSS alone: a `view()` timeline. Chrome and Edge 115, Safari 26 and Firefox 159 have it [8]. The shapes beside it have `data-ahead` until an `IntersectionObserver` sees them above the same place on the screen.
-- Why not all in CSS: a scroll timeline sets values, but it starts no spring. In Safari and Firefox a transition does not begin when a keyframe changes its value.
-- The finished timeline is the normal look. The rings exist only where scroll timelines and scripts work and motion is wanted. So there is nothing to undo without them, on paper or with reduced motion.
-- `data-ahead` is there from the first paint. The first look at the page sets everything without a spring (`data-still`), so "back" opens it as it was left.
-
 ### A list that is filtered
 
 ```tsx
@@ -346,9 +340,9 @@ This is the complete list. An effect that is not in it is a mistake, or belongs 
 | Home | The form of the poster: it turns, becomes another one every few seconds, and colors the letters of the name on its way | The form leans, and changes when it is pressed. The arrow of the main button. The forms and the corners of the widgets. The carousel: items grow and shrink into their next size as the row moves. The project in front: shape, picture and light. It opens into its page. The shape on the building banner. The second layer of the statement. The 3D pass opens out of its button | The form of the poster. The hands of the clock, and the wave of LeetCode, once. What is below the first screen rises in, once |
 | Projects | Filtering: cards travel, grow in and shrink away as one group | The form leans and changes. Cards: shape, picture, light and shadow. A card opens into its page. The icons of the rows. The search bar and the chips. The menu opens out of its chip, the preview out of its card or row | The count rolls after a filter. The shape of the empty list, once |
 | Project page | The card becomes the panel at the top, and returns | On a phone, the toolbar: its large button grows in when the one on the page has left. The screenshot leans. Pictures open out of their place and can be swiped. Next and previous: the shape, the arrow, and the page comes from that side | The shape behind the screenshot is slower than the page. The mark and the wavy line beside the contents. The feature icons, once |
-| About | The timeline: its line fills, and each shape grows from a ring into its full form | The form leans and changes. The icons of the community cards | Schools and learning rows rise in, once |
+| About | The milestones: each tile rises in and its form opens | The form at the top leans and changes. The forms of the tiles turn under a mouse | All tiles and the learning rows rise in, once |
 | Skills | A skill's form unfolds into the list of its projects, and folds up into it again | The form at the top leans and changes. A skill with a project turns into another form. Filtering: skills and headings travel, grow in and shrink away. The skill types give way. Code samples come from the side of their tab. "Copy" becomes a check | The count rolls after a filter. The path up to the current stage, once |
-| Achievements | The LeetCode ring: its parts grow one after the other, and a choice moves ring, bars and number together | The form at the top leans and changes. The shapes of the platform cards. The marked day of the calendar and its tooltip. Links to a document get round. "Copy" becomes a check | The calendar comes in as one wave, once. The mark of the section links |
+| Achievements | The LeetCode ring: its parts grow one after the other, and a choice moves ring, bars and number together | The form at the top leans and changes. The shapes of the platform cards. The forms of the tiles turn under a mouse. The marked day of the calendar and its tooltip. Links to a document get round. "Copy" becomes a check | The calendar comes in as one wave, once. The mark of the section links. The tiles rise in and their forms open, once |
 | Contact | The send button becomes the loading indicator, then the shape that confirms the message, or the button again | The form at the top leans and changes. The label and the ring of a field. Errors fade in. The topic chips. "Copy" becomes a check. The shapes behind the icons of the profile links | Nothing |
 | Resume | None | The form at the top leans and changes. The buttons. Paper stays the same | Nothing |
 | 404, offline | The form leans toward the mouse and turns into a flower under it or under a finger | The buttons only | On the 404 page the form turns with the scroll |

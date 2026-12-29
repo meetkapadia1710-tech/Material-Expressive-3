@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { WordFlow } from "@/components/ui/color-tile";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SectionNav, type PageSection } from "@/components/ui/section-nav";
@@ -6,9 +7,13 @@ import { achievementsPageCopy as copy } from "@/content/achievements";
 import { achievementsData, getAchievementsContent, type AchievementsData } from "@/lib/achievements";
 import type { CodingStatsBundle } from "@/lib/coding-stats";
 import { AchievementCards, AchievementSection } from "./achievement-card";
+import { AchievementTiles, type TileLook } from "./achievement-tiles";
 import styles from "./achievements-page.module.css";
 import { CodingProfilesSection } from "./coding-profiles-section";
 import platforms from "./platform-themes.module.css";
+
+const EXPERIENCE: readonly TileLook[] = [["tertiary", "cookie7"]];
+const HACKATHONS: readonly TileLook[] = [["primary", "clover8"], ["primary-soft", "gem"]];
 
 export function AchievementsPage({ data = achievementsData, codingStats, children }: {
   data?: AchievementsData;
@@ -36,16 +41,16 @@ export function AchievementsPage({ data = achievementsData, codingStats, childre
         <AchievementSection id="achievement-coding" title={copy.codingTitle} first>
           <CodingProfilesSection codingProfiles={data.codingProfiles} links={data.links} initialCodingStats={codingStats}>
             {content.topics.length ? (
-              <div className={styles.panel}>
-                <h3>{copy.topicsTitle}</h3>
-                <ul className={styles.tags}>{content.topics.map((topic) => <li key={topic} className="m3-tag m3-tag--inset">{topic}</li>)}</ul>
+              <div>
+                <h3 id="achievement-topics-heading">{copy.topicsTitle}</h3>
+                <WordFlow aria-labelledby="achievement-topics-heading" words={content.topics} />
               </div>
             ) : null}
           </CodingProfilesSection>
         </AchievementSection>
       ) : null}
-      {content.experience.length ? <AchievementSection id="achievement-experience" title={copy.experienceTitle}><AchievementCards entries={content.experience} icon="briefcase" shape="roundedSquare" /></AchievementSection> : null}
-      {content.hackathons.length ? <AchievementSection id="achievement-hackathons" title={copy.hackathonsTitle}><AchievementCards entries={content.hackathons} icon="rocket" shape="diamond" /></AchievementSection> : null}
+      {content.experience.length ? <AchievementSection id="achievement-experience" title={copy.experienceTitle}><AchievementTiles entries={content.experience} icon="briefcase" looks={EXPERIENCE} /></AchievementSection> : null}
+      {content.hackathons.length ? <AchievementSection id="achievement-hackathons" title={copy.hackathonsTitle}><AchievementTiles entries={content.hackathons} icon="rocket" looks={HACKATHONS} /></AchievementSection> : null}
       {content.certifications.length ? <AchievementSection id="achievement-certifications" title={copy.certificationsTitle}><AchievementCards entries={content.certifications} icon="school" shape="cookie" /></AchievementSection> : null}
       {hasContent ? null : <EmptyState icon="spark" title={copy.empty.title} text={copy.empty.description} />}
       {children}

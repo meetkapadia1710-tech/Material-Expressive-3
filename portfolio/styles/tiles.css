@@ -1,0 +1,116 @@
+/*
+ * Large tiles of color with a form on them (components/ui/color-tile.tsx). Each color is an official
+ * pair for the tile and another one for the form, so the contrast holds in every palette.
+ */
+[data-tile="primary"]       { --tile: var(--color-primary); --on-tile: var(--color-on-primary); --tile-form: var(--color-secondary); --on-tile-form: var(--color-on-secondary); }
+[data-tile="secondary"]     { --tile: var(--color-secondary); --on-tile: var(--color-on-secondary); --tile-form: var(--color-primary); --on-tile-form: var(--color-on-primary); }
+[data-tile="tertiary"]      { --tile: var(--color-tertiary); --on-tile: var(--color-on-tertiary); --tile-form: var(--color-tertiary-container); --on-tile-form: var(--color-on-tertiary-container); }
+[data-tile="primary-soft"]  { --tile: var(--color-primary-container); --on-tile: var(--color-on-primary-container); --tile-form: var(--color-inverse-surface); --on-tile-form: var(--color-inverse-on-surface); }
+[data-tile="tertiary-soft"] { --tile: var(--color-tertiary-container); --on-tile: var(--color-on-tertiary-container); --tile-form: var(--color-tertiary); --on-tile-form: var(--color-on-tertiary); }
+
+/* In the dark the main colors are light. As large as this they would glare, so the tile is dark and the form is bright. */
+:root[data-theme="dark"] {
+  & [data-tile="primary"]       { --tile: var(--color-primary-container); --on-tile: var(--color-on-primary-container); --tile-form: var(--color-secondary); --on-tile-form: var(--color-on-secondary); }
+  & [data-tile="secondary"]     { --tile: var(--color-secondary-container); --on-tile: var(--color-on-secondary-container); --tile-form: var(--color-primary); --on-tile-form: var(--color-on-primary); }
+  & [data-tile="tertiary"]      { --tile: var(--color-tertiary-container); --on-tile: var(--color-on-tertiary-container); --tile-form: var(--color-tertiary); --on-tile-form: var(--color-on-tertiary); }
+  & [data-tile="primary-soft"]  { --tile: var(--color-surface-container-high); --on-tile: var(--color-on-surface); --tile-form: var(--color-primary); --on-tile-form: var(--color-on-primary); }
+  & [data-tile="tertiary-soft"] { --tile: var(--color-surface-container-highest); --on-tile: var(--color-on-surface); --tile-form: var(--color-tertiary); --on-tile-form: var(--color-on-tertiary); }
+}
+/* In a palette made from one color the containers have that color, and the main ones are its darkest or its lightest tone.
+   No main color stands out on them in all of these palettes. */
+:root[data-color-palette="seed"] {
+  & [data-tile="primary"]      { --tile: var(--color-primary-container); --on-tile: var(--color-on-primary-container); --tile-form: var(--color-inverse-primary); --on-tile-form: var(--color-primary); }
+  & [data-tile="secondary"]    { --tile: var(--color-secondary-container); --on-tile: var(--color-on-secondary-container); --tile-form: var(--color-inverse-primary); --on-tile-form: var(--color-primary); }
+  & [data-tile="tertiary"]     { --tile: var(--color-tertiary-container); --on-tile: var(--color-on-tertiary-container); --tile-form: var(--color-inverse-primary); --on-tile-form: var(--color-primary); }
+  & [data-tile="primary-soft"] { --tile: var(--color-surface-container-high); --on-tile: var(--color-on-surface); --tile-form: var(--color-primary-container); --on-tile-form: var(--color-on-primary-container); }
+  & [data-tile="tertiary-soft"]{ --tile: var(--color-surface-container-highest); --on-tile: var(--color-on-surface); --tile-form: var(--color-tertiary-container); --on-tile-form: var(--color-on-tertiary-container); }
+}
+:root[data-color-palette="seed"][data-theme="dark"] {
+  & [data-tile="primary"], & [data-tile="secondary"], & [data-tile="tertiary"] { --tile-form: var(--color-surface-container-highest); --on-tile-form: var(--color-on-surface); }
+}
+
+.tiles { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tile {
+  --tile-pad: 40px;
+  --tile-art: 210px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 36px var(--tile-pad);
+  overflow: hidden;
+  overflow: clip;
+  border-radius: var(--shape-extra-extra-large);
+  background: var(--tile);
+  color: var(--on-tile);
+}
+.tile :is(h3, h4, p) { margin: 0; }
+.tile :is(h3, h4) { font: var(--type-headline-medium-emphasized); letter-spacing: var(--type-headline-tracking); text-wrap: balance; overflow-wrap: anywhere; }
+.tile > p { margin-top: 12px; max-width: 58ch; font: var(--type-body-large); }
+.tile > .tile-lead { margin: 0 0 12px; font: var(--type-title-small); }
+.tile > .tile-sub { margin-top: 8px; font: var(--type-title-small); }
+.tile > .tile-words { margin-top: 16px; font: var(--type-title-small); }
+
+/* The edge cuts the form off in the corner. Beside it is what comes first, below it the rest. */
+.tile-art { display: grid; place-items: center; width: var(--tile-art); height: var(--tile-art); color: var(--on-tile-form); }
+.tile-art > * { grid-area: 1 / 1; }
+.tile-art, .tile-form { --reveal-order: inherit; }
+.tile-form { width: 100%; height: 100%; background: var(--tile-form); }
+.tile-art > svg { z-index: 1; width: 34%; height: 34%; }
+.tile[data-form-place="corner"] { padding-top: calc(var(--tile-art) + 8px); }
+.tile[data-form-place="corner"] > .tile-art { position: absolute; top: calc(var(--tile-art) * -.18); right: calc(var(--tile-art) * -.18); }
+/* In the middle of what the edge leaves of it. */
+.tile[data-form-place="corner"] > .tile-art > :not(.tile-form) { translate: calc(var(--tile-art) * -.07) calc(var(--tile-art) * .07); }
+.tile[data-form-place="corner"] > .tile-lead { position: absolute; top: 36px; inset-inline: var(--tile-pad) calc(var(--tile-art) * .82 + 8px); }
+.tile[data-form-place="inside"] { --tile-art: 128px; justify-content: space-between; padding-top: 28px; }
+.tile[data-form-place="inside"] > .tile-art { margin: 0 0 auto -12px; }
+.tile[data-form-place="inside"] > .tile-art + * { margin-top: 32px; }
+/* As wide as the page: everything beside the form. */
+.tile--wide[data-form-place="corner"] { --tile-art: min(330px, 34vw); min-height: 300px; padding-block: 36px; padding-inline-end: var(--tile-art); }
+.tile--wide[data-form-place="corner"] > .tile-lead { position: static; }
+
+/* What can be opened is a button in the color of the form. What can only be named has no container. */
+.tile > .tile-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
+.tile-links li { display: flex; align-items: center; gap: 12px; padding-inline-end: 20px; font: var(--type-title-small); }
+.tile-links li:has(> a) { padding: 0; }
+.tile-links li > svg { width: 24px; height: 24px; }
+.tile-links small { display: block; font: var(--type-body-medium); }
+.tile-links .button.m3-state {
+  &, &:is(:hover, :focus-visible) { background: var(--tile-form); color: var(--on-tile-form); }
+  &:focus-visible { outline-color: var(--on-tile); }
+}
+
+.word-flow { display: flex; flex-wrap: wrap; gap: 4px .6em; margin: 0; padding: 0; list-style: none; font: var(--type-headline-medium); letter-spacing: var(--type-headline-tracking); }
+.word-flow li:not(:last-child)::after { content: "\2022"; content: "\2022" / ""; margin-inline-start: .6em; color: var(--color-primary); }
+
+/* While a tile rises into place, its form opens. On the same curve and for as long, so both arrive together. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal-ready="in"] > .tile-art > .tile-form { animation: tile-form var(--m3-spatial-default) calc(var(--reveal-order) * var(--motion-stagger-step)) backwards; }
+}
+/* It answers a mouse. Nothing opens, so the tile itself stays as it is. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tile-form { transition: transform var(--m3-spatial-slow); }
+  .tile:hover > .tile-art > .tile-form { transform: rotate(24deg); }
+}
+@keyframes tile-form { from { transform: rotate(-70deg) scale(.4); } }
+
+@media (--below-expanded) {
+  .tile { --tile-pad: 32px; --tile-art: 180px; }
+}
+@media (--compact) {
+  .tile { --tile-pad: 24px; --tile-art: 148px; padding-block: 28px; border-radius: var(--shape-extra-large-increased); }
+  .tile[data-form-place="corner"] > .tile-lead { top: 28px; }
+  .tile[data-form-place="inside"] { --tile-art: 104px; padding-top: 24px; }
+  .tile--wide[data-form-place="corner"] { --tile-art: 148px; min-height: 0; padding: calc(var(--tile-art) + 8px) var(--tile-pad) 28px; }
+  .tile--wide[data-form-place="corner"] > .tile-lead { position: absolute; }
+}
+@media print {
+  .tile, .tile--wide { display: block; min-height: 0 !important; padding: 0 0 16px !important; overflow: visible; border-radius: 0 !important; background: none; color: inherit; break-inside: avoid; }
+  .tile-form, .tile-art > svg { display: none; }
+  .tile > .tile-art, .tile > .tile-lead { position: static !important; width: auto; height: auto; color: inherit; }
+}
+@media (forced-colors: active) {
+  .tile { border: 1px solid; }
+  .tile-form { display: none; }
+}

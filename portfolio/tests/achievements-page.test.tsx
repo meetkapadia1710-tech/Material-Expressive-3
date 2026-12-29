@@ -126,17 +126,18 @@ test("unknown document URLs render known document names without fabricated links
   assert.ok(render({ ...empty, experience: [fixture] }).includes('href="https://example.test/document"'));
 });
 
-test("every kind of entry uses the same card, and missing IDs and links are not shown", () => {
+test("experience and hackathons are tiles, certificates are cards, and missing IDs and links are not shown", () => {
   const html = render(achievementsData, sampleCodingStats);
-  assert.equal(html.match(/<li class="card">/g)?.length, 7);
+  assert.equal(html.match(/<li class="card">/g)?.length, 4);
+  assert.equal(html.match(/<li [^>]*data-form-place="corner"/g)?.length, 3);
   // One real ID. "Delta Full Stack Certificate" and "IIT Bombay Workshop Certificate" are names, not IDs.
   assert.equal(html.match(/Copy credential/g)?.length, 1);
   assert.ok(html.includes("ID iCYD7o…pwJA"));
   assert.ok(!html.includes("Delta Full Stack Certificate") && !html.includes("IIT Bombay Workshop Certificate"));
-  // Documents: a chip with a link, or only a name.
-  assert.match(html, /<a class="m3-chip" href="[^"]+Hindsight" target="_blank"[^>]*>.*?GitHub submission/);
+  // Documents: a button or a chip with a link, or only a name.
+  assert.match(html, /<a class="button button-tonal button--medium m3-state" href="[^"]+Hindsight" target="_blank"[^>]*>.*?GitHub submission/);
   assert.match(html, /<a class="m3-chip" href="\/certificates\/nvidia-deep-learning.pdf">/);
-  assert.match(html, /<span class="document"><svg.*?<\/svg>Certificate of internship<\/span>/);
+  assert.match(html, /<li><svg.*?<\/svg><span>Certificate of internship<\/span><\/li>/);
   assert.ok(!/winner|finalist|\baward|\blead(er)?\b|verified credential/i.test(html.replace(/<[^>]+>/g, " ")));
 });
 

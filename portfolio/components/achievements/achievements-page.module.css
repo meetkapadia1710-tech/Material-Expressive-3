@@ -3,7 +3,7 @@
 .nav { position: sticky; top: calc(var(--safe-top) + 8px); z-index: 20; width: fit-content; max-width: 100%; margin-inline: auto; box-shadow: var(--m3-elevation-2); }
 .section { margin-top: 64px; scroll-margin-top: 52px; }
 .nav + .section { margin-top: 32px; }
-.section > h2 { margin: 0 0 20px; font: var(--type-headline-medium); letter-spacing: var(--type-headline-tracking); }
+.section > h2 { margin: 0 0 20px; font: var(--type-headline-large); letter-spacing: var(--type-headline-tracking); }
 
 /* ---- Experience, hackathons and certifications ------------------------------- */
 .cards { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -41,18 +41,11 @@
   }
 }
 
-/* ---- Patterns and topics ------------------------------------------------------ */
-.practice { display: grid; gap: 8px; margin-top: 8px; contain-intrinsic-block-size: clamp(700px, calc(1240px - 100vw), 920px); }
-.panel { min-width: 0; padding: 24px; border-radius: var(--shape-medium); background: var(--color-surface-container); }
-.panel h3 { margin: 0 0 16px; font: var(--type-title-medium); letter-spacing: var(--type-title-tracking); }
-.itemTitle { font: var(--type-title-small); }
-
 /* ---- When the numbers were fetched -------------------------------------------- */
 .sync { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0; color: var(--color-on-surface-variant); font: var(--type-body-small); }
 
 @media (--expanded) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .practice { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
   .card { padding: 28px; }
   /* As high as the chips in the card next to it. */
   .document { min-height: var(--touch-target); }
@@ -60,20 +53,17 @@
   .card:first-child:nth-last-child(2) { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; column-gap: 40px; }
   .card:first-child:nth-last-child(2) .documents { grid-area: 1 / 2 / -1; flex-direction: column; justify-content: center; margin: 0; }
   .card:first-child:nth-last-child(2) .document { min-height: 32px; }
-  .practice > :only-child { grid-column: 1 / -1; }
 }
 @media (--compact) {
   .section { margin-top: 48px; }
-  .card, .panel { padding: 20px 16px; }
-  .panel :global(.m3-list-item):has(:global(.m3-tag)) { flex-wrap: wrap; gap: 8px; padding-block: 12px; }
-  .panel :global(.m3-list-item):has(:global(.m3-tag)) :global(.m3-list-text) { flex-basis: 100%; }
+  .card { padding: 20px 16px; }
 }
 /* Sections far below the first screen are laid out when they come near it. Until then
    they take their measured height, so the page keeps its length. */
 @media (--below-expanded) {
   @supports (content-visibility: auto) and (overflow-clip-margin: 1px) {
-    .later { contain-intrinsic-block-size: auto 354px; }
-    .later:global(#achievement-hackathons) { contain-intrinsic-block-size: auto clamp(680px, calc(1290px - 102vw), 1034px); }
+    .later { contain-intrinsic-block-size: auto clamp(395px, calc(640px - 48vw), 494px); }
+    .later:global(#achievement-hackathons) { contain-intrinsic-block-size: auto clamp(980px, calc(1400px - 72vw), 1160px); }
     .later:global(#achievement-certifications) { contain-intrinsic-block-size: auto clamp(1515px, calc(2770px - 210vw), 2304px); }
     .later:global(#achievement-github) { contain-intrinsic-block-size: auto clamp(1080px, calc(1270px - 33vw), 1254px); }
   }

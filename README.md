@@ -21,7 +21,7 @@ The project goes beyond typical static portfolios by treating the developer port
 - **Zero CSS framework bloat**: 100% vanilla CSS Modules coupled with semantic Material 3 custom properties and design tokens.
 - **HCT Algorithmic Theming**: Real-time color generation using `@material/material-color-utilities` ensuring perceptually uniform contrast in both Light and Dark modes. Visitors choose a preset, any color, or a photo, which is read on their own device and never sent.
 - **Strict Ethical Content Layer**: A single source of truth (`portfolio/content/`) with verification flags (`provided` vs `unverified`), ensuring no exaggerated metrics or fabricated achievements.
-- **Production Reliability**: 210 automated unit/integration tests (`node --test` / `tsx`), idempotent single-WebP screenshot capture (`npm run shots`), plus Playwright responsive/contrast/lightbox/zoom verification (`test:responsive`) and loader frame-pacing checks (`test:loader`).
+- **Production Reliability**: 212 automated unit/integration tests (`node --test` / `tsx`), idempotent single-WebP screenshot capture (`npm run shots`), plus Playwright responsive/contrast/lightbox/zoom verification (`test:responsive`) and loader frame-pacing checks (`test:loader`).
 
 ---
 
@@ -93,7 +93,7 @@ The project goes beyond typical static portfolios by treating the developer port
 | **Typography**    | Google Sans Flex (round) & DM Sans                | Self-hosted variable typography (zero external CDN network requests)                                                  |
 | **Forms & Email** | [Web3Forms](https://web3forms.com/)               | Direct browser web forms with server-side proxy fallback                                                              |
 | **Audio**         | HTML5 Web Audio API                               | Synthesized tactile micro-interaction sounds (no heavy audio assets)                                                  |
-| **Testing**       | Node.js Test Runner + `tsx` + Playwright          | 210 automated unit/integration tests, screenshot capture, full viewport/axe/contrast/lightbox suite, and loader guard |
+| **Testing**       | Node.js Test Runner + `tsx` + Playwright          | 212 automated unit/integration tests, screenshot capture, full viewport/axe/contrast/lightbox suite, and loader guard |
 | **Deployment**    | [Vercel](https://vercel.com/)                     | Edge network hosting, continuous integration, and global CDN caching                                                  |
 
 ---
@@ -125,7 +125,7 @@ The project goes beyond typical static portfolios by treating the developer port
 │   │   ├── shapes/                  # Polygon shape generators and shared spring driver
 │   │   ├── project-catalog.ts       # Multi-criteria project filtering logic
 │   │   └── theme-tokens.ts          # HCT color palette mathematics
-│   └── tests/                       # 210 unit tests + Playwright responsive/lightbox/loader suites
+│   └── tests/                       # 212 unit tests + Playwright responsive/lightbox/loader suites
 ├── knowledge-base/                  # Material 3 Expressive research documentation
 └── README.md                        # Root repository guide
 ```
@@ -181,7 +181,7 @@ The codebase includes an extensive automated test harness to ensure strict adher
 npm run lint --prefix portfolio
 npm run typecheck --prefix portfolio
 
-# Run all 210 unit and integration tests
+# Run all 212 unit and integration tests
 npm test --prefix portfolio
 
 # Capture single-WebP desktop/mobile project screenshots from live URLs/repos

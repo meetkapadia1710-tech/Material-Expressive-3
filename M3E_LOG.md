@@ -2,6 +2,53 @@
 
 Newest first.
 
+## Bolder About and Achievements (30 December 2026)
+
+On the branch `m3e-bolder`, from `m3e-preloader` (`3bdde0a`). Not pushed, not merged and not deployed.
+
+### 1. What changed
+
+| | Before | Now |
+| --- | --- | --- |
+| Education | Beige cards, the CGPA as a line of numbers | The degree in the main color with the CGPA on a form, the two schools with their scores as large numbers |
+| Experience and milestones | A timeline with small marks and grey labels | Four large tiles of color, each with a form of Material's library in its corner. The timeline is gone |
+| How I build | Cards | Four forms with an icon, on the page itself. The daily environment in large type |
+| Campus | Cards with small shapes | Three tiles with a form each |
+| Patterns, DSA topics | A list and labels | Four tiles, and the topics in large type |
+| Experience, hackathons on Achievements | Beige cards | One wide tile and two large ones. The links are buttons in the color of the form |
+
+Every text is the one that was there, and so are the addresses of the sections. "Current" stands beside the date now. Certificates and GitHub activity are as before, because other work on them is under way.
+
+The colors are official roles. Which ones go together, the sizes and the motion are our choice. Dark mode and palettes made from one color have pairs of their own.
+
+### 2. What the checks found
+
+- In a teal palette the form was too close to its tile (below 3:1). The color of the page passed the test and looked like a bite taken out of the corner. Light palettes use `inverse-primary` now, dark ones the highest surface.
+- "Programming", "International" and "Photography" broke in the middle at some widths. No word breaks and none touches a form at 320 to 1920px; that is part of the suite now.
+- On paper, the round corners cut off the first letters.
+- The tile styles were a third style sheet for the page to wait for. They are in the main one now.
+- The overflow check knows that a tile cuts off its own form. What stands on the form still has to be inside.
+
+### 3. Results
+
+Medians of 3 runs on the slowed phone and 6 on the computer, both versions in turn. In Chrome without a graphics card.
+
+| | About before | About now | Achievements before | Achievements now |
+| --- | --- | --- | --- | --- |
+| Largest element, phone, processor 4 times slower | 540 ms | 564 ms | 296 ms | 336 ms |
+| Largest element, computer | 136 ms | 160 ms | 152 ms | 140 ms |
+| Frames dropped while scrolling, phone | 3.0 % | 0.7 % | 5.2 % | 6.7 % |
+| Frames dropped while scrolling, computer | 0 % | 0 % | 0 % | 0 % |
+| CLS | 0 | 0 | 0 | 0 |
+
+The differences are smaller than those between two runs of the same version. Some runs stalled, in both versions: other programs were busy. In a freshly started browser, eight times each, both dropped at most 1 %.
+
+### 4. Checks
+
+212 unit tests, two of them new (the color pairs in all palettes, one outline for each form), lint, types and build. The loader's own test passes. The responsive suite in 11 parts, three at a time, on the final build: nine passed. The carousel missed one of three quick presses once, and passed three times out of three when repeated. The new tile check scrolled before the page's script had started; it waits for that now and passed nine times out of nine. Print, forced colors and a phone held sideways were looked at in Chrome.
+
+Not checked: real phones. Row 19 of `DEVICE_TEST_SHEET.md` is new.
+
 ## The loading screen becomes the poster (30 December 2026)
 
 On the branch `m3e-preloader`, from `m3e-pages` (`93dc4d5`). Not pushed, not merged and not deployed.
