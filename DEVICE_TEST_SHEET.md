@@ -95,3 +95,15 @@ On a computer, all of it passed in Chrome and in the engines of Safari and Firef
 | 38 | `/` | **Touch and pause:** Tap the form, then a few times quickly: it becomes the next one each time. Tap the round button with the two bars: the form stops. Open another page and go back: it is still at rest. Tap the button again: it goes on. Put the browser in the background for a minute and come back: it goes on as before, without a jump. | | | |
 | 39 | `/` (the widgets below the poster) | **Widgets:** The clock shows the time in India, and its hands swing there once. Wait for the next minute: they go on. Press CGPA, the mail sign, GitHub and Projects: the form changes under the finger, and the right place opens. LeetCode has a wave instead of a form. Go back each time: the page is where you left it. Every word on the widgets is easy to read, in light and in dark. | | | |
 | 40 | Rows 37 to 39 again, with less motion (see row 25) | **Reduced motion:** The form stands still, and there is no button to stop it. Nothing changes under the finger. The clock is right all the same. | | | |
+
+---
+
+## Smoother on phones
+
+Measured on a computer that was slowed down. Only a phone in the hand can tell whether it feels right.
+
+| # | URL Path | Check & What to Look For | iPhone (Safari) — Pass / Fail | Android (Chrome) — Pass / Fail | Screenshot |
+| --- | --- | --- | --- | --- | --- |
+| 41 | `/projects`, then every other page | **Scrolling:** Flick down to the end and back up, right after the page came in and again a few seconds later. It keeps up with the finger. Nothing is blank, and nothing jumps. | | | |
+| 42 | The bar at the bottom | **Page changes:** Go around all pages, also quickly one after the other, and back to Home a few times. The selection slides without a stop, and the new page follows. | | | |
+| 43 | Cards on `/projects`, forms on `/skills` | **Presses:** Start to scroll on a card: it does not react. Press and hold it: it does. A quick tap still shows that it was pressed. The bar answers at once. | | | |

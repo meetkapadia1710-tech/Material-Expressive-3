@@ -39,7 +39,7 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 12 to 26 and
 | Both move 12px in navigation order: sideways with the bar and the header, up or down beside the rail | Our choice. Official has no direction [3][4] | The same |
 | From project to project, the page comes in 32px from the side of the link. A code sample does the same from the side of its tab | Our choice. Official: what lies side by side slides without a fade [3] | The same, and `code-samples.tsx` |
 | A dialog of the shell returns to its control before the page changes. One that belongs to the page fades away with it | Our choice | The same |
-| The selection slides to the new destination and stretches on the way. It leaves 70ms before the page, so both are one movement | Our choice, on official springs | `slideNavigationIndicator`, `INDICATOR_LEAD_MS` |
+| The selection slides to the new destination and stretches on the way. It leaves 70ms before the page, so both are one movement | Our choice, on official springs. Its corners stay round on the way: the change of the corners could not be drawn without the page | `slideNavigationIndicator`, `INDICATOR_LEAD_MS` |
 | The top bar has the page's color, and a surface of its own once the page scrolls | Official [10] | `styles/shell.css` |
 | A theme spreads from its control. A palette blends all colors at the same time | Our choice | `runColorChange` |
 | A photo turns and grows in on its card. Then its first color spreads out from it over the page. The next ones blend in | Our choice | `photo-colors.tsx` **new** |
@@ -47,6 +47,7 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 12 to 26 and
 | The large button of the toolbar grows in once the page's own button has left the screen. Until then the bar has the middle | Our choice | `project-toolbar.tsx` **new** |
 | Toasts only move upward. A second one lifts the first | Our choice. Official is one at a time [11] | `useToast()` |
 | Pressed: ripple and state layer | Official [7] | `touch-effects.ts`, `m3-state` |
+| In the page, a finger has to rest for 80ms before that shows. A quicker tap shows it when the finger lifts. The bars answer at once | Android does the same wherever the content scrolls, after 100ms (`ViewConfiguration.getTapTimeout`). The 80ms are our choice | `touch-press.ts` **new** |
 | Pressed button gets squarer corners, under a mouse and under a finger | Official [6] | `--press-corner` |
 | Under a finger, what is pressed also gets a little smaller. From 130px height on, only its size answers | Our choice | `touch-effects.ts` |
 | In a standard group, the pressed button gets wider and its neighbors narrower | Official [6]. It says 15% wider. Ours is 6px on each side that has a neighbor | `m3-group` **new** |
@@ -104,6 +105,17 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 12 to 26 and
 Measured on this site. Each of these was tried and taken out again.
 
 - **A script per frame.** Work out the frames once and give them to `element.animate`. A thrown sheet dropped 21% of its frames with a script and none without.
+- **Anything but `transform` and `opacity` while a page comes in.** Only those two go on when the page itself is busy. The indicator is two pills now, one clipping the other, because a pill that is stretched has no round ends.
+- **Laying out a part when it scrolls in.** On a slow phone each one took two or three frames, 13% of all frames on Projects. Parts with `data-later` are laid out ahead, one at a time, while nobody touches the page (`lib/page-arrival.ts`).
+- **`content-visibility: auto` on something that was laid out already.** After a jump, such as with the End key or a link to a section, it is empty for one frame. That is a flash, and it counts as a layout shift: up to 0.99 in 36 of 48 windows. What was laid out stays, then. And a part that waits keeps `contain: paint` for good: losing it counts as a shift too, although nothing moves (0.27 to 0.92 after every page change).
+- **`requestIdleCallback` without a limit.** After a touch Chrome may report no idle time for more than six seconds.
+- **A dialog over a long page.** With `showModal()` the browser works out the styles of the whole page again. What is far from the screen rests until the dialog closes (`restBehind`). `showDialog` does it for every dialog.
+- **Laying out a whole page before it moves in.** The screen stands still that long. During a page change only the first screen is laid out, and what has `data-later` waits. Give each such part its measured height (`contain-intrinsic-block-size`), or the page changes its length.
+- **`content-visibility` on something that shares its rows with others** (`subgrid`). What is skipped has no rows to share, and the cards beside it fall apart. The same goes for a part that may be on the first screen: it is missing for one frame, and that counts as a layout shift.
+- **Work at the moment a finger lands.** Most touches on a page begin a scroll. Showing a press took 20 ms and taking it back another 20, right where the scroll starts.
+- **A sign that the site's font does not have**, such as ⌘ or ↵. The phone looks for it in all of its other fonts: 170 ms, more than half of what the More sheet needed to open. `<KeyText>` draws both.
+- **Measuring something that is hidden.** The navigation in the header asked for its width on phones too, where it is not shown. The browser had to lay out the whole new page for that answer.
+- **`Intl.DateTimeFormat`** for a place without summer time. Making the three formatters of the clock took 120 ms.
 - **A page-wide `:has()` with something inside it**, such as `html:has(…) .bar`. Every press and every hover then restyles all parts named in any such rule: 85 elements, twice per tap. Let the parent set an inherited value, or let a script put a mark on the root or on the part itself. `html:has(…)` alone is fine.
 - **An inherited value that changes on the root**, or reading a size right after changing the root. Either restyles all 700 to 900 elements, about 200 ms on a slow phone. Every `--name` is inherited unless `@property` says `inherits: false`. Then give it to the few parts that need it, as `--card-room` does.
 - **A clip over the whole page.** Every frame draws the page again. The theme circle takes 380ms, not the 500ms of the default spring.
@@ -356,6 +368,7 @@ One thing does not follow the rules: the loader's Skip button lifts and leans to
 - Measure a swipe with real touch events. `Input.synthesizeScrollGesture` with the source "touch" scrolls nothing in headless Chromium, so it always reports a perfect result. Count only the frames in which the page scrolls: at rest, Chromium also counts frames without anything new to show.
 - Measure a press with raw mouse events (`mouse.down`, `mouse.up`). Playwright's `click()` first runs checks inside the page, and at a quarter of the speed those cost more than the page.
 - The counter for lost frames can report some for `clip-path` right after a page change although a film shows none. If only the counter complains, film it.
+- Look for layout shifts after page changes and jumps too, not only while a page opens. `tests/responsive.mjs` does both on phones.
 - Film the whole screen once, not only the part that moves, and look at the pictures. The jumping bar was found that way and in no other check.
 - Results in `M3E_LOG.md`.
 

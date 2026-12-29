@@ -2,6 +2,85 @@
 
 Newest first.
 
+## Smoother on phones, page by page (29 December 2026)
+
+On the branch `m3e-fluid`, from `main` (`740935a`). Not pushed, not merged and not deployed. Nothing looks different; the colors, the content, the layout and the loading screen were not touched. The rules are in `M3E_MOTION.md` under "What costs frames".
+
+The numbers below are higher than in the older entries because the test is harder: a processor 6 times slower instead of 4, and each page from top to bottom and part of the way back. Compare them only with each other.
+
+### 1. What was slow, and what changed
+
+| Where | Cause | Now |
+| --- | --- | --- |
+| Every page change | The whole new page was laid out before it could move in, while the screen stood still | Only its first screen is laid out then. The rest follows when the page is at rest, one part at a time |
+| The selection in the bar and in the row of sections | A script worked out its outline for every frame, just when the page is busiest | Its frames are worked out once and the browser plays them alone, even while the page is busy |
+| Scrolling Home, Projects, Achievements and the project pages | Each part was laid out the moment it came in | It is laid out before anybody gets there, but never while a finger is on the screen or the page scrolls |
+| Scrolling, everywhere | The card under the finger showed a press, and took it back once the finger moved on | A press shows after 80 ms. Android waits 100 for the same reason. A quick tap shows it when the finger lifts, and the bars still answer at once |
+| Opening More, the search and the shortcuts | The typeface has no ⌘ and ↵, and the phone looked for them in all of its other typefaces: 170 ms | Both are drawn |
+| Every dialog | The browser works out the styles of the whole page again when one opens | What is far from the screen rests until it closes |
+| Page change on phones | The navigation of the header was measured although a phone does not show it | Only the one that can be seen is |
+| The clock on Home | Three formatters for the time in India took 120 ms | India has no summer time, so the fixed offset is enough |
+| "Crafting interfaces" on Home | It loaded a motion library for an effect that only a mouse can see | Plain CSS |
+
+### 2. Tried and taken back
+
+| What | Why |
+| --- | --- |
+| Letting the browser skip a part again after it was laid out | After a jump the part was empty for one frame. In 36 of 48 windows that counted as a layout shift, up to 0.99. The version before had it too, in 8 of 48. Now none does |
+| Keeping everything laid out behind a dialog, too | Opening a dialog dropped more frames than before |
+| Skipping project cards on tablets | Two cards share their rows there. The page got 541px shorter and the cards lay over each other |
+| Laying out the tiles on Skills while they scroll in | 28 frames dropped instead of 4 |
+
+### 3. Found on the way
+
+- **A layout shift after every page change** (0.27 to 0.92). It came from this work and never left the branch. Chrome books one when a part loses its paint containment, although nothing moves. The suite found it. The containment stays now, and the suite checks page changes and jumps on phones.
+- **After a touch, Chrome reported no idle time for more than six seconds.** The rest of the page was not laid out that long. The wait has a limit now.
+
+### 4. Results
+
+A phone of 390 by 844px at three times the pixels, on a processor slowed down 6 times. The version before and this one ran in turn. Medians.
+
+**Scrolling a whole page with a thumb,** 3 runs each:
+
+| Page | Frames dropped before | Now | Longest task before | Now |
+| --- | --- | --- | --- | --- |
+| Home | 12 of 384 | 1 of 316 | 64 ms | 62 ms |
+| Projects | 37 of 357 | 0 of 131 | 91 ms | 18 ms |
+| Skills | 5 of 206 | 0 of 169 | 41 ms | 19 ms |
+| Achievements | 22 of 435 | 6 of 362 | 90 ms | 35 ms |
+| A project | 6 of 250 | 0 of 239 | 40 ms | 40 ms |
+| Contact | 4 of 76 | 0 of 46 | 38 ms | 18 ms |
+| About, Resume | 1 of 333, 0 of 84 | 0 of 314, 0 of 80 | 31 ms | 19 ms, 14 ms |
+
+**Page changes,** 3 runs each, with 150 ms delay and 9 Mbps:
+
+| From, to | New page there before | Now | Frames lost while it moves, before | Now | Longest standstill before | Now |
+| --- | --- | --- | --- | --- | --- | --- |
+| Skills, Home | 1.46 s | 1.14 s | 16 of 54 | 1 of 39 | 283 ms | 33 ms |
+| Projects, Home | 1.24 s | 0.98 s | 13 of 52 | 0 of 39 | 233 ms | 17 ms |
+| Home, Projects | 1.14 s | 1.05 s | 6 of 44 | 1 of 41 | 117 ms | 33 ms |
+| Skills, About | 1.05 s | 0.81 s | 2 of 39 | 1 of 39 | 49 ms | 33 ms |
+| Projects, About | 0.92 s | 0.76 s | 2 of 40 | 1 of 39 | 50 ms | 33 ms |
+| Home, Skills | 1.41 s | 1.21 s | 2 of 40 | 2 of 41 | 50 ms | 50 ms |
+| Home, Contact | 0.96 s | 1.00 s | 2 of 41 | 2 of 40 | 50 ms | 50 ms |
+| Projects, a project | 0.77 s | 0.79 s | 3 of 39 | 3 of 38 | 67 ms | 67 ms |
+
+**Taps.** 6 runs each, before the two fixes in section 3. Opening More: 344 ms instead of 468, 17 frames dropped instead of 23. The search drops 16 instead of 25, a letter in the search of Projects 7 instead of 13. Everything else is as before, within what two runs of the same version differ. Swiping the carousel: 5 of 100 instead of 6 of 86. The calendar and the row of sections drop none.
+
+**Opening a page,** processor 4 times slower, 3 loads each: LCP on Home 716 ms, before 740. Projects 660, before 660. Skills 724, before 748. The longest task is the same within the noise.
+
+**Layout shifts.** None in 88 page changes at four sizes, half of them with a finger that scrolls at once. None in 48 windows with jumps up and down the page.
+
+**Checks.** 206 unit tests, lint, types, build. The responsive suite in four parts at once: all pass. One group failed on a line of the new test that waited on large screens too. It was corrected and passed on its own. Three older lines of the suite wait a little longer now, because a press shows after 80 ms. The loading screen passes its own test. No error in the browser on 40 visits.
+
+**Mouse, touch, keyboard, reduced motion, rapid input, back and forward** at 390, 768 and 1440px: all work, and going back returns to the same place. Every page has the same height as before and looks the same, apart from less than one pixel where a part now starts on a whole pixel.
+
+### 5. Open
+
+- All of this is measured in Chrome with a processor that was slowed down, not on a phone. Rows 41 to 43 in `DEVICE_TEST_SHEET.md` are for that.
+- Changing between light and dark still drops 22 to 24 frames while the color spreads, as before. The whole page changes its color there.
+- Older: opened cold on a tablet, a link straight to a section such as `/achievements#achievement-github` lands about 200px too far. The typeface arrives while the page is on its way there. From within the site it lands right.
+
 ## Home as a poster, with widgets (26 December 2026)
 
 On the branch `m3e-home`, from `m3e-bold` (`0fce3b8`). Not pushed, not merged and not deployed. The rows for a real phone are 37 to 40 in `DEVICE_TEST_SHEET.md`. `M3E_RULES.md` and `M3E_MOTION.md` say for each part what is official and what is our choice.
