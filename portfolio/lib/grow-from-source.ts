@@ -1,6 +1,7 @@
 import { useState, type RefObject } from "react";
 import { playMotion } from "@/components/motion/motion-tokens";
 import { shapesInBox, type MaterialShapeName } from "@/lib/shapes/material-shapes";
+import { restBehind } from "@/lib/page-arrival";
 import { showDialog } from "@/lib/show-dialog";
 
 export interface Box { left: number; top: number; width: number; height: number }
@@ -51,9 +52,11 @@ export class DialogSource {
   forms?: readonly [MaterialShapeName, MaterialShapeName];
   constructor(frame?: RefObject<HTMLElement | null>) { this.frame = frame; }
   /** `home` is where it returns to, when that is not what was pressed. */
-  from(element: Element | null, home = element) {
+  from(element: Element | null, home = element, forms = this.forms) {
     this.element = home;
+    this.forms = forms;
     this.box = look(element);
+    restBehind();
   }
   /** While the dialog is open: it closes into this from now on. */
   returnTo(element: Element | null) { this.element = element; }

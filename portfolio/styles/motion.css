@@ -48,7 +48,7 @@
 /* What is always below the first screen of a phone waits while a new page comes in, and is laid
    out ahead when the page is at rest (lib/page-arrival.ts). Each part has its measured height
    until then: `contain-intrinsic-block-size`, beside its other styles.
-   Once it was laid out it stays, and rests only behind an open dialog.
+   Once it was laid out it stays. Behind an open dialog it rests when it is not on the screen.
    `data-later` says whether it also waits when the page is opened:
      ""       it does. It is so far below that no screen shows it.
      "phone"  it does, on phones only. (In pairs, cards share their rows. What is skipped has none to share.)
@@ -60,8 +60,10 @@
     /* What waits has paint containment anyway. Losing it counts as a layout shift, so it stays. */
     [data-later]:not([data-later="tile"], [data-later="phone"]) { contain: paint; }
     :where([data-later]) { contain-intrinsic-block-size: auto 600px; }
-    [data-later=""], [data-later="once"][data-here="resting"] { content-visibility: var(--skipped-sections, auto); }
+    [data-later=""] { content-visibility: var(--skipped-sections, auto); }
     [data-later][data-here=""] { content-visibility: visible; }
+    [data-later]:not([data-later="phone"])[data-here="back"] { content-visibility: auto; }
+    [data-later]:not([data-later="phone"])[data-here="resting"] { content-visibility: hidden; }
     :root[data-page-arriving] [data-later]:not([data-here], [data-later="phone"]) { content-visibility: hidden; }
   }
 }
@@ -69,7 +71,7 @@
   @supports (content-visibility: auto) and (overflow-clip-margin: 1px) {
     [data-later="phone"] { contain: paint; }
     [data-later="phone"]:not([data-here=""]) { content-visibility: var(--skipped-sections, auto); }
-    :root[data-page-arriving] [data-later="phone"]:not([data-here]) { content-visibility: hidden; }
+    :root[data-page-arriving] [data-later="phone"]:not([data-here]), [data-later="phone"][data-here="resting"] { content-visibility: hidden; }
   }
 }
 

@@ -7,7 +7,7 @@ import { playMotion } from "../components/motion/motion-tokens";
 import { DialogSource, canBeSeen, openFromSource, startFrom } from "../lib/grow-from-source";
 import { mountScrollReveals } from "../lib/scroll-reveal";
 import { SheetDrag, leavesOnRelease, releaseSpeed } from "../lib/sheet-drag";
-import { restBehind } from "../lib/page-arrival";
+import { comeBack, restBehind } from "../lib/page-arrival";
 import { ignoreEcho, showDialog } from "../lib/show-dialog";
 import { mountSeenMarks } from "../lib/when-seen";
 
@@ -66,7 +66,7 @@ test("a dialog grows from nothing that is hidden or off the screen", () => {
 });
 
 test("where a dialog starts counts for one opening only", (t) => {
-  stub(t, { matchMedia: () => ({ matches: false }), document: { querySelectorAll: () => [] } });
+  stub(t, { matchMedia: () => ({ matches: false }), document: { querySelector: () => null, querySelectorAll: () => [] } });
   const dataset: Record<string, string> = {};
   const starts: unknown[] = [];
   let opened = 0;
@@ -336,21 +336,24 @@ test("two toasts fit, a third sends the oldest away, and a message is never ther
   assert.equal(addToast(two, 3, "Sent").length, 3, "the oldest is still there while it leaves");
 });
 
-test("behind a dialog only what is far from the screen of a phone rests", (t) => {
+test("behind a dialog only what a phone does not show rests, and it comes back", (t) => {
   let large = false;
   const part = (top: number, height = 400) => ({ dataset: { here: "" }, getBoundingClientRect: () => ({ top, bottom: top + height }) });
-  const parts = [part(-2000), part(-500), part(0), part(1100), part(1300)];
-  stub(t, { innerHeight: 800, matchMedia: () => ({ matches: large }), document: { querySelectorAll: () => parts } });
-  t.after(() => { delete (globalThis as { window?: unknown }).window; });
-  Object.assign(globalThis, { window: globalThis });
-  const closes: string[] = [];
-  const dialog = { addEventListener: (type: string) => { closes.push(type); } } as unknown as HTMLDialogElement;
-  restBehind(dialog);
-  assert.deepEqual(parts.map(({ dataset }) => dataset.here), ["resting", "", "", "", "resting"]);
-  assert.deepEqual(closes, ["close"], "they come back when it closes");
+  const parts = [part(-2000), part(-450), part(0), part(860), part(900)];
+  const root = { dataset: {} as Record<string, string> };
+  const like = (selector: string) => parts.filter(({ dataset }) => selector.includes(`data-here="${dataset.here}"`));
+  stub(t, {
+    window: globalThis, innerHeight: 800, matchMedia: () => ({ matches: large }), requestIdleCallback: () => 0,
+    addEventListener: () => undefined, removeEventListener: () => undefined, setTimeout: () => 0,
+    document: { documentElement: root, querySelector: (selector: string) => like(selector)[0] ?? null, querySelectorAll: like },
+  });
+  restBehind();
+  assert.deepEqual(parts.map(({ dataset }) => dataset.here), ["resting", "", "", "", "resting"], "what reaches over its edge may still be seen");
+  comeBack();
+  assert.deepEqual(parts.map(({ dataset }) => dataset.here), ["back", "", "", "", "back"]);
   for (const { dataset } of parts) dataset.here = "";
   large = true;
-  restBehind(dialog);
+  restBehind();
   assert.ok(parts.every(({ dataset }) => dataset.here === ""), "on a large screen nothing rests");
 });
 
@@ -359,7 +362,7 @@ test("the second click of a double click presses nothing in the dialog it opened
   let now = 1000;
   t.mock.method(performance, "now", () => now);
   let press: (event: { pointerType: string }) => void = () => {};
-  const dialog = { showModal: () => undefined, addEventListener: (_: string, listener: typeof press) => { press = listener; } } as unknown as HTMLDialogElement;
+  const dialog = { showModal: () => undefined, addEventListener: (type: string, listener: typeof press) => { if (type === "pointerdown") press = listener; } } as unknown as HTMLDialogElement;
   const passes = (detail: number, pointerType: string, timeStamp = now) => {
     let stopped = 0;
     if (detail) press({ pointerType });

@@ -2349,7 +2349,28 @@ async function verifySkillWall() {
     assert.deepEqual(dialog, moves ? ['polygon', 'none', 'polygon', 'none', 'gone'] : ['none', 'none', 'none', 'none', 'gone'], `${kind}: the dialog and the form`);
     await page.context().close();
   };
-  await Promise.all([sizes(), ...['mouse', 'touch', 'reduced'].map(motion)]);
+  // On a phone the skills that are not on the screen rest behind the dialog, and nothing moves when they come back.
+  const behind = async () => {
+    const page = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const all = (state) => page.waitForFunction((here) => [...document.querySelectorAll('#skill-groups [data-later]')].every((part) => part.dataset.here === here), state, { timeout: 8000 });
+    await all('');
+    await page.evaluate(() => { window.moved = []; new PerformanceObserver((list) => window.moved.push(...list.getEntries().map(({ value }) => value))).observe({ type: 'layout-shift' }); });
+    await page.locator('#skill-groups button').last().tap();
+    await page.locator('.m3-dialog[open]').waitFor();
+    const { rest, seen } = await page.evaluate(() => {
+      const parts = [...document.querySelectorAll('#skill-groups [data-later]:not([hidden])')];
+      const onScreen = parts.filter((part) => { const { top, bottom } = part.getBoundingClientRect(); return bottom > 0 && top < innerHeight; });
+      return { rest: parts.filter(({ dataset }) => dataset.here === 'resting').length, seen: onScreen.map(({ dataset }) => dataset.here) };
+    });
+    assert(rest > 10, `only ${rest} skills rest behind the dialog`);
+    assert(seen.length && seen.every((here) => here === ''), 'what is on the screen stays there');
+    await page.keyboard.press('Escape');
+    await all('');
+    for (const part of [0, .6, 0, 1]) { await page.evaluate((share) => scrollTo({ top: share * document.documentElement.scrollHeight, behavior: 'instant' }), part); await page.waitForTimeout(150); }
+    assert.deepEqual(await page.evaluate(() => window.moved), [], 'nothing moves when the skills come back');
+    await page.context().close();
+  };
+  await Promise.all([sizes(), behind(), ...['mouse', 'touch', 'reduced'].map(motion)]);
   console.log('The wall of skills completed');
 }
 
@@ -2771,6 +2792,19 @@ async function verifyStandInFonts() {
         const [moved, wider] = [left - window.before[index].left, width - window.before[index].width];
         return Math.max(Math.abs(moved), Math.abs(wider)) < .1 ? [] : `${part}: ${moved.toFixed(2)}px along, ${wider.toFixed(2)}px wider`;
       })]), [true, [], []], `late fonts at ${width}px: they come with the next page and move nothing`);
+    } finally { await context.close(); }
+  }));
+  // A link from somewhere else straight to a section ends there, also when the fonts change what is above it on the way.
+  await Promise.all([390, 600, 768, 1440].map(async (width) => {
+    const context = await browser.newContext({ viewport: { width, height: 1000 }, isMobile: width < 840, hasTouch: width < 840, serviceWorkers: 'block' });
+    try {
+      await context.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+      await context.route('**/*.woff2', async (route) => { await new Promise((resolve) => setTimeout(resolve, 80)); await route.continue(); });
+      const page = await context.newPage();
+      await page.goto(`${base}/achievements#achievement-github`, { waitUntil: 'load' });
+      await page.waitForTimeout(2200);
+      const place = () => page.locator('#achievement-github').evaluate((section) => { const { scrollMarginTop } = getComputedStyle(section); return Math.round(section.getBoundingClientRect().top - parseFloat(scrollMarginTop) - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)); });
+      assert(Math.abs(await place()) <= 2, `a direct link at ${width}px ends ${await place()}px away from its section`);
     } finally { await context.close(); }
   }));
   console.log('Stand-in font checks completed');

@@ -17,6 +17,7 @@ import styles from "./more-bottom-sheet.module.css";
 
 export interface MoreBottomSheetProps extends FeedbackSwitchesProps {
   open: boolean;
+  prepared?: boolean;
   source: DialogSource;
   onClose: () => void;
   /** Both open out of the row that was pressed. */
@@ -28,6 +29,7 @@ export interface MoreBottomSheetProps extends FeedbackSwitchesProps {
 
 export function MoreBottomSheet({
   open,
+  prepared,
   source,
   onClose,
   onOpenShortcuts,
@@ -39,7 +41,7 @@ export function MoreBottomSheet({
   const pathname = usePathname();
 
   return (
-    <Modal open={open} source={source} variant="sheet" labelledBy="more-sheet-title" onClose={onClose}>
+    <Modal open={open} prepared={prepared} source={source} variant="sheet" labelledBy="more-sheet-title" onClose={onClose}>
       <SheetDragHandle data-sheet-drag-handle />
 
       <header>

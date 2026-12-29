@@ -7,7 +7,7 @@
  * - While a finger scrolls. A part that is laid out only then costs the frames it comes in with.
  */
 const LATER = "[data-later]:not([data-here])";
-const RESTING = '[data-here="resting"]';
+const RESTED = '[data-here="back"]';
 /** The move to a new page is over by then, whatever happens. */
 const LONGEST_HOLD_MS = 2500;
 /** Without a scroll event for this long, the page is at rest. */
@@ -57,6 +57,7 @@ let running: AbortController | undefined;
  */
 export function layOutAhead() {
   running?.abort();
+  delete document.documentElement.dataset.laidOut;
   if (isLarge()) return () => {};
   const over = running = new AbortController();
   let touches = false;
@@ -70,11 +71,17 @@ export function layOutAhead() {
   const step = () => {
     if (over.signal.aborted) return;
     if (touches || performance.now() < restsAt || document.documentElement.dataset.routeTransition || document.querySelector("dialog[open]")) { window.setTimeout(step, REST_MS); return; }
-    const part = document.querySelector<HTMLElement>(`${LATER}, ${RESTING}`);
-    if (!part) { release?.(); over.abort(); return; }
+    const part = document.querySelector<HTMLElement>(`${LATER}, ${RESTED}`);
+    if (!part) {
+      release?.();
+      over.abort();
+      // From here on a jump to a section needs no preparation (app/globals.css). One that is on already stays.
+      if (!document.querySelector("#main-content :target")) document.documentElement.dataset.laidOut = "";
+      return;
+    }
     // The tiles of a wall are laid out together.
     const tile = part.dataset.later === "tile";
-    const group = tile ? Array.from(part.closest("section")?.querySelectorAll<HTMLElement>(LATER) ?? [part]) : [part];
+    const group = tile ? Array.from(part.closest("section")?.querySelectorAll<HTMLElement>(`${LATER}, ${RESTED}`) ?? [part]) : [part];
     for (const one of group) one.dataset.here = "";
     requestAnimationFrame(() => requestAnimationFrame(() => whenIdle(step)));
   };
@@ -82,17 +89,32 @@ export function layOutAhead() {
   return () => over.abort();
 }
 
+/** What reaches over the edge of a part is no further away than this (`--interaction-headroom`). */
+const ROOM_PX = 64;
+
 /**
  * A dialog opens, and with it the browser works out the styles of the whole page again. Until it
- * closes nobody can scroll, so what is far from the screen may be skipped meanwhile.
+ * closes nobody can scroll, so what is not on the screen is left out meanwhile. Call it as early
+ * as the press: measuring later, with the dialog in the document, lays out the page once more.
  */
-export function restBehind(dialog: HTMLDialogElement) {
-  if (isLarge()) return;
-  const far = Array.from(document.querySelectorAll<HTMLElement>('[data-later]:not([data-later="tile"])[data-here=""]')).filter((part) => {
+export function restBehind() {
+  if (isLarge() || document.querySelector('[data-here="resting"]')) return;
+  const away = Array.from(document.querySelectorAll<HTMLElement>('[data-later][data-here=""]')).filter((part) => {
     const { top, bottom } = part.getBoundingClientRect();
-    return top > window.innerHeight * 1.5 || bottom < -window.innerHeight / 2;
+    return top > window.innerHeight + ROOM_PX || bottom < -ROOM_PX;
   });
-  if (!far.length) return;
-  for (const part of far) part.dataset.here = "resting";
-  dialog.addEventListener("close", () => layOutAhead(), { once: true });
+  if (!away.length) return;
+  for (const part of away) part.dataset.here = "resting";
+  // Turning the phone shows more of the page. And a press may come to nothing.
+  window.addEventListener("resize", comeBack, { once: true });
+  window.setTimeout(() => { if (!document.querySelector("dialog[open]")) comeBack(); }, 1000);
+}
+
+/** The dialog has closed. The browser draws what comes near the screen at once, and the rest is laid out ahead again. */
+export function comeBack() {
+  window.removeEventListener("resize", comeBack);
+  const resting = document.querySelectorAll<HTMLElement>('[data-here="resting"]');
+  if (!resting.length) return;
+  for (const part of resting) part.dataset.here = "back";
+  layOutAhead();
 }

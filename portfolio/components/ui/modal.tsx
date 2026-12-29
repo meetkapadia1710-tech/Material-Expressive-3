@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type DOMAttributes, type MouseEvent, type ReactNode, type RefObject, type SyntheticEvent } from "react";
+import { Activity, useLayoutEffect, useRef, useState, type DOMAttributes, type MouseEvent, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import { afterExit } from "@/lib/after-exit";
 import { openFromSource, returnToSource, type DialogSource } from "@/lib/grow-from-source";
 import { ignoreEcho, showDialog } from "@/lib/show-dialog";
@@ -15,6 +15,8 @@ interface ModalProps {
    * motion before its content goes. Without it, mounting opens the dialog.
    */
   open?: boolean;
+  /** Its content is made before it opens, whenever React has nothing else to do. Needs `open`. */
+  prepared?: boolean;
   /** From `useDialogSource`: the dialog grows out of what was pressed and closes back into it. Needs `open`. */
   source?: DialogSource;
   /** `sheet` docks to the bottom at every width; `dialog` is centered. */
@@ -47,7 +49,7 @@ export function isBackdropClick(event: MouseEvent<HTMLDialogElement>) {
  * inert page and focus return; every way of closing it ends in the `close`
  * event, which runs `onClose`.
  */
-export function Modal({ labelledBy, onClose, open = true, source, variant = "dialog", compact = "sheet", className = "", accent, dialogRef, events, children }: ModalProps) {
+export function Modal({ labelledBy, onClose, open = true, prepared = false, source, variant = "dialog", compact = "sheet", className = "", accent, dialogRef, events, children }: ModalProps) {
   const ownRef = useRef<HTMLDialogElement>(null);
   const ref = dialogRef ?? ownRef;
   const [present, setPresent] = useState(open);
@@ -76,7 +78,7 @@ export function Modal({ labelledBy, onClose, open = true, source, variant = "dia
     return () => dialog?.close();
   }, [ref]);
 
-  if (!present) return null;
+  if (!present && !prepared) return null;
   return (
     <dialog
       ref={ref}
@@ -96,7 +98,7 @@ export function Modal({ labelledBy, onClose, open = true, source, variant = "dia
       // `open` is true again when Strict Mode has remounted the dialog.
       onClose={(event) => { if (!event.currentTarget.open) onClose(); }}
     >
-      {children}
+      {prepared ? <Activity mode={present ? "visible" : "hidden"}>{children}</Activity> : children}
     </dialog>
   );
 }

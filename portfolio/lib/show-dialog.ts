@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react";
-import { restBehind } from "./page-arrival";
+import { comeBack, restBehind } from "./page-arrival";
 
 const opened = new WeakMap<Element, number>();
 /** What pressed last in an open dialog. Asked at the press: Safari says of every click that a mouse made it. */
@@ -10,7 +10,8 @@ const onPress = (event: PointerEvent) => { pointer = event.pointerType; };
 export function showDialog(dialog: HTMLDialogElement) {
   opened.set(dialog, performance.now());
   dialog.addEventListener("pointerdown", onPress, { capture: true, passive: true });
-  restBehind(dialog);
+  restBehind();
+  dialog.addEventListener("close", comeBack, { once: true });
   dialog.showModal();
 }
 

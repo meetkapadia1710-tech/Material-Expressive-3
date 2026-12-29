@@ -333,8 +333,9 @@ main:focus, main:focus-visible, #main-content:focus, #main-content:focus-visible
 /* Skipped sections only have estimated heights, so a jump to an address lands
    off target. Opened at a section, a page lays every section out for real.
    The value is inherited: a rule for what is inside a page-wide `:has()` would
-   restyle all of it on every press. */
-#main-content:has(:target) { --skipped-sections: visible; }
+   restyle all of it on every press. Once all is laid out it is off: turning it on
+   restyles everything that inherits it, just when a jump begins. */
+:root:not([data-laid-out]) #main-content:has(:target) { --skipped-sections: visible; }
 
 .filter-sheet-fields { display: grid; gap: 16px; padding-bottom: 8px; }
 :root:has(.adaptive-sheet[open]) { overflow: hidden; }

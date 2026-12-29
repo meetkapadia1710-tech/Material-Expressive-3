@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { barDestinations } from "./destinations";
 import { useDialogSource } from "@/lib/grow-from-source";
+import { afterIntro } from "@/lib/intro-ready";
 import { DestinationNav } from "./destination-nav";
 import { MoreBottomSheet, type MoreBottomSheetProps } from "./more-bottom-sheet";
+
+/** After this, the first page has loaded and laid out what is below its first screen. */
+const PREPARE_MS = 1000;
 
 /** Not a `:has(:focus)` rule on the page: with one, every press restyles a good part of it. */
 function useTyping() {
@@ -25,12 +29,24 @@ function useTyping() {
   return typing;
 }
 
+/** The sheet is made once the page is there and has nothing else to do. From 840px the header needs none. */
+function usePrepared() {
+  const [prepared, setPrepared] = useState(false);
+  useEffect(() => {
+    let timer = 0;
+    const cancel = afterIntro(() => { timer = window.setTimeout(() => { if (matchMedia("(width < 840px)").matches) startTransition(() => setPrepared(true)); }, PREPARE_MS); });
+    return () => { cancel?.(); window.clearTimeout(timer); };
+  }, []);
+  return prepared;
+}
+
 /** Bottom bar on compact, rail on medium. The header takes over from 840px. */
 export function MobileBottomBar(sheet: Omit<MoreBottomSheetProps, "open" | "source" | "onClose">) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
   const source = useDialogSource();
   const typing = useTyping();
+  const prepared = usePrepared();
   useEffect(() => { setMoreOpen(false); }, [pathname]);
   // The colors of a photo are tried on the page, so the sheet makes room for it.
   useEffect(() => {
@@ -41,8 +57,9 @@ export function MobileBottomBar(sheet: Omit<MoreBottomSheetProps, "open" | "sour
 
   return (
     <>
+      {/* First, so that the sheet is open and laid out when the indicator in the bar measures its way. */}
+      <MoreBottomSheet {...sheet} open={moreOpen} prepared={prepared} source={source} onClose={() => setMoreOpen(false)} />
       <DestinationNav label="Mobile Navigation" placement="edge" destinations={barDestinations} typing={typing} more={{ open: moreOpen, onOpen: (control) => { source.from(control); setMoreOpen(true); } }} />
-      <MoreBottomSheet {...sheet} open={moreOpen} source={source} onClose={() => setMoreOpen(false)} />
     </>
   );
 }

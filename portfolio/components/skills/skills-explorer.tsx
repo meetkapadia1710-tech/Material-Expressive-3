@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Icon } from "@/components/icon";
 import { MaterialForm } from "@/components/motion/material-form";
 import { useItemMotion } from "@/components/motion/use-item-motion";
@@ -19,7 +19,7 @@ import { useDialogSource } from "@/lib/grow-from-source";
 import type { LeetCodeStats } from "@/lib/leetcode";
 import { showDialog } from "@/lib/show-dialog";
 import type { GroupLook, SkillLook } from "@/lib/skill-looks";
-import { getSkillDetail } from "@/lib/skill-projects";
+import { getSkillDetail, type SkillDetail } from "@/lib/skill-projects";
 import { triggerFeedback } from "@/lib/sound-engine";
 import { SkillDialog, type OpenSkill } from "./skill-dialog";
 import styles from "./skills-explorer.module.css";
@@ -54,6 +54,42 @@ function matches(item: SkillItem, category: SkillCategory, filters: Filters) {
   const detail = getSkillDetail(item.name);
   return [item.name, category.name, detail?.role, ...(detail?.projects.map((project) => project.name) ?? [])].some((text) => text?.toLowerCase().includes(query));
 }
+
+/** Below the first screen of a phone, until a filter changes the wall. */
+const waits = { "data-later": "tile", className: "next-frame" };
+
+type OpenTile = (skill: OpenSkill, look: SkillLook, pressed: HTMLElement) => void;
+
+/** One of about 50. It is drawn again only when it changes itself, not with every dialog that opens. */
+const SkillTile = memo(function SkillTile({ item, detail, look, tone, off, away, later, onOpen }: {
+  item: SkillItem;
+  detail?: SkillDetail | null;
+  look: SkillLook;
+  tone: number;
+  off: boolean;
+  /** Its dialog has its place for now. */
+  away: boolean;
+  later: boolean;
+  onOpen: OpenTile;
+}) {
+  const projects = detail?.projects.length ?? 0;
+  const { form, change, size, wide, y } = look;
+  const place: CSSProperties = { fontSize: `max(12px, ${size} * var(--unit))`, paddingBlock: y ? `calc(${Math.max(0, y) * 2} * var(--unit)) calc(${Math.max(0, -y) * 2} * var(--unit))` : undefined };
+  const words = <>
+    <span className={styles.name} style={wide ? { maxWidth: `${wide}em` } : undefined}>{item.name}</span>
+    {item.level ? <small>{` ${item.level}`}</small> : null}
+  </>;
+  return (
+    <li {...(later ? waits : null)} hidden={off} data-motion-item data-away={away || undefined}>
+      {detail && projects ? (
+        <button type="button" className={styles.tile} style={place} aria-haspopup="dialog" aria-label={[item.name, item.level, copy.projectsLabel(projects)].filter(Boolean).join(", ")} onClick={(event) => onOpen({ ...detail, ...item, form, tone }, look, event.currentTarget)}>
+          <MaterialForm className={styles.form} name={form} change={change} />{words}
+          <span className={styles.projects}>{" "}<Icon name="layers" />{projects}</span>
+        </button>
+      ) : <span className={styles.tile} style={place}><MaterialForm className={styles.form} name={form} />{words}</span>}
+    </li>
+  );
+});
 
 export function SkillsExplorer({ categories, looks, leetCodeStats = null }: {
   categories: readonly SkillCategory[];
@@ -107,10 +143,15 @@ export function SkillsExplorer({ categories, looks, leetCodeStats = null }: {
 
   const clearAll = () => { setQuery(""); change(initialFilters); };
   const closeSkill = useCallback(() => setSkill(null), []);
+  const openSkill = useCallback<OpenTile>((next, { change: turned, form }, pressed) => {
+    opener.from(pressed, pressed, [turned, form]);
+    setSkill(next);
+  }, [opener]);
 
   const groups = useMemo(() => categories
     .map((category) => ({ category, items: category.items.map((item) => ({ ...item, name: item.name.trim() })).filter((item) => item.name) }))
     .filter(({ items }) => items.length), [categories]);
+  const details = useMemo(() => new Map(groups.flatMap(({ items }) => items.map(({ name }) => [name, getSkillDetail(name, leetCodeStats)] as const))), [groups, leetCodeStats]);
   const shown = useMemo(() => groups.map(({ category, items }) => new Set(items.filter((item) => matches(item, category, filters)).map((item) => item.name))), [groups, filters]);
   const total = groups.reduce((sum, { items }) => sum + items.length, 0);
   const count = shown.reduce((sum, names) => sum + names.size, 0);
@@ -170,7 +211,7 @@ export function SkillsExplorer({ categories, looks, leetCodeStats = null }: {
         const only = practices.length === 1 && copy.practiceLabels[practices[0]] !== category.name ? copy.practiceLabels[practices[0]] : null;
         const look = looks.groups[category.id];
         // On a phone only the first group is in view when the page opens.
-        const later = index > 0 && !touched ? { "data-later": "tile", className: "next-frame" } : null;
+        const later = index > 0 && !touched ? waits : null;
         return (
           <section key={category.id} id={`skills-section-${category.id}`} className={`${styles.group} ${styles.tone}`} data-tone={index % TONES} aria-labelledby={`skills-${category.id}-heading`} hidden={hidden}>
             <header {...later} className={`${styles.big} ${later ? "next-frame" : ""}`} hidden={hidden} data-motion-item>
@@ -185,26 +226,7 @@ export function SkillsExplorer({ categories, looks, leetCodeStats = null }: {
                 <div key={practice} className={styles.practice} data-practice={practice} hidden={list.every(off)}>
                   {practices.length > 1 ? <h3 {...later} hidden={list.every(off)} data-motion-item>{copy.practiceLabels[practice]}</h3> : null}
                   <ul>
-                    {list.map((item) => {
-                      const detail = getSkillDetail(item.name, leetCodeStats);
-                      const projects = detail?.projects.length ?? 0;
-                      const { form, change, size, wide, y } = looks.skills[item.name];
-                      const place: CSSProperties = { fontSize: `max(12px, ${size} * var(--unit))`, paddingBlock: y ? `calc(${Math.max(0, y) * 2} * var(--unit)) calc(${Math.max(0, -y) * 2} * var(--unit))` : undefined };
-                      const words = <>
-                        <span className={styles.name} style={wide ? { maxWidth: `${wide}em` } : undefined}>{item.name}</span>
-                        {item.level ? <small>{` ${item.level}`}</small> : null}
-                      </>;
-                      return (
-                        <li key={item.name} {...later} hidden={off(item)} data-motion-item data-away={skill?.name === item.name || undefined}>
-                          {detail && projects ? (
-                            <button type="button" className={styles.tile} style={place} aria-haspopup="dialog" aria-label={[item.name, item.level, copy.projectsLabel(projects)].filter(Boolean).join(", ")} onClick={(event) => { opener.from(event.currentTarget); opener.forms = [change, form]; setSkill({ ...detail, ...item, form, tone: index % TONES }); }}>
-                              <MaterialForm className={styles.form} name={form} change={change} />{words}
-                              <span className={styles.projects}>{" "}<Icon name="layers" />{projects}</span>
-                            </button>
-                          ) : <span className={styles.tile} style={place}><MaterialForm className={styles.form} name={form} />{words}</span>}
-                        </li>
-                      );
-                    })}
+                    {list.map((item) => <SkillTile key={item.name} item={item} detail={details.get(item.name)} look={looks.skills[item.name]} tone={index % TONES} off={off(item)} away={skill?.name === item.name} later={Boolean(later)} onOpen={openSkill} />)}
                   </ul>
                 </div>
               );

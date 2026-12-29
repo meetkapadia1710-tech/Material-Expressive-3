@@ -43,6 +43,20 @@ function storedPlaces() {
  */
 const leaveScrollTo = (whom: "motion-runtime" | "browser") => { window.history.scrollRestoration = whom === "browser" ? "auto" : "manual"; };
 const scrollsHere = () => window.history.scrollRestoration === "manual";
+/** What `#…` in an address points to. */
+const partAt = (hash: string) => { try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return null; } };
+
+/**
+ * A visit that begins at a section, from a link somewhere else. The browser is already on its way
+ * there, to where the section was before the fonts arrived. A reload is left alone: it goes back to
+ * where the visitor was.
+ */
+function arriveAtSection() {
+  const [visit] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  const main = document.getElementById("main-content");
+  const section = partAt(window.location.hash);
+  if (main && section && visit?.type === "navigate") return whileItSettles(main, () => section.scrollIntoView());
+}
 
 /** A dialog on its way out lies above both pages, so the change waits until it cannot be seen any more. */
 function untilDialogsLeft() {
@@ -364,8 +378,7 @@ export function MotionRuntime() {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const link = (event.target as Element | null)?.closest("a[href^='#']") as HTMLAnchorElement | null;
         if (!link || link.hash === "#main-content" || !link.hash) return;
-        let target: HTMLElement | null = null;
-        try { target = document.getElementById(decodeURIComponent(link.hash.slice(1))); } catch { return; }
+        const target = partAt(link.hash);
         if (!target) return;
         event.preventDefault();
         history.pushState(null, "", link.hash);
@@ -385,7 +398,7 @@ export function MotionRuntime() {
   }, []);
 
   useEffect(() => {
-    if (initialPath.current === pathname) return;
+    if (initialPath.current === pathname) return arriveAtSection();
     initialPath.current = pathname;
     activePath.current = pathname;
 
@@ -412,8 +425,7 @@ export function MotionRuntime() {
         returnTo(place);
         lenis.current?.scrollTo(window.scrollY, { immediate: true, force: true });
       } else if (hash) {
-        let target: HTMLElement | null = null;
-        try { target = document.getElementById(decodeURIComponent(hash.slice(1))); } catch { target = null; }
+        const target = partAt(hash);
         if (target) {
           target.setAttribute("tabindex", "-1");
           if (lenis.current) lenis.current.scrollTo(target, { offset: -36, immediate: true });
