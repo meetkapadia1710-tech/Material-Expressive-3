@@ -31,17 +31,17 @@
 .intro-count { position: absolute; inset: 0; display: grid; place-content: center; font: 750 var(--intro-letters)/1 var(--display); letter-spacing: -.045em; }
 .intro-picture > .intro-count { color: var(--poster-name); }
 /* A place is as wide as a tabular digit (.662em) with its spacing. */
-.intro-digits { --place: .617em; position: relative; display: grid; grid-template-columns: repeat(3, var(--place)); font-variant-numeric: tabular-nums; }
-.intro-digits i { font-style: normal; block-size: 1em; overflow: clip; overflow-clip-margin: .06em; }
+.intro-digits { --place: .617em; position: relative; inline-size: var(--place); block-size: 1em; font-variant-numeric: tabular-nums; }
+.intro-digits i { position: absolute; inset: 0; font-style: normal; overflow: clip; overflow-clip-margin: .06em; }
 .intro-digits i::before { display: block; white-space: pre; content: "0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9"; transform: translateY(calc(var(--digit, 0) * -1em)); }
-.intro-digits i:nth-child(1) { --digit: var(--intro-hundreds, 0); }
-.intro-digits i:nth-child(2) { --digit: var(--intro-tens, 0); }
+.intro-digits i:nth-child(1) { --digit: var(--intro-hundreds, 0); translate: -200%; }
+.intro-digits i:nth-child(2) { --digit: var(--intro-tens, 0); translate: -100%; }
 .intro-digits i:nth-child(3) { --digit: var(--intro-ones, 1); }
 .intro-digits b { position: absolute; top: .12em; left: 100%; font-size: .32em; font-weight: inherit; line-height: 1; letter-spacing: 0; }
 .intro-digits b::before { content: "%"; }
-/* Fewer digits: the places that are in use stay in the middle. */
-[data-digits="1"] .intro-digits { translate: calc(-1 * var(--place)); }
-[data-digits="2"] .intro-digits { translate: calc(-.5 * var(--place)); }
+/* The last digit has the room, the others stand before it. More digits: the ones in use stay in the middle. */
+[data-digits="2"] .intro-digits { translate: 50%; }
+[data-digits="3"] .intro-digits { translate: 100%; }
 [data-digits="1"] .intro-digits i:nth-child(-n + 2), [data-digits="2"] .intro-digits i:nth-child(1) { visibility: hidden; }
 
 /* ---- The form, and the number once more in it ----------------------------------- */
@@ -75,8 +75,9 @@
 
 /* ---- The end -------------------------------------------------------------------- */
 :root[data-intro-exiting] :is(.intro-caption, .intro-loader-skip) { opacity: 0; transition: opacity var(--m3-effects-fast); }
-/* To the place of the poster and its form, which no longer turns: that would be too much at once. Only sizes and places of finished layers change, so nothing
-   is drawn again: the digits take the color behind them, and the panel has the poster's size from the start and shrinks to it. */
+/* To the place of the poster and its form, which no longer turns: that would be too much at once.
+   Only sizes and places of finished layers change, so nothing is drawn again. The digits take the
+   color behind them. The panel has the poster's size from the start, is shown larger, and shrinks to it. */
 :root[data-intro-exiting="poster"] {
   .intro-loader { animation: disappear var(--m3-effects-fast) 370ms both; }
   .intro-picture > .intro-count { color: var(--poster); transition: color var(--m3-effects-fast); }

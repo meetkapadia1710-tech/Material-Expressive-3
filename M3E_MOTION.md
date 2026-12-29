@@ -19,7 +19,7 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 12 to 26 and
 7. **Cursor.** Mouse only, and our choice. Allowed: a shape that leans slightly toward the pointer, and a soft highlight that follows it on large cards. No custom cursor, trails or moving text.
 8. **Reduced motion.** Short fades or instant changes. Instant means no transition at all (`app/globals.css`), not a very short one.
 9. **Cost.** Animate `transform` and `opacity` where possible. Shape morphs only on small areas or on the page's standout. Nothing runs offscreen or in a hidden tab.
-10. **Limits.** CLS 0, Accessibility 100, no slower LCP, no longer long tasks. The loader, content, colors and layout stay as they are.
+10. **Limits.** CLS 0, Accessibility 100, no slower LCP, no longer long tasks. Content, colors and layout stay as they are.
 11. **Stop rule.** If an effect drops more frames than the build before it, simplify or remove it, and write down why in `M3E_LOG.md`.
 
 ## Patterns
@@ -56,6 +56,7 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 12 to 26 and
 | A shape changes when it is pressed, selected or hovered | Official [5] | `<MorphingShape>`, and for the forms on Skills and the widgets on Home `useTurningForms` **new** |
 | A page arrives with the form of the page before, which turns into its own | Our choice | `<Stage>` **new** |
 | The large form of a page turns while the page scrolls away from it: 80° over the first 700px | Our choice | `styles/stage.css` **new** |
+| The loading screen on Home becomes the poster: its panel shrinks to the poster's, and the form that grew with the number goes to the place of the poster's form | Our choice, on the official container transform [3] and the loop of forms of the loading indicator [17] | `intro-art.tsx`, `styles/intro.css`, `introGateScript` **new** |
 | Home's form turns all the time, once in 72 seconds. Every six seconds it swings on by 40° and becomes the next of four forms, and a press does the same at once | Our choice. A loop of forms that turn into each other is official for the loading indicator [17] | `poster-shape.tsx` **new** |
 | A button stops it. Whoever has pressed it finds the form at rest on the way back, too | WCAG 2.2 asks for a way to stop what moves by itself for more than five seconds (2.2.2). Material's own site has such a switch, too | The same |
 | The letters of the name change their color where the form lies behind them | Our choice | The same |
@@ -353,8 +354,6 @@ This is the complete list. An effect that is not in it is a mistake, or belongs 
 | 404, offline | The form leans toward the mouse and turns into a flower under it or under a finger | The buttons only | On the 404 page the form turns with the scroll |
 
 Taken out at the end, because something beside them already gives the answer: the arrow on project cards, the badge on pictures that grew, the arrow on document links, and the change of the large shape on Home and on project pages under a passing mouse. Folding the toolbar while the page scrolls cost frames.
-
-One thing does not follow the rules: the loader's Skip button lifts and leans toward the pointer, text included. The loader stays as it is.
 
 ## Checks for every prompt
 

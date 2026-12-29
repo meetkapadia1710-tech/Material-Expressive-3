@@ -2,6 +2,51 @@
 
 Newest first.
 
+## The loading screen becomes the poster (30 December 2026)
+
+On the branch `m3e-preloader`, from `m3e-pages` (`93dc4d5`). Not pushed, not merged and not deployed.
+
+### 1. What changed
+
+| | Before | Now |
+| --- | --- | --- |
+| Background | The page's color | The poster's color, over the whole window |
+| Number | 44 to 68px, below the form | As large as the window allows, in the poster's typeface. The digits change their color where the form lies behind them, like the name on the poster |
+| Form | A rounded square that turned | Grows with the number and becomes a circle, a clover, a sun and the cookie the poster starts with |
+| Progress | A thin bar | The number and the size of the form. Screen readers still get a progress bar |
+| End | Faded out in 140 ms | The panel shrinks to the poster and the form goes to its place, 520 ms |
+| Longest time | 1.5 s | 1.85 s |
+| When all is there at once | The number jumped to 100 and waited | It takes at least 850 ms from 1 to 100 |
+| Skip button | Leaned toward the mouse, text included | An ordinary button of the kit |
+
+The real loading tasks, "once per visit", Escape and the button work as before. With less motion the form stands still, the number counts, and the screen fades. It also fades when the poster is not on the screen: after a reload further down, or with a link to a section.
+
+### 2. Results
+
+Steps without a new picture, medians of 6 runs each, both versions in turn. In Chrome without a graphics card, so a real computer has it easier.
+
+| | Before | Now |
+| --- | --- | --- |
+| Phone, processor 4 times slower | 11.8 % | 9.9 % |
+| Computer, processor 4 times slower | 9.7 % | 11.3 % |
+| Computer | 1.1 % | 3.6 % |
+
+On the fast computer that is two or three pictures, all of them in the landing. While it counts, none is missing. A later round of 9 runs, while other programs were busy, gave 4.4 % before and 4.5 % now. Our limits are 10 % and, on the slowed processor, 35 %. CLS is 0 on five sizes. The largest element is still the name on the poster, and the first picture comes as early as before.
+
+**What made it smooth.** The first version dropped 8.4 % on the computer and 23 % of its landing.
+
+- The panel does not change its outline. It has the size of the poster from the start of the landing, is shown larger, and shrinks. Nothing is drawn again.
+- The form turns on a layer of its own, and what is in it turns back. When the script turned it instead, phones dropped 43 %, because the browser is busy with the page at that time.
+- The form comes to rest while the number goes from 66 to 100. Turning, moving and growing at once was too much.
+
+### 3. Checks
+
+210 unit tests, four of them new, lint, types, build. The loading screen's own test passes; new in it: panel and form have to be sent to exactly where the poster is. The responsive suite in 11 parts, three at a time: ten passed. The one with 200 % zoom found that the empty places beside a single digit reached out of the window. They take up no room now, and that check, the intro on four sizes in every width of the Default palette and the loader's test passed again on the last build. Looked at in the engines of Chrome, Firefox and Safari, at 390 to 1440px, sideways, light and dark, in two palettes of a visitor, with less motion and with forced colors.
+
+### 4. Open
+
+- Measured in Chrome, not on a phone or in Safari. Row 1 in `DEVICE_TEST_SHEET.md` is for that.
+
 ## Faster taps, and links straight to a section (30 December 2026)
 
 On the branch `m3e-fluid`. Not pushed, not merged and not deployed. Nothing looks different. The rules are in `M3E_MOTION.md` under "What costs frames".

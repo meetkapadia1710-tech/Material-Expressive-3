@@ -31,7 +31,7 @@ test("the outlines are small, repeat themselves around the form, and none reache
 });
 
 test("the number is a picture; the progress bar and the button are what a screen reader gets", () => {
-  const picture = html.slice(html.indexOf('<div aria-hidden="true">'), html.indexOf("<p "));
+  const picture = html.slice(html.indexOf('<div class="intro-picture" aria-hidden="true">'), html.indexOf("<p "));
   assert.equal(picture.match(/class="intro-digits"/g)?.length, 2);
   assert.ok(!picture.includes("<button") && !picture.includes("role="));
   assert.match(html, /role="progressbar" aria-label="Loading portfolio" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"/);
