@@ -55,9 +55,9 @@ try {
       const away = {
         left: panel.offsetWidth / 2 + x - (art.x + art.width / 2),
         top: panel.offsetHeight / 2 + .0099 * form.offsetWidth + y - (art.y + art.height * .5099),
-        width: form.offsetWidth * goal("scale")[0] - art.width, turn: goal("to")[0] % 40,
+        width: form.offsetWidth * goal("scale")[0] - art.width, "cover values": goal("cover").length - 2,
       };
-      const sides = [hero.top, panel.offsetWidth - hero.right, Math.max(0, panel.offsetHeight - hero.bottom), hero.left];
+      const sides = [hero.top, panel.offsetWidth - hero.right, panel.offsetHeight - hero.bottom, hero.left];
       goal("inset").forEach((side, index) => { away[`side ${index}`] = side - sides[index]; });
       landed = { way, away };
     }).observe(document, { attributes: true, attributeFilter: ["data-intro-exiting"], subtree: true });

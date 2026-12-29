@@ -24,13 +24,10 @@ try{if((!navigation||navigation.type!=="reload")&&sessionStorage.getItem("meet-p
 var root=document.documentElement;
 var boot=window.__portfolioIntro={started:performance.now(),progress:0,display:0,events:[],closed:false,completed:0,tasks:{}};
 root.dataset.introPending="true";
-function syncIntroVisibility(){root.toggleAttribute("data-intro-paused",document.hidden)}
-document.addEventListener("visibilitychange",syncIntroVisibility);
-syncIntroVisibility();
 boot.routeUrls={};boot.routesDone={};boot.routeWaiters={};boot.observeRoute=function(path){return new Promise(function(resolve){if(boot.routesDone[path])resolve();else(boot.routeWaiters[path]||(boot.routeWaiters[path]=[])).push(resolve)})};
 var nativeFetch=window.fetch;window.fetch=function(input,init){try{var raw=String(input&&input.url||input);if(raw.indexOf("_rsc=")!==-1){var url=new URL(raw,location.href),headers=new Headers(init&&init.headers||input&&input.headers||{}),segment=headers.get("next-router-segment-prefetch");if(url.origin===location.origin&&url.searchParams.has("_rsc")&&headers.get("rsc")==="1"&&segment!=="/_tree"&&segment!=="/_index")boot.routeUrls[url.href]=url.pathname}}catch(_){}return nativeFetch.apply(this,arguments)};var wrappedFetch=window.fetch;
 try{var resourceObserver=new PerformanceObserver(function(list){list.getEntries().forEach(function(entry){var path=boot.routeUrls[entry.name];if(path&&!boot.routesDone[path]){boot.routesDone[path]=true;(boot.routeWaiters[path]||[]).forEach(function(resolve){resolve()});delete boot.routeWaiters[path]}})});resourceObserver.observe({type:"resource",buffered:true})}catch(_){}setTimeout(function(){if(resourceObserver)resourceObserver.disconnect();if(window.fetch===wrappedFetch)window.fetch=nativeFetch},6000);
-boot.finish=function(reason){if(boot.closed)return;boot.closed=true;boot.reason=reason;clearTimeout(watchdog);clearTimeout(exitTimer);try{sessionStorage.setItem("meet-portfolio-intro-seen-v4","true")}catch(_){}delete root.dataset.introPending;delete root.dataset.introExiting;delete root.dataset.introPaused;document.removeEventListener("visibilitychange",syncIntroVisibility);var app=document.getElementById("portfolio-app");if(app)app.inert=false;var main=document.getElementById("main-content");if(main)main.focus({preventScroll:true});window.dispatchEvent(new Event("portfolio-intro-finish"))};
+boot.finish=function(reason){if(boot.closed)return;boot.closed=true;boot.reason=reason;clearTimeout(watchdog);clearTimeout(exitTimer);try{sessionStorage.setItem("meet-portfolio-intro-seen-v4","true")}catch(_){}delete root.dataset.introPending;delete root.dataset.introExiting;var app=document.getElementById("portfolio-app");if(app)app.inert=false;var main=document.getElementById("main-content");if(main)main.focus({preventScroll:true});window.dispatchEvent(new Event("portfolio-intro-finish"))};
 // The presentation has a single writer. Settled work changes only the target.
 var panel, form, meter, outlines, displayed = 0, rampStart = 0, rampFrom = 0;
 var tweenStart = 0, tweenFrom = 0, target = 0;
@@ -53,6 +50,14 @@ function spring(part, goal, ms) {
   }
   if (Math.abs(goal - part[0]) < .001 && Math.abs(part[1]) < .01) { part[0] = goal; part[1] = 0; }
 }
+// It comes to rest where the last form, a cookie, looks like the one on the poster: after any ninth of a turn.
+function settle() {
+  if (still || "settling" in panel.dataset) return;
+  var turn = form.getAnimations()[0], turned = turn ? (turn.currentTime || 0) * .06 % 360 : 0;
+  panel.style.setProperty("--intro-from", turned + "deg");
+  panel.style.setProperty("--intro-to", Math.ceil(turned / 40 + .3) * 40 + "deg");
+  panel.dataset.settling = "";
+}
 function drawForm(now) {
   if (still) { shape[0] = 3; size[0] = 1; }
   else {
@@ -60,9 +65,11 @@ function drawForm(now) {
     spring(shape, displayed < 33 ? 1 : displayed < 66 ? 2 : 3, ms);
     spring(size, .34 + .66 * displayed / 100, ms);
   }
+  if (displayed >= 66) settle();
   lastFrame = now;
-  if (drawn === shape[0] + " " + size[0]) return;
-  drawn = shape[0] + " " + size[0];
+  var state = shape.concat(size).join();
+  if (drawn === state) return;
+  drawn = state;
   var first = Math.min(2, Math.floor(shape[0])), share = shape[0] - first, a = outlines[first], b = outlines[first + 1], points = [];
   for (var ray = 0; ray < 144; ray++) {
     var reach = (a[ray % a.length] * (1 - share) + b[ray % b.length] * share) * size[0], angle = ray * Math.PI / 72;
@@ -81,15 +88,14 @@ function land() {
   var place = hero && hero.getBoundingClientRect(), goal = art && art.getBoundingClientRect();
   var width = panel.offsetWidth, height = panel.offsetHeight, own = form.offsetWidth;
   if (!place || !goal || !place.width || place.top < 0 || place.top > height / 2) return leave("fade");
-  var turn = form.getAnimations()[0], from = turn ? (turn.currentTime || 0) * .06 % 360 : 0;
   var set = function(name, value) { panel.style.setProperty("--intro-" + name, value); };
-  set("inset", [place.top, width - place.right, Math.max(0, height - place.bottom), place.left].map(function(side){return side + "px"}).join(" "));
-  set("corner", getComputedStyle(hero).borderTopLeftRadius);
+  set("inset", [place.top, width - place.right, height - place.bottom, place.left].map(function(side){return side + "px"}).join(" "));
+  var corner = getComputedStyle(hero).borderTopLeftRadius, radius = parseFloat(corner) || 0;
+  set("corner", corner);
+  // So much larger than the poster, the panel fills the window and its corners are outside.
+  set("cover", [[place.left + place.width / 2, width, place.width], [place.top + place.height / 2, height, place.height]].map(function(side){return (Math.max(side[0], side[1] - side[0]) + radius) * 2 / side[2]}).join(" "));
   set("way", (goal.left + goal.width / 2 - width / 2) + "px " + (goal.top + goal.height * .5099 - height / 2 - own * .0099) + "px");
   set("scale", goal.width / own);
-  set("from", from + "deg");
-  // The next place where the cookie looks like the one on the poster.
-  set("to", Math.ceil(from / 40 + .3) * 40 + "deg");
   leave("poster");
 }
 function startExit() {

@@ -21,14 +21,15 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  clip-path: inset(0 round 0px);
-  background: var(--poster);
   color: var(--on-poster);
 }
 
+.intro-ground, .intro-picture { position: absolute; inset: 0; }
+.intro-ground { background: var(--poster); }
+
 /* ---- The number ---------------------------------------------------------------- */
 .intro-count { position: absolute; inset: 0; display: grid; place-content: center; font: 750 var(--intro-letters)/1 var(--display); letter-spacing: -.045em; }
-.intro-panel > div > .intro-count { color: var(--poster-name); }
+.intro-picture > .intro-count { color: var(--poster-name); }
 /* A place is as wide as a tabular digit (.662em) with its spacing. */
 .intro-digits { --place: .617em; position: relative; display: grid; grid-template-columns: repeat(3, var(--place)); font-variant-numeric: tabular-nums; }
 .intro-digits i { font-style: normal; block-size: 1em; overflow: clip; overflow-clip-margin: .06em; }
@@ -61,23 +62,31 @@
 /* No room above the form: beside it. */
 @media (--short-window) { .intro-caption { top: auto; bottom: calc(var(--safe-bottom) + 48px); inset-inline-start: calc(var(--safe-left) + 32px); text-align: start; } }
 
-/* It turns, and what is in it turns back at the same speed, as on the poster. */
+/* It turns, and what is in it turns back at the same speed, as on the poster. Both on layers of their
+   own: that goes on while the browser is busy with the page. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-intro-pending] :is(.intro-form, .intro-still) { will-change: transform; animation: intro-turn 6s linear infinite; }
-  [data-intro-pending] .intro-still { animation-direction: reverse; }
-  [data-intro-paused] :is(.intro-form, .intro-still) { animation-play-state: paused; }
+  :root:not([data-intro-exiting]) :is(.intro-form, .intro-still) { will-change: transform; animation: intro-turn 6s linear infinite; }
+  :root:not([data-intro-exiting]) .intro-still { animation-direction: reverse; }
+  :root:not([data-intro-exiting]) [data-settling] :is(.intro-form, .intro-still) { animation: intro-settle var(--m3-spatial-fast) both; }
+  [data-settling] .intro-still { --back: -1; }
 }
 @keyframes intro-turn { to { transform: rotate(1turn); } }
+@keyframes intro-settle { from { transform: rotate(calc(var(--back, 1) * var(--intro-from))); } to { transform: rotate(calc(var(--back, 1) * var(--intro-to))); } }
 
 /* ---- The end -------------------------------------------------------------------- */
-:root[data-intro-exiting] :is(.intro-count, .intro-caption, .intro-loader-skip) { opacity: 0; transition: opacity var(--m3-effects-fast); }
-/* To the place of the poster and its form. Its cookie looks the same after every ninth of a turn. */
+:root[data-intro-exiting] :is(.intro-caption, .intro-loader-skip) { opacity: 0; transition: opacity var(--m3-effects-fast); }
+/* To the place of the poster and its form, which no longer turns: that would be too much at once. Only sizes and places of finished layers change, so nothing
+   is drawn again: the digits take the color behind them, and the panel has the poster's size from the start and shrinks to it. */
 :root[data-intro-exiting="poster"] {
   .intro-loader { animation: disappear var(--m3-effects-fast) 370ms both; }
-  .intro-panel { clip-path: inset(var(--intro-inset) round var(--intro-corner)); transition: clip-path var(--m3-spatial-default); }
-  .intro-form { translate: var(--intro-way); scale: var(--intro-scale); animation: intro-land var(--m3-spatial-default) both; transition: translate var(--m3-spatial-default), scale var(--m3-spatial-default); }
+  .intro-picture > .intro-count { color: var(--poster); transition: color var(--m3-effects-fast); }
+  .intro-form { translate: var(--intro-way); scale: var(--intro-scale); will-change: transform; transition: translate var(--m3-spatial-default), scale var(--m3-spatial-default); }
+  .intro-still { color: var(--poster-form); transition: color var(--m3-effects-fast); }
+  .intro-ground { inset: var(--intro-inset); border-radius: var(--intro-corner); animation: intro-land var(--m3-spatial-default) both; }
+  /* The poster cuts its form off, too. */
+  .intro-picture { clip-path: inset(var(--intro-inset) round var(--intro-corner)); }
 }
-@keyframes intro-land { from { transform: rotate(var(--intro-from)); } to { transform: rotate(var(--intro-to)); } }
+@keyframes intro-land { from { scale: var(--intro-cover); } }
 /* The poster is not on the screen, or less motion is wanted. */
 :root[data-intro-exiting="fade"] .intro-loader { animation: disappear var(--m3-effects-fast) both; }
 @media (forced-colors: active) { .intro-form { display: none; } }

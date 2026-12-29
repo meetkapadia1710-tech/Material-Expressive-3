@@ -16,7 +16,8 @@ export function IntroArt() {
   return <div id="portfolio-intro" className="intro-loader">
     <IntroLoader />
     <div className="intro-panel" data-digits="1" suppressHydrationWarning>
-      <div aria-hidden="true">
+      <div className="intro-ground" aria-hidden="true" />
+      <div className="intro-picture" aria-hidden="true">
         <Count />
         <div className="intro-form" data-outlines={JSON.stringify(introOutlines())} suppressHydrationWarning><div className="intro-still"><Count /></div></div>
       </div>
