@@ -39,22 +39,39 @@ try {
     const values = [0];
     const observer = new MutationObserver(records => {
       for (const { target } of records) {
-        if (target.classList.contains("intro-loader-bar-track")) values.push(Number(target.getAttribute("aria-valuenow")));
+        if (target.classList.contains("intro-meter")) values.push(Number(target.getAttribute("aria-valuenow")));
       }
     });
     observer.observe(document, { attributes: true, attributeFilter: ["aria-valuenow"], subtree: true });
+    // Where the panel and the form are sent, and where the poster is.
+    let landed;
+    new MutationObserver(() => {
+      const way = document.documentElement.dataset.introExiting;
+      if (!way || landed) return;
+      const panel = document.querySelector(".intro-panel"), form = document.querySelector(".intro-form");
+      const [hero, art] = [".hero", ".hero-art-frame"].map(selector => document.querySelector(selector).getBoundingClientRect());
+      const goal = name => (panel.style.getPropertyValue(`--intro-${name}`).match(/-?[\d.]+/g) ?? []).map(Number);
+      const [x, y] = goal("way");
+      const away = {
+        left: panel.offsetWidth / 2 + x - (art.x + art.width / 2),
+        top: panel.offsetHeight / 2 + .0099 * form.offsetWidth + y - (art.y + art.height * .5099),
+        width: form.offsetWidth * goal("scale")[0] - art.width, turn: goal("to")[0] % 40,
+      };
+      const sides = [hero.top, panel.offsetWidth - hero.right, Math.max(0, panel.offsetHeight - hero.bottom), hero.left];
+      goal("inset").forEach((side, index) => { away[`side ${index}`] = side - sides[index]; });
+      landed = { way, away };
+    }).observe(document, { attributes: true, attributeFilter: ["data-intro-exiting"], subtree: true });
     window.addEventListener("portfolio-intro-finish", () => {
       const { started, reason, progress, display, capping } = window.__portfolioIntro;
-      const visual = [...document.querySelectorAll(".intro-loader-number > span")]
-        .map(slot => slot.style.getPropertyValue("--intro-digit") || "0").join("");
+      const panel = document.querySelector(".intro-panel");
+      const visual = ["hundreds", "tens", "ones"].map(place => panel.style.getPropertyValue(`--intro-${place}`) || "0").join("");
       window.motionFinish = { duration: performance.now() - started, reason, progress, display, capping,
-        caption: document.querySelector(".intro-loader-caption")?.textContent, values, visual: Number(visual) };
+        caption: document.querySelector(".intro-caption")?.textContent, values, visual: Number(visual), landed };
       observer.disconnect();
     }, { once: true });
   });
   await page.goto(base, { waitUntil: "domcontentloaded" });
-  await page.locator(".intro-loader-shape svg").first().waitFor({ state: "attached" });
-  assert.equal(await page.locator(".intro-loader-shape svg").count(), 1, "a second painted contour can reintroduce the ghost");
+  await page.locator(".intro-form").waitFor({ state: "attached" });
   await page.locator("#portfolio-intro").waitFor({ state: "hidden" });
   assert.equal(await page.locator("#portfolio-app").evaluate(node => node.inert), false);
   const release = await page.evaluate(() => window.motionFinish);
@@ -65,6 +82,10 @@ try {
   assert.ok(release.values.every((value, index, values) => !index || (value >= values[index - 1] && value - values[index - 1] <= 8)), "Unexpected progress jump");
   assert.equal(release.visual, release.display);
   if (release.capping) assert.equal(release.caption, "Opening the portfolio");
+  const { landed } = release;
+  assert.equal(landed.way, "poster");
+  assert.equal(Object.keys(landed.away).length, 8);
+  for (const [part, pixels] of Object.entries(landed.away)) assert.ok(Math.abs(pixels) < 1, `It lands beside the poster, ${part}: ${pixels}`);
   output.loader = release;
 
   const card = page.locator(".project-card").first();
@@ -118,7 +139,7 @@ try {
   const reduced = await browser.newContext({ reducedMotion: "reduce" });
   const staticPage = await reduced.newPage();
   await staticPage.goto(base, { waitUntil: "domcontentloaded" });
-  assert.equal(await staticPage.locator(".intro-loader-shape").evaluate(node => node.getAnimations({ subtree: true }).length), 0);
+  assert.equal(await staticPage.locator(".intro-panel").evaluate(node => node.getAnimations({ subtree: true }).length), 0);
   await reduced.close();
   await context.close();
 
@@ -137,7 +158,7 @@ try {
         if (mode === "loader") {
           await tracePage.addInitScript(() => {
             const observer = new MutationObserver(() => {
-              if (!document.querySelector(".intro-loader-shape")) return;
+              if (!document.querySelector(".intro-form")) return;
               performance.mark("fair-start");
               observer.disconnect();
             });

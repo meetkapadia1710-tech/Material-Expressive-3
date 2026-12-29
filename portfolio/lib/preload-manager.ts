@@ -42,4 +42,9 @@ export function startPreloadTasks(
 
 export const INTRO_SESSION_KEY = "meet-portfolio-intro-seen-v4";
 export const INTRO_MINIMUM_MS = 900;
-export const INTRO_DURATION_MS = 1500;
+/** From 1 to 100 takes at least this long. */
+export const INTRO_COUNT_MS = 850;
+/** The panel and the form go to the poster (styles/intro.css). */
+export const INTRO_LANDING_MS = 520;
+/** The longest it may take, with the landing. */
+export const INTRO_DURATION_MS = 1850;

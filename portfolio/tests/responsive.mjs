@@ -827,7 +827,7 @@ async function verifyNavigationRail() {
 }
 
 async function verifyIntroLayout(seed, scheme, width) {
-  // The loader ends by itself after 1.5 seconds. On a busy computer that can come before the button is pressed: then once more.
+  // The loader ends by itself after about 1.9 seconds. On a busy computer that can come before the button is pressed: then once more.
   for (let visit = 1; !await skipIntro(seed, scheme, width); visit += 1) assert.ok(visit < 5, 'The loader ended by itself each time');
   console.log(`Intro ${width} ${scheme} ${seed ?? 'Default'} checked`);
 }

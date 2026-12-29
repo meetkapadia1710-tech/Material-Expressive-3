@@ -4,8 +4,7 @@ import { createPointerTracker } from "@/lib/pointer-tracker";
 /**
  * What may follow the mouse: something that leans in a still box (`data-lean`, and `data-lean-part`
  * on it when it is not the first one in there. What it holds may stay behind: `data-lean-hold`) and a light
- * in a large card (`data-light`, an empty element in it). See M3E_MOTION.md. The loader's
- * button is the last one that leans too, because the loader stays as it is.
+ * in a large card (`data-light`, an empty element in it). See M3E_MOTION.md.
  * Only what moves gets a style: one on the card or the box would restyle all inside it.
  * DOM subscriptions preserve server-rendered content and do not render React on movement.
  */
@@ -17,13 +16,13 @@ export function mountPointerEffects() {
     observe: (callback) => { const observer = new IntersectionObserver((entries) => entries.forEach((entry) => callback(entry.target, entry.isIntersecting))); return observer; },
   });
   const registrations = new Map<HTMLElement, () => void>();
-  const selector = "[data-light], [data-lean], .intro-loader-skip";
+  const selector = "[data-light], [data-lean]";
   /** From one side to the other. Half of it is as far as something leans. */
-  const LEAN_PX = 12, SKIP_PX = 6;
+  const LEAN_PX = 12;
   function register(marked: HTMLElement) {
-    const kind = marked.matches("[data-light]") ? "card" : marked.matches("[data-lean]") ? "lean" : "magnetic";
+    const kind = marked.matches("[data-light]") ? "card" : "lean";
     const element = kind === "card" ? marked.parentElement : marked;
-    const reach = kind === "lean" ? Number(marked.dataset.lean) || LEAN_PX : SKIP_PX;
+    const reach = Number(marked.dataset.lean) || LEAN_PX;
     const moving = kind === "lean" ? marked.querySelector<HTMLElement>("[data-lean-part]") ?? marked.querySelector<HTMLElement>(":scope > :not([data-lean-still])") : marked;
     const held = kind === "lean" ? moving?.querySelector<HTMLElement>("[data-lean-hold]") : null;
     if (!element || !moving || registrations.has(element)) return;

@@ -4,11 +4,11 @@
  * twice, on the panel and in the form, each time in the color that shows best, so a letter changes
  * its color exactly where the form is.
  */
-.hero { --poster: var(--color-primary); --on-poster: var(--color-on-primary); --poster-name: var(--color-secondary); --on-poster-name: var(--color-on-secondary); --poster-form: var(--color-primary-container); --on-poster-form: var(--color-on-primary-container); }
+:is(.hero, .intro-loader) { --poster: var(--color-primary); --on-poster: var(--color-on-primary); --poster-name: var(--color-secondary); --on-poster-name: var(--color-on-secondary); --poster-form: var(--color-primary-container); --on-poster-form: var(--color-on-primary-container); }
 /* In the dark a large light panel would glare, so the panel is dark and the form is bright (as in stage.css). */
-:root[data-theme="dark"] .hero { --poster: var(--color-primary-container); --on-poster: var(--color-on-primary-container); --poster-form: var(--color-primary); --on-poster-form: var(--color-on-primary); }
-:root[data-color-palette="seed"] .hero { --poster: var(--color-primary-container); --on-poster: var(--color-on-primary-container); --poster-name: var(--color-on-primary-container); --on-poster-name: var(--color-primary-container); --poster-form: var(--color-inverse-primary); --on-poster-form: var(--color-primary); }
-:root[data-color-palette="seed"][data-theme="dark"] .hero { --poster: var(--color-inverse-primary); --on-poster: var(--color-primary); --poster-name: var(--color-tertiary); --on-poster-name: var(--color-on-tertiary); --poster-form: var(--color-primary); --on-poster-form: var(--color-on-primary); }
+:root[data-theme="dark"] :is(.hero, .intro-loader) { --poster: var(--color-primary-container); --on-poster: var(--color-on-primary-container); --poster-form: var(--color-primary); --on-poster-form: var(--color-on-primary); }
+:root[data-color-palette="seed"] :is(.hero, .intro-loader) { --poster: var(--color-primary-container); --on-poster: var(--color-on-primary-container); --poster-name: var(--color-on-primary-container); --on-poster-name: var(--color-primary-container); --poster-form: var(--color-inverse-primary); --on-poster-form: var(--color-primary); }
+:root[data-color-palette="seed"][data-theme="dark"] :is(.hero, .intro-loader) { --poster: var(--color-inverse-primary); --on-poster: var(--color-primary); --poster-name: var(--color-tertiary); --on-poster-name: var(--color-on-tertiary); --poster-form: var(--color-primary); --on-poster-form: var(--color-on-primary); }
 
 /* Worked out once, here, and not again wherever they are used. */
 @property --poster-width { syntax: "<length>"; inherits: true; initial-value: 0px; }

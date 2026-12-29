@@ -1,34 +1,28 @@
-import { shapeOutlines, svgOutline } from "@/lib/shapes/rounded-polygons";
+import { introOutlines } from "@/lib/intro-forms";
 import { IntroLoader } from "./intro-loader";
 
-import { loopMix } from "@/lib/shapes/shape-clock";
-
-const firstPath = svgOutline(shapeOutlines.roundedSquare);
-const frames = Array.from({ length: 33 }, (_, index) => {
-  const phase = index / 32;
-  return `${phase * 100}% { transform: rotate(${phase * 360 - 12}deg) scale(${.95 + .09 * loopMix(phase * 2)}); }`;
-}).join("\n");
-const pulseStyle = `
-@keyframes intro-turn {
-  ${frames}
+/** Three places. Each holds all ten digits and shows one of them, so no text changes or moves while it counts. */
+function Count() {
+  return <span className="intro-count"><span className="intro-digits"><i /><i /><i /><b /></span></span>;
 }
-`;
 
+/**
+ * The loading screen on Home. It has the colors of the poster below it, and the form that grows with
+ * the number is the poster's: at the end the panel shrinks to the poster and the form moves to its place.
+ * The number is there twice, on the panel and in the form, like the name on the poster.
+ * `introGateScript` (lib/bootstrap-scripts.ts) counts, draws the form and starts the end; styles/intro.css has the rest.
+ */
 export function IntroArt() {
   return <div id="portfolio-intro" className="intro-loader">
-    <style>{pulseStyle}</style><IntroLoader /><div className="intro-loader-content">
-      <div className="intro-loader-lanyard-wrapper"><div className="intro-loader-shape" aria-hidden="true"><svg viewBox="-5 -5 110 110" shapeRendering="geometricPrecision"><path d={firstPath} /></svg></div></div>
-      <div className="intro-loader-meta">
-        <div className="intro-loader-number-row" aria-hidden="true">
-          <span className="intro-loader-number" suppressHydrationWarning>
-            <span suppressHydrationWarning /><span suppressHydrationWarning /><span suppressHydrationWarning />
-          </span><span className="intro-loader-percent">%</span>
-        </div>
-        <div className="intro-loader-bar-track" role="progressbar" aria-label="Loading portfolio" aria-valuenow={0} aria-valuemin={0} aria-valuemax={100} suppressHydrationWarning><div className="intro-loader-bar-fill"  suppressHydrationWarning /></div>
-        <span className="intro-loader-caption" aria-live="polite" aria-atomic="true" suppressHydrationWarning>Preparing the portfolio</span>
-        <span className="sr-only" role="status" aria-busy="true" aria-label="Loading portfolio" />
+    <IntroLoader />
+    <div className="intro-panel" data-digits="1" suppressHydrationWarning>
+      <div aria-hidden="true">
+        <Count />
+        <div className="intro-form" data-outlines={JSON.stringify(introOutlines())} suppressHydrationWarning><div className="intro-still"><Count /></div></div>
       </div>
+      <p className="intro-caption" aria-live="polite" aria-atomic="true" suppressHydrationWarning>Preparing the portfolio</p>
+      <div className="intro-meter sr-only" role="progressbar" aria-label="Loading portfolio" aria-valuenow={0} aria-valuemin={0} aria-valuemax={100} suppressHydrationWarning />
+      <button className="button button-secondary button--medium m3-state intro-loader-skip" type="button" autoFocus>Skip intro</button>
     </div>
-    <button className="button button-secondary intro-loader-skip" type="button" autoFocus>Skip intro</button>
   </div>;
 }

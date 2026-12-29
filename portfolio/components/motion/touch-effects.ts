@@ -12,7 +12,6 @@ export const TOUCH_SURFACE_SELECTOR = [
   ".command-trigger",
   ".theme-option",
   ".filter-sheet-actions button",
-  ".intro-loader-skip",
   ".swatch",
   // Not the rows that only show something.
   ":is(a, button).m3-list-item",
