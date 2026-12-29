@@ -37,7 +37,14 @@
   /* What is left between the margins, for sizes that follow the page. Without `container-type`: with it the
      browser lays out the whole page before its fonts are there, and then once more (M3E_MOTION.md). */
   --page-width: min(1240px, 100vw - var(--navigation-rail-width, 0px) - 2 * var(--page-inset));
+  /* A panel of color is wider than the text on the page, but never up to the edge of the window. */
+  --panel-out: min(72px, max(var(--page-inset) - 10px, (100vw - 1240px) / 2 - 28px));
+  --panel-width: calc(var(--page-width) + 2 * var(--panel-out));
+  --panel-corner: 64px;
 }
+@media (--below-expanded) { :root { --panel-corner: 52px; } }
+@media (--compact) { :root { --panel-corner: 44px; } }
+@media (--below-expanded) and (--short-window) { :root { --panel-corner: 44px; } }
 
 *, *::before, *::after { box-sizing: border-box; }
 body { font-size: 1rem; line-height: 1.5; overflow-wrap: break-word; }
@@ -142,8 +149,7 @@ svg { flex-shrink: 0; }
   :is(.brand, .project-card, [data-shape-scope]):hover .shape-morph { --morph-state: hover; clip-path: var(--morph-hover); }
 }
 :is(.brand, .project-card, [data-shape-scope="true"]):is(:active, [data-touch-pressed="true"]) .shape-morph { --morph-state: press; clip-path: var(--morph-press); }
-.copy-email input, input[type="search"] { min-height: 48px; padding: 10px 16px; border: 1px solid var(--color-on-surface-variant); border-radius: 16px; color: var(--color-on-surface); background: var(--color-surface); max-width: 100%; font: inherit; }
-.copy-email { display: inline-flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.email-field, input[type="search"] { min-height: 48px; padding: 10px 16px; border: 1px solid var(--color-on-surface-variant); border-radius: 16px; color: var(--color-on-surface); background: var(--color-surface); max-width: 100%; font: inherit; }
 @media (--compact) {
   :root { --layout-margin: 16px; --layout-section-gap: 48px; --bottom-bar-height: 64px; }
   /* A page with a toolbar (project-toolbar.tsx) has that instead of the navigation bar. M3 never shows both. */
@@ -201,8 +207,9 @@ main:focus, main:focus-visible, #main-content:focus, #main-content:focus-visible
 /* A project's card carries the eye to its page, so the pages themselves only fade. */
 :root:is([data-route-direction="open"], [data-route-direction="close"])::view-transition-old(route-leave),
 :root:is([data-route-direction="open"], [data-route-direction="close"])::view-transition-new(route-enter) { --route-step: 0px; }
-:root[data-route-transition="leave"] .route-transition-surface { view-transition-name: route-leave; }
-:root[data-route-transition="enter"] .route-transition-surface { view-transition-name: route-enter; }
+/* Around `main` and the footer: a page leaves together with the color it ends in. */
+:root[data-route-transition="leave"] .page-surface { view-transition-name: route-leave; }
+:root[data-route-transition="enter"] .page-surface { view-transition-name: route-enter; }
 /* What floats above the page stays above it, and keeps moving. */
 :root[data-route-transition] [data-fixed-ui] { view-transition-name: shell-navigation; }
 :root[data-route-transition] .toast-region { view-transition-name: shell-toasts; }
@@ -218,7 +225,7 @@ main:focus, main:focus-visible, #main-content:focus, #main-content:focus-visible
 ::view-transition-old(route-leave) { animation: disappear var(--m3-effects-fast) both, route-leave var(--m3-spatial-fast) both; }
 ::view-transition-new(route-enter) { animation: appear var(--m3-effects-default) 90ms both, route-enter var(--m3-spatial-default) 90ms both; }
 /* Behind an open dialog everything is dimmed, so there the whole screen fades as one. */
-:root[data-route-dimmed][data-route-transition="leave"] :is(.route-transition-surface, [data-fixed-ui]) { view-transition-name: none; }
+:root[data-route-dimmed][data-route-transition="leave"] :is(.page-surface, [data-fixed-ui]) { view-transition-name: none; }
 :root[data-route-dimmed]::view-transition-old(root) { z-index: 1; animation: disappear var(--m3-effects-default) both; }
 :root[data-route-dimmed]::view-transition-new(shell-navigation) { animation: appear var(--m3-effects-default) both; }
 @keyframes disappear { to { opacity: 0; } }
@@ -238,7 +245,7 @@ main:focus, main:focus-visible, #main-content:focus, #main-content:focus-visible
 /* --m3-spatial-default in two halves, because the frames are the browser's own. */
 ::view-transition-group(project-panel), ::view-transition-group(project-shape),
 ::view-transition-group(project-picture), ::view-transition-group(project-title) { animation-duration: 500ms; animation-timing-function: var(--motion-project-spatial-easing); }
-::view-transition-image-pair(project-panel), ::view-transition-image-pair(project-picture) { overflow: clip; }
+::view-transition-image-pair(project-panel), ::view-transition-image-pair(project-picture), ::view-transition-image-pair(project-shape) { overflow: clip; }
 ::view-transition-old(project-panel), ::view-transition-old(project-shape), ::view-transition-old(project-title) { animation: disappear var(--m3-effects-fast) both; }
 ::view-transition-new(project-shape), ::view-transition-new(project-title), ::view-transition-new(project-picture) { animation: appear var(--m3-effects-fast) both; }
 ::view-transition-new(project-panel) { animation: appear var(--m3-effects-default) 90ms both; }
@@ -248,9 +255,11 @@ main:focus, main:focus-visible, #main-content:focus, #main-content:focus-visible
 ::view-transition-old(project-picture) { animation: none; }
 ::view-transition-old(project-picture):only-child { animation: disappear var(--m3-effects-fast) both; }
 :root[data-route-direction="open"]::view-transition-old(project-picture), :root[data-route-direction="close"]::view-transition-new(project-picture) { object-fit: contain; }
+/* On a phone the page cuts off the right side of it, so there both keep their left one. */
+@media (--compact) { :root[data-route-direction]::view-transition-old(project-picture), :root[data-route-direction]::view-transition-new(project-picture) { object-fit: cover; object-position: 0 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  :root[data-route-transition] .route-transition-surface { view-transition-name: none; }
+  :root[data-route-transition] .page-surface { view-transition-name: none; }
   ::view-transition-old(route-leave), ::view-transition-new(route-enter) { animation: none !important; }
 }
 
@@ -262,15 +271,20 @@ main:focus, main:focus-visible, #main-content:focus, #main-content:focus-visible
   overflow-clip-margin: var(--interaction-headroom);
   contain-intrinsic-block-size: auto 800px;
 }
-/* Measured, for phones. The footer has 48px of padding besides. */
+/* Measured, for phones and small tablets. */
 @media (--below-expanded) {
   .hero ~ #selected-projects { contain-intrinsic-block-size: auto 735px; }
   .hero ~ .skills-section { contain-intrinsic-block-size: auto max(740px, calc(1387px - 88vw)); }
   .hero ~ .statement-section { contain-intrinsic-block-size: auto 250px; }
-  .hero ~ .contact-section { contain-intrinsic-block-size: auto 350px; }
-  .site-footer { contain-intrinsic-block-size: auto 211px; }
+  .site-footer { contain-intrinsic-block-size: auto 259px; }
+  /* In color, with the form to press. */
+  .site-footer[data-later=""] { contain-intrinsic-block-size: auto calc(107vw - 37px); }
+  @media (--short-window) { .site-footer[data-later=""] { contain-intrinsic-block-size: auto 310px; } }
 }
-@media (--compact) { .site-footer { contain-intrinsic-block-size: auto 196px; } }
+@media (--compact) {
+  .site-footer { contain-intrinsic-block-size: auto 244px; }
+  .site-footer[data-later=""] { contain-intrinsic-block-size: auto min(85px + 137.5vw, 480px + 51vw); }
+}
 @supports not (overflow-clip-margin: 1px) {
   .hero ~ section { content-visibility: visible; }
 }

@@ -133,7 +133,7 @@ test("GitHub section labels each source independently in all availability combin
     assert.equal(html.includes("GitHub repository data is currently unavailable."), !repository);
     assert.equal(html.includes("Contributions: updated"), calendar);
     assert.equal(html.includes("GitHub contribution data is currently unavailable."), !calendar);
-    assert.equal(html.includes("Current streak"), calendar);
+    assert.equal(html.includes("current streak"), calendar);
     assert.doesNotMatch(html, /Cached Snapshot|GitHub Sync|\b683\b/i);
   }
 });

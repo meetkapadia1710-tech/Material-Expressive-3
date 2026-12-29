@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { SVGMaskEffectDemo } from "@/components/ui/svg-mask-effect";
-import { links } from "@/content/links";
 import { homeCopy } from "@/content/profile";
 import { skills } from "@/content/skills";
 import type { LeetCodeStats } from "@/lib/leetcode";
@@ -50,24 +49,6 @@ export function HomePage({ leetCodeStats = null, contributions = null }: { leetC
 
       <section className="statement-section page-width section-space" data-later="" aria-label="Interactive design philosophy" data-reveal>
         <SVGMaskEffectDemo />
-      </section>
-
-      <section className="contact-section page-width section-space" data-later="" aria-labelledby="contact-heading">
-        <div className="contact-panel" data-reveal>
-          <div>
-            <p className="eyebrow">{homeCopy.contact.eyebrow}</p>
-            <h2 id="contact-heading">{homeCopy.contact.title}</h2>
-          </div>
-          <div className="contact-action">
-            {homeCopy.contact.description ? <p>{homeCopy.contact.description}</p> : null}
-            {links.email.href ? (
-              <a className="button button-dark button--medium m3-state" href={links.email.href}>
-                <Icon name="mail" />
-                {homeCopy.contact.emailLabel}
-              </a>
-            ) : null}
-          </div>
-        </div>
       </section>
     </>
   );

@@ -1,0 +1,98 @@
+/*
+ * The end of a page (site-footer.tsx) on the page's own two colors (styles/stage.css). Hero moment:
+ * the one large form to press. Sizes follow `--unit`, a hundredth of the room between the margins.
+ */
+.end {
+  --pad: clamp(36px, 4vw, 60px);
+  --unit: calc((var(--panel-width) - 2 * var(--pad)) / 100);
+  --size: calc(42 * var(--unit));
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template: "words hello" auto "links hello" auto "note hello" 1fr / minmax(0, 1fr) var(--size);
+  column-gap: 24px;
+  margin-inline: calc(-1 * var(--panel-out));
+  padding: calc(.9 * var(--pad)) var(--pad);
+  overflow: hidden;
+  overflow: clip;
+  border-radius: var(--panel-corner);
+  background: var(--stage);
+  color: var(--on-stage);
+}
+.end :focus-visible { outline-color: var(--on-stage); }
+.words { grid-area: words; }
+.end p { margin: 0; }
+.eyebrow { font: var(--type-title-small); }
+.end h2 { max-width: 7.6em; margin: 8px 0 0; font: 750 1em/1.02 var(--display); font-size: calc(6.7 * var(--unit)); letter-spacing: -.035em; text-wrap: balance; }
+.end .text { max-width: 30em; margin-top: 20px; font: var(--type-body-large); text-wrap: pretty; }
+.links { grid-area: links; display: flex; flex-wrap: wrap; gap: 8px; margin-top: calc(3 * var(--unit)); white-space: nowrap; }
+.links > :global(.button.m3-state) { &, &:is(:hover, :focus-visible) { border-color: currentColor; background: var(--stage); color: inherit; } }
+.note { grid-area: note; align-self: end; margin-top: 24px; font: var(--type-body-medium); }
+.note b { font-weight: 650; }
+
+/* ---- The form to press ------------------------------------------------------------ */
+.hello { grid-area: hello; align-self: center; position: relative; width: var(--size); aspect-ratio: 1; margin-inline-start: calc(.4 * var(--pad)); border-radius: 50%; color: var(--on-form); font: 750 1em/1 var(--display); font-size: calc(.112 * var(--size)); letter-spacing: -.025em; text-decoration: none; }
+/* A ring outside all of the forms, also the square ones: they would cover a round one. */
+.hello:focus-visible { border-radius: 28%; outline-offset: 4px; }
+.face, .art, .form { position: absolute; inset: 0; }
+.face { display: grid; place-items: center; }
+.form { background: var(--form); }
+.form::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity var(--m3-effects-fast); }
+@media (hover: hover) and (pointer: fine) { .hello:hover .form::after { opacity: var(--m3-state-hover); } }
+.hello:focus-visible .form::after { opacity: var(--m3-state-focus); }
+.hello:active .form::after { opacity: var(--m3-state-press); }
+.label { position: relative; display: grid; justify-items: center; gap: .3em; }
+.label svg { width: 1.45em; height: 1.45em; stroke-width: 1.9; }
+/* It turns into its place while the page scrolls to its end, as the one at the top turns away. Never drawn again: it is a layer of its own. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .form { will-change: transform; animation: page-end-turn linear both; animation-timeline: view(); animation-range: entry; }
+  }
+}
+@keyframes page-end-turn { from { transform: rotate(-80deg); } }
+
+/* ---- Below each other: phones and small tablets ------------------------------------ */
+@media (--below-expanded) {
+  .end { --pad: 40px; --size: calc(56 * var(--unit)); grid-template: "words words" auto "links hello" 1fr "note note" auto / minmax(0, 1fr) var(--size); padding-block: 40px 32px; }
+  .end h2 { max-width: none; font-size: calc(12.4 * var(--unit)); }
+  .links { flex-direction: column; align-self: end; align-items: flex-start; }
+  .hello { margin: 24px 0 0 calc(.5 * var(--pad)); }
+}
+@media (--compact) {
+  .end { --pad: 22px; --size: min(86 * var(--unit), 340px); padding-block: 28px 24px; }
+  /* The edge of the panel cuts a little of it off. */
+  .hello { --over: calc(var(--pad) + 4 * var(--unit)); margin: 20px calc(-1 * var(--over)) 0 var(--over); }
+}
+
+/* ---- A phone held sideways: beside each other, and no higher than the screen --------- */
+@media (width >= 600px) and (--short-window) {
+  .end { --pad: 28px; --size: calc(36 * var(--unit)); grid-template: "words hello" auto "links hello" auto "note hello" 1fr / minmax(0, 1fr) var(--size); padding-block: 24px; }
+  .end h2 { max-width: 11em; margin-top: 4px; font-size: calc(5.4 * var(--unit)); }
+  .end .text { margin-top: 10px; }
+  .links { flex-direction: row; align-self: auto; margin-top: 18px; }
+  .note { margin-top: 16px; }
+  .hello { margin: 0; }
+}
+
+/* The name on a line of its own. */
+@media (--compact), (--medium) and (--short-window) {
+  .note { text-wrap: balance; }
+  .note b { display: block; }
+  .note b + span { display: none; }
+}
+/* Only the icons. The labels stay for those who cannot see them. */
+@media (--compact), (width < 1000px) and (--short-window) {
+  .links > :global(.button.m3-state) { width: 56px; padding: 0; border-radius: var(--shape-large); }
+  .links > :global(.button) > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+@media print {
+  .end { display: block; margin: 0; padding: 0; overflow: visible; border-radius: 0; background: none; color: inherit; }
+  .end h2 { font-size: 24px; }
+  .links, .hello { display: none; }
+}
+@media (forced-colors: active) {
+  .end { border: 1px solid; }
+  .hello { border: 2px solid LinkText; }
+  .form { background: none; }
+}

@@ -29,10 +29,18 @@ export function startFrom(source: Box, dialog: Box, frame?: Box): Start {
   return { x: from.x - to.x - scale * (part.x - to.x), y: from.y - to.y - scale * (part.y - to.y), scaleX: scale, scaleY: scale };
 }
 
-function look(element: Element | null) {
+function look(element: Element | null): Box | null {
   if (!element?.isConnected || matchMedia(REDUCED).matches) return null;
   const box = element.getBoundingClientRect();
-  return canBeSeen(box, { width: innerWidth, height: innerHeight }) ? box : null;
+  return canBeSeen(box, { width: innerWidth, height: innerHeight }) ? wholePicture(element, box) : null;
+}
+
+/** A dialog shows all of a picture, also where the page cuts it off at the right or at the bottom (`object-fit: cover`). */
+export function wholePicture(element: Partial<HTMLImageElement>, box: Box): Box {
+  const { naturalWidth, naturalHeight } = element;
+  if (!naturalWidth || !naturalHeight) return box;
+  const scale = Math.max(box.width / naturalWidth, box.height / naturalHeight);
+  return { left: box.left, top: box.top, width: naturalWidth * scale, height: naturalHeight * scale };
 }
 
 /** The dialog has to be open. Offsets are its place at rest, also while it is moving. */

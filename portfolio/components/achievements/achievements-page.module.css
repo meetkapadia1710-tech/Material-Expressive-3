@@ -4,8 +4,11 @@
 .section { margin-top: 64px; scroll-margin-top: 52px; }
 .nav + .section { margin-top: 32px; }
 .section > h2 { margin: 0 0 20px; font: var(--type-headline-medium); letter-spacing: var(--type-headline-tracking); }
+.hint { margin: -12px 0 24px; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
+/* It says what to press. */
+@media (scripting: none) { .hint { display: none; } }
 
-/* ---- Experience, hackathons and certifications ------------------------------- */
+/* ---- Experience and hackathons ----------------------------------------------- */
 .cards { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .card {
   display: grid;
@@ -23,7 +26,7 @@
 .title { grid-row: 2; }
 .title h3 { margin: 0; font: var(--type-title-large); letter-spacing: var(--type-title-tracking); text-wrap: balance; }
 .title p { margin-top: 4px; color: var(--color-primary); font: var(--type-label-large); }
-.text { grid-row: 3; max-width: 68ch; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
+.text { grid-row: 3; max-width: 68ch; margin: 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
 .tags, .documents { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .card .tags { grid-row: 4; align-content: start; margin-top: 4px; }
 .card .documents { grid-row: 5; align-content: start; gap: 8px; margin-top: 8px; }
@@ -74,7 +77,11 @@
   @supports (content-visibility: auto) and (overflow-clip-margin: 1px) {
     .later { contain-intrinsic-block-size: auto 354px; }
     .later:global(#achievement-hackathons) { contain-intrinsic-block-size: auto clamp(680px, calc(1290px - 102vw), 1034px); }
-    .later:global(#achievement-certifications) { contain-intrinsic-block-size: auto clamp(1515px, calc(2770px - 210vw), 2304px); }
-    .later:global(#achievement-github) { contain-intrinsic-block-size: auto clamp(1080px, calc(1270px - 33vw), 1254px); }
+    .later:global(#achievement-certifications) { contain-intrinsic-block-size: auto calc(82px + 114vw); }
+    .later:global(#achievement-github) { contain-intrinsic-block-size: auto max(1235px, 2440px - 172vw); }
+    @media (--compact) {
+      .later:global(#achievement-certifications) { contain-intrinsic-block-size: auto calc(275px + 101vw); }
+      .later:global(#achievement-github) { contain-intrinsic-block-size: auto calc(1110px + 111vw); }
+    }
   }
 }

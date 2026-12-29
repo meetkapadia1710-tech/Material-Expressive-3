@@ -8,9 +8,10 @@ import { AboutPage } from "../components/about/about-page";
 import { AchievementsPage } from "../components/achievements/achievements-page";
 import { ContactPage } from "../components/contact/contact-page";
 import { HomePage } from "../components/home/home-page";
+import { PageEnd } from "../components/page-end";
 import { ProjectDetail } from "../components/projects/project-detail";
 import { ResumePage } from "../components/resume/resume-page";
-import { SiteFooter } from "../components/site-footer";
+import { pageEnds, SiteFooter } from "../components/site-footer";
 import { SkillsPage } from "../components/skills/skills-page";
 import { getProjectBySlug } from "../content/projects";
 import { getAdjacentProjects } from "../lib/project-detail";
@@ -65,7 +66,7 @@ test("every page opens with its title on a color of its own, and a form that is 
 test("what waits until all of it is here ends with the mark that shows it", () => {
   const project = <ProjectDetail project={getProjectBySlug("repograde")!} {...getAdjacentProjects("repograde")} />;
   let waiting = 0;
-  for (const [page, element] of Object.entries({ ...pages, project, home: <HomePage />, footer: <SiteFooter /> })) {
+  for (const [page, element] of Object.entries({ ...pages, project, home: <HomePage />, footer: <SiteFooter />, end: <PageEnd {...pageEnds["/"]} /> })) {
     const open = [{ waits: false, last: "" }];
     for (const [, closes, attributes, empty] of renderToStaticMarkup(element).matchAll(/<(\/?)[a-z][\w-]*((?:"[^"]*"|[^">])*?)(\/?)>/gi)) {
       if (closes) {

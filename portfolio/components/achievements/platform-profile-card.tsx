@@ -1,6 +1,7 @@
 import { Icon } from "@/components/icon";
 import { MorphingShape, type ShapeName } from "@/components/motion/morphing-shape";
 import { achievementsPageCopy as copy } from "@/content/achievements";
+import { interfaceCopy } from "@/content/interface";
 import type { MergedCodingProfile } from "@/lib/achievements";
 import { assertDevCodingStatProvenance } from "@/lib/coding-stats-core";
 import styles from "./coding-profiles.module.css";
@@ -38,7 +39,7 @@ export function PlatformProfileCard({ profile }: { profile: MergedCodingProfile 
       </dl>
     ) : null}
     {lead ? <SyncLabel source={profile.source} time={profile.source === "manual" ? profile.checkedAt ?? profile.updatedAt : profile.fetchedAt ?? profile.updatedAt} /> : <p className={styles.unavailable}>{copy.sync.unavailable}</p>}
-    {profile.href ? <span className="sr-only">, {copy.newTab}</span> : null}
+    {profile.href ? <span className="sr-only">, {interfaceCopy.newTab}</span> : null}
   </>;
 
   return profile.href

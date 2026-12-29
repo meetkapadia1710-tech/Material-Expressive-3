@@ -10,6 +10,7 @@ import sitemap from "../app/sitemap";
 import { getProjectBySlug, getProjectPages, getPublicProjects, hasProjectDetails, projects, projectDetailCopy } from "../content/projects";
 import type { Project } from "../content/types";
 import { featureIcons } from "../lib/project-feature-icons";
+import { projectForm } from "../lib/project-identity";
 import { followJump, sectionAt, sectionStarts } from "../components/ui/section-nav";
 import { readingEasing, wavePath } from "../lib/reading-line";
 import { shareLink } from "../lib/share";
@@ -29,7 +30,7 @@ test("null, blank strings, empty arrays and blank media do not create empty sect
 
 test("Hindsight renders only its supplied detail sections and repository", () => {
   const project = getProjectBySlug("hindsight")!;
-  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-overview", "project-features"]);
+  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-features"]);
   const html = render(project);
   assert.ok(html.includes('href="https://github.com/meetkapadia1710-tech/hindsight"'));
   for (const id of ["project-links", "project-role", "project-stack"]) assert.ok(html.includes(`id="${id}"`), `${id} is in the opening`);
@@ -41,7 +42,7 @@ test("Hindsight renders only its supplied detail sections and repository", () =>
 
 test("LearnFlex omits media and problem sections when absent from verified content", () => {
   const project = getProjectBySlug("learnflex")!;
-  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-overview", "project-features"]);
+  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-features"]);
   const html = render(project);
   assert.ok(!html.includes('id="project-problem"') && !html.includes('id="project-media"'));
 });
@@ -81,7 +82,6 @@ test("the optimizer shows measured results with their test conditions and trade-
 test("concepts and prototypes explicitly remain unfinished on detail pages", () => {
   const concept = render(getProjectBySlug("hydrogen-ecosystem-map")!);
   assert.ok(concept.includes(projectDetailCopy.conceptNote) && concept.includes('id="project-status"'));
-  assert.ok(!concept.includes('id="project-overview"'));
   const prototype = render({ ...projects[0], status: "prototype", statusDetail: null });
   assert.ok(prototype.includes(projectDetailCopy.prototypeNote));
 });
@@ -169,14 +169,39 @@ test("an idea with nothing but a name has no page, and its old address goes to t
   for (const { slug } of getProjectPages()) assert.ok(addresses.includes(`/projects/${slug}`), slug);
 });
 
-test("every project page has a hero: its main screenshot, or its shape", () => {
+test("every project page opens in its own color with a large form, and its main screenshot or its icon on it", () => {
   for (const project of getProjectPages()) {
     const html = render(project);
+    const stage = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
     const hasPicture = Boolean(project.media?.length);
-    assert.equal(html.includes("heroPicture"), hasPicture, project.slug);
-    assert.equal(html.includes("heroOnlyShape"), !hasPicture, project.slug);
+    const { form } = projectForm(project);
+    assert.ok(stage.includes(`data-form="${form}" style="clip-path:url(#form-${form})"`) && html.includes(`<clipPath id="form-${form}"`), project.slug);
+    assert.equal(stage.includes("<img"), hasPicture, project.slug);
+    assert.equal(stage.includes('class="mark"'), !hasPicture, project.slug);
+    // What moves over from the card (lib/shared-project.ts).
+    assert.deepEqual(Array.from(stage.matchAll(new RegExp(`data-project="${project.slug}" data-part="(\\w+)"`, "g")), ([, part]) => part), ["panel", "title", "shape", ...(hasPicture ? ["picture"] : [])], project.slug);
     assert.equal(html.match(/<h1/g)?.length, 1, project.slug);
   }
+});
+
+test("a page ends with the next project in its color, and the last page with the one before it", () => {
+  const nav = (slug: string) => renderToStaticMarkup(<ProjectDetail project={getProjectBySlug(slug)!} {...getAdjacentProjects(slug)} />).match(/<nav[^>]*aria-label="Previous and next projects".*?<\/nav>/)![0];
+  const large = (slug: string) => { const [link] = nav(slug).match(/<a [^>]*class="next [^>]*>/)!; return ["href", "rel", "data-project-accent", "data-part"].map((name) => link.match(new RegExp(` ${name}="([^"]*)"`))![1]); };
+  assert.deepEqual(large("repograde"), ["/projects/hindsight", "next", "hindsight", "panel"]);
+  assert.deepEqual(large("meetos"), ["/projects/robustvision-privacy-lens", "prev", "robustvision-privacy-lens", "panel"]);
+  assert.ok(nav("hindsight").includes("Next project") && /rel="prev".*Previous project/.test(nav("hindsight")));
+  assert.ok(!nav("repograde").includes("Previous project") && !nav("meetos").includes("Next project"));
+  // Its form turns under a finger. On its page it turns back (lib/shapes/change-form.ts).
+  assert.match(nav("repograde"), /data-form="\w+" data-change="\w+"/);
+});
+
+test("each feature is a tile with a form of its own", () => {
+  const html = render(getProjectBySlug("meetos")!);
+  const tiles = Array.from(html.match(/<ul class="features".*?<\/ul>/)![0].matchAll(/data-form="(\w+)"/g), ([, form]) => form);
+  assert.equal(tiles.length, 5);
+  assert.equal(new Set(tiles).size, 5);
+  assert.ok(html.includes('data-count="odd"'), "the last of an odd number is as wide as two");
+  assert.ok(tiles.every((form) => html.includes(`<clipPath id="form-${form}"`)));
 });
 
 test("every feature has its own icon", () => {

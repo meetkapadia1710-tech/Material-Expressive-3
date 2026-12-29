@@ -1,0 +1,42 @@
+/* Certificates as badges. Their forms are the second thing on the page to look at, after the year (github-year.module.css). */
+.badges { --columns: 4; --gap: 16px; --unit: calc((var(--page-width) - (var(--columns) - 1) * var(--gap)) / var(--columns) / 100); display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 40px var(--gap); margin: 0; padding: 0; list-style: none; text-align: center; }
+.badges li { position: relative; min-width: 0; }
+.tone { --strong: var(--color-primary); --on-strong: var(--color-on-primary); }
+.tone[data-tone="1"] { --strong: var(--color-tertiary-container); --on-strong: var(--color-on-tertiary-container); }
+.tone[data-tone="2"] { --strong: var(--color-secondary); --on-strong: var(--color-on-secondary); }
+.tone[data-tone="3"] { --strong: var(--color-tertiary); --on-strong: var(--color-on-tertiary); }
+/* In a palette from an own color the containers are the lively ones. */
+:global(:root[data-color-palette="seed"]) {
+  & .tone { --strong: var(--color-primary-container); --on-strong: var(--color-on-primary-container); }
+  & .tone[data-tone="1"] { --strong: var(--color-inverse-primary); --on-strong: var(--color-primary); }
+  & .tone[data-tone="2"] { --strong: var(--color-secondary-container); --on-strong: var(--color-on-secondary-container); }
+  & .tone[data-tone="3"] { --strong: var(--color-tertiary-container); --on-strong: var(--color-on-tertiary-container); }
+}
+:global(:root[data-color-palette="seed"][data-theme="dark"]) .tone[data-tone="1"] { --strong: var(--color-primary); --on-strong: var(--color-on-primary); }
+
+.badge { display: grid; place-content: center; justify-items: center; gap: calc(6 * var(--unit)); width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--on-strong); isolation: isolate; font: 750 calc(19 * var(--unit))/1 var(--display); letter-spacing: -.02em; }
+/* A ring outside all of the forms, also the square ones: they would cover a round one. */
+.badge:focus-visible { border-radius: 28%; }
+/* The name below it can be pressed as well. */
+.badge::after { content: ""; position: absolute; inset: 0; }
+.badge svg { width: calc(29 * var(--unit)); height: calc(29 * var(--unit)); stroke-width: 1.9; }
+.form { position: absolute; z-index: -1; inset: 0 0 auto; aspect-ratio: 1; background: var(--strong); }
+.form::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity var(--m3-effects-fast); }
+@media (hover: hover) and (pointer: fine) { .badge:hover > .form::after { opacity: var(--m3-state-hover); } }
+.badge:focus-visible > .form::after { opacity: var(--m3-state-focus); }
+.badge:active > .form::after { opacity: var(--m3-state-press); }
+.badges h3 { max-width: 13em; margin: 20px auto 0; font: 550 clamp(16px, 7.6 * var(--unit), 22px)/1.2 var(--display); letter-spacing: var(--type-title-tracking); text-wrap: balance; overflow-wrap: anywhere; }
+.badges p { margin: 8px 0 0; color: var(--color-primary); font: var(--type-label-large); }
+
+/* The badge has turned into the dialog, and is back when that lands on it. */
+@media (prefers-reduced-motion: no-preference) {
+  .badge { transition: opacity 100ms linear 100ms; }
+  .badge[data-away] { opacity: 0; transition-delay: 0s; }
+}
+@media (scripting: none) { .badges { display: none; } }
+@media (forced-colors: active) {
+  .form { background: none; }
+  .badge { border: 2px solid ButtonText; }
+}
+@media (--below-expanded) { .badges { --columns: 2; gap: 36px var(--gap); } }
+@media (--compact) { .badges { --gap: 10px; gap: 28px var(--gap); } .badges h3 { margin-top: 14px; } .badges p { margin-top: 4px; } }

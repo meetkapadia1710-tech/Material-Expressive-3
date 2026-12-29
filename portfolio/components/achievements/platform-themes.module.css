@@ -204,16 +204,6 @@
   --color-surface-tint: #5C5F62;
   --color-shadow: #000000;
   --color-scrim: #000000;
-  --github-heatmap-level-0: var(--color-surface-container);
-  --github-heatmap-level-0-border: var(--color-outline-variant);
-  --github-heatmap-level-1: #95E88F;
-  --github-heatmap-level-1-border: var(--github-heatmap-level-2-border);
-  --github-heatmap-level-2: #6DBD6A;
-  --github-heatmap-level-2-border: #38873A;
-  --github-heatmap-level-3: #38873A;
-  --github-heatmap-level-3-border: #005312;
-  --github-heatmap-level-4: #005312;
-  --github-heatmap-level-4-border: #003909;
 }
 
 /* GITHUB - Dark Mode */
@@ -255,16 +245,6 @@
   --color-surface-tint: #C4C7CA;
   --color-shadow: #000000;
   --color-scrim: #000000;
-  --github-heatmap-level-0: var(--color-surface-container-high);
-  --github-heatmap-level-0-border: var(--color-outline-variant);
-  --github-heatmap-level-1: #00460E;
-  --github-heatmap-level-1-border: var(--github-heatmap-level-2-border);
-  --github-heatmap-level-2: #1B6D24;
-  --github-heatmap-level-2-border: #53A252;
-  --github-heatmap-level-3: #53A252;
-  --github-heatmap-level-3-border: #7ACB76;
-  --github-heatmap-level-4: #7ACB76;
-  --github-heatmap-level-4-border: #A3F69C;
 }
 
 /* GEEKSFORGEEKS - Light Mode */

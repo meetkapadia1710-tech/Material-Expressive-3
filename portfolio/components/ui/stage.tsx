@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icon";
 import { FormOutlines } from "@/components/motion/material-form";
 import type { MaterialShapeName } from "@/lib/shapes/material-shapes";
+import { contactPart } from "@/lib/shared-project";
 import { StageForm } from "./stage-form";
 
 /** Every page has a pair of colors of its own (styles/stage.css). */
@@ -24,11 +25,13 @@ export function Stage({ page, form, change, icon, mark, as: Box = "div", growing
   growing?: boolean;
   children: ReactNode;
 }) {
+  // The end of the page before turns into it.
+  const partOf = page === "contact" ? contactPart : () => ({});
   return (
-    <Box className="stage" data-stage={page} data-whole={growing ? undefined : true}>
+    <Box className="stage" data-stage={page} data-whole={growing ? undefined : true} {...partOf("panel")}>
       <span className="stage-ground" data-decoration aria-hidden="true">
         <FormOutlines names={[form]} size={2000} />
-        <span className="stage-art" data-lean="24">
+        <span className="stage-art" data-lean="24" {...partOf("shape")}>
           <StageForm form={form} change={change} />
           <span className="stage-mark" data-lean-still>{icon ? <Icon name={icon} /> : mark}</span>
         </span>

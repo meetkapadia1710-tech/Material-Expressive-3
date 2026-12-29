@@ -7,7 +7,7 @@ import { IconButton } from "../components/ui/icon-button";
 import { Switch } from "../components/ui/switch";
 import { SPRING_PRESETS } from "../lib/shapes/spring-driver";
 
-const kit = ["styles/kit.css", "styles/text-field.css", "styles/stage.css", "styles/shell.css", "styles/poster.css", "styles/home.css", "styles/widgets.css", "styles/project-card.css", "styles/carousel.css", "components/projects/project-catalog.module.css", "components/projects/project-preview.module.css", "components/projects/project-detail.module.css", "components/projects/project-gallery.module.css", "components/projects/project-pictures.module.css", "components/projects/project-toolbar.module.css", "components/ui/section-nav.module.css", "components/about/about-page.module.css", "components/skills/skills-explorer.module.css", "components/skills/skill-dialog.module.css", "components/skills/learning-roadmap.module.css", "components/skills/code-samples.module.css", "components/achievements/achievements-page.module.css", "components/achievements/coding-profiles.module.css", "components/achievements/github.module.css", "components/shell/destination-nav.module.css", "components/shell/photo-colors.module.css", "components/shell/more-bottom-sheet.module.css", "components/color-seed-picker.module.css", "components/command-palette.module.css"]
+const kit = ["styles/kit.css", "styles/text-field.css", "styles/stage.css", "styles/shell.css", "styles/poster.css", "styles/home.css", "styles/widgets.css", "styles/project-card.css", "styles/carousel.css", "components/projects/project-catalog.module.css", "components/projects/project-preview.module.css", "components/projects/project-detail.module.css", "components/projects/project-stage.module.css", "components/projects/project-gallery.module.css", "components/projects/project-pictures.module.css", "components/projects/project-toolbar.module.css", "components/ui/section-nav.module.css", "components/about/about-page.module.css", "components/skills/skills-explorer.module.css", "components/skills/skill-dialog.module.css", "components/ui/form-dialog.module.css", "components/page-end.module.css", "components/achievements/github-year.module.css", "components/achievements/certificates.module.css", "components/skills/learning-roadmap.module.css", "components/skills/code-samples.module.css", "components/achievements/achievements-page.module.css", "components/achievements/coding-profiles.module.css", "components/achievements/github.module.css", "components/shell/destination-nav.module.css", "components/shell/photo-colors.module.css", "components/shell/more-bottom-sheet.module.css", "components/color-seed-picker.module.css", "components/command-palette.module.css"]
   .map((file) => readFileSync(file, "utf8")).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
 
 test("springs match the M3 Expressive damping ratios, and effects never overshoot", () => {
@@ -19,8 +19,8 @@ test("springs match the M3 Expressive damping ratios, and effects never overshoo
 
 test("the kit uses roles and tokens that exist", () => {
   const css = ["app/globals.css", "components/achievements/platform-themes.module.css", ...readdirSync("styles").map((file) => `styles/${file}`)].map((file) => readFileSync(file, "utf8")).join("\n");
-  // Set inline: the color picker's swatches, a screenshot's shape, what a shape turns into, the length of a progress bar, where a dialog grows from or a line begins and how long it is, the place in a row of what moves one after the other, and where the mouse is.
-  const inline = ["--seed-color", "--seed-on-color", "--ratio", "--morph-view", "--morph-hover", "--share", "--from", "--length", "--order", "--mask-x", "--mask-y"];
+  // Set inline: the color picker's swatches, a screenshot's shape, what a shape turns into, the length of a progress bar, where a dialog grows from or a line begins and how long it is, the place in a row of what moves one after the other, where the mouse is, the size of a project's name, how much a section holds, and the numbers of a year.
+  const inline = ["--seed-color", "--seed-on-color", "--ratio", "--morph-view", "--morph-hover", "--share", "--from", "--length", "--order", "--mask-x", "--mask-y", "--low", "--low-lines", "--high", "--high-lines", "--tiles", "--rows", "--wide-pictures", "--tall-pictures", "--in-row", "--crowding", "--turn", "--letters", "--weeks", "--most"];
   const defined = new Set([...inline, ...[...(css + kit).matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1])]);
   const missing = [...kit.matchAll(/var\((--[\w-]+)\)/g)].map((match) => match[1]).filter((name) => !defined.has(name));
   assert.deepEqual([...new Set(missing)], []);
@@ -38,8 +38,8 @@ test("no page is a size container while it loads", () => {
     .filter((file) => file.endsWith(".css")).map((file) => `${folder}/${file.replaceAll("\\", "/")}`));
   assert.ok(stylesheets.length > 30);
   const containers = stylesheets.filter((file) => /(?<![\w-])container(?:-type)?\s*:|\dcq(?:[bhiw]|min|max)\b/.test(readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "")));
-  // Not there at first: a closed dialog, and the last section of a long page.
-  assert.deepEqual(containers.sort(), ["components/achievements/github.module.css", "components/projects/project-pictures.module.css"]);
+  // Not there at first: a closed dialog.
+  assert.deepEqual(containers.sort(), ["components/projects/project-pictures.module.css"]);
 });
 
 test("no control leans on the browser's own title tooltip", () => {

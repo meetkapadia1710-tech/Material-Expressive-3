@@ -18,6 +18,16 @@ function change(element: HTMLElement, own: MaterialShapeName, other: MaterialSha
   return animation;
 }
 
+/** The form that is on the screen when a new page comes in. */
+let onScreen: MaterialShapeName | undefined;
+
+/** A page brings its own form. Gives back what it turns out of: the first page has nothing. */
+export function arriveAs(form: MaterialShapeName) {
+  const last = onScreen;
+  onScreen = form;
+  return last;
+}
+
 /** Works out both outlines ahead of time. On a slow device the first turn would lose a frame to it. */
 export function prepareTurn(own: MaterialShapeName, other: MaterialShapeName) {
   if (!still()) shapeChange(own, other);

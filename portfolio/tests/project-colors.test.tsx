@@ -8,6 +8,7 @@ import { ProjectCarousel } from "../components/home/project-carousel";
 import { ProjectDetail } from "../components/projects/project-detail";
 import { getProjectPages, projects } from "../content/projects";
 import { projectColors, projectColorsCss } from "../lib/project-colors";
+import { colorRules, colorsIn, contrast as between, palettes } from "./palettes";
 
 type Rgb = number[];
 const rgb = (hex: string): Rgb => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
@@ -56,9 +57,26 @@ test("everything on a project's tile is easy to read, also under the pointer and
   }
 });
 
-test("a card, a page and the two cards at its end each have the color of their own project", () => {
+test("a project's page can be read in its colors, whatever palette the site has", () => {
+  const stage = colorRules("components/projects/project-stage.module.css").filter(({ selector }) => selector.endsWith(".field"));
+  const tiles = colorRules("components/projects/project-detail.module.css").filter(({ selector }) => selector.includes(".features"));
+  assert.ok(stage.length === 4 && tiles.length === 7);
+  for (const { slug, accentSeed } of getProjectPages()) for (const look of palettes) {
+    const own = { ...look, colors: { ...look.colors, ...projectColors(accentSeed!, look.theme) } };
+    const check = (what: string, pair: Record<string, string>, pairs: [string, string, number][]) => {
+      for (const [one, other, least] of pairs) assert.ok(between(pair[one], pair[other]) >= least, `${slug}, ${what}, ${look.theme} ${look.palette}: ${one} ${pair[one]} and ${other} ${pair[other]} are ${between(pair[one], pair[other]).toFixed(2)}`);
+    };
+    check("stage", colorsIn(stage, own), [["--field", "--on-field", 4.5], ["--field", "--letters", 4.5], ["--form", "--on-form", 4.5], ["--main", "--on-main", 4.5], ["--field", "--form", 3], ["--field", "--main", 1.5]]);
+    for (const place of [1, 2, 3, 4]) {
+      const rules = tiles.filter(({ selector }) => !selector.includes("nth-child") || selector.includes(`nth-child(4n + ${place})`));
+      check(`tile ${place}`, colorsIn(rules, own), [["--tile", "--on-tile", 4.5], ["--form", "--on-form", 4.5], ["--tile", "--form", 1.5]]);
+    }
+  }
+});
+
+test("a card, a page and the project it ends with each have the color of their own project", () => {
   const [first, second, third] = getProjectPages();
   const accents = (html: string) => Array.from(html.matchAll(/data-project-accent="([^"]*)"/g), (match) => match[1]);
   assert.deepEqual(accents(renderToStaticMarkup(<ProjectCarousel projects={[first, second]} filter="all" />)), [first.slug, second.slug]);
-  assert.deepEqual(accents(renderToStaticMarkup(<ProjectDetail project={second} previous={first} next={third} />)), [second.slug, first.slug, third.slug]);
+  assert.deepEqual(accents(renderToStaticMarkup(<ProjectDetail project={second} previous={first} next={third} />)), [second.slug, third.slug]);
 });

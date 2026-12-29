@@ -1,0 +1,128 @@
+/* A year on GitHub, on a dark panel. Hero moment: a month is as large as what happened in it. */
+.year {
+  --pad: max(48px, var(--panel-out));
+  --unit: calc((var(--panel-width) - 2 * var(--pad)) / 100);
+  --field: var(--color-inverse-surface); --on-field: var(--color-inverse-on-surface);
+  --lead: var(--color-secondary);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-inline: calc(-1 * var(--panel-out));
+  padding: 44px var(--pad) 32px;
+  border-radius: var(--panel-corner);
+  background: var(--field);
+  color: var(--on-field);
+}
+.month[data-tone="0"] { --form: var(--color-secondary); --on-form: var(--color-on-secondary); }
+.month[data-tone="1"] { --form: var(--color-inverse-primary); --on-form: var(--color-inverse-surface); }
+.month[data-tone="2"] { --form: var(--color-tertiary-container); --on-form: var(--color-on-tertiary-container); }
+.month[data-tone="3"] { --form: var(--color-primary); --on-form: var(--color-on-primary); }
+.month[data-tone="4"] { --form: var(--color-tertiary); --on-form: var(--color-on-tertiary); }
+/* In the dark the panel stays dark: turned around it would be the brightest thing on the page. */
+:global(:root[data-theme="dark"]) {
+  & .year { --field: var(--color-surface-container-high); --on-field: var(--color-on-surface); }
+  & .month[data-tone="1"] { --form: var(--color-primary); --on-form: var(--color-on-primary); }
+  & .month[data-tone="2"] { --form: var(--color-on-tertiary-container); --on-form: var(--color-tertiary-container); }
+  & .month[data-tone="3"] { --form: var(--color-inverse-primary); --on-form: var(--color-on-surface); }
+}
+/* A palette made from one color has no green. Its containers have the color, the main ones are its darkest or lightest tone. */
+:global(:root[data-color-palette="seed"]) {
+  & .year { --lead: var(--color-inverse-primary); }
+  & .month[data-tone="0"] { --form: var(--color-inverse-primary); --on-form: var(--color-primary); }
+  & .month[data-tone="1"] { --form: var(--color-inverse-on-surface); --on-form: var(--color-inverse-surface); }
+  & .month[data-tone="2"] { --form: var(--color-tertiary-container); --on-form: var(--color-on-tertiary-container); }
+  & .month[data-tone="3"] { --form: var(--color-primary-container); --on-form: var(--color-on-primary-container); }
+  & .month[data-tone="4"] { --form: var(--color-secondary-container); --on-form: var(--color-on-secondary-container); }
+}
+:global(:root[data-color-palette="seed"][data-theme="dark"]) {
+  & .year { --lead: var(--color-primary); }
+  & .month[data-tone="0"] { --form: var(--color-primary); --on-form: var(--color-on-primary); }
+  & .month[data-tone="1"] { --form: var(--color-inverse-surface); --on-form: var(--color-inverse-on-surface); }
+}
+
+/* ---- The numbers ------------------------------------------------------------- */
+.figures { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 24px; }
+.figures dl { display: flex; margin: 0; }
+.figures dd { margin: 0; }
+.total { flex-direction: row-reverse; align-items: flex-end; gap: 18px; }
+.total dt { max-width: 9em; font: var(--type-headline-small); letter-spacing: var(--type-title-tracking); text-wrap: balance; }
+.total dd { color: var(--lead); font: var(--type-hero-number); font-size: clamp(84px, 15 * var(--unit), 184px); line-height: .74; letter-spacing: -.045em; }
+.facts { flex: 1 1 320px; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.facts div { display: flex; flex-direction: row-reverse; align-items: center; gap: .3em; min-height: 48px; padding: 8px 20px; border-radius: 24px; background: color-mix(in srgb, var(--on-field) 14%, var(--field)); font: 550 17px/1.3 var(--display); }
+.facts dd { font-weight: 750; white-space: nowrap; }
+
+/* ---- The months --------------------------------------------------------------- */
+/* One line on a wide window, on the same ground. Otherwise they stand together, with their names on them. */
+.months { --largest: calc(var(--in-row) * var(--unit)); --least: calc(3.7 * var(--unit)); display: flex; align-items: flex-end; justify-content: space-between; margin: 36px 0 0; padding: 0; list-style: none; }
+.month { --size: max(var(--least), var(--share) * var(--largest)); position: relative; display: grid; flex: none; grid-template: var(--size) auto / var(--size); justify-items: center; color: var(--on-form); }
+.month svg { grid-area: 1 / 1; width: 100%; height: 100%; overflow: visible; fill: var(--form); }
+.month b { z-index: 1; grid-area: 1 / 1; align-self: center; font: 750 calc((4px + .3 * var(--size)) * var(--letters))/1 var(--display); letter-spacing: -.02em; }
+.label { grid-row: 2; margin-top: 10px; color: var(--on-field); font: 550 15px/1.3 var(--display); }
+.month[data-empty] { grid-template: 28px auto / calc(3.3 * var(--unit)); }
+.month[data-empty]::before { content: ""; width: 12px; height: 12px; margin-top: 8px; border-radius: 50%; background: color-mix(in srgb, var(--on-field) 34%, var(--field)); }
+
+/* ---- Every day ------------------------------------------------------------------ */
+.calendar { position: relative; margin-top: 24px; }
+.days { display: flex; border-radius: var(--shape-small); }
+.days:focus-visible { outline-color: var(--on-field); outline-offset: 6px; }
+.half { flex: var(--weeks) 1 0; min-width: 0; }
+.half svg { display: block; width: 100%; overflow: visible; }
+.half path { fill: none; stroke: var(--lead); stroke-linecap: round; }
+.half [data-level="0"] { stroke: color-mix(in srgb, var(--on-field) 34%, var(--field)); }
+/* The days wait for their wave (contribution-chart.tsx). */
+@media screen { .days[data-stage="near"] svg { opacity: 0; } }
+.axis { position: relative; height: 20px; margin-top: 6px; color: color-mix(in srgb, var(--on-field) 72%, var(--field)); font: var(--type-label-medium); }
+.axis span { position: absolute; }
+/* A ring around the marked day. */
+.mark { fill: none; stroke: var(--on-field); stroke-width: 2.5; transform-box: fill-box; transform-origin: center; pointer-events: none; }
+.mark[data-shown="false"] { opacity: 0; }
+.tooltip.tooltip { position: absolute; inset: 0 auto auto 0; z-index: 40; background: var(--on-field); color: var(--field); white-space: nowrap; pointer-events: none; }
+.tooltip[data-shown="false"] { opacity: 0; }
+.note { margin-top: 8px; }
+.note p { color: color-mix(in srgb, var(--on-field) 72%, var(--field)); }
+
+@media (width < 1240px) { .facts div { min-height: 40px; padding: 8px 16px; font-size: 15px; } }
+@media (width < 1000px) {
+  .facts { flex-basis: 100%; justify-content: flex-start; }
+  .months { --largest: calc(var(--crowding) * max(26 * var(--unit), min(38 * var(--unit), 150px))); --least: 60px; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+  .month { grid-template: 1fr auto auto 1fr / 100%; width: var(--size); height: var(--size); }
+  .month svg { grid-area: 1 / 1 / -1; }
+  .month b { grid-area: 2 / 1; font-size: calc((4px + .27 * var(--size)) * var(--letters)); }
+  .label { z-index: 1; grid-area: 3 / 1; margin: 0; color: inherit; font: 550 13px/1.2 var(--display); }
+  .month[data-empty] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (--below-expanded) {
+  .year { --pad: 40px; padding-block: 36px 28px; }
+  .months { contain-intrinsic-block-size: auto max(265px, 1440px - 172vw); }
+}
+@media (--compact) {
+  .year { --pad: 22px; padding-block: 28px 24px; }
+  .total { gap: 10px; }
+  .total dt { font: 550 16px/1.2 var(--display); }
+  .facts { gap: 6px; }
+  .facts div { min-height: 34px; padding: 6px 12px; font-size: 13px; }
+  .months { --largest: calc(var(--crowding) * 47 * var(--unit)); --least: 54px; gap: 6px; margin-top: 24px; contain-intrinsic-block-size: auto calc(125 * var(--unit)); }
+  /* The second half of the year stands below the first. */
+  .days { display: grid; gap: 12px; }
+  .half { width: calc(100% * var(--weeks) / var(--most)); }
+}
+
+/* The days are drawn by a script. */
+@media (scripting: none) { .calendar { display: none; } }
+@media (forced-colors: active) {
+  .year, .facts div { border: 1px solid; }
+  .month path { fill: Canvas; stroke: CanvasText; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+  .half path { stroke: CanvasText; }
+  .mark { stroke: Highlight; }
+}
+
+/* The months grow when they are seen, one after the other. The ring closes on its day, and the tooltip follows from day to day. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .month { transform-origin: 50% 100%; transition: scale var(--m3-spatial-slow), opacity var(--m3-effects-default); transition-delay: calc(var(--turn) * 45ms); }
+  @media (width < 1000px) { .month { transform-origin: 50% 50%; } }
+  @media (scripting: enabled) { .months[data-seen="false"] > .month { scale: .4; opacity: 0; } }
+  .mark { transition: scale var(--m3-spatial-fast), opacity var(--m3-effects-fast); }
+  @starting-style { .mark[data-shown="true"] { scale: 2; opacity: 0; } }
+  .tooltip { transition: opacity var(--m3-effects-fast); }
+  .tooltip[data-moves] { transition: opacity var(--m3-effects-fast), translate var(--m3-spatial-fast); }
+  @starting-style { .tooltip { opacity: 0; } }
+}

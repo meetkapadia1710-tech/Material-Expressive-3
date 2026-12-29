@@ -1,0 +1,172 @@
+/*
+ * A project on a color of its own (styles/project-colors.css): what its page opens with, and at the
+ * end the next project in the color of that one. Hero moment: the name, as wide as the page.
+ * Sizes follow `--unit`, a hundredth of the room for the words. A size container would be laid out twice.
+ */
+.field {
+  --unit: calc((var(--panel-width) - 2 * var(--pad)) / 100);
+  --field: var(--color-primary); --on-field: var(--color-on-primary);
+  --letters: var(--color-primary-container);
+  --form: var(--color-primary-container); --on-form: var(--color-on-primary-container);
+  --main: var(--color-secondary); --on-main: var(--color-on-secondary);
+  background: var(--field);
+  color: var(--on-field);
+}
+/* In the dark a large light panel would glare, so the panel is dark and the form is bright (as in styles/stage.css). */
+:global(:root[data-theme="dark"]) .field {
+  --field: var(--color-primary-container); --on-field: var(--color-on-primary-container);
+  --letters: var(--color-primary);
+  --form: var(--color-primary); --on-form: var(--color-on-primary);
+}
+/* The site's green is only there in the Default palette. */
+:global(:root[data-color-palette="seed"]) .field { --main: var(--color-tertiary-container); --on-main: var(--color-on-tertiary-container); }
+:global(:root[data-color-palette="seed"][data-theme="dark"]) .field { --main: var(--color-on-tertiary-container); --on-main: var(--color-tertiary-container); }
+
+/* ---- The name: as large as its longest line allows (lib/name-lines.ts) -------- */
+.name { --share: var(--low); --lines: var(--low-lines); --room: calc(100 * var(--unit)); --most: 30svh; display: block; color: var(--letters); font: 750 1em/.92 var(--display); font-size: min(var(--share) * var(--room), var(--most) / var(--lines)); letter-spacing: -.045em; overflow-wrap: anywhere; }
+/* The first stroke of a letter begins a little inside its box. */
+.letters { display: block; margin-inline-start: -.06em; }
+.other { display: block; margin-top: .4em; font-size: max(.115em, 20px); font-weight: 550; line-height: 1.2; letter-spacing: -.01em; }
+.high { display: none; }
+
+/* ---- What a page opens with ---------------------------------------------------- */
+.stage {
+  --pad: max(48px, var(--panel-out));
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template: "top top" auto "name name" auto "words show" 1fr / calc(32 * var(--unit)) minmax(0, 1fr);
+  min-height: min(100svh - 98px, .58 * var(--panel-width));
+  margin-inline: calc(-1 * var(--panel-out));
+  padding: 28px var(--pad) 0;
+  overflow: hidden;
+  overflow: clip;
+  border-radius: var(--panel-corner);
+}
+.stage :focus-visible { outline-color: var(--on-field); }
+/* Above the name: a letter's box is higher than the letter and would lie over the link. */
+.top { grid-area: top; position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; margin-inline-start: -16px; }
+.top p { margin: 0 0 0 16px; font: var(--type-label-large); }
+.back.back { color: inherit; }
+.back svg { rotate: 180deg; }
+/* A little more room than it needs, so a scrollbar or a wider stand-in font never breaks a word. */
+.stage h1 { grid-area: name; position: relative; z-index: 1; margin: 20px calc(-.5 * var(--pad)) 0 0; }
+.words { grid-area: words; position: relative; z-index: 1; display: grid; align-content: start; justify-items: start; gap: 28px; padding-block: 36px 40px; }
+.words p { margin: 0; font: 550 clamp(20px, 2.15 * var(--unit), 28px)/1.32 var(--display); letter-spacing: var(--type-title-tracking); text-wrap: pretty; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions :global(.button.m3-state) {
+  &, &:is(:hover, :focus-visible) { background: var(--main); color: var(--on-main); }
+  &.second, &.second:is(:hover, :focus-visible) { border-color: currentColor; background: var(--field); color: var(--on-field); }
+}
+
+/* ---- The form and the screenshot in front of it ---------------------------------- */
+.show { grid-area: show; position: relative; min-height: calc(34 * var(--unit)); margin-inline-end: calc(-1 * var(--pad)); }
+.show[data-pictured] { min-height: calc(32 * var(--unit)); }
+/* The edge of the panel cuts the form off. So does its own box: on the way from a card it lies above the panel. */
+.ground { position: absolute; z-index: -1; inset: 0 0 0 35%; overflow: hidden; overflow: clip; border-end-end-radius: var(--panel-corner); }
+.form { position: absolute; top: 0; left: 0; width: calc(46 * var(--unit)); aspect-ratio: 1; color: var(--on-form); }
+.outline { position: absolute; inset: 0; background: var(--form); }
+.mark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.mark svg { width: 34%; height: 34%; stroke-width: 1.5; }
+/* Its top left corner is always there. What does not fit is cut off at the bottom or, in a narrow panel, at the right. */
+.picture { --picture-corner: 0; position: absolute; inset: auto var(--pad) 0 32px; aspect-ratio: var(--ratio); max-height: calc(100% - 44px); overflow: hidden; border-radius: 28px 28px 0 0; background: var(--color-surface-container); }
+.picture > button { height: 100%; }
+.picture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+/* On a phone the toolbar has a button for it. */
+@media (--compact) { .picture > button > span { display: none; } }
+.picture:has(:focus-visible) { outline: 3px solid var(--on-field); outline-offset: 4px; }
+
+/* ---- Below each other: phones and small tablets ----------------------------------- */
+@media (--below-expanded) {
+  .name { --share: var(--high); --most: 100vmax; }
+  .low { display: none; }
+  .high { display: inline; }
+  .stage { --pad: 40px; grid-template: "top" auto "name" auto "words" auto "show" 1fr / minmax(0, 1fr); min-height: min(100svh - 82px - var(--safe-top), 1.5 * var(--panel-width)); padding-top: 20px; }
+  .words { padding-block: 24px 0; gap: 24px; }
+  .words p { max-width: 26em; font-size: clamp(20px, 6.4 * var(--unit), 28px); }
+  .show { min-height: calc(66 * var(--unit)); margin: -20px calc(-1 * var(--pad)) 0; }
+  .show[data-pictured] { min-height: calc(88 * var(--unit)); }
+  .ground { inset-inline-start: 28%; }
+  .form { width: calc(96 * var(--unit)); }
+  /* Without a screenshot all of it can be seen, down to the edge. */
+  .show:not([data-pictured]) .ground { inset-inline-start: 0; }
+  .show:not([data-pictured]) .form { inset: auto calc(-14 * var(--unit)) 0 auto; width: auto; height: min(96 * var(--unit), 100% - 28px); }
+  .picture { inset: calc(34 * var(--unit)) 0 0 calc(12 * var(--unit)); aspect-ratio: auto; max-height: none; border-radius: 24px 0 0 0; }
+}
+@media (--compact) {
+  .stage { --pad: 22px; min-height: min(100svh - 72px - var(--safe-top), 2.2 * var(--panel-width)); padding-top: 12px; }
+  .stage h1 { margin-top: 12px; }
+}
+
+/* ---- The next project ---------------------------------------------------------------- */
+.next {
+  --pad: clamp(40px, 4vw, 60px);
+  --top: 40px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template: "direction show" auto "name show" 1fr / calc(46 * var(--unit)) minmax(0, 1fr);
+  min-height: 440px;
+  margin-inline: calc(-1 * var(--panel-out));
+  padding: var(--top) var(--pad) 0;
+  overflow: hidden;
+  overflow: clip;
+  border-radius: var(--panel-corner);
+}
+.next:focus-visible { outline-offset: 3px; }
+.direction { grid-area: direction; display: flex; align-items: center; gap: 10px; font: var(--type-title-medium); }
+.direction svg { width: 24px; height: 24px; }
+.next[rel="prev"] .direction { flex-direction: row-reverse; justify-content: flex-end; }
+.next[rel="prev"] .direction svg { rotate: 180deg; }
+.next .title { grid-area: name; align-self: end; margin: 24px -16px 40px 0; }
+.next .name { --share: var(--high); --room: calc(46 * var(--unit)); --most: 100vmax; }
+.next .low { display: none; }
+.next .high { display: inline; }
+.next .show, .next .show[data-pictured] { min-height: 0; margin: 0 calc(-1 * var(--pad)) 0 0; }
+.next .ground { inset: calc(-1 * var(--top)) 0 0 12%; border-start-end-radius: var(--panel-corner); }
+.next .form { top: calc(3 * var(--unit)); right: calc(-7 * var(--unit)); left: auto; width: calc(44 * var(--unit)); }
+.next .picture { inset-inline-start: 24px; max-height: calc(100% - 72px); }
+@media (--compact) {
+  .next { --pad: 22px; --top: 24px; grid-template: "direction" auto "name" auto "show" 1fr / minmax(0, 1fr); min-height: 0; }
+  .next .title { margin-block: 14px 0; }
+  .next .name { --room: calc(100 * var(--unit)); }
+  .next .show, .next .show[data-pictured] { min-height: calc(80 * var(--unit)); margin: 4px calc(-1 * var(--pad)) 0; }
+  .next .ground, .next .show:not([data-pictured]) .ground { inset: 0 0 0 20%; border-start-end-radius: 0; }
+  .next .form, .next .show:not([data-pictured]) .form { inset: 8px calc(-14 * var(--unit)) auto auto; width: calc(92 * var(--unit)); height: auto; }
+  .next .picture { inset: calc(30 * var(--unit)) 0 0 calc(12 * var(--unit)); max-height: none; }
+}
+
+/* The form turns and the arrow sets off to its side; a press goes further. */
+@media (prefers-reduced-motion: no-preference) {
+  .direction svg { transition: translate var(--m3-spatial-fast); }
+  .next:focus-visible .direction svg { translate: 4px 0; }
+  .next[rel="prev"]:focus-visible .direction svg { translate: -4px 0; }
+  @media (hover: hover) and (pointer: fine) {
+    .next:hover .direction svg { translate: 4px 0; }
+    .next[rel="prev"]:hover .direction svg { translate: -4px 0; }
+  }
+  .next:is(:active, [data-touch-pressed="true"]) .direction svg { translate: 10px 0; }
+  .next[rel="prev"]:is(:active, [data-touch-pressed="true"]) .direction svg { translate: -10px 0; }
+}
+
+/* ---- A phone held sideways: the words at the left, the picture beside them -------------- */
+/* Not in a window that is low and narrow, such as one of two apps on a phone: there they stay below each other. */
+@media (width >= 540px) and (--below-expanded) and (--short-window) {
+  .stage { --pad: 32px; grid-template: "top top" auto "name name" auto "words show" 1fr / calc(46 * var(--unit)) minmax(0, 1fr); min-height: 0; }
+  .name { --share: var(--low); --lines: var(--low-lines); --most: 44svh; }
+  .stage .low { display: inline; }
+  .stage .high { display: none; }
+  .words { padding-block: 20px 28px; }
+  .words p { font-size: 20px; }
+  .show, .show[data-pictured] { min-height: calc(38 * var(--unit)); margin: 0 calc(-1 * var(--pad)) 0 0; }
+  .ground { inset-inline-start: 0; }
+  .picture { inset: calc(10 * var(--unit)) 0 0 28px; }
+  .form, .show:not([data-pictured]) .form { inset: 0 calc(-8 * var(--unit)) auto auto; width: calc(46 * var(--unit)); height: auto; }
+}
+
+@media print {
+  .stage, .next { display: block; min-height: 0; margin: 0; padding: 0; overflow: visible; border-radius: 0; background: none; color: inherit; }
+  .name { font-size: 40px; color: inherit; }
+  .ground, .show, .actions, .back { display: none; }
+}
+@media (forced-colors: active) { .stage, .next { border: 1px solid; } }

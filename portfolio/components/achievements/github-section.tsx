@@ -6,7 +6,8 @@ import { formatAsOfDate } from "@/lib/coding-stats-core";
 import { getCachedGitHubStats, getGitHubStats, type GitHubStats, type GitHubStatsWithMeta } from "@/lib/github";
 import { getCachedGitHubCalendar, getGitHubCalendar, type GitHubCalendarData, type GitHubCalendarWithMeta } from "@/lib/github-calendar";
 import { AchievementSection } from "./achievement-card";
-import { GitHubHeatmap } from "./github-heatmap";
+import { GitHubYear } from "./github-year";
+import { GitHubYearLater } from "./github-year-later";
 import styles from "./github.module.css";
 import { SyncLabel } from "./sync-label";
 
@@ -27,8 +28,8 @@ export async function GitHubSection({ codingStats }: { codingStats?: CodingStats
 
   return (
     <AchievementSection id="achievement-github" title={interfaceCopy.github.title}>
+      {calendar ? <GitHubYear data={calendar} /> : <GitHubYearLater />}
       <div data-platform-scheme="github">
-        <GitHubHeatmap initialData={calendar} />
         {stats ? <>
           <div className={styles.lists}>
             {stats.languages.length ? (
@@ -44,7 +45,7 @@ export async function GitHubSection({ codingStats }: { codingStats?: CodingStats
                   {stats.recent.map((repo) => (
                     <li key={repo.html_url}>
                       <a className="m3-state" href={repo.html_url} target="_blank" rel="noopener noreferrer">
-                        <span>{repo.name}<span className="sr-only">, {achievementsPageCopy.newTab}</span></span>
+                        <span>{repo.name}<span className="sr-only">, {interfaceCopy.newTab}</span></span>
                         {repo.language ? <span className={styles.language}>{repo.language}</span> : null}
                         <time dateTime={repo.updated_at}>{formatAsOfDate(repo.updated_at)}</time>
                         <Icon name="arrow-up-right" />

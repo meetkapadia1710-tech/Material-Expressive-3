@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/icon";
-import { MaterialForm } from "@/components/motion/material-form";
-import { IconButton } from "@/components/ui/icon-button";
-import { Modal, closeDialog } from "@/components/ui/modal";
+import { FormDialog } from "@/components/ui/form-dialog";
 import { projectCatalogCopy } from "@/content/projects";
 import { skillsPageCopy as copy } from "@/content/skills";
 import type { SkillItem } from "@/content/types";
@@ -33,29 +31,22 @@ export function SkillDialog({ skill, source, onClose }: { skill: OpenSkill | nul
   // The last skill stays until the closing motion has ended.
   const [shown, setShown] = useState(skill);
   if (skill && skill !== shown) setShown(skill);
+  if (!shown) return null;
   return (
-    <Modal open={Boolean(skill)} source={source} labelledBy="skill-dialog-title" onClose={onClose} className={styles.dialog}>
-      {shown ? <>
-        {/* The color of what was pressed, for as long as the dialog has its form. */}
-        <span className={`${styles.cover} ${wall.tone}`} data-tone={shown.tone} aria-hidden="true" />
-        <header className={`m3-dialog-header ${styles.header}`}>
-          <span className={`${styles.badge} ${wall.tone}`} data-tone={shown.tone} aria-hidden="true"><MaterialForm className={styles.form} name={shown.form} /><b>{shown.projects.length}</b></span>
-          <div>
-            <h2 id="skill-dialog-title" className="m3-dialog-title">{shown.name}</h2>
-            <p className="m3-dialog-supporting">{[copy.practiceLabels[shown.practice], shown.level].filter(Boolean).join(" · ")}</p>
-          </div>
-          <IconButton icon="close" variant="tonal" aria-label={copy.closeSkill} onClick={closeDialog} />
-        </header>
-        <section aria-labelledby="skill-dialog-projects">
-          <h3 id="skill-dialog-projects">{copy.projectsTitle(shown.name)}</h3>
-          <ul className="m3-list">{shown.projects.map((project) => <ProjectRow key={project.slug} project={project} />)}</ul>
-        </section>
-        <section>
-          <h3>{shown.role}</h3>
-          <p>{shown.description}</p>
-        </section>
-        {shown.highlights?.length ? <section><h3>{copy.applicationsTitle}</h3><ul className={styles.applications}>{shown.highlights.map((item) => <li key={item}>{item}</li>)}</ul></section> : null}
-      </> : null}
-    </Modal>
+    <FormDialog
+      id="skill-dialog-title" open={Boolean(skill)} source={source} onClose={onClose} closeLabel={copy.closeSkill}
+      form={shown.form} color={wall.tone} tone={shown.tone} mark={<b>{shown.projects.length}</b>}
+      title={shown.name} supporting={[copy.practiceLabels[shown.practice], shown.level].filter(Boolean).join(" · ")}
+    >
+      <section aria-labelledby="skill-dialog-projects">
+        <h3 id="skill-dialog-projects">{copy.projectsTitle(shown.name)}</h3>
+        <ul className="m3-list">{shown.projects.map((project) => <ProjectRow key={project.slug} project={project} />)}</ul>
+      </section>
+      <section>
+        <h3>{shown.role}</h3>
+        <p>{shown.description}</p>
+      </section>
+      {shown.highlights?.length ? <section><h3>{copy.applicationsTitle}</h3><ul className={styles.applications}>{shown.highlights.map((item) => <li key={item}>{item}</li>)}</ul></section> : null}
+    </FormDialog>
   );
 }

@@ -60,6 +60,7 @@ export const siteCopy = {
   homeLinkLabel: "Home",
   footerLabel: "Find me elsewhere",
   footerNote: "Thoughtful software. Always learning.",
+  end: { eyebrow: "Let's connect", title: "Something thoughtful starts with a conversation.", action: "Say hello" },
   backToProjects: "All projects",
   placeholder: { label: "A little more, soon.", description: "This page is taking shape. For now, explore the work on the home page.", linkLabel: "Back to home" },
   // `public/offline.html` uses the same three action labels.
@@ -87,7 +88,6 @@ export const homeCopy = {
   /* The widget shows the picture of one project: a photo says more there than a screen. */
   projects: { widgetPhoto: "playhub", eyebrow: "Ideas into things", title: "Selected projects.", description: "A few things I've been building across the web, backend systems, and applied AI.", listLabel: "Selected projects", previousLabel: "Previous project", nextLabel: "Next project", position: (name: string, at: number, of: number) => `${name}, ${at} of ${of}`, allLabel: "All projects" },
   skills: { eyebrow: "The toolkit", title: "Different tools. Same curiosity.", description: "The languages, systems, and ideas I work with — and the ones I'm exploring next.", linkLabel: "Explore my skills" },
-  contact: { eyebrow: "Let's connect", title: "Something thoughtful starts with a conversation.", description: profile.internshipTarget, emailLabel: "Say hello", pageLabel: "Get in touch" },
 };
 
 export const pageCopy = {

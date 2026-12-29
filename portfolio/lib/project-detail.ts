@@ -39,9 +39,8 @@ export function getProjectDetailContent(project: Project) {
   const gallery = content.media.length === 1 && hero ? [] : content.media;
   const reflectionTitle = !content.lessons ? projectDetailCopy.challenges : !content.challenges ? projectDetailCopy.lessons : projectDetailCopy.reflection;
 
-  // The body. Status, role, stack and links are at the top of the page.
+  // The body. The tagline, the links, status, role and stack are at the top of the page.
   const sections: { id: string; title: string }[] = [];
-  if (content.overview) sections.push({ id: "project-overview", title: projectDetailCopy.overview });
   if (content.problem) sections.push({ id: "project-problem", title: projectDetailCopy.problem });
   if (content.features.length) sections.push({ id: "project-features", title: projectDetailCopy.features });
   if (content.benchmark) sections.push({ id: "project-benchmark", title: projectDetailCopy.benchmark });

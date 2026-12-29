@@ -8,7 +8,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { siteCopy } from "@/content/profile";
 import { ToastProvider } from "@/components/interface-controls";
 import { DeferredMotionRuntime } from "@/components/motion/intro-loader";
-import { PerPage, RouteTransitionContent } from "@/components/motion/route-transition-content";
+import { RouteTransitionContent } from "@/components/motion/route-transition-content";
 import { IntroArt } from "@/components/motion/intro-art";
 import { AppShellClientControls } from "@/components/shell/app-shell-controls";
 import { extractCommandCodingItems, getCodingStats } from "@/lib/coding-stats";
@@ -40,6 +40,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   // The head bootstrap owns the shell's session-dependent initial inert attribute.
   return <html suppressHydrationWarning lang="en" data-color-palette="default" className={`${displayFont.variable} ${bodyFont.variable}`}>
     <head><StartScripts /></head>
-    <body suppressHydrationWarning><ToastProvider><DeferredMotionRuntime /><IntroArt /><div id="portfolio-app" suppressHydrationWarning><a href="#main-content" className="skip-link">{siteCopy.skipLink}</a><div className="site-shell"><SiteNavigation codingEntries={codingEntries} /><main id="main-content" tabIndex={-1} suppressHydrationWarning><RouteTransitionContent>{children}</RouteTransitionContent></main><PerPage><SiteFooter /></PerPage></div><AppShellClientControls /></div></ToastProvider></body>
+    <body suppressHydrationWarning><ToastProvider><DeferredMotionRuntime /><IntroArt /><div id="portfolio-app" suppressHydrationWarning><a href="#main-content" className="skip-link">{siteCopy.skipLink}</a><div className="site-shell"><SiteNavigation codingEntries={codingEntries} /><div className="page-surface"><main id="main-content" tabIndex={-1} suppressHydrationWarning><RouteTransitionContent>{children}</RouteTransitionContent></main><SiteFooter /></div></div><AppShellClientControls /></div></ToastProvider></body>
   </html>;
 }

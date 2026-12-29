@@ -161,9 +161,8 @@ test("the carousel lists every selected project with one link, the first one in 
   assert.ok(carousel.includes(`>${homeCopy.projects.allLabel}</a>`));
 });
 
-test("skills and contact each offer a single action", () => {
+test("skills offer a single action", () => {
   assert.equal(actions(section("skills-section")), 1);
-  assert.equal(actions(section("contact-section")), 1);
 });
 
 test("every outline in CSS has 32 points and starts at the top, so one grows straight into the other", () => {

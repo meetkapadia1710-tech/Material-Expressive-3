@@ -1,0 +1,17 @@
+/* Details that open out of one of Material's forms. `--strong` and `--on-strong` are its colors. */
+.dialog { gap: 24px; --list-container: var(--color-surface-container-lowest); }
+.header { justify-content: flex-start; }
+.header > div { flex: 1; min-width: 0; }
+.badge { position: relative; display: grid; flex: none; place-items: center; width: 72px; height: 72px; color: var(--on-strong); font: var(--type-stat-small); }
+.badge > :not(.form) { position: relative; }
+.badge svg { width: 32px; height: 32px; }
+.form { position: absolute; inset: 0; background: var(--strong); }
+/* The color of what was pressed, for as long as the dialog has its form. */
+.cover { position: absolute; z-index: 1; inset: 0; background: var(--strong); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[data-grow] > .cover { transition: opacity 150ms linear 50ms; }
+  .dialog[data-grow]:not([open]) > .cover { opacity: 1; transition: opacity 100ms linear; }
+  @starting-style { .dialog[data-grow][open] > .cover { opacity: 1; } }
+}
+.dialog h3 { margin: 0 0 8px; font: var(--type-title-small); }
+.dialog section > p { margin: 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }

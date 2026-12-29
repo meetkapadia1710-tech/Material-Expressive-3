@@ -35,7 +35,7 @@ export function ProjectGallery({ media }: { media: readonly ProjectMedia[] }) {
               const name = nameOf(item);
               return (
                 <figure key={item.src} data-view={isMobile(item) ? "mobile" : "desktop"} style={{ "--ratio": ratioOf(item) } as CSSProperties}>
-                  <ProjectPicture media={item} label={name ? `${name}, ${view.toLowerCase()}` : item.alt} sizes={isMobile(item) ? "(width < 600px) 240px, 200px" : "(width < 600px) calc(100vw - 32px), 640px"} />
+                  <ProjectPicture media={item} label={name ? `${name}, ${view.toLowerCase()}` : item.alt} sizes={isMobile(item) ? "(width < 600px) 240px, 300px" : "(width < 600px) calc(100vw - 32px), min(76vw, 950px)"} />
                   {name || item.caption ? <figcaption>{item.caption ?? view}</figcaption> : null}
                 </figure>
               );

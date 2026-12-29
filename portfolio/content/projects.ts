@@ -342,8 +342,6 @@ export const projectCatalogCopy = {
 
 // Copy for project detail pages; unknown project facts above stay null.
 export const projectDetailCopy = {
-  eyebrow: "Project",
-  overview: "Overview",
   problem: "The problem",
   role: "My role",
   stack: "Stack",
@@ -358,7 +356,6 @@ export const projectDetailCopy = {
   demo: "Visit live site",
   clientProjectNote: "Client project",
   status: "Status",
-  onThisPage: "On this page",
   sectionNavigation: "Project sections",
   desktop: "Desktop",
   mobile: "Mobile",

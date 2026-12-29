@@ -86,7 +86,7 @@ test("Home uses content, the project scroll target, all featured routes and skil
   for (const p of getFeaturedProjects()) assert.ok(html.includes(`href="/projects/${p.slug}"`));
   for (const group of skills) assert.ok(html.includes(group.name));
   assert.ok(html.includes('href="/skills"'));
-  assert.ok(html.includes('href="mailto:meetkapadia1710@gmail.com"'));
+  assert.ok(html.includes(`href="${homeCopy.contactCta.href}"`));
   assert.ok(!html.includes("Agrisetu") && !html.includes("Adobe") && !html.includes("null"));
 
   // Phase 53: Currently building banner hides cleanly when no project has currentlyBuilding set

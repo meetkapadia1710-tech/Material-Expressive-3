@@ -5,6 +5,7 @@ export const interfaceCopy = {
   emptyTitle: "No matching projects.", emptyDescription: "Try another search or clear your filters.",
   noCharactersLeft: "No characters left", charactersLeft: (count: number) => `Fewer than ${count} characters left`,
   copyEmail: "Copy email", copied: "Email address copied.", copyFailed: "Could not copy. Select and copy the email address below.", dismiss: "Dismiss notification",
+  newTab: "opens in a new tab",
   github: { title: "GitHub activity", username: "meetkapadia1710-tech" },
   command: {
     trigger: "Search",

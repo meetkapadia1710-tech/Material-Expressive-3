@@ -3,7 +3,7 @@
  * page is as large, or moves as much.
  */
 .project-card { min-inline-size: 0; }
-.section-header .eyebrow, .skills-intro .eyebrow, .contact-panel .eyebrow {
+.section-header .eyebrow, .skills-intro .eyebrow {
   margin: 0 0 8px;
   font: var(--type-label-large);
   letter-spacing: 0;
@@ -55,7 +55,7 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
 .home-filter-count { font: var(--type-label-medium); }
 
 /* ---- Skills: a quiet tonal section ---------------------------------------- */
-.skills-panel, .contact-panel { padding: clamp(24px, 5vw, 64px); border-radius: var(--shape-extra-large); }
+.skills-panel { padding: clamp(24px, 5vw, 64px); border-radius: var(--shape-extra-large); }
 .skills-panel { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px clamp(40px, 6vw, 88px); background: var(--color-surface-container); }
 .skills-intro .section-description { max-width: 38ch; margin: 0 0 28px; }
 .skills-overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; margin: 0; }
@@ -84,16 +84,8 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
   .m3-mask-reveal-layer { display: none; }
 }
 
-/* ---- Contact: the strong tonal section ------------------------------------ */
-.contact-panel { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); align-items: end; gap: 32px clamp(32px, 6vw, 88px); background: var(--color-primary-container); color: var(--color-on-primary-container); }
-.contact-panel .eyebrow { color: inherit; }
-.contact-panel h2 { max-width: 18ch; margin: 0; font: var(--type-contact-section-heading); letter-spacing: var(--type-headline-tracking); text-wrap: balance; }
-/* The panel's own pair, so the button stands out in every palette. */
-.contact-panel .button-dark.button--medium.m3-state { background: var(--color-on-primary-container); color: var(--color-primary-container); }
-.contact-action p { max-width: 36ch; margin: 0 0 20px; font: var(--type-body-large); }
-
 @media (--below-expanded) {
-  .skills-panel, .contact-panel { grid-template-columns: minmax(0, 1fr); }
+  .skills-panel { grid-template-columns: minmax(0, 1fr); }
 }
 @media (--compact) {
   .skills-overview { grid-template-columns: minmax(0, 1fr); gap: 16px; }

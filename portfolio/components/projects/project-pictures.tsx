@@ -17,6 +17,8 @@ export const useOpenPicture = () => useContext(OpenPicture);
 /** The buttons that show a picture. The main screenshot can stand on the page twice. */
 const triggersOf = (src: string) => Array.from(document.querySelectorAll<HTMLElement>(`[data-picture="${CSS.escape(src)}"]`));
 const isOnScreen = (element: HTMLElement) => { const { top, bottom } = element.getBoundingClientRect(); return bottom > 0 && top < innerHeight; };
+/** The picture itself: the panel that a page opens with cuts a part of it off. */
+const pictureIn = (trigger: HTMLElement | null) => trigger?.querySelector("img") ?? trigger;
 
 /** The screenshots of one project. Any `<ProjectPicture>` inside opens them full size, all in one viewer. */
 export function ProjectPictures({ projectName, images, children }: { projectName: string; images: readonly ProjectMedia[]; children: ReactNode }) {
@@ -37,7 +39,7 @@ export function ProjectPictures({ projectName, images, children }: { projectName
   const openPicture = useCallback((src: string, trigger: HTMLElement) => {
     pressed.current = trigger;
     // Pressed somewhere else, such as in the toolbar, the picture itself still opens if it can be seen.
-    opener.from(trigger.dataset.picture ? trigger : triggersOf(src).find(isOnScreen) ?? trigger);
+    opener.from(pictureIn(trigger.dataset.picture ? trigger : triggersOf(src).find(isOnScreen) ?? trigger));
     setPreviews(images.map((item) => triggersOf(item.src)[0]?.querySelector("img")?.currentSrc));
     setIndex(Math.max(0, images.findIndex((item) => item.src === src)));
     setOpen(true);
@@ -74,7 +76,7 @@ export function ProjectPictures({ projectName, images, children }: { projectName
     const triggers = triggersOf(image.src);
     const { current: opened } = pressed;
     // A button that shows no picture itself takes back one that is not on the screen.
-    opener.returnTo(triggers.find((trigger) => trigger === opened) ?? triggers.find(isOnScreen) ?? (opened?.dataset.picture ? null : opened));
+    opener.returnTo(pictureIn(triggers.find((trigger) => trigger === opened) ?? triggers.find(isOnScreen) ?? (opened?.dataset.picture ? null : opened)));
   }, [open, image, opener]);
 
   return (

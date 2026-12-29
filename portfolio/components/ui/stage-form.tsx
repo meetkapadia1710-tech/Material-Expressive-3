@@ -2,11 +2,9 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { MaterialForm } from "@/components/motion/material-form";
-import { prepareTurn, turnBack, turnInto } from "@/lib/shapes/change-form";
+import { arriveAs, prepareTurn, turnBack, turnInto } from "@/lib/shapes/change-form";
 import type { MaterialShapeName } from "@/lib/shapes/material-shapes";
 
-/** The form of the page before this one. The first page has none. */
-let before: MaterialShapeName | undefined;
 /** The new page fades in first. */
 const ARRIVE_DELAY_MS = 100;
 /** The page has arrived by then. */
@@ -22,8 +20,7 @@ export function StageForm({ form, change }: { form: MaterialShapeName; change: M
 
   useLayoutEffect(() => {
     const element = ref.current;
-    const from = before;
-    before = form;
+    const from = arriveAs(form);
     if (element && from && from !== form) turnBack(element, form, from, "--m3-spatial-slow", ARRIVE_DELAY_MS);
   }, [form]);
 

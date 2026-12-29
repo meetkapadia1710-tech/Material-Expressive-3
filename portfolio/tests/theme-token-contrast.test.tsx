@@ -98,16 +98,4 @@ test("platform-scoped schemes provide verified contrast across all four platform
       assert.ok(contrast(bg, roles.primary) >= 3.0, `${platform} ${mode} primary vs ${bg}`);
     }
   }
-
-  // Verify GitHub heatmap tonal ramp is monotonically separated
-  const darkMatch = platformCss.match(/:root\[data-theme="dark"\] \.page \[data-platform-scheme="github"\]\s*\{([\s\S]*?)\n\}/)?.[1];
-  assert.ok(darkMatch);
-  const l1 = darkMatch.match(/--github-heatmap-level-1:\s*(#[\da-f]{6})/i)?.[1];
-  const l2 = darkMatch.match(/--github-heatmap-level-2:\s*(#[\da-f]{6})/i)?.[1];
-  const l3 = darkMatch.match(/--github-heatmap-level-3:\s*(#[\da-f]{6})/i)?.[1];
-  const l4 = darkMatch.match(/--github-heatmap-level-4:\s*(#[\da-f]{6})/i)?.[1];
-  assert.ok(l1 && l2 && l3 && l4);
-  assert.ok(luminance(l1) < luminance(l2));
-  assert.ok(luminance(l2) < luminance(l3));
-  assert.ok(luminance(l3) < luminance(l4));
 });

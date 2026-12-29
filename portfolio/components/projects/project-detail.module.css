@@ -1,144 +1,101 @@
-/* A project's own page. Hero moment: its main screenshot, or its shape when it has none. */
-.page { padding-block: 16px 24px; }
-.backArrow { rotate: 180deg; }
-
-.header { padding-block: 16px 28px; }
-.header > p { margin: 0 0 12px; color: var(--color-on-surface-variant); font: var(--type-label-large); }
-.header h1 { margin: 0; font: var(--type-display-small-emphasized); letter-spacing: var(--type-display-tracking); overflow-wrap: anywhere; text-wrap: balance; }
-
-/* ---- Opening: the hero and the facts beside it ------------------------------ */
-.opening { display: grid; gap: 28px; }
-
-.hero {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  align-items: end;
-  overflow: hidden;
-  padding: 56px 16px 16px;
-  border-radius: var(--shape-extra-large);
-  background: var(--color-primary-container);
-  color: var(--color-on-primary-container);
+/* A project's own page. Hero moment: its name and screenshot on its own color (project-stage.module.css). */
+.page {
+  padding-block: 4px 0;
 }
-/* Behind the screenshot, so that its outline shows above and beside it. */
-.heroShape { position: absolute; inset: 14px 6px auto auto; z-index: -1; width: 40%; aspect-ratio: 1; }
-.heroShape svg { display: none; }
-.heroPicture { --picture-corner: 12px; min-width: 0; border-radius: var(--picture-corner); }
-/* A little slower than the page: it sinks behind the screenshot as that scrolls away. */
-@media screen and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .heroShape { will-change: transform; animation: sink linear both; animation-timeline: scroll(root); animation-range: 0px 800px; }
-  }
-}
-@keyframes sink { to { transform: translateY(96px); } }
-.heroOnlyShape { justify-self: center; width: min(58%, 320px); aspect-ratio: 1; margin-block: 12px 40px; }
-.shape { display: grid; place-items: center; width: 100%; height: 100%; background: var(--color-primary); color: var(--color-on-primary); }
-.shape svg { width: 36%; height: 36%; }
 
-.facts { display: grid; align-content: start; gap: 24px; min-width: 0; }
-.facts h2 { margin: 0 0 8px; font: var(--type-title-small); }
+/* ---- Facts --------------------------------------------------------------------- */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 28px 48px; margin-top: 40px; }
+.facts h2 { margin: 0 0 12px; font: var(--type-title-small); }
 .facts p { margin: 0; color: var(--color-on-surface-variant); font: var(--type-body-large); overflow-wrap: anywhere; }
 .status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .facts .status p { font: var(--type-body-medium); }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .stack { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 
-/* ---- Body ------------------------------------------------------------------- */
-.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 40px; }
-.content { display: grid; gap: 48px; min-width: 0; }
-.section > h2 { margin: 0 0 16px; font: var(--type-title-large); letter-spacing: var(--type-title-tracking); }
+/* ---- Contents: a row that stays at the top while its sections pass by ------------- */
+.contents { position: sticky; top: calc(var(--safe-top) + 8px); z-index: 20; min-width: 0; margin-top: 40px; }
+.contents > nav { width: fit-content; max-width: 100%; margin-inline: auto; box-shadow: var(--m3-elevation-2); }
+
+/* ---- Sections --------------------------------------------------------------------- */
+.section { margin-top: 56px; scroll-margin-top: 52px; }
+.contents + .section { margin-top: 32px; }
+.section > h2 { margin: 0 0 20px; font: var(--type-headline-medium); letter-spacing: var(--type-headline-tracking); }
 .section h3 { margin: 24px 0 8px; font: var(--type-title-small); }
 .section h2 + h3 { margin-top: 0; }
 .section > p { max-width: 68ch; margin: 0; color: var(--color-on-surface-variant); font: var(--type-body-large); line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
-.overview > p { max-width: 36ch; color: var(--color-on-surface); font: var(--type-lead); letter-spacing: var(--type-title-tracking); text-wrap: pretty; }
-.panel { padding: 24px; border-radius: var(--shape-medium); background: var(--color-surface-container); }
-
-.features { --list-container: var(--color-surface-container); }
-.features > li { min-height: 72px; font: var(--type-body-large); }
-.featureIcon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; background: var(--m3-selected-container); color: var(--color-primary); }
-.featureIcon svg { width: 20px; height: 20px; }
+.lead > p { max-width: 48ch; color: var(--color-on-surface); font: var(--type-lead); letter-spacing: var(--type-title-tracking); text-wrap: pretty; }
+.panel { padding: 32px; border-radius: var(--shape-extra-large); background: var(--color-surface-container); }
 
 .findings { --list-container: var(--color-surface-container); margin-block: 20px; }
 .findings > div { display: grid; gap: 4px; padding-block: 16px; }
 .findings dt { font: var(--type-title-small); }
 .findings dd { max-width: 68ch; margin: 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); line-height: 1.6; }
 
-/* ---- Contents --------------------------------------------------------------- */
-/* Below 840px a row that stays at the top while its sections pass by. */
-.aside { position: sticky; top: calc(var(--safe-top) + 8px); z-index: 20; min-width: 0; }
-.aside > nav { width: fit-content; max-width: 100%; box-shadow: var(--m3-elevation-2); }
-.section { scroll-margin-top: 52px; }
-
-/* ---- Previous and next ------------------------------------------------------ */
-.neighbors { display: grid; gap: 8px; margin-top: 56px; }
-.neighbor {
+/* ---- Features: a colored tile each, with a form of its own -------------------------- */
+.features { --unit: calc((var(--panel-width) - 12px) / 200); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 calc(-1 * var(--panel-out)); padding: 0; list-style: none; }
+.features > li {
+  --tile: var(--color-primary-container); --on-tile: var(--color-on-primary-container); --form: var(--color-primary); --on-form: var(--color-on-primary);
+  position: relative;
   display: grid;
-  grid-template: auto 1fr / minmax(0, 1fr) auto;
-  gap: 8px 16px;
-  min-height: 136px;
-  padding: 24px;
-  border-radius: var(--shape-medium);
-  background: var(--color-primary-container);
-  color: var(--color-on-primary-container);
+  min-height: 288px;
+  overflow: hidden;
+  overflow: clip;
+  border-radius: 48px;
+  background: var(--tile);
+  color: var(--on-tile);
 }
-.neighbor:focus-visible { outline-offset: 2px; }
-.direction { display: flex; align-items: center; gap: 8px; font: var(--type-label-large); }
-.direction svg { width: 20px; height: 20px; }
-.neighbor[rel="prev"] .direction svg { rotate: 180deg; }
-.neighbor[rel="next"] .direction { flex-direction: row-reverse; justify-content: flex-end; }
-.neighborName { align-self: end; font: var(--type-headline-small); letter-spacing: var(--type-headline-tracking); overflow-wrap: anywhere; }
-.neighborShape { display: grid; grid-area: 1 / 2 / 3; align-self: center; place-items: center; width: 72px; height: 72px; background: var(--color-primary); color: var(--color-on-primary); }
-.neighborShape svg { width: 28px; height: 28px; }
-/* The arrow sets off to its side, and a press goes further. */
-@media (prefers-reduced-motion: no-preference) {
-  .direction svg { transition: translate var(--m3-spatial-fast); }
-  .neighbor[rel="prev"]:focus-visible .direction svg { translate: -4px 0; }
-  .neighbor[rel="next"]:focus-visible .direction svg { translate: 4px 0; }
-  @media (hover: hover) and (pointer: fine) {
-    .neighbor[rel="prev"]:hover .direction svg { translate: -4px 0; }
-    .neighbor[rel="next"]:hover .direction svg { translate: 4px 0; }
-  }
-  .neighbor[rel="prev"]:is(:active, [data-touch-pressed="true"]) .direction svg { translate: -10px 0; }
-  .neighbor[rel="next"]:is(:active, [data-touch-pressed="true"]) .direction svg { translate: 10px 0; }
-}
+.features > li:nth-child(4n + 2) { --tile: var(--color-tertiary-container); --on-tile: var(--color-on-tertiary-container); --form: var(--color-on-tertiary-container); --on-form: var(--color-tertiary-container); }
+.features > li:nth-child(4n + 3) { --tile: var(--color-secondary); --on-tile: var(--color-on-secondary); }
+/* In the dark one bright tile is enough. */
+:global(:root[data-theme="dark"]) .features > li:nth-child(4n + 3) { --tile: var(--color-secondary-container); --on-tile: var(--color-on-secondary-container); --form: var(--color-secondary); --on-form: var(--color-on-secondary); }
+/* The site's green is only there in the Default palette. */
+:global(:root[data-color-palette="seed"]) .features > li:nth-child(4n + 3) { --tile: var(--color-on-tertiary-container); --on-tile: var(--color-tertiary-container); --form: var(--color-tertiary-container); --on-form: var(--color-on-tertiary-container); }
+:global(:root[data-color-palette="seed"][data-theme="dark"]) .features > li:nth-child(4n + 3) { --tile: var(--color-surface-container-highest); --on-tile: var(--color-on-surface); --form: var(--color-on-tertiary-container); --on-form: var(--color-tertiary-container); }
+.features > li:nth-child(4n + 4) { --tile: var(--color-primary); --on-tile: var(--color-on-primary); --form: var(--color-primary-container); --on-form: var(--color-on-primary-container); }
+.features > li > p { max-width: calc(62 * var(--unit)); margin: 0; padding: clamp(24px, 6.5 * var(--unit), 48px) 0 clamp(24px, 6.5 * var(--unit), 48px) clamp(24px, 7.2 * var(--unit), 52px); font: 550 clamp(20px, 4.1 * var(--unit), 28px)/1.3 var(--display); letter-spacing: var(--type-title-tracking); text-wrap: pretty; overflow-wrap: anywhere; }
+.features > [data-long] > p { max-width: calc(66 * var(--unit)); font-size: clamp(16px, 3.1 * var(--unit), 21px); line-height: 1.4; }
+.features > li > span { position: absolute; right: -10px; bottom: -14px; display: grid; place-items: center; width: clamp(132px, 34 * var(--unit), 236px); aspect-ratio: 1; color: var(--on-form); }
+.features > li > span > span { position: absolute; inset: 0; z-index: -1; background: var(--form); }
+.features > li > span { isolation: isolate; }
+.features svg { width: 34%; height: 34%; stroke-width: 1.6; }
+.features[data-count="odd"] > li:last-child { --unit: calc(var(--panel-width) / 100); grid-column: 1 / -1; }
 
-@media (width >= 600px) {
-  .hero { padding: 88px 48px 40px 40px; }
-  .heroShape { inset: 20px 14px auto auto; }
-  .heroPicture { --picture-corner: 16px; }
-  .neighbors { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  .neighbor { min-height: 176px; }
-  .neighborShape { width: 96px; height: 96px; }
-  .neighborShape svg { width: 36px; height: 36px; }
+/* ---- The next project, and the one before ------------------------------------------- */
+.neighbors { display: grid; gap: 8px; margin-top: 64px; }
+.previous.previous { justify-self: start; margin-inline-start: -24px; padding-block: 12px; color: var(--color-on-surface); text-align: start; }
+.previous svg { rotate: 180deg; }
+.previousName { margin-inline-start: 10px; color: var(--color-on-surface-variant); font-weight: 500; }
+
+@media (--below-expanded) {
+  .features > li { border-radius: 40px; min-height: 220px; }
 }
-@media (--medium) {
-  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .status, .actions { grid-column: 1 / -1; }
+@media (--compact) {
+  .facts { margin-top: 28px; }
+  .contents { margin-top: 28px; }
+  .section { margin-top: 48px; }
+  .section > h2 { margin-bottom: 16px; }
+  .panel { padding: 24px 20px; }
+  .features { --unit: calc(var(--panel-width) / 100); grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .features > li { min-height: 168px; border-radius: 36px; }
+  .neighbors { margin-top: 48px; }
+  .previous.previous { margin-inline-start: -12px; padding-inline: 12px; }
+  .previousName { display: block; margin: 2px 0 0; }
 }
-@media (--expanded) {
-  .header { padding-block: 16px 32px; }
-  .opening { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 40px; align-items: start; }
-  .hero { padding: 96px 64px 48px 48px; border-radius: var(--shape-extra-extra-large); }
-  .facts { padding-top: 8px; }
-  .layout { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 40px; margin-top: 56px; }
-  .content { grid-column: 1; grid-row: 1; gap: 56px; }
-  .aside { grid-column: 2; grid-row: 1; align-self: start; top: 24px; }
-  .aside > nav { width: auto; box-shadow: none; }
-  .section { scroll-margin-top: 0; }
-  .panel { padding: 32px; }
-}
-@media (--short-window) { .aside { position: static; } .section { scroll-margin-top: 0; } }
+@media (--short-window) { .contents { position: static; } .section { scroll-margin-top: 0; } }
 
 /* Measured heights for what waits below the first screen (`data-later`, styles/motion.css): medium windows, then phones. */
 @media (--medium) {
-  .section:global(#project-overview) { contain-intrinsic-block-size: auto 120px; }
-  .section:global(#project-features) { contain-intrinsic-block-size: auto 344px; }
-  .section:global(#project-media) { contain-intrinsic-block-size: auto 400px; }
-  .neighbors { contain-intrinsic-block-size: auto 178px; }
+  .section:global(#project-problem) { contain-intrinsic-block-size: auto 128px; }
+  .section:global(#project-features) { contain-intrinsic-block-size: auto calc(44px + var(--rows) * 232px); }
+  .section:global(#project-benchmark) { contain-intrinsic-block-size: auto calc(1296px - 75vw); }
+  .section:global(#project-media) { contain-intrinsic-block-size: auto 377px; }
+  .section:global(#project-reflection) { contain-intrinsic-block-size: auto 199px; }
+  .neighbors { contain-intrinsic-block-size: auto 504px; }
 }
 @media (--compact) {
-  .section:global(#project-overview) { contain-intrinsic-block-size: auto calc(174px - 12vw); }
-  .section:global(#project-features) { contain-intrinsic-block-size: auto calc(389px - 9vw); }
-  .section:global(#project-media) { contain-intrinsic-block-size: auto calc(600px + 65vw); }
-  .neighbors { contain-intrinsic-block-size: auto 280px; }
+  .section:global(#project-problem) { contain-intrinsic-block-size: auto calc(240px - 15vw); }
+  .section:global(#project-features) { contain-intrinsic-block-size: auto calc(39px + var(--tiles) * 176px); }
+  .section:global(#project-benchmark) { contain-intrinsic-block-size: auto calc(1540px - 128vw); }
+  .section:global(#project-media) { contain-intrinsic-block-size: auto calc(48px + var(--wide-pictures) * (60vw + 13px) + var(--tall-pictures) * 563px); }
+  .section:global(#project-reflection) { contain-intrinsic-block-size: auto calc(336px - 28vw); }
+  .neighbors { contain-intrinsic-block-size: auto calc(270px + 60vw); }
 }

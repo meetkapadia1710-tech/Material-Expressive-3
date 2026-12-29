@@ -9,7 +9,7 @@ import { mountSeenMarks } from "@/lib/when-seen";
 import { afterIntro } from "@/lib/intro-ready";
 import { holdLater, layOutAhead, showFirstScreen } from "@/lib/page-arrival";
 import { placeOf, returnTo, whileItSettles, type PagePlace } from "@/lib/page-place";
-import { ProjectHandover, projectBetween } from "@/lib/shared-project";
+import { ProjectHandover, projectBetween, projectOf } from "@/lib/shared-project";
 import { registerViewTransition, skipActiveViewTransition, type ViewTransitionHandle } from "./view-transition-coordinator";
 import { interfaceCopy } from "@/content/interface";
 import { navigation } from "@/content/profile";
@@ -65,8 +65,8 @@ function untilDialogsLeft() {
   return Math.max(0, ...fades.map(({ effect, currentTime }) => Number(effect?.getComputedTiming().endTime ?? 0) - Number(currentTime ?? 0)));
 }
 
-const isProject = (path: string) => /^\/projects\/[^/]+\/?$/.test(path);
-const projectAt = (path: string) => isProject(path) ? projects.find(({ slug }) => slug === path.split("/")[2]) : undefined;
+const isProject = (path: string) => projectOf(path) !== null;
+const projectAt = (path: string) => projects.find(({ slug }) => slug === projectOf(path));
 
 /** In navigation order. The projects come right after their list, in their own order. */
 function routePosition(path: string) {
@@ -180,7 +180,8 @@ export function MotionRuntime() {
       const to = change.path;
       skipActiveViewTransition();
       remember(from, to);
-      const handover = ProjectHandover.between(from, to);
+      const cameFrom = historyNavigation.current ? places.current.get(to)?.part : null;
+      const handover = ProjectHandover.between(from, to, cameFrom && "slug" in cameFrom ? cameFrom.slug : undefined);
       // Projects lie beside each other, like the links between them.
       const [back, on] = isProject(from) && isProject(to) ? ["previous", "next"] : ["backward", "forward"];
       routeRoot.dataset.routeDirection = directionOf(from, to) === 1 ? on : back;
@@ -202,7 +203,7 @@ export function MotionRuntime() {
         showFirstScreen();
         if (playing !== transition) return;
         routeRoot.dataset.routeTransition = "enter";
-        if (handover?.arrive()) routeRoot.dataset.routeDirection = isProject(to) ? "open" : "close";
+        if (handover?.arrive()) routeRoot.dataset.routeDirection = handover.opens ? "open" : "close";
       });
       const end = () => {
         handover?.finish();
@@ -264,8 +265,8 @@ export function MotionRuntime() {
       if (returns && !places.current.has(target.pathname)) places.current.set(target.pathname, { top: 0 });
       historyNavigation.current = returns;
       leave(currentPath, target.pathname);
-      // A card answers at once: it is what was pressed.
-      const atOnce = projectBetween(currentPath, target.pathname) || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // A card answers at once: it is what was pressed. So does the next project.
+      const atOnce = projectBetween(currentPath, target.pathname) || (isProject(currentPath) && isProject(target.pathname)) || matchMedia("(prefers-reduced-motion: reduce)").matches;
       const wait = atOnce ? 0 : Math.max(0, INDICATOR_LEAD_MS - (pressedAt ? performance.now() - pressedAt : 0));
       pressedAt = 0;
       changePage(destination, () => { leaveScrollTo("motion-runtime"); router.push(destination, { scroll: false }); }, { wait });

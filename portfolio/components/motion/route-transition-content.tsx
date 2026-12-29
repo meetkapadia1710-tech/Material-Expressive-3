@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { adoptLateFonts } from "@/lib/late-fonts";
 import { HeldPage } from "./held-page";
@@ -36,9 +36,4 @@ export function RouteTransitionContent({ children }: { children: ReactNode }) {
     <div className="route-transition-surface" ref={surface}>{children}</div>
     <HeldPage path={pathname} />
   </div>;
-}
-
-/** New on every page. What stays while the page changes counts as something that jumped (CLS), even if nobody has seen it, like the footer. */
-export function PerPage({ children }: { children: ReactNode }) {
-  return <Fragment key={usePathname()}>{children}</Fragment>;
 }

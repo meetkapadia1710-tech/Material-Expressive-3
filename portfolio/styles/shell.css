@@ -95,13 +95,12 @@
 }
 
 /* ---- Footer -------------------------------------------------------------- */
-.site-footer {
+.site-footer { width: min(1240px, calc(100% - 2 * var(--page-inset))); margin: 80px auto 24px; }
+.footer-quiet {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   gap: 24px 48px;
-  width: min(1240px, calc(100% - 2 * var(--page-inset)));
-  margin: 80px auto 24px;
   padding: 32px;
   border-radius: var(--shape-extra-large);
   background: var(--color-surface-container);
@@ -113,7 +112,6 @@
 .footer-groups { display: flex; flex-wrap: wrap; gap: 0 24px; }
 /* Wide enough for "Email address copied.", so copying moves nothing. */
 .footer-groups ul { display: grid; align-content: start; min-width: 216px; margin: 0; padding: 0; list-style: none; }
-.site-footer .copy-email { display: flex; }
 .footer-link {
   display: flex;
   align-items: center;
@@ -133,13 +131,14 @@
 .footer-link svg { width: 20px; height: 20px; color: var(--color-on-surface-variant); }
 .footer-link svg:last-child:not(:first-child) { width: 16px; height: 16px; margin-inline-start: auto; }
 @media (--below-expanded) {
-  .site-footer { grid-template-columns: minmax(0, 1fr); margin-top: var(--layout-section-gap); }
+  .site-footer { margin-block: var(--layout-section-gap) 10px; }
+  .footer-quiet { grid-template-columns: minmax(0, 1fr); }
   .footer-heading { padding-inline: 0; }
   .footer-groups { margin-inline: -12px; }
   .footer-groups ul { flex: 1; }
 }
 @media (--compact) {
-  .site-footer { margin-bottom: 16px; padding: 24px; }
+  .footer-quiet { padding: 24px; }
   .footer-groups { gap: 0; }
   .footer-groups ul { min-width: 136px; }
 }

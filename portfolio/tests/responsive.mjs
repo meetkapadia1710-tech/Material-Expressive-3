@@ -44,7 +44,7 @@ function inspectLayout() {
   const flags = { overflow: [], overlaps: [], small: [], clipped: [], covered: [], overlays: [] };
   const controls = [];
   const managedBounds = (element) => {
-    const parent = element.parentElement?.closest('[data-scroll-region], [data-decoration], .hero');
+    const parent = element.parentElement?.closest('[data-scroll-region], [data-decoration], .hero, footer [data-stage]');
     if (!parent) return null;
     const style = getComputedStyle(parent);
     const rect = parent.getBoundingClientRect();
@@ -56,6 +56,8 @@ function inspectLayout() {
     if (element.closest('svg') && element.localName !== 'svg') continue;
     const rect = element.getBoundingClientRect();
     if (!rect.width || !rect.height) continue;
+    // Only for screen readers, such as the label of a button that shows its icon on small screens.
+    if (rect.width <= 1 && rect.height <= 1) continue;
     const style = getComputedStyle(element);
     const managed = managedBounds(element);
     if (rect.left < -1 || rect.right > viewport + 1) {
@@ -153,8 +155,7 @@ async function capture(page, route, width, scheme, seed, screenshot) {
     });
     const footerClear = await page.evaluate(() => {
       const bar = [...document.querySelectorAll('[data-fixed-ui]')].find((element) => element.offsetWidth);
-      const last = document.querySelector('.site-footer button');
-      return !bar || !last || last.getBoundingClientRect().bottom <= bar.getBoundingClientRect().top;
+      return !bar || [...document.querySelectorAll('.site-footer :is(a, button)')].every((control) => control.getBoundingClientRect().bottom <= bar.getBoundingClientRect().top);
     });
     if (!footerClear) failures.push(`${route} ${width}px: fixed navigation covers the final footer action`);
   }
@@ -241,9 +242,10 @@ async function verifyOverlayStates(page) {
   await page.goto(base + '/achievements');
   const heatmap = page.getByRole('region', { name: 'Contribution calendar' });
   await heatmap.scrollIntoViewIfNeeded();
+  // The whole year is on the screen: nothing to scroll sideways.
   await page.waitForFunction(() => {
-    const region = document.querySelector('[data-heatmap] [role="region"]');
-    return region && region.querySelector('path') && region.scrollWidth - region.clientWidth - region.scrollLeft < 2;
+    const region = document.querySelector('[data-heatmap]');
+    return region?.querySelector('path') && region.scrollWidth <= region.clientWidth;
   });
   assert(await heatmap.isVisible());
   // The difficulty choice changes the number in the ring.
@@ -496,7 +498,7 @@ async function verifyStages() {
       const visit = async (name) => {
         if (touch) await page.waitForFunction((path) => !dispatchEvent(new CustomEvent('portfolio:route-request', { detail: path, cancelable: true })), `/${name}`);
         else await page.locator(`.site-header a[href="/${name}"]`).first().click();
-        await page.locator(`[data-stage="${name}"]`).waitFor();
+        await page.locator(`.stage[data-stage="${name}"]`).waitFor();
       };
       await page.goto(`${base}/projects`, { waitUntil: 'load' });
       await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
@@ -508,7 +510,7 @@ async function verifyStages() {
         await own(name);
       }
       await page.goBack();
-      await page.locator('[data-stage="skills"]').waitFor();
+      await page.locator('.stage[data-stage="skills"]').waitFor();
       await own('skills');
       // Nobody waits for a form: the next page comes while it still turns.
       for (const name of ['about', 'contact', 'projects', 'about']) await visit(name);
@@ -618,7 +620,7 @@ async function verifyHome() {
 
       await press(page.locator('.widgets a[href="/projects"]'));
       await page.waitForURL(`${base}/projects`);
-      await page.locator('[data-stage="projects"]').waitFor();
+      await page.locator('.stage[data-stage="projects"]').waitFor();
       await page.goBack();
       await arrive(page);
       const go = page.getByRole('button', { name: moveLabel });
@@ -977,7 +979,7 @@ function inspectPlatformPanelContrast() {
     let bg = [...rootBg];
     for (const el of ordered) {
       const st = getComputedStyle(el);
-      const c = parseColor(st.backgroundColor);
+      const c = parseColor(el.matches('[data-year] li path') ? st.fill : st.backgroundColor);
       const op = Number(st.opacity);
       if (c[3] > 0 && op > 0) bg = compositeOver([c[0], c[1], c[2], c[3] * op], bg);
     }
@@ -1016,7 +1018,7 @@ function inspectPlatformPanelContrast() {
       }
     }
     for (const svg of panel.querySelectorAll('svg')) {
-      if (svg.closest('.sr-only, .visually-hidden') || svg.matches('[role="img"], [data-heatmap] svg')) continue;
+      if (svg.closest('.sr-only, .visually-hidden') || svg.matches('[role="img"], [data-year] svg')) continue;
       const rect = svg.getBoundingClientRect();
       if (rect.width < 1 || rect.height < 1) continue;
       const st = getComputedStyle(svg);
@@ -1048,17 +1050,10 @@ function inspectPlatformPanelContrast() {
       const ratio = contrastRatio(effStroke, bg);
       if (ratio < 3.0) issues.push(`${scheme} donut ${selectorOf(seg)}: ${hex(effStroke)} on ${hex(bg)} = ${ratio.toFixed(2)} < 3.0`);
     }
-    for (const cell of panel.querySelectorAll('[data-heatmap] i[data-level]')) {
-      const st = getComputedStyle(cell);
-      const bg = parseColor(getComputedStyle(cell.closest('[data-heatmap]')).backgroundColor);
-      const best = Math.max(contrastRatio(parseColor(st.backgroundColor), bg), contrastRatio(parseColor(st.borderTopColor), bg));
-      if (best < 3.0) issues.push(`${scheme} legend ${selectorOf(cell)}: ${best.toFixed(2)} < 3.0`);
-    }
-    for (const p of panel.querySelectorAll('[data-heatmap] path')) {
-      const st = getComputedStyle(p);
-      const bg = parseColor(getComputedStyle(p.closest('[data-heatmap]')).backgroundColor);
-      const best = Math.max(contrastRatio(parseColor(st.fill), bg), contrastRatio(parseColor(st.stroke), bg));
-      if (best < 3.0) issues.push(`${scheme} heatmap level ${p.dataset.level}: ${best.toFixed(2)} < 3.0`);
+    // A day without contributions is only a small dot.
+    for (const p of panel.querySelectorAll('[data-heatmap] path:not([data-level="0"])')) {
+      const ratio = contrastRatio(parseColor(getComputedStyle(p).stroke), parseColor(getComputedStyle(p.closest('[data-year]')).backgroundColor));
+      if (ratio < 3.0) issues.push(`${scheme} calendar level ${p.dataset.level}: ${ratio.toFixed(2)} < 3.0`);
     }
   }
   return issues;
@@ -1087,7 +1082,7 @@ async function verifyPlatformContrast() {
           };
           await checkState('initial-paint');
           await page.waitForTimeout(400);
-          const heatmapRegion = page.locator('[data-heatmap] [role="region"]');
+          const heatmapRegion = page.locator('[data-heatmap]');
           if (await heatmapRegion.count()) {
             await heatmapRegion.scrollIntoViewIfNeeded();
             await page.locator('[data-heatmap] path').first().waitFor({ state: 'attached' });
@@ -1302,23 +1297,9 @@ async function verifyPhase52Features() {
     await page.locator('[class*="appliedFilters"][data-scroll-fade="true"]').waitFor({ state: 'visible' });
 
     await page.goto(base + '/projects/api-traffic-optimizer', { waitUntil: 'load' });
-    await page.locator('.detail-aside [data-scroll-fade="true"]').waitFor({ state: 'attached' });
-    assert.ok((await page.locator('.detail-aside [data-scroll-fade="true"]').count()) >= 1);
+    await page.locator('main nav[aria-label] [data-scroll-fade="true"]').first().waitFor({ state: 'attached' });
 
     await page.goto(base + '/achievements', { waitUntil: 'load' });
-    const heatmap = page.locator('[data-heatmap] [role="region"]');
-    await heatmap.scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => {
-      const r = document.querySelector('[data-heatmap] [role="region"]');
-      return r && r.dataset.scrollFade === 'true' && r.dataset.hideScrollbar === 'true' && r.dataset.fadeStart === 'true';
-    });
-    assert.equal(await heatmap.evaluate((el) => getComputedStyle(el).overscrollBehaviorX), 'contain');
-    const beforeKeyLeft = await heatmap.evaluate((el) => el.scrollLeft);
-    await heatmap.focus();
-    await page.keyboard.press('Home');
-    await page.waitForTimeout(60);
-    const afterKeyLeft = await heatmap.evaluate((el) => el.scrollLeft);
-    assert.ok(afterKeyLeft < beforeKeyLeft, 'The calendar scrolls along with the day marked by key');
     assert.equal(await page.getByRole('navigation', { name: 'Achievements sections' }).locator('[data-scroll-fade="true"]').count(), 1);
 
     await page.goto(base + '/skills', { waitUntil: 'load' });
@@ -1455,7 +1436,7 @@ async function verifyProjectPages() {
       for (const back of ['browser', 'link']) {
         await press(card.locator('a.project-title-link'));
         await settled('/projects/learnflex', 'LearnFlex');
-        assert.equal(await colorOf(panel('learnflex')), color, 'A project keeps its color from its card to its page');
+        assert.equal(await page.locator('main h1 [data-part=title] > span').evaluate((name) => getComputedStyle(name).color), color, 'The name on its page has the color of its card');
         assert.equal(await page.evaluate(() => scrollY), 0, 'A project page opens at its top');
         if (back === 'browser') await page.goBack();
         else await press(page.locator('main a[data-returns]').first());
@@ -1485,18 +1466,19 @@ async function verifyProjectPages() {
       await settled('/projects', 'Projects.');
 
       // A link to a section is an entry in the history too, and it belongs to its page.
-      await open('/projects/hindsight');
+      await open('/projects/repograde');
+      const name = await page.locator('main h1').textContent();
       await press(page.locator('main a[href="#project-features"]'));
       await page.locator('main a[href="#project-features"][aria-current]').waitFor();
       const next = page.locator('main nav a[rel=next]');
       const nextPath = await next.getAttribute('href');
-      assert.notEqual(await colorOf(next), await colorOf(panel('hindsight')), 'The next project has its own color');
+      assert.notEqual(await colorOf(next), await colorOf(panel('repograde')), 'The next project has its own color');
       await next.scrollIntoViewIfNeeded();
       await press(next);
       await page.waitForFunction((path) => location.pathname === path, nextPath);
       await page.waitForFunction(() => !document.documentElement.dataset.routeTransition);
       await page.goBack();
-      await settled('/projects/hindsight', 'Hindsight');
+      await settled('/projects/repograde', name);
 
       assert.deepEqual(errors, []);
       assert.deepEqual(await page.evaluate(() => window.shifts), [], 'layout shifts');
@@ -2419,7 +2401,7 @@ async function verifyAchievementsMotion() {
           ring.entrance ??= ring.at([60, 180, 260, 420, 730]);
         }, true);
         new PerformanceObserver((list) => {
-          for (const { sources } of list.getEntries()) ring.moved.push(...sources.filter(({ node }) => node?.closest?.('[data-leetcode], [data-heatmap]')).map(({ node }) => node.outerHTML.slice(0, 80)));
+          for (const { sources } of list.getEntries()) ring.moved.push(...sources.filter(({ node }) => node?.closest?.('[data-leetcode], [data-year]')).map(({ node }) => node.outerHTML.slice(0, 80)));
         }).observe({ type: 'layout-shift', buffered: true });
         const watch = () => {
           requestAnimationFrame(watch);
@@ -2488,56 +2470,7 @@ async function verifyAchievementsMotion() {
       // The link has already shown the calendar.
       await page.reload();
       await page.waitForFunction(() => !dispatchEvent(new CustomEvent('portfolio:route-request', { detail: location.pathname, cancelable: true })));
-      await page.evaluate(() => {
-        window.waves = 0;
-        const chart = document.querySelector('[data-heatmap] svg');
-        const { animate } = chart;
-        chart.animate = (...given) => { waves += 1; return animate.apply(chart, given); };
-      });
-      for (let visit = 1; visit <= 2; visit += 1) {
-        await place('[data-heatmap]', 1500);
-        await page.waitForTimeout(150);
-        await place('[data-heatmap]', 140);
-        await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-heatmap] svg')).opacity === '1' && !document.querySelector('[data-heatmap] svg').getAnimations().length && document.querySelector('[data-heatmap] path'));
-      }
-      assert.equal(await page.evaluate(() => waves), moves ? 1 : 0, `${kind}: the weeks come in as one wave, once`);
-      assert.ok(await page.locator('[data-heatmap] svg > *').count() <= 5, 'No element for each day');
-
-      const region = page.locator('[data-heatmap] [role=region]');
-      const day = () => page.evaluate(() => {
-        const box = (element) => element?.getBoundingClientRect();
-        const tooltip = document.querySelector('[data-heatmap] .m3-tooltip');
-        const [mark, tip, panel, view] = [box(document.querySelector('[data-heatmap] rect')), box(tooltip), box(document.querySelector('[data-heatmap]')), box(document.querySelector('[data-heatmap] [role=region]'))];
-        return { text: tooltip?.textContent, shown: tooltip ? getComputedStyle(tooltip).opacity === '1' : false, count: document.querySelectorAll('[data-heatmap] rect').length, inView: Boolean(mark) && mark.left >= view.left - 1 && mark.right <= view.right + 1, above: Boolean(tip) && tip.bottom < mark.top && tip.left >= panel.left - 1 && tip.right <= panel.right + 1, size: mark?.width };
-      });
-      const chart = await page.locator('[data-heatmap] svg').boundingBox();
-      const step = chart.height / 7;
-      const texts = new Set();
-      for (const [column, row] of [[2, 1], [3, 1], [3, 4]]) {
-        const [x, y] = [chart.x + chart.width - (column + 0.5) * step, chart.y + (row + 0.5) * step];
-        if (touch) await page.touchscreen.tap(x, y); else await page.mouse.move(x, y);
-        await page.waitForTimeout(450);
-        const { text, ...look } = await day();
-        texts.add(text);
-        assert.deepEqual({ ...look, size: look.size > step * 0.9 }, { shown: true, count: 1, inView: true, above: true, size: true }, `${kind}: one day is marked, with its tooltip above it`);
-      }
-      assert.equal(texts.size, 3);
-      if (!touch) {
-        await page.mouse.move(2, 2);
-        await page.waitForTimeout(300);
-        assert.equal((await day()).shown, false, 'The tooltip leaves with the mouse');
-      }
-      await page.keyboard.press('Shift');
-      await region.focus();
-      await page.keyboard.press('End');
-      const newest = await day();
-      for (let press = 0; press < 30; press += 1) await page.keyboard.press('ArrowLeft');
-      await page.waitForTimeout(450);
-      const earlier = await day();
-      assert.ok(earlier.shown && earlier.inView && earlier.above && earlier.text !== newest.text, `${kind}: the arrow keys take the day along, and the calendar follows: ${JSON.stringify(earlier)}`);
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(300);
-      assert.equal((await day()).shown, false);
+      await verifyYear(page, kind);
 
       if (!touch) {
         const corner = (element) => getComputedStyle(element).borderRadius;
@@ -2552,10 +2485,364 @@ async function verifyAchievementsMotion() {
           assert.equal(await chip.evaluate(corner) !== before, opens && moves, `${kind}: only a chip that opens something changes its shape`);
         }
       }
-      assert.deepEqual(await page.evaluate(() => ring.moved), [], `${kind}: nothing in the ring or the calendar shifts`);
+      assert.deepEqual(await page.evaluate(() => ring.moved), [], `${kind}: nothing in the ring or the year shifts`);
     } finally { await context.close(); }
   }
   console.log('Achievements motion (ring, new numbers, choices, section links, calendar, chips) checked');
+}
+
+/** The months grow with what happened in them and stand in their panel. The days come in as one wave, and a marked one has its tooltip. */
+async function verifyYear(page, kind) {
+  const touch = kind === 'touch';
+  const moves = kind !== 'reduced';
+  const place = (top) => page.locator('[data-heatmap]').evaluate((element, top) => scrollTo({ top: element.getBoundingClientRect().top + scrollY - top, behavior: 'instant' }), top);
+  await page.evaluate(() => {
+    window.waves = 0;
+    const chart = document.querySelector('[data-heatmap]');
+    const { animate } = chart;
+    chart.animate = (...given) => { waves += 1; return animate.apply(chart, given); };
+  });
+  for (let visit = 1; visit <= 2; visit += 1) {
+    await place(1500);
+    await page.waitForTimeout(150);
+    await place(260);
+    await page.waitForFunction(() => {
+      const chart = document.querySelector('[data-heatmap]');
+      return getComputedStyle(chart.querySelector('svg')).opacity === '1' && !chart.getAnimations().length && chart.querySelector('path');
+    });
+  }
+  assert.equal(await page.evaluate(() => waves), moves ? 1 : 0, `${kind}: the weeks come in as one wave, once`);
+  assert.ok(await page.locator('[data-heatmap] svg > *').count() <= 10, 'No element for each day');
+
+  await page.locator('[data-year] ol').evaluate((months) => months.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForFunction(() => !document.querySelector('[data-year] ol[data-seen="false"]') && !document.querySelector('[data-year] ol').getAnimations({ subtree: true }).length);
+  const months = await page.evaluate(() => {
+    const box = (element) => element.getBoundingClientRect();
+    const panel = box(document.querySelector('[data-year]'));
+    const all = [...document.querySelectorAll('[data-year] li:not([hidden])')];
+    const wrong = [];
+    let sum = 0;
+    for (const month of all) {
+      const name = month.querySelector('.sr-only').textContent;
+      sum += Number(name.match(/: (\d+)/)?.[1] ?? 0);
+      const form = month.querySelector('svg');
+      if (!form) continue;
+      const [outer, count] = [box(form), box(month.querySelector('b'))];
+      if (getComputedStyle(month).opacity !== '1') wrong.push(`${name} cannot be seen`);
+      if (outer.left < panel.left + 20 || outer.right > panel.right - 20) wrong.push(`${name} leaves the panel`);
+      if (count.width > outer.width * .86) wrong.push(`${name}: its number is wider than its form`);
+    }
+    const forms = all.filter((month) => month.querySelector('svg')).map((month) => box(month.querySelector('svg')));
+    forms.forEach((a, index) => forms.slice(index + 1).forEach((b) => { if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) wrong.push('two months cover each other'); }));
+    return { count: all.length, sum, total: Number(document.querySelector('[data-year] dd').textContent.replaceAll(',', '')), wrong };
+  });
+  assert.deepEqual([months.wrong, months.count >= 12, months.sum], [[], true, months.total], `${kind}: the months add up to the year`);
+
+  const region = page.locator('[data-heatmap]');
+  await place(260);
+  const day = () => page.evaluate(() => {
+    const box = (element) => element?.getBoundingClientRect();
+    const tooltip = document.querySelector('[data-year] .m3-tooltip');
+    const [mark, tip, panel] = [box(document.querySelector('[data-heatmap] circle')), box(tooltip), box(document.querySelector('[data-year]'))];
+    return { text: tooltip?.textContent, shown: tooltip ? getComputedStyle(tooltip).opacity === '1' : false, count: document.querySelectorAll('[data-heatmap] circle').length, above: Boolean(tip) && tip.bottom < mark.top && tip.left >= panel.left - 1 && tip.right <= panel.right + 1, top: mark?.top };
+  });
+  // Three days with contributions, from the newest half of the year.
+  const days = await page.locator('[data-heatmap] svg').last().evaluate((svg) => {
+    const { left, top, width } = svg.getBoundingClientRect();
+    const unit = width / svg.viewBox.baseVal.width;
+    const all = [...svg.querySelectorAll('path:not([data-level="0"])')].flatMap((path) => [...path.getAttribute('d').matchAll(/M([\d.]+) ([\d.]+)/g)].map(([, x, y]) => [Number(x), Number(y)])).sort(([a], [b]) => a - b);
+    return [all[0], all[Math.floor(all.length / 2)], all.at(-1)].map(([x, y]) => [left + x * unit, top + y * unit]);
+  });
+  const texts = new Set();
+  for (const [x, y] of days) {
+    if (touch) await page.touchscreen.tap(x, y); else await page.mouse.move(x, y);
+    await page.waitForTimeout(450);
+    const { text, top, ...look } = await day();
+    texts.add(text);
+    assert.match(text, /^\d+ contributions? /);
+    assert.ok(Math.abs(top - y) < 14, `${kind}: the ring is around the day that was meant`);
+    assert.deepEqual(look, { shown: true, count: 1, above: true }, `${kind}: one day is marked, with its tooltip above it`);
+  }
+  assert.equal(texts.size, 3);
+  if (!touch) {
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(300);
+    assert.equal((await day()).shown, false, 'The tooltip leaves with the mouse');
+  }
+  await page.keyboard.press('Shift');
+  await region.focus();
+  await page.keyboard.press('End');
+  const newest = await day();
+  for (let press = 0; press < 30; press += 1) await page.keyboard.press('ArrowLeft');
+  await page.waitForTimeout(450);
+  const earlier = await day();
+  assert.ok(earlier.shown && earlier.above && earlier.text !== newest.text, `${kind}: the arrow keys take the day along: ${JSON.stringify(earlier)}`);
+  // On a phone the first half of the year stands above the second.
+  assert.equal(earlier.top < newest.top - 60, touch);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  assert.equal((await day()).shown, false);
+}
+
+/** A page that is ready for a visitor, and what went wrong on it. */
+async function openWatched(options, path) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', ...options });
+  await context.addInitScript((key) => {
+    sessionStorage.setItem(key, 'true');
+    window.shifts = [];
+    new PerformanceObserver((list) => list.getEntries().forEach(({ hadRecentInput, value, sources }) => { if (!hadRecentInput) window.shifts.push(`${value.toFixed(4)} ${sources.map(({ node }) => node?.className ?? node?.nodeName).join(', ')}`); })).observe({ type: 'layout-shift' });
+  }, introKey);
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  await page.goto(base + path);
+  await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
+  // The motion runtime loads after the page. It answers for the page that is already here.
+  await page.waitForFunction(() => !dispatchEvent(new CustomEvent('portfolio:route-request', { detail: location.pathname, cancelable: true })));
+  return { page, context, close: async (at) => {
+    assert.deepEqual([errors, await page.evaluate(() => window.shifts)], [[], []], `${at}: errors, and what jumped`);
+    await context.close();
+  } };
+}
+const phoneSize = (width, height) => ({ viewport: { width, height }, isMobile: true, hasTouch: true });
+
+/** Every certificate opens out of its badge and closes into it, in whatever way and however quickly. */
+async function verifyCertificates() {
+  for (const kind of ['touch', 'mouse', 'keyboard', 'reduced']) {
+    const { page, context, close } = await openWatched({ ...(kind === 'touch' ? phoneSize(390, 844) : {}), reducedMotion: kind === 'reduced' ? 'reduce' : 'no-preference' }, '/achievements');
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const badges = page.locator('#achievement-certifications [aria-haspopup=dialog]');
+    await page.locator('#achievement-certifications').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    const press = async (badge) => {
+      if (kind === 'touch') await badge.tap();
+      else if (kind === 'keyboard') { await badge.focus(); await page.keyboard.press('Enter'); }
+      else await badge.click();
+    };
+    const closed = async (badge, at) => {
+      await page.waitForFunction(() => !document.querySelector('dialog[open], [data-away]') && !document.getAnimations().some(({ effect, playState }) => playState === 'running' && effect?.target?.closest?.('dialog, #achievement-certifications')));
+      assert.ok(await badge.evaluate((element) => document.activeElement === element), `${at}: the focus is back on its badge`);
+      assert.equal(await badge.evaluate((element) => getComputedStyle(element).opacity), '1', `${at}: the badge is back`);
+    };
+    const titleOf = (badge) => badge.evaluate((element) => element.closest('li').querySelector('h3').textContent);
+    const count = await badges.count();
+    assert.equal(count, 4);
+    for (let index = 0; index < count; index += 1) {
+      const badge = badges.nth(index);
+      const title = await titleOf(badge);
+      const at = `${kind}, ${title}`;
+      await badge.scrollIntoViewIfNeeded();
+      await press(badge);
+      const dialog = page.locator('main dialog[open]');
+      await dialog.waitFor();
+      await motionEnds(dialog);
+      assert.equal(await dialog.locator('h2').textContent(), title, at);
+      const look = await dialog.evaluate((element) => {
+        const { left, top, right, bottom } = element.getBoundingClientRect();
+        return { inside: left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight + 1, over: element.scrollWidth > element.clientWidth, focus: element.contains(document.activeElement), away: document.querySelectorAll('[data-away]').length };
+      });
+      assert.deepEqual(look, { inside: true, over: false, focus: true, away: 1 }, at);
+      const copyId = dialog.getByRole('button', { name: /copy credential/i });
+      if (await copyId.count()) {
+        await copyId.click();
+        await page.waitForFunction(() => navigator.clipboard.readText().then((text) => text.length > 12));
+      }
+      if (!index) {
+        const axe = await new AxeBuilder({ page }).include('dialog[open]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+        assert.deepEqual(axe.violations.map(({ id }) => id), [], at);
+      }
+      if (index % 2) await page.keyboard.press('Escape');
+      else if (kind === 'touch') await dialog.getByRole('button', { name: 'Close certificate' }).tap();
+      else await dialog.getByRole('button', { name: 'Close certificate' }).click();
+      await closed(badge, at);
+    }
+    // Quicker than it can open or close.
+    const [first, last] = [badges.first(), badges.last()];
+    await first.scrollIntoViewIfNeeded();
+    for (const wait of [0, 40, 90, 160]) {
+      await press(first);
+      await page.waitForTimeout(wait);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(wait / 2);
+    }
+    await closed(first, `${kind}, quickly`);
+    await last.scrollIntoViewIfNeeded();
+    await press(last);
+    await page.locator('main dialog[open]').waitFor();
+    assert.equal(await page.locator('main dialog[open] h2').textContent(), await titleOf(last), `${kind}: the last one pressed is the one that opens`);
+    await page.keyboard.press('Escape');
+    await closed(last, `${kind}, the last one`);
+    assert.ok(await page.evaluate(() => { const from = scrollY; scrollBy({ top: -300, behavior: 'instant' }); return scrollY < from; }), `${kind}: the page can be scrolled again`);
+    await close(kind);
+  }
+  console.log('Certificates checked');
+}
+
+/** Every page ends in color, with one large form that leads to Contact. Contact opens out of the panel and closes into it. */
+async function verifyPageEnds() {
+  const paths = ['/', '/projects', '/about', '/skills', '/achievements', '/resume'];
+  const end = async (page) => {
+    await page.waitForFunction(() => innerWidth >= 840 || !document.querySelector('footer').matches('[data-later]:not([data-here])'));
+    // What is laid out on the way makes the page longer or shorter.
+    for (let step = 0; step < 4; step += 1) {
+      await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+      await page.waitForTimeout(120);
+    }
+  };
+  const geometry = () => {
+    const panel = document.querySelector('footer [data-stage]');
+    const box = (element) => element.getBoundingClientRect();
+    const outer = box(panel);
+    const hello = panel.querySelector('a[href="/contact"]');
+    const form = box(hello);
+    const [x, y, radius] = [(form.left + form.right) / 2, (form.top + form.bottom) / 2, form.width / 2];
+    const wrong = [];
+    const words = [...panel.querySelectorAll('h2, p')].flatMap((element) => { const range = document.createRange(); range.selectNodeContents(element); return [...range.getClientRects()].map((rect) => [element.textContent.slice(0, 24), rect]); });
+    const links = [...panel.querySelectorAll('nav > *')].map((element) => [element.textContent, box(element)]);
+    for (const [name, { left, top, right, bottom }] of [...words, ...links]) {
+      if (left < outer.left + 16 || right > outer.right - 16 || top < outer.top || bottom > outer.bottom - 12) wrong.push(`${name} leaves the panel`);
+      const [dx, dy] = [Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom)];
+      if (Math.hypot(dx, dy) < radius) wrong.push(`${name} touches the form`);
+    }
+    const label = box(hello.querySelector('svg').parentElement);
+    if (label.left < x - radius * .86 || label.right > Math.min(outer.right - 12, x + radius * .86)) wrong.push('the words on the form leave it');
+    for (const control of [hello, ...panel.querySelectorAll('nav > *')]) {
+      const { left, top, right, bottom, width, height } = box(control);
+      if (width < 48 || height < 48) wrong.push(`${control.textContent} is ${width} by ${height}`);
+      if (bottom <= innerHeight && top >= 0 && !control.contains(document.elementFromPoint((left + Math.min(right, innerWidth)) / 2, (top + bottom) / 2))) wrong.push(`${control.textContent} is covered`);
+    }
+    const bar = [...document.querySelectorAll('[data-fixed-ui]')].find((element) => element.offsetWidth && box(element).top > innerHeight / 2);
+    if (bar && box(bar).top < outer.bottom - 1) wrong.push('the navigation covers the end of the page');
+    if (document.documentElement.scrollWidth > document.documentElement.clientWidth) wrong.push('the page can be scrolled sideways');
+    return wrong;
+  };
+
+  await Promise.all([0, 1, 2].map(async (worker) => {
+    for (const path of paths.filter((_, index) => index % 3 === worker)) {
+      const { page, close } = await openWatched({ viewport: { width: 390, height: 844 } }, path);
+      for (const [width, height] of [[320, 568], [360, 740], [390, 844], [599, 900], [600, 900], [667, 375], [768, 1024], [839, 900], [844, 390], [840, 900], [1024, 768], [1440, 900], [1920, 1080]]) {
+        await page.setViewportSize({ width, height });
+        await end(page);
+        const wrong = await page.evaluate(geometry);
+        if (wrong.length) failures.push(`End of ${path} at ${width}x${height}: ${wrong.join(', ')}`);
+      }
+      // A window that changes its size moves what is on the page.
+      await page.evaluate(() => { window.shifts = []; });
+      await close(`End of ${path}`);
+    }
+  }));
+
+  for (const [kind, options, path] of [['touch', phoneSize(390, 844), '/'], ['touch', phoneSize(768, 1024), '/skills'], ['mouse', {}, '/achievements'], ['keyboard', {}, '/about'], ['reduced', { ...phoneSize(390, 844), reducedMotion: 'reduce' }, '/resume']]) {
+    const at = `${kind}, ${path}`;
+    const { page, close } = await openWatched(options, path);
+    const hello = page.locator('footer a[href="/contact"]');
+    const settled = (place) => page.waitForFunction((place) => location.pathname === place && !document.documentElement.dataset.routeTransition && document.activeElement?.matches('main h1'), place);
+    const press = () => kind === 'touch' || kind === 'reduced' ? hello.tap() : kind === 'keyboard' ? hello.focus().then(() => page.keyboard.press('Enter')) : hello.click();
+    const placeOf = () => hello.evaluate((element) => Math.round(element.getBoundingClientRect().top));
+    await end(page);
+    // The form has turned into its place, and nothing is drawn again on the way.
+    const form = page.locator('footer [data-form]');
+    assert.deepEqual(await form.evaluate((element) => [getComputedStyle(element).animationName === 'none', new DOMMatrix(getComputedStyle(element).transform).isIdentity]), [kind === 'reduced', true], at);
+    // Where it is when it is pressed. The test may scroll a little before that.
+    await page.evaluate(() => addEventListener('click', ({ target }) => { window.pressedAt = Math.round(target.closest('a').getBoundingClientRect().top); }, true));
+    for (const back of ['slowly', 'at once']) {
+      await press();
+      await page.waitForFunction(() => location.pathname === '/contact');
+      const before = await page.evaluate(() => window.pressedAt);
+      if (back === 'slowly') {
+        await settled('/contact');
+        assert.deepEqual(await page.evaluate(() => [scrollY, document.querySelectorAll('footer [data-stage]').length, document.querySelectorAll('[style*="view-transition-name"]').length]), [0, 0, 0], `${at}: Contact has a quiet footer and opens at its top`);
+      }
+      await page.goBack();
+      await page.waitForFunction((place) => location.pathname === place && !document.documentElement.dataset.routeTransition, path);
+      await page.waitForTimeout(500);
+      assert.ok(Math.abs(await placeOf() - before) <= 2, `${at}: back at the end of the page (${back}): ${before} and ${await placeOf()}`);
+      assert.equal(await page.locator('footer [data-stage]').count(), 1);
+    }
+    await close(at);
+  }
+
+  // The address can be copied. Where the browser does not allow it, it is there to be selected.
+  for (const allowed of [true, false]) {
+    const { page, context, close } = await openWatched(phoneSize(390, 844), '/about');
+    if (allowed) await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    else await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('not allowed')); document.execCommand = () => false; });
+    await end(page);
+    await page.locator('footer').getByRole('button', { name: 'Copy email' }).tap();
+    if (allowed) await page.waitForFunction(() => navigator.clipboard.readText().then((text) => /^[^@\s]+@[^@\s]+$/.test(text)));
+    else await page.waitForFunction(() => { const field = document.activeElement; return field.matches('footer .email-field') && field.selectionEnd - field.selectionStart === field.value.length && field.value.includes('@') && field.getBoundingClientRect().right < innerWidth - 16; });
+    await close(`Copy email, ${allowed ? 'allowed' : 'not allowed'}`);
+  }
+
+  // Without scripts the end is there too.
+  const context = await browser.newContext({ ...phoneSize(390, 844), javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(base + '/skills');
+  const hello = page.locator('footer a[href="/contact"]');
+  await hello.scrollIntoViewIfNeeded();
+  assert.ok(await hello.isVisible() && await page.locator('footer h2').isVisible(), 'without scripts');
+  await hello.tap();
+  await page.waitForURL(base + '/contact');
+  await context.close();
+  console.log('The ends of the pages checked');
+}
+
+/** The name of every project is as wide as its panel, and never wider, also while a page keeps its stand-in fonts. */
+async function verifyProjectNames() {
+  const listed = await (await fetch(`${base}/sitemap.xml`)).text();
+  const paths = [...new Set([...listed.matchAll(/\/projects\/[\w-]+/g)].map(([path]) => path))];
+  assert.ok(paths.length >= 10);
+  await Promise.all([0, 1, 2, 3].map(async (worker) => {
+    const standIn = worker > 1;
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    await context.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+    if (standIn) await context.route('**/*.woff2', (route) => route.abort());
+    const page = await context.newPage();
+    for (const path of paths.filter((_, index) => index % 2 === worker % 2)) {
+      await page.goto(base + path);
+      await page.evaluate(() => document.fonts.ready);
+      for (const [width, height] of [[320, 640], [360, 740], [390, 844], [390, 400], [430, 932], [540, 420], [568, 320], [599, 900], [600, 960], [768, 1024], [839, 1000], [840, 900], [844, 390], [667, 375], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]]) {
+        await page.setViewportSize({ width, height });
+        const wrong = await page.evaluate(() => {
+          const wrong = [];
+          for (const name of document.querySelectorAll('main [data-part="title"]')) {
+            const panel = name.closest('[data-part="panel"]').getBoundingClientRect();
+            const large = name.querySelector('br')?.parentElement ?? name.querySelector('span > span');
+            const words = document.createTreeWalker(large, NodeFilter.SHOW_TEXT);
+            let widest = 0;
+            while (words.nextNode()) {
+              if (!words.currentNode.data.trim()) continue;
+              const range = document.createRange();
+              range.selectNodeContents(words.currentNode);
+              const lines = [...range.getClientRects()].filter(({ width }) => width > 1);
+              // A word that breaks has several pieces.
+              if (!/\s/.test(words.currentNode.data.trim()) && lines.length > 1) wrong.push(`"${words.currentNode.data}" breaks`);
+              for (const { left, right } of lines) {
+                widest = Math.max(widest, right - left);
+                if (left < panel.left + 4 || right > panel.right - 4) wrong.push(`"${words.currentNode.data}" leaves its panel by ${Math.round(Math.max(panel.left + 4 - left, right - panel.right + 4))}px`);
+              }
+            }
+            if (!widest) wrong.push('a name is not there');
+          }
+          // The box of a large letter is higher than the letter.
+          scrollTo({ top: 0, behavior: 'instant' });
+          const back = document.querySelector('main a[data-returns]');
+          const { left, top, width, height } = back.getBoundingClientRect();
+          if ([.15, .5, .85].some((part) => !back.contains(document.elementFromPoint(left + width / 2, top + height * part)))) wrong.push('the way back is covered');
+          const picture = document.querySelector('main [data-part="picture"]')?.getBoundingClientRect();
+          for (const link of picture ? back.closest('[data-part="panel"]').querySelectorAll('a') : []) {
+            const { left, right, top, bottom } = link.getBoundingClientRect();
+            if (Math.min(right, picture.right) - Math.max(left, picture.left) > 1 && Math.min(bottom, picture.bottom) - Math.max(top, picture.top) > 1) wrong.push(`the picture covers "${link.textContent.trim()}"`);
+          }
+          if (document.documentElement.scrollWidth > document.documentElement.clientWidth) wrong.push('the page can be scrolled sideways');
+          return wrong;
+        });
+        if (wrong.length) failures.push(`Name on ${path} at ${width}x${height}${standIn ? ', stand-in font' : ''}: ${wrong.join(', ')}`);
+      }
+    }
+    await context.close();
+  }));
+  console.log('The names of the projects checked');
 }
 
 async function verifyPhase53MediaAndLightbox() {
@@ -3030,6 +3317,12 @@ try {
       catch (error) { failures.push(`Skills motion: ${error.message}`); }
       try { await verifyAchievementsMotion(); }
       catch (error) { failures.push(`Achievements motion: ${error.message}`); }
+      try { await verifyCertificates(); }
+      catch (error) { failures.push(`Certificates: ${error.message}`); }
+      try { await verifyPageEnds(); }
+      catch (error) { failures.push(`The ends of the pages: ${error.message}`); }
+      try { await verifyProjectNames(); }
+      catch (error) { failures.push(`The names of the projects: ${error.message}`); }
       try { await verifyPhase53MediaAndLightbox(); }
       catch (error) { failures.push(`Phase 53 media & lightbox: ${error.message}`); }
     }

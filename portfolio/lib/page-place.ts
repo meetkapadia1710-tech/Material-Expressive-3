@@ -1,5 +1,5 @@
 import { isInFront } from "./carousel";
-import { drawnPanelOf, isOnScreen, panelOf, projectBetween } from "./shared-project";
+import { drawnPanelOf, isOnScreen, openedBetween, panelOf, projectOf } from "./shared-project";
 
 /** Something on a page, and how far down the screen it was: the card of a project, or a section by its number. */
 type PagePart = { top: number } & ({ slug: string } | { section: number });
@@ -25,9 +25,10 @@ function partInMiddle(): PagePart | null {
   return card?.dataset.project ? { slug: card.dataset.project, top: topOf(card) } : { section, top: topOf(sections[section]) };
 }
 
-/** Call it while the page is still there. A project that is opened from it, or closed into it, is the part to come back to. */
+/** Call it while the page is still there. What is opened from it, or closed into it, is the part to come back to: a project, or the end of the page. */
 export function placeOf(from: string, to: string): PagePlace {
-  const slug = projectBetween(from, to);
+  // Between two projects: the one that the first page ends with.
+  const slug = openedBetween(from, to) ?? projectOf(to);
   const panel = slug && panelOf(slug);
   return { top: window.scrollY, part: panel && isOnScreen(panel) ? { slug, top: topOf(panel) } : partInMiddle() };
 }

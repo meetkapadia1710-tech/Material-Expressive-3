@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { interfaceCopy as copy } from "@/content/interface";
-import { Icon, type IconName } from "./icon";
+import { Icon } from "./icon";
 import { IconButton } from "./ui/icon-button";
 import { registerViewTransition, skipActiveViewTransition } from "./motion/view-transition-coordinator";
 import { applyColorRecordToDocument, applyStoredColorScheme, clearColorRecordFromDocument, storePaletteChoice, type DynamicColorRecord } from "@/lib/dynamic-color-state";
@@ -222,7 +222,8 @@ export function ThemeToggle() {
   </fieldset>;
 }
 
-export function CopyEmail({ email, className = "button button-secondary", icon }: { email: string; className?: string; icon?: IconName }) {
+/** Copies the address and says so. When that is not possible, `field` holds the address, selected. */
+export function useCopyEmail(email: string) {
   const notify = useContext(ToastContext);
   const [fallback, setFallback] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -242,5 +243,5 @@ export function CopyEmail({ email, className = "button button-secondary", icon }
       setTimeout(() => setCopied(false), 2000);
     }
   }
-  return <span className="copy-email"><button className={className} type="button" onClick={copyAddress}>{icon ? <Icon name={copied ? "check" : icon} /> : null}{copied ? copy.copied : copy.copyEmail}</button>{fallback ? <input ref={input} readOnly value={email} aria-label={copy.copyEmail} onFocus={(event) => event.target.select()} /> : null}</span>;
+  return { copied, copyAddress, field: fallback ? <input ref={input} className="email-field" readOnly value={email} aria-label={copy.copyEmail} onFocus={(event) => event.target.select()} /> : null };
 }
