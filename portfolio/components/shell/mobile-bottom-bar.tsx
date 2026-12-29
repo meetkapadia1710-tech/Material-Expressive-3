@@ -15,7 +15,13 @@ const PREPARE_MS = 1000;
 function useTyping() {
   const [typing, setTyping] = useState(false);
   useEffect(() => {
-    const update = (focused: EventTarget | null) => setTyping(focused instanceof Element && focused.matches("main form :is(input, textarea)"));
+    let now = false;
+    // Only when it changes. The link that was tapped loses its focus while React puts the new page
+    // in, and a state that is set there, even to what it was, makes React do all the rest at once.
+    const update = (focused: EventTarget | null) => {
+      const next = focused instanceof Element && focused.matches("main form :is(input, textarea)");
+      if (next !== now) setTyping(now = next);
+    };
     const onFocusIn = (event: FocusEvent) => update(event.target);
     const onFocusOut = (event: FocusEvent) => update(event.relatedTarget);
     update(document.activeElement);

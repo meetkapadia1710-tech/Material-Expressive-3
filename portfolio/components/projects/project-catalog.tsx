@@ -42,7 +42,6 @@ function readFilters(entries: readonly Project[]): ProjectFilters {
 export function ProjectCatalog({ entries }: { entries: readonly Project[] }) {
   const [filters, setFilters] = useState<ProjectFilters>(initialFilters);
   const [query, setQuery] = useState("");
-  const [ready, setReady] = useState(false);
   // Filtering changes the height of every group, so the size estimates stop being true.
   const [touched, setTouched] = useState(false);
   const [preview, setPreview] = useState<Project | null>(null);
@@ -61,28 +60,30 @@ export function ProjectCatalog({ entries }: { entries: readonly Project[] }) {
     const restore = () => {
       const saved = readFilters(entries);
       setQuery(saved.query ?? "");
-      setFilters(saved);
+      // Without filters in the address the list is right as it is. A new state would make React
+      // go over it a second time while the screen stands still.
+      setFilters((current) => current === initialFilters && !location.search ? current : saved);
       setTouched((before) => before || Boolean(location.search));
-      setReady(true);
     };
     restore();
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
   }, [entries]);
   useEffect(() => {
-    if (!ready || query === filters.query) return;
+    if (query === filters.query) return;
     const timer = setTimeout(() => change({ query }), SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [query, filters.query, ready, change]);
+  }, [query, filters.query, change]);
   useEffect(() => {
-    if (!ready) return;
+    // The address is not read yet, or has nothing to say.
+    if (filters === initialFilters) return;
     const url = new URL(location.href);
     for (const [key, value] of [["q", filters.query], ["category", filters.category], ["status", filters.status]] as const) {
       if (!value || value === ALL_PROJECTS) url.searchParams.delete(key);
       else url.searchParams.set(key, value);
     }
     history.replaceState(history.state, "", url);
-  }, [filters, ready]);
+  }, [filters]);
 
   const clearAll = () => { setQuery(""); change(initialFilters); };
   const openPreview = useCallback((project: Project, pressed: HTMLElement) => {
