@@ -2,6 +2,69 @@
 
 Newest first.
 
+## Projects in their own color, a year in shapes, and a color to end with (30 December 2026)
+
+On the branch `m3e-pages`, from `m3e-preloader` (`3bdde0a`), so the new loading screen is in it too. Not pushed, not merged and not deployed. These are the three ideas from `SEND/ideas-next`. Their rules are in `M3E_RULES.md` and `M3E_MOTION.md`.
+
+### 1. What changed
+
+| | Before | Now |
+| --- | --- | --- |
+| Top of a project page | Title, a small panel with the screenshot, and the links, on the color of the page. The sentence about it came further down | One panel in the project's own color, as high as the screen. The name is as large as its room, with the sentence and the links below it, and the screenshot stands in front of a large form |
+| End of a project page | Two links to its neighbors | The next project in the color of that one. It grows into the top of its page, and "back" brings it back. The one before stays a link below it |
+| GitHub, on Achievements | Numbers, bars and a calendar that had to be scrolled sideways | One dark panel. Every month is a form and every day a dot, both larger for more. All of it fits |
+| Certificates | Four cards with everything on them, 2300px on a phone | Four badges with their year, 670px. Pressed, a badge unfolds into its topics, documents and links |
+| End of Home, Projects, About, Skills, Achievements and Résumé | A gray footer. Home had a section above it | The two colors that the page begins with, and one large form to press. It becomes the top of Contact |
+
+**Decided on the way,** and easy to change:
+
+- "Say hello" leads to Contact. On Home it opened a mail program before. The address is still on Contact, in the footer of the project pages and behind "Copy email" at the end of every page.
+- The sentence about internships stands at the end of Home only, as before.
+- Project pages end with the next project. Contact is where the end leads to. Both, and the 404 page, keep the quiet footer.
+- Without scripts a badge cannot open, so there every certificate is a card with all of its details, as before.
+
+### 2. Results
+
+A phone of 390 by 844px with a processor 4 times slower. The version before and this one ran in turn, 7 to 11 runs each, medians. Runs that Windows had slowed down are left out.
+
+| The longest time the page is busy in one go | Before | Now |
+| --- | --- | --- |
+| A card opens its project | 165 ms | 94 ms |
+| A project opens the next one | 113 ms | 87 ms |
+| Back from a project to the list | 167 ms | 88 ms |
+| From Home to Projects or Achievements | 164 ms | 144 ms |
+| The end of a page opens Contact | did not exist | 88 ms |
+
+- **Page changes** lose one picture while they move, as before.
+- **Scrolling:** nine whole pages by finger, and four on a computer with the mouse wheel. None of them drops more pictures than before: 0 or 1 of 80 to 365.
+- **Taps** answer as before. New: a badge takes 120 ms, a day 72 ms.
+- **First visit** on a slow 4G connection: the largest part is there after 976 to 1224 ms. Before it was 968 to 1216 ms, so the difference is noise. CLS is 0.
+
+**What was slow before this change, too.** While a new page came in, two parts of the site set a state to the value it already had. React then did everything else of the page in the same go. Both set it only when it changes now. That is most of the gain in the table.
+
+**Tried and left out,** because it gained nothing: reading all timings ahead, drawing the months ahead, and fewer sizes for their numbers.
+
+### 3. Checks
+
+227 unit tests, 17 of them new, lint, types and build. The loading screen's own test. The whole responsive suite in four parts on the last build, all passed: every page in 13 widths, light and dark, in five palettes, and 26 groups. Four groups are new: the year, the certificates, the ends of the pages, and the names of all projects in 18 windows, with the stand-in font too.
+
+The accessibility check (axe) finds nothing: on whole pages in the suite, and on every new part while it is on the screen, at 390 and 1440px, light and dark. What it cannot judge, words on a form, has contrast tests of its own in every palette.
+
+By hand: 390, 768 and 1440px with mouse, touch and keyboard, less motion, quick presses, back and forward. Light, dark and two palettes of a visitor, held sideways, forced colors, on paper, without scripts, and with a typeface that comes late. Every control on 19 pages can be pressed, at 390 and 1440px. The engines of Safari and Firefox at 390 and 1440px. Firefox leaves the moving parts out of a screenshot, so its page changes were looked at in a video.
+
+**Found by the checks and fixed:**
+
+- The box of a very large letter is higher than the letter. It lay over "All projects" on a computer and took its presses. The link is above it now.
+- In a window that is low and narrow, such as one of two apps on a phone, the picture of a project covered its buttons. There they stand below each other now.
+- Without scripts the certificates had lost their details.
+
+The suite learned two things: a label that only screen readers get is not cut off, and neither is a form that its panel cuts on purpose.
+
+### 4. Open
+
+- Measured in Chrome with a slowed processor, not on a phone. Rows 46 to 50 in `DEVICE_TEST_SHEET.md` are for that.
+- The branch `m3e-bolder` starts from the same commit and gives experience and hackathons on Achievements another look. A trial merge has conflicts in nine places of six files. It left the certificates and GitHub alone, so nothing has to be decided there, only put together.
+
 ## The loading screen becomes the poster (30 December 2026)
 
 On the branch `m3e-preloader`, from `m3e-pages` (`93dc4d5`). Not pushed, not merged and not deployed.

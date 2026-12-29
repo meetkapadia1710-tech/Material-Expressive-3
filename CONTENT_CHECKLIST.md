@@ -75,7 +75,7 @@
 
 ---
 
-## Achievements Page (`/achievements`, `achievements.ts`, `coding-profiles-section.tsx`, `leetcode-widget.tsx`, `github-section.tsx`, `github-heatmap.tsx`)
+## Achievements Page (`/achievements`, `achievements.ts`, `coding-profiles-section.tsx`, `leetcode-widget.tsx`, `github-section.tsx`, `github-year.tsx`)
 
 | File & Line | Current text / value | Why it is flagged | My answer |
 | --- | --- | --- | --- |

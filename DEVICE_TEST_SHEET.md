@@ -109,3 +109,17 @@ Measured on a computer that was slowed down. Only a phone in the hand can tell w
 | 43 | Cards on `/projects`, forms on `/skills` | **Presses:** Start to scroll on a card: it does not react. Press and hold it: it does. A quick tap still shows that it was pressed. The bar answers at once. | | | |
 | 44 | More in the bar, a skill on `/skills`, the filters and a quick preview on `/projects` | **Windows open at once:** Tap each one a few times. It opens right after the tap and does not stumble. Close it and scroll at once, up and down: nothing behind it is blank or has moved. | | | |
 | 45 | A tablet. Paste the address with `/achievements#achievement-github` into a new tab | **A link straight to a section:** The page ends with the heading "GitHub activity" near the top. Touch the page while it is still on its way: it leaves the way to you. | | | |
+
+---
+
+## Projects in their own color, the year in shapes, and the end of a page
+
+Not on the live site yet: this is on the branch `m3e-pages`. Once it is live, leave out the heatmap in row 11 and the last sentence of row 18, rows 48 and 47 take their place. On a computer, all of it passed in Chrome with simulated touch, and it was looked at in the engines of Safari and Firefox.
+
+| # | URL Path | Check & What to Look For | iPhone (Safari) — Pass / Fail | Android (Chrome) — Pass / Fail | Screenshot |
+| --- | --- | --- | --- | --- | --- |
+| 46 | `/projects` -> a card -> **All projects** | **A project in its own color:** The card grows into a panel in the project's color, with its name as large as the screen allows and the screenshot in front of a large form. That form starts as the one of the page before and becomes the project's own. Everything on the color is easy to read, light and dark. **All projects** brings you back to the card. Try RepoGrade, PlayHub and MeetOS. | | | |
+| 47 | The end of a project page | **The next project:** The page ends with the next project, in the color of that one. Tap it: the panel becomes the top of its page, without a flash. Go back: you are at the end of the last page again. Then go through three projects quickly. | | | |
+| 48 | `/achievements` (**GitHub**) | **The year in shapes:** The months grow in one after the other, once and without a stutter, and the days follow as one wave. Tap a large dot: a ring marks the day and its text shows. All numbers are easy to read, light and dark, also with the phone held sideways. | | | |
+| 49 | `/achievements` (**Certifications**) | **Badges:** Press a badge: it becomes another form. Tap it: it unfolds into the certificate with its topics and documents. Close it: it folds up into the same badge. Open a document from there and come back. | | | |
+| 50 | The end of `/`, `/projects`, `/about`, `/skills`, `/achievements` and `/resume` | **The end in color:** The large form turns into its place while you scroll to it, without a stutter. Tap **Say hello**: the panel becomes the one of Contact, and the form the form there. Go back: you are at the end again. The bottom bar covers none of it. | | | |

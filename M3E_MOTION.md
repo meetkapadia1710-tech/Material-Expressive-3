@@ -6,7 +6,7 @@ How things move on this site. Read it together with `M3E_RULES.md`: that file ha
 
 ## Phone problems to fix first
 
-Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 12 to 26 and 31 to 36 are about these motions, and rows 2, 3, 4 and 7 about touch. Copy every failed row here.
+Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 12 to 26, 31 to 36 and 46 to 50 are about these motions, and rows 2, 3, 4 and 7 about touch. Copy every failed row here.
 
 ## The rules
 
@@ -29,7 +29,8 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 12 to 26 and
 | Springs: spatial for position, size and shape, effects for color and opacity. Fast for small parts, default for part of the screen, slow for all of it | Official [1][2] | `--m3-spatial-*`, `--m3-effects-*`, `getFramerSpring` |
 | Springs as curves on the web | Official [2] | The same tokens |
 | Small card or button opens into something larger, and closes back into it (container transform) | Official [3][4] | Project card, or its quick preview, to page: `lib/shared-project.ts`. Dialog: `<Modal source>` **new** |
-| A skill's form unfolds into the list of its projects, and folds up into it again | Our choice, on the official container transform [3] | `useDialogSource` with `forms` **new** |
+| The next project at the end of a project page grows into the top of its page. The colored end of a page becomes the panel of Contact, and its form the one there. "Back" returns both | Our choice, on the official container transform [3] | `lib/shared-project.ts`, `<NextProject>`, `<PageEnd>` **new** |
+| A skill's form unfolds into the list of its projects, the badge of a certificate into its details. Both fold up again | Our choice, on the official container transform [3] | `<FormDialog>` **new** |
 | A picture opens as itself: the viewer starts exactly on it, and returns to it | Official: this suits image galleries [3] | `<Modal source>` with a `frame` **new** |
 | Sheet slides in from the edge it belongs to | Official [3] | `<Modal variant="sheet">`, and `compact="sheet"` below 600px |
 | The More sheet grows out of its button | Our choice | `<Modal variant="sheet" source>` |
@@ -54,8 +55,8 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 12 to 26 and
 | In a connected group, only the pressed button changes its shape | Official [6] | `m3-connected` |
 | The theme options and the skill types give way to each other all the same | Our choice | `m3-connected m3-group` |
 | A shape changes when it is pressed, selected or hovered | Official [5] | `<MorphingShape>`, and for the forms on Skills and the widgets on Home `useTurningForms` **new** |
-| A page arrives with the form of the page before, which turns into its own | Our choice | `<Stage>` **new** |
-| The large form of a page turns while the page scrolls away from it: 80° over the first 700px | Our choice | `styles/stage.css` **new** |
+| A page arrives with the form of the page before, which turns into its own. A project page does it too | Our choice | `<StageForm>` **new** |
+| The large form of a page turns while the page scrolls away from it: 80° over the first 700px. The one at the end turns by as much into its place, while it comes in | Our choice | `styles/stage.css`, `page-end.module.css` **new** |
 | The loading screen on Home becomes the poster: its panel shrinks to the poster's, and the form that grew with the number goes to the place of the poster's form | Our choice, on the official container transform [3] and the loop of forms of the loading indicator [17] | `intro-art.tsx`, `styles/intro.css`, `introGateScript` **new** |
 | Home's form turns all the time, once in 72 seconds. Every six seconds it swings on by 40° and becomes the next of four forms, and a press does the same at once | Our choice. A loop of forms that turn into each other is official for the loading indicator [17] | `poster-shape.tsx` **new** |
 | A button stops it. Whoever has pressed it finds the form at rest on the way back, too | WCAG 2.2 asks for a way to stop what moves by itself for more than five seconds (2.2.2). Material's own site has such a switch, too | The same |
@@ -76,7 +77,6 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 12 to 26 and
 | Items rise 32px into place when they scroll in, once. Those that come in together follow each other, 35ms apart | Our choice | `data-reveal` **new** |
 | A small shape morphs once when it is first seen, as soon as the page is at rest | Our choice | `<MorphingShape morphOnView>` **new** |
 | Shapes in a list do that one after the other, 45ms apart | Our choice | The same, with `order` **new** |
-| The shape behind a screenshot moves slower than the page: 96px over the first 800px | Our choice | `project-detail.module.css` |
 | A wavy line beside the contents shows how far the reader is | The wavy progress indicator is official [12]. Moving it with the scroll is our choice | `<SectionNav progress>` **new** |
 | A timeline: the line fills down to 60% of the screen. Each shape is a small ring until the line gets there, then it grows into its full form. The current entry grows most. Scrolling up turns it around | Our choice | `components/about/timeline.tsx` |
 | The path of the roadmap fills once when it is first seen, up to the current stage and no further | Our choice | `data-seen` **new** |
@@ -84,11 +84,11 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 12 to 26 and
 | The hands of the clock swing from twelve to the time when they are first seen. From then on they go forward with every minute, also past twelve | Our choice | `clock-widget.tsx` **new** |
 | The two wide widgets change their corners under the mouse: the round one gets squarer, the square one rounder | Our choice, on the official shape change under a mouse [5] | `styles/widgets.css` **new** |
 | The parts of a ring grow once, 120ms apart, each together with its bar. The number in the middle is the real one from the start. A choice makes one part thicker, the others quieter, and rolls the number | Our choice | `leetcode-widget.tsx`, with `data-seen` |
-| A calendar comes in as one wave, week by week, once | Our choice | `contribution-chart.tsx` **new** |
-| The day under the mouse or of the arrow keys gets round and grows by half. Its tooltip follows it from day to day | Our choice | `contribution-chart.tsx` **new** |
+| The months of the year on GitHub grow in one after the other, 45ms apart. The days below them come in as one wave, week by week. Both once | Our choice | `github-year.module.css`, with `data-seen` **new**, `contribution-chart.tsx` |
+| A ring grows around the day under the mouse, under a finger or of the arrow keys. Its tooltip follows it from day to day | Our choice | `contribution-chart.tsx` **new** |
 | A link to a document gets rounder. A document without a link stays still | Our choice | `achievements-page.module.css` |
 | Swiping between pictures is the browser's own scrolling | Our choice | `project-pictures.tsx` |
-| The arrow of a next or previous card moves 4px in its direction | Our choice | `project-detail.module.css` |
+| The arrow on the panel of the next project moves 4px to its side, and 10px under a press | Our choice | `project-stage.module.css` |
 | A shape leans up to 6px toward the mouse, the large form of a page up to 12px, that of Home up to 20px | Our choice | `data-lean` **new** for any shape |
 | A soft light follows the mouse on a large card | Our choice | `data-light` **new**: the code was there, but no card could use it |
 | On Home, a circle under the mouse shows a second layer of the statement | Exception to rule 7, asked for. Touch shows the finished words | `svg-mask-effect.tsx` |
@@ -114,6 +114,9 @@ Measured on this site. Each of these was tried and taken out again.
 - **Making a dialog at the tap.** What is always the same, like the More sheet, gets `<Modal prepared>`: React makes its content while nothing else happens. And a list draws only the item that was pressed again (`memo`), not all 50.
 - **An inherited value that a jump turns on**, such as `--skipped-sections` with `:target`. Every tap on a section restyled the whole page: 510 elements. Once everything is laid out it stays off (`data-laid-out`).
 - **Laying out a whole page before it moves in.** The screen stands still that long. During a page change only the first screen is laid out, and what has `data-later` waits. Give each such part its measured height (`contain-intrinsic-block-size`), or the page changes its length.
+- **Setting a state of React while a new page comes in, even to the value it has.** The link that was tapped loses its focus just then, and the bottom bar took every change of focus as news. The list of projects set its filters again although its address had none. React then does everything else of the new page in the same go, and the screen stands still for it: 165 ms instead of 94 on the way to a project, 167 instead of 88 on the way back. Set a state only when it changes (`mobile-bottom-bar.tsx`, `project-catalog.tsx`).
+- **A weight of a font that the page has not used yet.** Its first use takes a slow phone 7 to 10 ms. On a first screen, stay with those that are there anyway: 400, 600, 650 and 750 for text, 550 and 750 for headings.
+- **Many sizes of one font at once.** The twelve numbers of the months in twelve sizes take about 30 ms. So the months are a part of their own (`data-later`) and never come in one go with the section around them. Rounding the sizes to steps of 5px gained nothing.
 - **`content-visibility` on something that shares its rows with others** (`subgrid`). What is skipped has no rows to share, and the cards beside it fall apart. The same goes for a part that may be on the first screen: it is missing for one frame, and that counts as a layout shift.
 - **Work at the moment a finger lands.** Most touches on a page begin a scroll. Showing a press took 20 ms and taking it back another 20, right where the scroll starts.
 - **A sign that the site's font does not have**, such as ⌘ or ↵. The phone looks for it in all of its other fonts: 170 ms, more than half of what the More sheet needed to open. `<KeyText>` draws both.
@@ -175,7 +178,7 @@ From a script, call `requestRoute(href, router.push)` (`components/motion/reques
 
 - Without view transitions (before Chrome 111, Safari 18 and Firefox 144 [13]) only the new page is seen coming in.
 - "Back" opens a page where it was left. In Safari before 26.2 and Firefox before 147, "forward" is a plain change.
-- What stays in the layout on every page and is not fixed, such as the footer, goes into `<PerPage>`. Otherwise it counts as something that jumped (CLS).
+- What stays in the layout on every page and is not fixed, such as the footer, gets the path as its `key`. Otherwise it counts as something that jumped (CLS).
 
 Before you change `motion-runtime.tsx`:
 
@@ -188,6 +191,8 @@ Before you change `motion-runtime.tsx`:
 ### A card that becomes a page
 
 `{...projectPart(slug, "panel")}`, and the same for `"shape"`, `"picture"` and `"title"`: on the card, in its quick preview and on the page. `lib/shared-project.ts` and `app/globals.css` do the rest, in both directions.
+
+The panel of the next project has the same four marks, so it grows into its page like a card. `{...contactPart(…)}` marks the end of a page and the panel of Contact in the same way.
 
 - The browser cannot photograph what lies in a section it still skips (`content-visibility`). That section is opened first.
 - Measure first, then name the parts: every look at the page after that costs a layout.
@@ -225,6 +230,9 @@ const opener = useDialogSource(); // lib/grow-from-source.ts
 - The form is so large that the edge of the panel cuts it off. It leans toward the mouse, turns into `change` under it or for a moment after a tap, and turns with the scroll. The icon or the letters on it stay still.
 - `<PageHeader>` waits until all of its words are there, because they stand at the bottom. When they start at the top, use `<Stage growing>`: then the first ones are there at once. A form at the bottom of such a panel waits for the end of it, or it would move down with every line.
 - `--stage-unit` is a hundredth of the room for the words. Everything on the panel follows it.
+- **A project page** has `<ProjectStage>` instead. The name comes in the lines and the size in which it is largest (`fitName` in `lib/name-lines.ts`). Both follow from the widths of the letters, once for wide and once for narrow windows, so they are in the HTML and nothing moves when the typeface arrives.
+- **The end of a page** has the two colors that the page begins with. A new page gets an entry in `pageEnds` (`components/site-footer.tsx`): the pair of colors, a form, and the one it turns into. The page needs the outline of that form in its `<FormOutlines>`. Without an entry a page ends with the quiet footer. Contact, the project pages and the 404 page do: Contact is where the end leads to, and a project ends with the next one.
+- A letter's box is higher than the letter. With letters as large as these it lies over what stands above them and takes its presses, so that gets a higher `z-index`.
 - `public/offline.html` is a copy of the 404 page with a few lines of script of its own, because without a connection it can load nothing. Change both together, and raise `CACHE_VERSION` in `public/sw.js`. A test compares them.
 
 ### Forms that turn into each other
@@ -342,18 +350,18 @@ This is the complete list. An effect that is not in it is a mistake, or belongs 
 
 | Page | Standout | Answers to a mouse, a finger or a key | By itself, or with the scroll |
 | --- | --- | --- | --- |
-| Every page | The selection slides to its new place, and the page follows in the same direction. The form of the last page turns into that of the new one | Ripple and state layer. A pressed control changes its corners, under a finger also its size. The logo changes its shape. Search, More, palette and shortcuts open out of their button and return to it. The theme options give way. A theme spreads from its control, a palette blends in, the color of a photo spreads from the photo. Sheets follow the finger. Toasts go up | The header gets its surface. The large form at the top turns with the scroll |
+| Every page | The selection slides to its new place, and the page follows in the same direction. The form of the last page turns into that of the new one | Ripple and state layer. A pressed control changes its corners, under a finger also its size. The logo changes its shape. Search, More, palette and shortcuts open out of their button and return to it. The theme options give way. A theme spreads from its control, a palette blends in, the color of a photo spreads from the photo. Sheets follow the finger. Toasts go up. At the end of six pages: the form leans, changes and becomes the one of Contact | The header gets its surface. The large forms at the top and at the end turn with the scroll |
 | Home | The form of the poster: it turns, becomes another one every few seconds, and colors the letters of the name on its way | The form leans, and changes when it is pressed. The arrow of the main button. The forms and the corners of the widgets. The carousel: items grow and shrink into their next size as the row moves. The project in front: shape, picture and light. It opens into its page. The shape on the building banner. The second layer of the statement. The 3D pass opens out of its button | The form of the poster. The hands of the clock, and the wave of LeetCode, once. What is below the first screen rises in, once |
 | Projects | Filtering: cards travel, grow in and shrink away as one group | The form leans and changes. Cards: shape, picture, light and shadow. A card opens into its page. The icons of the rows. The search bar and the chips. The menu opens out of its chip, the preview out of its card or row | The count rolls after a filter. The shape of the empty list, once |
-| Project page | The card becomes the panel at the top, and returns | On a phone, the toolbar: its large button grows in when the one on the page has left. The screenshot leans. Pictures open out of their place and can be swiped. Next and previous: the shape, the arrow, and the page comes from that side | The shape behind the screenshot is slower than the page. The mark and the wavy line beside the contents. The feature icons, once |
+| Project page | The card becomes the panel at the top, and returns. So does the panel of the next project | On a phone, the toolbar: its large button grows in when the one on the page has left. The form leans and changes. Pictures open out of their place and can be swiped. The next project: its form and the arrow | The mark and the wavy line beside the contents. The feature icons, once |
 | About | The timeline: its line fills, and each shape grows from a ring into its full form | The form leans and changes. The icons of the community cards | Schools and learning rows rise in, once |
 | Skills | A skill's form unfolds into the list of its projects, and folds up into it again | The form at the top leans and changes. A skill with a project turns into another form. Filtering: skills and headings travel, grow in and shrink away. The skill types give way. Code samples come from the side of their tab. "Copy" becomes a check | The count rolls after a filter. The path up to the current stage, once |
-| Achievements | The LeetCode ring: its parts grow one after the other, and a choice moves ring, bars and number together | The form at the top leans and changes. The shapes of the platform cards. The marked day of the calendar and its tooltip. Links to a document get round. "Copy" becomes a check | The calendar comes in as one wave, once. The mark of the section links |
+| Achievements | The LeetCode ring: its parts grow one after the other, and a choice moves ring, bars and number together | The form at the top leans and changes. The shapes of the platform cards. A badge turns into another form, unfolds into its certificate and folds up again. The ring around a day and its tooltip. Links to a document get round. "Copy" becomes a check | The months of the year grow in one after the other, and the days come in as one wave, once. The mark of the section links |
 | Contact | The send button becomes the loading indicator, then the shape that confirms the message, or the button again | The form at the top leans and changes. The label and the ring of a field. Errors fade in. The topic chips. "Copy" becomes a check. The shapes behind the icons of the profile links | Nothing |
 | Resume | None | The form at the top leans and changes. The buttons. Paper stays the same | Nothing |
 | 404, offline | The form leans toward the mouse and turns into a flower under it or under a finger | The buttons only | On the 404 page the form turns with the scroll |
 
-Taken out at the end, because something beside them already gives the answer: the arrow on project cards, the badge on pictures that grew, the arrow on document links, and the change of the large shape on Home and on project pages under a passing mouse. Folding the toolbar while the page scrolls cost frames.
+Taken out at the end, because something beside them already gives the answer: the arrow on project cards, the badge on pictures that grew, the arrow on document links, and the change of the large shape on Home under a passing mouse. Folding the toolbar while the page scrolls cost frames.
 
 ## Checks for every prompt
 
