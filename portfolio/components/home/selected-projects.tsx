@@ -15,7 +15,7 @@ export function SelectedProjects() {
   const visible = useMemo(() => activeCategory === "all" ? featured : featured.filter(({ category }) => category === activeCategory), [featured, activeCategory]);
   if (!featured.length) return null;
   return (
-    <section id="selected-projects" className="projects-section page-width section-space" aria-labelledby="projects-heading">
+    <section id="selected-projects" className="projects-section page-width section-space" data-later="" aria-labelledby="projects-heading">
       <div className="section-header" data-reveal>
         <p className="eyebrow">{homeCopy.projects.eyebrow}</p>
         <h2 id="projects-heading">{homeCopy.projects.title}</h2>

@@ -121,12 +121,12 @@ export function CodingProfilesSection({ codingProfiles, links, initialCodingStat
   return <>
     <LeetCodeWidget stats={leetCode} />
     {profiles.length ? (
-      <div className={`${profileStyles.platforms} next-frame`} data-whole>
+      <div className={`${profileStyles.platforms} next-frame`} data-later="once" data-whole>
         {profiles.map((profile) => <PlatformProfileCard key={profile.id} profile={profile} />)}
         <span data-whole-end hidden />
       </div>
     ) : null}
-    <div className={`${styles.practice} next-frame`}>
+    <div className={`${styles.practice} next-frame`} data-later="once">
       {leetCode?.patterns.length ? <Patterns patterns={leetCode.patterns} /> : null}
       {children}
     </div>

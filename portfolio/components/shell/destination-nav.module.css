@@ -66,7 +66,8 @@
 .item:active .pill::after { opacity: var(--m3-state-press); }
 
 /* The travelling indicator, drawn only while it moves (navigation-indicator.ts). */
-.indicator { position: absolute; inset: -8px; z-index: -1; display: none; background: var(--color-primary); pointer-events: none; }
+.indicator { position: absolute; inset: 0 auto auto 0; z-index: -1; display: none; overflow: hidden; pointer-events: none; will-change: transform; }
+.indicator::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--color-primary); will-change: transform; }
 .list[data-moving] .indicator { display: block; }
 .list[data-moving] .pill::before { visibility: hidden; }
 
@@ -124,6 +125,6 @@
 }
 
 @media (forced-colors: active) {
-  .pill::before, .indicator { forced-color-adjust: none; background: Highlight; }
+  .pill::before, .indicator::before { forced-color-adjust: none; background: Highlight; }
   .item[data-highlighted] .icon { forced-color-adjust: none; color: HighlightText; }
 }

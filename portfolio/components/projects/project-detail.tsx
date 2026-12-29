@@ -17,7 +17,7 @@ import { SectionNav } from "@/components/ui/section-nav";
 import styles from "./project-detail.module.css";
 
 function DetailSection({ id, title, className = "", children }: { id: string; title: string; className?: string; children: ReactNode }) {
-  return <section className={`${styles.section} ${className}`.trim()} id={id} aria-labelledby={`${id}-heading`}><h2 id={`${id}-heading`}>{title}</h2>{children}</section>;
+  return <section className={`${styles.section} ${className}`.trim()} data-later="once" id={id} aria-labelledby={`${id}-heading`}><h2 id={`${id}-heading`}>{title}</h2>{children}</section>;
 }
 
 function Neighbor({ project, rel }: { project: Project; rel: "prev" | "next" }) {
@@ -114,7 +114,7 @@ export function ProjectDetail({ project, previous, next }: { project: Project; p
         <ProjectToolbar picture={images[0]?.src} next={next && { slug: next.slug, name: next.name }} action={mainAction(content)} />
       </ProjectPictures>
 
-      {previous || next ? <nav className={styles.neighbors} aria-label={copy.projectNavigation}>
+      {previous || next ? <nav className={styles.neighbors} data-later="once" aria-label={copy.projectNavigation}>
         {previous ? <Neighbor project={previous} rel="prev" /> : null}
         {next ? <Neighbor project={next} rel="next" /> : null}
       </nav> : null}

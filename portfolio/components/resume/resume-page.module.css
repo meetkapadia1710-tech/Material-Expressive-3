@@ -69,3 +69,21 @@
   .facts { gap: 2pt; }
   .facts > div { display: grid; grid-template-columns: 92pt minmax(0, 1fr); gap: 0; }
 }
+
+/* Measured heights for what waits below the first screen (`data-later`, styles/motion.css): medium windows, then phones. */
+@media (--medium) {
+  .section[aria-labelledby="resume-education"] { contain-intrinsic-block-size: auto 209px; }
+  .section[aria-labelledby="resume-experience"] { contain-intrinsic-block-size: auto 107px; }
+  .section[aria-labelledby="resume-projects"] { contain-intrinsic-block-size: auto 900px; }
+  .section[aria-labelledby="resume-coding"] { contain-intrinsic-block-size: auto 144px; }
+  .section[aria-labelledby="resume-certifications"] { contain-intrinsic-block-size: auto 280px; }
+  .section[aria-labelledby="resume-skills"] { contain-intrinsic-block-size: auto 300px; }
+}
+@media (--compact) {
+  .section[aria-labelledby="resume-education"] { contain-intrinsic-block-size: auto calc(428px - 39vw); }
+  .section[aria-labelledby="resume-experience"] { contain-intrinsic-block-size: auto calc(189px - 15vw); }
+  .section[aria-labelledby="resume-projects"] { contain-intrinsic-block-size: auto calc(2191px - 211vw); }
+  .section[aria-labelledby="resume-coding"] { contain-intrinsic-block-size: auto calc(333px - 26vw); }
+  .section[aria-labelledby="resume-certifications"] { contain-intrinsic-block-size: auto calc(562px - 50vw); }
+  .section[aria-labelledby="resume-skills"] { contain-intrinsic-block-size: auto calc(729px - 65vw); }
+}

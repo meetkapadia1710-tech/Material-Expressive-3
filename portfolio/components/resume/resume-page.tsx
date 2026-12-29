@@ -24,7 +24,7 @@ function Entry({ title, detail, subtitle, highlight, text, points, tools }: Resu
 
 function Section({ id, title, entries, facts }: ResumeSection) {
   return (
-    <section className={styles.section} aria-labelledby={`resume-${id}`}>
+    <section className={styles.section} data-later="once" aria-labelledby={`resume-${id}`}>
       <h2 id={`resume-${id}`}>{title}</h2>
       {entries ? <ul className={styles.entries} data-section={id}>{entries.map((entry) => <Entry key={entry.id} {...entry} />)}</ul> : null}
       {facts ? <dl className={styles.facts}>{facts.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl> : null}

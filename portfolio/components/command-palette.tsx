@@ -12,6 +12,7 @@ import Image from "next/image";
 import { useToast, toggleThemeChoice } from "@/components/interface-controls";
 import { Icon } from "@/components/icon";
 import { IconButton } from "@/components/ui/icon-button";
+import { KeyText } from "@/components/ui/key-text";
 import { closeDialog, Modal } from "@/components/ui/modal";
 import { requestRoute } from "@/components/motion/request-route";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -322,7 +323,7 @@ export default function CommandPalette({
               ) : null}
               <span className={styles.optionText}><strong><Highlight text={item.label} query={query} /></strong>{item.detail ? <small>{item.detail}</small> : null}</span>
             </span>
-            <span className={styles.optionEnd}>{item.external ? <Icon name="arrow-up-right" /> : item.href ? <kbd>↵</kbd> : null}</span>
+            <span className={styles.optionEnd}>{item.external ? <Icon name="arrow-up-right" /> : item.href ? <kbd><KeyText>↵</KeyText></kbd> : null}</span>
           </div>;
         })}
       </div>) : <p role="presentation" className={styles.empty}>{copy.command.empty}</p>}

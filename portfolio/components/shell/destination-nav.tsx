@@ -68,9 +68,10 @@ export function DestinationNav({ label, placement, destinations, typing, more }:
   }, [pressed]);
   useLayoutEffect(() => {
     if (shown.current === selected) return;
-    slideNavigationIndicator(listRef.current, shown.current, selected);
+    // Not even a look at the hidden one: that would lay out the whole new page while the screen stands still.
+    if (matchMedia(HEADER_QUERY).matches === (placement === "header")) slideNavigationIndicator(listRef.current, shown.current, selected);
     shown.current = selected;
-  }, [selected]);
+  }, [selected, placement]);
 
   return (
     <nav className={placement === "header" ? styles.header : styles.edge} aria-label={label} data-fixed-ui={placement === "edge" || undefined} data-typing={typing || undefined}>

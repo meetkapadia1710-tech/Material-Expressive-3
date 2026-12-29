@@ -65,7 +65,13 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
 /* ---- Statement: words only, no surface ------------------------------------ */
 .m3-mask-container { position: relative; display: grid; overflow: hidden; border-radius: var(--shape-extra-large); color: var(--color-on-surface); }
 .m3-mask-base, .m3-mask-reveal-layer { grid-area: 1 / 1; display: grid; align-items: center; padding-block: clamp(24px, 4vw, 56px); pointer-events: none; }
-.m3-mask-reveal-layer { background: var(--color-primary-container); color: var(--color-on-primary-container); }
+/* Not inherited: a move of the mouse only concerns this layer, not the words in it. */
+@property --mask-radius { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --mask-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --mask-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.m3-mask-reveal-layer { background: var(--color-primary-container); color: var(--color-on-primary-container); opacity: 0; mask-image: radial-gradient(circle max(0px, var(--mask-radius)) at var(--mask-x) var(--mask-y), black 98%, transparent 100%); transition: --mask-radius var(--m3-spatial-default), opacity var(--m3-effects-default); }
+.m3-mask-reveal-layer[data-shown] { --mask-radius: 190px; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .m3-mask-reveal-layer { transition: none; } }
 .m3-mask-reveal-content { width: 100%; }
 .statement { max-width: 30em; margin: 0; font: var(--type-headline-medium); letter-spacing: var(--type-headline-tracking); text-wrap: pretty; }
 /* Same weight as the words below it, so both layers wrap at the same places. */

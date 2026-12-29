@@ -1214,7 +1214,7 @@ async function verifyPhase52Features() {
     assert.equal(await primaryBtn.locator('.touch-ripple').count(), 1);
     assert.equal(await primaryBtn.getAttribute('data-touch-morph'), 'true');
     const look = (locator) => locator.evaluate(async (el) => {
-      await new Promise((resolve) => setTimeout(resolve, 420));
+      await new Promise((resolve) => setTimeout(resolve, 520));
       const { borderTopLeftRadius, scale } = getComputedStyle(el);
       return { corner: parseFloat(borderTopLeftRadius), size: Number(scale) || 1 };
     });
@@ -1243,6 +1243,50 @@ async function verifyPhase52Features() {
     await page.waitForTimeout(250);
     assert.equal(new URL(page.url()).pathname, '/projects', 'Cancelled touch must never navigate');
     assert.equal(await page.locator('.touch-ripple').count(), 0);
+
+    // A finger that scrolls starts nothing on the card below it: that work would cost the first frames of the scroll.
+    await card.evaluate((el) => { window.cardChanges = 0; new MutationObserver((list) => { window.cardChanges += list.length; }).observe(el, { attributes: true, childList: true }); });
+    const grip = await card.boundingBox();
+    const from = { x: grip.x + 60, y: Math.max(grip.y, 0) + 300 };
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
+    for (let step = 1; step <= 5; step += 1) await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x, y: from.y - step * 40 }] });
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(250);
+    assert.equal(await page.evaluate(() => window.cardChanges), 0, 'A scroll must not press the card it starts on');
+    // At rest, everything below the first screen is laid out ahead. Then a jump shows it at once: a part that is still skipped is empty for one frame, and that counts as a layout shift.
+    await page.waitForFunction(() => !document.querySelector('[data-later]:not([data-here])'), null, { timeout: 8000 });
+    const jumps = () => page.evaluate(async () => {
+      const shifts = [];
+      const observer = new PerformanceObserver((list) => { for (const entry of list.getEntries()) shifts.push(entry.value); });
+      observer.observe({ type: 'layout-shift' });
+      for (const part of [1, 0, .5, 0, .25, .75, 0]) {
+        window.scrollTo({ top: part * document.documentElement.scrollHeight, behavior: 'instant' });
+        await new Promise((resolve) => setTimeout(resolve, 150));
+      }
+      observer.disconnect();
+      return shifts;
+    });
+    assert.deepEqual(await jumps(), [], 'A jump must not find an empty page');
+    // Behind an open dialog what is far away rests, and it is there again after that.
+    await page.getByRole('button', { name: 'Filters' }).first().press('Enter');
+    await page.locator('dialog[open]').waitFor();
+    assert(await page.locator('[data-here="resting"]').count() > 0, 'What is far away rests behind a dialog');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('dialog[open], [data-later]:not([data-here=""])'), null, { timeout: 8000 });
+    assert.deepEqual(await jumps(), [], 'A jump after a dialog must not find an empty page');
+    // The same after page changes, also when a finger scrolls before the page has settled.
+    await page.evaluate(() => { window.moved = []; new PerformanceObserver((list) => { for (const entry of list.getEntries()) window.moved.push(entry.value); }).observe({ type: 'layout-shift' }); });
+    for (const to of ['/', '/about', '/resume', '/skills', '/projects']) {
+      await page.waitForFunction((detail) => !dispatchEvent(new CustomEvent('portfolio:route-request', { detail, cancelable: true })), to);
+      await page.waitForURL(base + to);
+      await page.waitForTimeout(350);
+      await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 40, y: 600 }] });
+      for (let step = 1; step <= 5; step += 1) await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 40, y: 600 - step * 70 }] });
+      await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForFunction(() => !document.querySelector('[data-later]:not([data-here])'), null, { timeout: 8000 });
+      await page.waitForTimeout(100);
+      assert.deepEqual(await page.evaluate(() => window.moved.splice(0)), [], `${to}: something moved after the page came in`);
+    }
 
     // ScrollFade checks on /projects (applied filters + medium bar), /projects/repograde, /achievements, /skills
     await page.getByRole('button', { name: /^Filters/ }).first().click();
@@ -1344,7 +1388,7 @@ async function verifyPhase52Features() {
     const btn = page.locator('.hero-actions .button-primary').first();
     const box = await btn.boundingBox();
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] });
-    await page.waitForTimeout(60);
+    await page.waitForTimeout(130);
     assert.equal(await btn.getAttribute('data-touch-pressed'), 'true');
     assert.equal(await page.locator('.touch-ripple').count(), 0);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -1714,6 +1758,8 @@ async function verifyPhotoColors() {
     await page.waitForURL(`${base}/projects/repograde`);
     await page.waitForFunction(() => !document.documentElement.dataset.routeTransition && document.activeElement.matches('main h1'));
     assert.deepEqual(await place(page), [], `${at}: on a project page`);
+    // Below the first screen the page is laid out once it has arrived. On a large screen nothing waits.
+    if (width < 840) await page.waitForFunction(() => !document.querySelector('[data-later]:not([data-here])'));
     await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
     await page.waitForTimeout(400);
     const [end, top] = await page.evaluate(() => [Math.max(...[...document.querySelectorAll('.site-footer :is(a, button)')].map((control) => control.getBoundingClientRect().bottom)), document.querySelector('[data-photo-colors]').getBoundingClientRect().top]);
@@ -2245,7 +2291,8 @@ async function verifySkillWall() {
       const client = await page.context().newCDPSession(page);
       const [x, y] = await middle('Next.js');
       await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-      await page.waitForTimeout(60);
+      // It has to rest there for 80 ms: until then it may begin a scroll.
+      await page.waitForTimeout(130);
       assert.deepEqual(await turned(), ['Next.js'], 'a finger turns the form');
       // The finger scrolls on: nothing opens, and the form comes back.
       for (let step = 1; step < 8; step += 1) { await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - step * 20 }] }); await page.waitForTimeout(16); }

@@ -28,3 +28,11 @@
   .roadmap ol > li { grid-template-columns: 48px minmax(0, 6fr) minmax(0, 5fr); column-gap: 24px; }
   .roadmap ol ul { grid-column: 3; padding-top: 22px; }
 }
+
+/* Measured heights for what waits below the first screen (`data-later`, styles/motion.css): medium windows, then phones. */
+@media (--medium) {
+  .roadmap { contain-intrinsic-block-size: auto 1244px; }
+}
+@media (--compact) {
+  .roadmap { contain-intrinsic-block-size: auto calc(2597px - 235vw); }
+}

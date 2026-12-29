@@ -29,7 +29,7 @@ export const panelOf = (slug: string) => document.querySelector<HTMLElement>(`ma
 export function drawnPanelOf(slug: string) {
   const panel = panelOf(slug);
   for (let box = panel; box; box = box.parentElement) {
-    if (getComputedStyle(box).getPropertyValue("content-visibility") === "auto") box.style.setProperty("content-visibility", "visible");
+    if (getComputedStyle(box).getPropertyValue("content-visibility") !== "visible") box.style.setProperty("content-visibility", "visible");
   }
   if (panel) bringToFront(panel);
   return panel;

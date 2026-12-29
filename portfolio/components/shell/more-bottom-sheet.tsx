@@ -6,6 +6,7 @@ import { Icon } from "@/components/icon";
 import { ThemeToggle } from "@/components/interface-controls";
 import { ColorSeedPicker } from "@/components/color-seed-picker";
 import { IconButton } from "@/components/ui/icon-button";
+import { KeyText } from "@/components/ui/key-text";
 import { closeDialog, Modal } from "@/components/ui/modal";
 import { SheetDragHandle } from "@/components/ui/sheet-drag-handle";
 import type { DialogSource } from "@/lib/grow-from-source";
@@ -67,7 +68,7 @@ export function MoreBottomSheet({
           <div className="m3-list">
             {onOpenCommandPalette ? (
               <button type="button" className="m3-list-item m3-state" onClick={(event) => { onOpenCommandPalette(event.currentTarget); closeDialog(event); }}>
-                <Icon name="search" /><span>Command Palette</span><kbd className="m3-key">⌘K</kbd>
+                <Icon name="search" /><span>Command Palette</span><kbd className="m3-key"><KeyText>⌘K</KeyText></kbd>
               </button>
             ) : null}
             {onOpenShortcuts ? (

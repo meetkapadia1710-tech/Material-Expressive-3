@@ -30,7 +30,7 @@ export function ContactPage() {
         </header>
         <ContactForm />
       </Stage>
-      <aside className={styles.aside} aria-label="Contact details and social profiles">
+      <aside className={styles.aside} data-later="once" aria-label="Contact details and social profiles">
         <h2 className="m3-list-title">{copy.linksTitle}</h2>
         <ul className={`m3-list ${styles.links}`}>
           {email.value && email.href ? (

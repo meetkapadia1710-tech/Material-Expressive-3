@@ -45,6 +45,34 @@
 @keyframes next-frame { from { content-visibility: hidden; } }
 @media (--below-expanded) { .next-frame { animation: next-frame 1ms step-end; } }
 
+/* What is always below the first screen of a phone waits while a new page comes in, and is laid
+   out ahead when the page is at rest (lib/page-arrival.ts). Each part has its measured height
+   until then: `contain-intrinsic-block-size`, beside its other styles.
+   Once it was laid out it stays, and rests only behind an open dialog.
+   `data-later` says whether it also waits when the page is opened:
+     ""       it does. It is so far below that no screen shows it.
+     "phone"  it does, on phones only. (In pairs, cards share their rows. What is skipped has none to share.)
+     "once"   it does not: a tall screen may show it.
+     "tile"   the same, for the many small parts of one section, which are laid out together. */
+@media screen and (--below-expanded) {
+  @supports (content-visibility: auto) and (overflow-clip-margin: 1px) {
+    [data-later] { overflow-clip-margin: var(--interaction-headroom); }
+    /* What waits has paint containment anyway. Losing it counts as a layout shift, so it stays. */
+    [data-later]:not([data-later="tile"], [data-later="phone"]) { contain: paint; }
+    :where([data-later]) { contain-intrinsic-block-size: auto 600px; }
+    [data-later=""], [data-later="once"][data-here="resting"] { content-visibility: var(--skipped-sections, auto); }
+    [data-later][data-here=""] { content-visibility: visible; }
+    :root[data-page-arriving] [data-later]:not([data-here], [data-later="phone"]) { content-visibility: hidden; }
+  }
+}
+@media screen and (--compact) {
+  @supports (content-visibility: auto) and (overflow-clip-margin: 1px) {
+    [data-later="phone"] { contain: paint; }
+    [data-later="phone"]:not([data-here=""]) { content-visibility: var(--skipped-sections, auto); }
+    :root[data-page-arriving] [data-later="phone"]:not([data-here]) { content-visibility: hidden; }
+  }
+}
+
 /* Items with `data-reveal` rise into place when they come in from below, once.
    lib/scroll-reveal.ts marks them while they are still out of sight, so without scripts
    they just stand there. Movement only: a fade would cost contrast. It runs on time, not

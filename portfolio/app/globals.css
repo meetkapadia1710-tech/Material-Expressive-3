@@ -318,16 +318,17 @@ main:focus, main:focus-visible, #main-content:focus, #main-content:focus-visible
   overflow-clip-margin: var(--interaction-headroom);
   contain-intrinsic-block-size: auto 800px;
 }
-@media (--compact) {
-  .site-footer {
-    content-visibility: auto;
-    overflow-clip-margin: var(--interaction-headroom);
-    contain-intrinsic-block-size: auto 244px;
-  }
+/* Measured, for phones. The footer has 48px of padding besides. */
+@media (--below-expanded) {
+  .hero ~ #selected-projects { contain-intrinsic-block-size: auto 735px; }
+  .hero ~ .skills-section { contain-intrinsic-block-size: auto max(740px, calc(1387px - 88vw)); }
+  .hero ~ .statement-section { contain-intrinsic-block-size: auto 250px; }
+  .hero ~ .contact-section { contain-intrinsic-block-size: auto 350px; }
+  .site-footer { contain-intrinsic-block-size: auto 211px; }
 }
-@media (width < 380px) { .site-footer { contain-intrinsic-block-size: auto 268px; } }
+@media (--compact) { .site-footer { contain-intrinsic-block-size: auto 196px; } }
 @supports not (overflow-clip-margin: 1px) {
-  .hero ~ section, .site-footer { content-visibility: visible; }
+  .hero ~ section { content-visibility: visible; }
 }
 /* Skipped sections only have estimated heights, so a jump to an address lands
    off target. Opened at a section, a page lays every section out for real.

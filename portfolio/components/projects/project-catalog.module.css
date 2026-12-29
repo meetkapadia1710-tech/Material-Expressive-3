@@ -122,12 +122,10 @@
 @media (--compact) {
   @supports (content-visibility: auto) and (overflow-clip-margin: 1px) {
     .results:not([data-catalog-filtered]) :is(.group-featured .card:nth-child(n+2), .group-more, .group-explorations) {
-      content-visibility: var(--skipped-sections, auto);
       contain-intrinsic-block-size: auto var(--catalog-group-estimate);
-      overflow-clip-margin: var(--interaction-headroom);
     }
     .group-featured { --catalog-group-estimate: max(525px, calc(340px + 45vw)); }
-    .group-more { --catalog-group-estimate: 625px; }
-    .group-explorations { --catalog-group-estimate: 1270px; }
+    .group-more { --catalog-group-estimate: calc(462px + 40vw); }
+    .group-explorations { --catalog-group-estimate: calc(1166px - 22vw); }
   }
 }

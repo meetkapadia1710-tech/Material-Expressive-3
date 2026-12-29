@@ -46,7 +46,7 @@ export function Widgets({ leetCodeStats, contributions }: { leetCodeStats: LeetC
     <>
       {/* The nine-sided cookie is on the poster already. */}
       <FormOutlines names={["cookie12", "clover8", "cookie4", "arch", "softBurst"]} size={600} />
-      <TurningForms className="widgets page-width next-frame" aria-label="At a glance">
+      <TurningForms className="widgets page-width next-frame" data-later="once" aria-label="At a glance">
         <ClockWidget />
         {cgpa ? (
           <li className="widget" data-reveal>

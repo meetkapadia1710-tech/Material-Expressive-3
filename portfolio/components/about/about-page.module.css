@@ -133,3 +133,19 @@
   .campus ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Measured heights for what waits below the first screen (`data-later`, styles/motion.css): medium windows, then phones. */
+@media (--medium) {
+  .education { contain-intrinsic-block-size: auto 493px; }
+  .experience { contain-intrinsic-block-size: auto 1070px; }
+  .principles { contain-intrinsic-block-size: auto 579px; }
+  .campus { contain-intrinsic-block-size: auto 522px; }
+  .learning, .learnt { contain-intrinsic-block-size: auto 440px; }
+}
+@media (--compact) {
+  .education { contain-intrinsic-block-size: auto calc(765px - 47vw); }
+  .experience { contain-intrinsic-block-size: auto calc(2732px - 282vw); }
+  .principles { contain-intrinsic-block-size: auto calc(1065px - 80vw); }
+  .campus { contain-intrinsic-block-size: auto calc(914px - 29vw); }
+  .learning, .learnt { contain-intrinsic-block-size: auto calc(600px - 29vw); }
+}

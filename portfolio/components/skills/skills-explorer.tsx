@@ -64,6 +64,8 @@ export function SkillsExplorer({ categories, looks, leetCodeStats = null }: {
   const [filters, setFilters] = useState(initialFilters);
   const [query, setQuery] = useState("");
   const [ready, setReady] = useState(false);
+  // From the first filter on, no section keeps a height that was measured without one.
+  const [touched, setTouched] = useState(false);
   const [skill, setSkill] = useState<OpenSkill | null>(null);
   const opener = useDialogSource();
   const filterDialog = useRef<HTMLDialogElement>(null);
@@ -72,6 +74,7 @@ export function SkillsExplorer({ categories, looks, leetCodeStats = null }: {
 
   const change = useCallback((next: Partial<Filters>) => {
     remember();
+    setTouched(true);
     setFilters((current) => ({ ...current, ...next }));
   }, [remember]);
 
@@ -80,6 +83,7 @@ export function SkillsExplorer({ categories, looks, leetCodeStats = null }: {
       const saved = readFilters(categories);
       setQuery(saved.query);
       setFilters(saved);
+      setTouched((before) => before || Boolean(location.search));
       setReady(true);
     };
     restore();
@@ -166,10 +170,10 @@ export function SkillsExplorer({ categories, looks, leetCodeStats = null }: {
         const only = practices.length === 1 && copy.practiceLabels[practices[0]] !== category.name ? copy.practiceLabels[practices[0]] : null;
         const look = looks.groups[category.id];
         // On a phone only the first group is in view when the page opens.
-        const later = index ? "next-frame" : "";
+        const later = index > 0 && !touched ? { "data-later": "tile", className: "next-frame" } : null;
         return (
           <section key={category.id} id={`skills-section-${category.id}`} className={`${styles.group} ${styles.tone}`} data-tone={index % TONES} aria-labelledby={`skills-${category.id}-heading`} hidden={hidden}>
-            <header className={`${styles.big} ${later}`} hidden={hidden} data-motion-item>
+            <header {...later} className={`${styles.big} ${later ? "next-frame" : ""}`} hidden={hidden} data-motion-item>
               <MaterialForm className={styles.form} name={look.form} />
               <span className={styles.count} aria-hidden="true">{items.length}</span>
               <h2 id={`skills-${category.id}-heading`}>{category.name}</h2>
@@ -179,7 +183,7 @@ export function SkillsExplorer({ categories, looks, leetCodeStats = null }: {
               const list = items.filter((item) => item.practice === practice);
               return (
                 <div key={practice} className={styles.practice} data-practice={practice} hidden={list.every(off)}>
-                  {practices.length > 1 ? <h3 className={later} hidden={list.every(off)} data-motion-item>{copy.practiceLabels[practice]}</h3> : null}
+                  {practices.length > 1 ? <h3 {...later} hidden={list.every(off)} data-motion-item>{copy.practiceLabels[practice]}</h3> : null}
                   <ul>
                     {list.map((item) => {
                       const detail = getSkillDetail(item.name, leetCodeStats);
@@ -191,7 +195,7 @@ export function SkillsExplorer({ categories, looks, leetCodeStats = null }: {
                         {item.level ? <small>{` ${item.level}`}</small> : null}
                       </>;
                       return (
-                        <li key={item.name} className={later} hidden={off(item)} data-motion-item data-away={skill?.name === item.name || undefined}>
+                        <li key={item.name} {...later} hidden={off(item)} data-motion-item data-away={skill?.name === item.name || undefined}>
                           {detail && projects ? (
                             <button type="button" className={styles.tile} style={place} aria-haspopup="dialog" aria-label={[item.name, item.level, copy.projectsLabel(projects)].filter(Boolean).join(", ")} onClick={(event) => { opener.from(event.currentTarget); opener.forms = [change, form]; setSkill({ ...detail, ...item, form, tone: index % TONES }); }}>
                               <MaterialForm className={styles.form} name={form} change={change} />{words}

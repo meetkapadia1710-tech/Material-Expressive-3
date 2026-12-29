@@ -25,7 +25,7 @@ export function HomePage({ leetCodeStats = null, contributions = null }: { leetC
       <SelectedProjects />
 
       {skills.length ? (
-        <section className="skills-section page-width section-space" aria-labelledby="skills-heading">
+        <section className="skills-section page-width section-space" data-later="" aria-labelledby="skills-heading">
           <div className="skills-panel" data-reveal>
             <div className="skills-intro">
               <p className="eyebrow">{homeCopy.skills.eyebrow}</p>
@@ -48,11 +48,11 @@ export function HomePage({ leetCodeStats = null, contributions = null }: { leetC
         </section>
       ) : null}
 
-      <section className="statement-section page-width section-space" aria-label="Interactive design philosophy" data-reveal>
+      <section className="statement-section page-width section-space" data-later="" aria-label="Interactive design philosophy" data-reveal>
         <SVGMaskEffectDemo />
       </section>
 
-      <section className="contact-section page-width section-space" aria-labelledby="contact-heading">
+      <section className="contact-section page-width section-space" data-later="" aria-labelledby="contact-heading">
         <div className="contact-panel" data-reveal>
           <div>
             <p className="eyebrow">{homeCopy.contact.eyebrow}</p>

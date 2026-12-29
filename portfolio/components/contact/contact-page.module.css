@@ -41,3 +41,11 @@
   .page .links :is(.email, li > a) { border-radius: var(--shape-large); }
   .links li > a { height: 100%; }
 }
+
+/* Measured heights for what waits below the first screen (`data-later`, styles/motion.css): medium windows, then phones. */
+@media (--medium) {
+  .aside { contain-intrinsic-block-size: auto 399px; }
+}
+@media (--compact) {
+  .aside { contain-intrinsic-block-size: auto calc(483px - 15vw); }
+}

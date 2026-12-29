@@ -21,7 +21,7 @@ function FooterLink({ id }: { id: FooterLinkId }) {
 
 export function SiteFooter() {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" data-later="phone">
       <div>
         <p className="footer-name">{profile.name}</p>
         <p className="footer-note">{siteCopy.footerNote}</p>

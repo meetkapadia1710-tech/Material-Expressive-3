@@ -25,7 +25,7 @@ function TopicPanel({ id, title, caption, items, note, className }: {
   className: string;
 }) {
   return (
-    <section className={`${styles.panel} ${className}`} id={id} aria-labelledby={`${id}-heading`}>
+    <section className={`${styles.panel} ${className}`} data-later="once" id={id} aria-labelledby={`${id}-heading`}>
       <h2 id={`${id}-heading`}>{title}</h2>
       <p className={styles.caption}>{caption}</p>
       <ul className="m3-list">
@@ -60,7 +60,7 @@ export function AboutPage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSt
       </Stage>
 
       <div className={styles.background}>
-        <section className={styles.education} id="about-education" aria-labelledby="about-education-heading">
+        <section className={styles.education} data-later="once" id="about-education" aria-labelledby="about-education-heading">
           <h2 id="about-education-heading">{copy.educationTitle}</h2>
           <ol className={styles.schools}>
             <li className={styles.degree} data-reveal>
@@ -84,7 +84,7 @@ export function AboutPage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSt
           </ol>
         </section>
 
-        <section className={styles.experience} id="about-experience" aria-labelledby="about-experience-heading">
+        <section className={styles.experience} data-later="once" id="about-experience" aria-labelledby="about-experience-heading">
           <h2 id="about-experience-heading">{copy.experienceTitle}</h2>
           <Timeline>
             {copy.milestones.map((entry) => (
@@ -115,7 +115,7 @@ export function AboutPage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSt
           </Timeline>
         </section>
 
-        <section className={styles.principles} id="about-principles" aria-labelledby="about-principles-heading">
+        <section className={styles.principles} data-later="once" id="about-principles" aria-labelledby="about-principles-heading">
           <h2 id="about-principles-heading">{copy.principlesTitle}</h2>
           <ul>
             {copy.principles.map((principle) => (
@@ -135,7 +135,7 @@ export function AboutPage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSt
         </section>
       </div>
 
-      <section className={styles.campus} id="about-campus" aria-labelledby="about-campus-heading">
+      <section className={styles.campus} data-later="once" id="about-campus" aria-labelledby="about-campus-heading">
         <h2 id="about-campus-heading">{copy.campusTitle}</h2>
         <ul>
           {copy.campusCommunities.map((community) => (

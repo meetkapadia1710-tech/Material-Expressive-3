@@ -67,7 +67,7 @@ export function CodeSamples() {
   }, [copied]);
 
   return (
-    <section className={styles.samples} aria-labelledby="samples-heading">
+    <section className={styles.samples} data-later="once" aria-labelledby="samples-heading">
       <header>
         <h2 id="samples-heading">{copy.heading}</h2>
         <p>{copy.subtitle}</p>

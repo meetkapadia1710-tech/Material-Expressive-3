@@ -58,7 +58,7 @@ function AchievementCard({ entry, icon, shape }: { entry: Achievement; icon: Ico
 }
 
 export function AchievementSection({ id, title, first = false, children }: { id: string; title: string; first?: boolean; children: ReactNode }) {
-  return <section className={first ? styles.section : `${styles.section} ${styles.later}`} id={id} aria-labelledby={`${id}-heading`}><h2 id={`${id}-heading`}>{title}</h2>{children}</section>;
+  return <section className={first ? styles.section : `${styles.section} ${styles.later}`} data-later={first ? undefined : ""} id={id} aria-labelledby={`${id}-heading`}><h2 id={`${id}-heading`}>{title}</h2>{children}</section>;
 }
 
 export function AchievementCards({ entries, icon, shape }: { entries: readonly Achievement[]; icon: IconName; shape: ShapeName }) {

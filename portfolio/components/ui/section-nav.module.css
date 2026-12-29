@@ -32,7 +32,8 @@
 .link:is([aria-current], [aria-selected="true"]) { background: var(--m3-selected-container); color: var(--color-primary); }
 .link:is([aria-current], [aria-selected="true"]) .label { font-weight: 750; }
 
-.indicator { position: absolute; inset: -8px; z-index: -1; display: none; background: var(--m3-selected-container); pointer-events: none; }
+.indicator { position: absolute; inset: 0 auto auto 0; z-index: -1; display: none; overflow: hidden; pointer-events: none; will-change: transform; }
+.indicator::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--m3-selected-container); will-change: transform; }
 .list[data-moving] .indicator { display: block; }
 .list[data-moving] .link:is([aria-current], [aria-selected="true"]) { background: transparent; }
 
@@ -68,6 +69,6 @@
 }
 
 @media (forced-colors: active) {
-  .link:is([aria-current], [aria-selected="true"]), .indicator { forced-color-adjust: none; background: Highlight; }
+  .link:is([aria-current], [aria-selected="true"]), .indicator::before { forced-color-adjust: none; background: Highlight; }
   .link:is([aria-current], [aria-selected="true"]) { color: HighlightText; }
 }

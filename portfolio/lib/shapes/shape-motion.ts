@@ -39,6 +39,7 @@ export function connectShape(element: HTMLElement, scope: HTMLElement, targets: 
   let animation: Animation | undefined;
   let disposed = false;
   let queued = false;
+  let pressed = false;
 
   element.dataset.sharedMorph = "";
   element.style.clipPath = rest(target);
@@ -47,6 +48,7 @@ export function connectShape(element: HTMLElement, scope: HTMLElement, targets: 
     queued = false;
     if (disposed || !element.isConnected) return;
     const state = readState();
+    pressed = state === "press";
     // Nothing says when a press is over: a tap ends before the browser lets go of
     // `:active`, and a mouse button can be released somewhere else.
     if (state === "press") requestAnimationFrame(schedule);
@@ -91,10 +93,12 @@ export function connectShape(element: HTMLElement, scope: HTMLElement, targets: 
     if (document.hidden) animation?.pause();
     else animation?.play();
   }
+  // A finger changes nothing yet when it lands: the mark below says when it presses.
+  const onEvent = (event: Event) => { if (pressed || (event as PointerEvent).pointerType !== "touch") schedule(); };
   const events = ["pointerenter", "pointerleave", "pointerdown", "pointerup", "pointercancel", "focusin", "focusout"];
-  for (const event of events) scope.addEventListener(event, schedule);
+  for (const event of events) scope.addEventListener(event, onEvent);
   const observer = new MutationObserver(schedule);
-  // Touch marks what it presses in the next frame; `:active` comes later.
+  // Touch marks what it presses; `:active` comes later.
   if (scope !== element) observer.observe(scope, { attributes: true, attributeFilter: ["data-touch-pressed"] });
   observer.observe(element, { attributes: true, attributeFilter: ["data-morphed", "data-touch-pressed"] });
   preference.addEventListener("change", schedule);
@@ -103,7 +107,7 @@ export function connectShape(element: HTMLElement, scope: HTMLElement, targets: 
     disposed = true;
     animation?.cancel();
     observer.disconnect();
-    for (const event of events) scope.removeEventListener(event, schedule);
+    for (const event of events) scope.removeEventListener(event, onEvent);
     preference.removeEventListener("change", schedule);
     document.removeEventListener("visibilitychange", updateVisibility);
     delete element.dataset.sharedMorph;

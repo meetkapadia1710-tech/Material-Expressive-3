@@ -22,6 +22,8 @@ export interface AvailabilityTimeSnapshot {
 }
 
 const IST_FALLBACK_OFFSET_MINUTES = 5 * 60 + 30;
+/** The same offset all year, so it needs no formatter. Making those takes 120 ms on a slow phone. */
+const FIXED_OFFSET_ZONES: readonly string[] = ["Asia/Kolkata"];
 const formatterCache = new Map<string, Intl.DateTimeFormat>();
 
 function getCachedFormatter(
@@ -198,7 +200,7 @@ export function computeAvailabilityTime(
   config: Pick<AvailabilityConfig, "timeZone" | "timeZoneAbbr" | "timeZoneOffset" | "schedule">,
   options?: { forceFallback?: boolean },
 ): AvailabilityTimeSnapshot {
-  const forceFallback = Boolean(options?.forceFallback);
+  const forceFallback = options?.forceFallback ?? FIXED_OFFSET_ZONES.includes(config.timeZone);
   const zoneLabels = deriveZoneLabels(date, config, forceFallback);
   const offsetMinutes = parseUtcOffsetMinutes(zoneLabels.offset);
 

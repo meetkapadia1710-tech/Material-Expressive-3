@@ -38,10 +38,12 @@ function ProjectName({ project }: { project: Project }) {
 }
 
 /** Picture, status, title, summary, stack and one action, always in this order. */
-export const CatalogCard = memo(function CatalogCard({ project, size, third = false, single = false, hidden, onPreview }: EntryProps & {
+export const CatalogCard = memo(function CatalogCard({ project, size, third = false, single = false, later = false, hidden, onPreview }: EntryProps & {
   size: CardSize;
   /** In a row of three, from 840px. */
   third?: boolean;
+  /** Below the first screen of a phone, and no filter has changed the page yet. */
+  later?: boolean;
   /** Has no neighbor where the cards go in pairs, from 600 to 839px. */
   single?: boolean;
 }) {
@@ -53,6 +55,7 @@ export const CatalogCard = memo(function CatalogCard({ project, size, third = fa
       className={["project-card", styles.card, styles[size], third && styles.third, single && styles.single].filter(Boolean).join(" ")}
       hidden={hidden}
       data-motion-item
+      data-later={later ? "phone" : undefined}
       data-project-accent={project.slug}
       {...projectPart(project.slug, "panel")}
     >

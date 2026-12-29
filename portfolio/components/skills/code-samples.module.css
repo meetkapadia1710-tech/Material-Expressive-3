@@ -39,3 +39,11 @@
   .about { align-items: flex-start; }
   .line::before { margin-inline-end: 16px; }
 }
+
+/* Measured heights for what waits below the first screen (`data-later`, styles/motion.css): medium windows, then phones. */
+@media (--medium) {
+  .samples { contain-intrinsic-block-size: auto 1135px; }
+}
+@media (--compact) {
+  .samples { contain-intrinsic-block-size: auto calc(1495px - 70vw); }
+}

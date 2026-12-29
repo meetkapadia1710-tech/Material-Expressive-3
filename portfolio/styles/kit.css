@@ -220,6 +220,7 @@
   font: var(--type-label-medium);
   white-space: nowrap;
 }
+.m3-key-sign { width: 1em; height: 1em; margin-inline-end: .08em; vertical-align: -.12em; }
 
 /* ---- Filter chip --------------------------------------------------------- */
 /* 12px corners, 8px while pressed, round when selected. */

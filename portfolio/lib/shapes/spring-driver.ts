@@ -71,11 +71,16 @@ export interface ResolvedSpringSpec {
   readonly bezier: readonly [number, number, number, number];
 }
 
+const resolved = new Map<SpringPresetName, ResolvedSpringSpec>();
+
 /**
- * Resolves live CSS motion tokens alongside shared physics parameters so
- * Framer Motion, WAAPI, and CSS fallback animations share one timing source.
+ * Resolves CSS motion tokens alongside shared physics parameters so
+ * Framer Motion, WAAPI, and CSS fallback animations share one timing source. The tokens never
+ * change, and each read would make the browser work out the page's styles again: once is enough.
  */
 export function readSpringSpec(preset: SpringPresetName): ResolvedSpringSpec {
+  const known = resolved.get(preset);
+  if (known) return known;
   const spec = SPRING_PRESETS[preset];
   const durationMs = readMotionMilliseconds(spec.durationVar, spec.fallbackDurationMs);
   const bezier = readMotionBezier(
@@ -84,7 +89,7 @@ export function readSpringSpec(preset: SpringPresetName): ResolvedSpringSpec {
   );
   // Adjust spring frequency slightly when motion duration tokens change at runtime.
   const scale = spec.fallbackDurationMs / Math.max(1, durationMs);
-  return {
+  const spring = {
     preset,
     durationMs,
     frequency: Math.max(8, Math.min(48, spec.frequency * scale)),
@@ -93,6 +98,8 @@ export function readSpringSpec(preset: SpringPresetName): ResolvedSpringSpec {
     mass: spec.mass,
     bezier,
   };
+  if (typeof document !== "undefined") resolved.set(preset, spring);
+  return spring;
 }
 
 /**

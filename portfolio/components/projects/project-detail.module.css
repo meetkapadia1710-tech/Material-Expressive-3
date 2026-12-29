@@ -128,3 +128,17 @@
   .panel { padding: 32px; }
 }
 @media (--short-window) { .aside { position: static; } .section { scroll-margin-top: 0; } }
+
+/* Measured heights for what waits below the first screen (`data-later`, styles/motion.css): medium windows, then phones. */
+@media (--medium) {
+  .section:global(#project-overview) { contain-intrinsic-block-size: auto 120px; }
+  .section:global(#project-features) { contain-intrinsic-block-size: auto 344px; }
+  .section:global(#project-media) { contain-intrinsic-block-size: auto 400px; }
+  .neighbors { contain-intrinsic-block-size: auto 178px; }
+}
+@media (--compact) {
+  .section:global(#project-overview) { contain-intrinsic-block-size: auto calc(174px - 12vw); }
+  .section:global(#project-features) { contain-intrinsic-block-size: auto calc(389px - 9vw); }
+  .section:global(#project-media) { contain-intrinsic-block-size: auto calc(600px + 65vw); }
+  .neighbors { contain-intrinsic-block-size: auto 280px; }
+}

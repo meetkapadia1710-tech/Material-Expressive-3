@@ -14,7 +14,7 @@ const current = learningRoadmapTopics.findLastIndex(({ stage }) => stage === "le
 /** One path, from what is already practiced to what is only being explored. */
 export function LearningRoadmap() {
   return (
-    <section className={styles.roadmap} aria-labelledby="roadmap-heading">
+    <section className={styles.roadmap} data-later="once" aria-labelledby="roadmap-heading">
       <header>
         <h2 id="roadmap-heading">{copy.heading}</h2>
         <p>{copy.subtitle}</p>

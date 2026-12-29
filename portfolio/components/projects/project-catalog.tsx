@@ -162,7 +162,7 @@ export function ProjectCatalog({ entries }: { entries: readonly Project[] }) {
 
     <div id="project-results" className={styles.results} ref={results} data-catalog-filtered={touched || undefined}>
       {projectGroupOrder.map((group) => (
-        <section key={group} id={`projects-${group}`} className={`${styles.group} ${styles[`group-${group}`]}`} aria-labelledby={`projects-${group}-heading`} hidden={!visibleGroups.includes(group)}>
+        <section key={group} id={`projects-${group}`} className={`${styles.group} ${styles[`group-${group}`]}`} data-later={group === "featured" || touched ? undefined : ""} aria-labelledby={`projects-${group}-heading`} hidden={!visibleGroups.includes(group)}>
           <header className={styles.groupHeader} data-motion-item>
             <h2 id={`projects-${group}-heading`}>{copy.groups[group].title}</h2>
             <p>{copy.groups[group].description}</p>
@@ -185,7 +185,7 @@ export function ProjectCatalog({ entries }: { entries: readonly Project[] }) {
           ) : (
             <div className={styles.grid}>
               {groups[group].map((project, index) => (
-                <CatalogCard key={project.slug} project={project} size={group === "more" ? "medium" : index === 0 ? "hero" : "large"} third={inThree.has(project.slug)} single={project.slug === single} hidden={!visible.has(project.slug)} onPreview={openPreview} />
+                <CatalogCard key={project.slug} project={project} size={group === "more" ? "medium" : index === 0 ? "hero" : "large"} third={inThree.has(project.slug)} single={project.slug === single} hidden={!visible.has(project.slug)} later={group === "featured" && index > 0 && !touched} onPreview={openPreview} />
               ))}
             </div>
           )}

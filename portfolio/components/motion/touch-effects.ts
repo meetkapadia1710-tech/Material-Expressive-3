@@ -1,3 +1,4 @@
+import { mayScroll, TOUCH_PRESS_DELAY_MS } from "@/lib/touch-press";
 import { readSpringSpec, sampleSpringValues } from "@/lib/shapes/spring-driver";
 
 /**
@@ -39,13 +40,17 @@ interface ActiveTouchPress {
   startX: number;
   startY: number;
   startTime: number;
-  rect: DOMRect;
+  /** Not before the press shows. */
+  rect?: DOMRect;
+  /** Set while the finger may still begin a scroll. Nothing on the page has changed until then. */
+  begin?: () => void;
   cancelled: boolean;
   released: boolean;
   layerEl?: HTMLSpanElement;
   rippleEl?: HTMLSpanElement;
   rippleAnim?: Animation;
   frameId: number;
+  beginTimer: number;
   releaseTimer: number;
   cleanupTimer: number;
 }
@@ -200,6 +205,8 @@ export function mountTouchEffects(): () => void {
   };
 
   const disposePress = (press: ActiveTouchPress, immediate: boolean) => {
+    window.clearTimeout(press.beginTimer);
+    press.begin = undefined;
     if (press.frameId) {
       cancelAnimationFrame(press.frameId);
       press.frameId = 0;
@@ -262,7 +269,6 @@ export function mountTouchEffects(): () => void {
   const cancelPress = (press: ActiveTouchPress, suppressClick: boolean) => {
     if (press.cancelled) return;
     press.cancelled = true;
-    delete press.surface.dataset.touchPressed;
 
     if (suppressClick) {
       suppressedClick = {
@@ -270,6 +276,16 @@ export function mountTouchEffects(): () => void {
         expiresAt: performance.now() + CLICK_SUPPRESSION_MS,
       };
     }
+
+    // It never showed: a scroll has begun.
+    if (press.begin) {
+      window.clearTimeout(press.beginTimer);
+      press.begin = undefined;
+      activeByPointer.delete(press.pointerId);
+      if (activeBySurface.get(press.surface) === press) activeBySurface.delete(press.surface);
+      return;
+    }
+    delete press.surface.dataset.touchPressed;
 
     // Quickly dissolve any partial ripple so cancelled scrolls stay crisp.
     const ripple = press.rippleEl;
@@ -310,10 +326,6 @@ export function mountTouchEffects(): () => void {
     if (existing) {
       disposePress(existing, true);
     }
-    surface.querySelectorAll(":scope > [data-touch-layer] .touch-ripple").forEach((node) => node.remove());
-
-    const rect = surface.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
 
     const press: ActiveTouchPress = {
       pointerId: event.pointerId,
@@ -321,18 +333,34 @@ export function mountTouchEffects(): () => void {
       startX: event.clientX,
       startY: event.clientY,
       startTime: performance.now(),
-      rect,
       cancelled: false,
       released: false,
       frameId: 0,
+      beginTimer: 0,
       releaseTimer: 0,
       cleanupTimer: 0,
     };
 
     activeBySurface.set(surface, press);
     activeByPointer.set(event.pointerId, press);
+    press.begin = () => {
+      window.clearTimeout(press.beginTimer);
+      press.begin = undefined;
+      press.startTime = performance.now();
+      showPress(press, Boolean(control));
+    };
+    if (mayScroll(surface)) press.beginTimer = window.setTimeout(() => press.begin?.(), TOUCH_PRESS_DELAY_MS);
+    else press.begin();
+  };
 
-    if (!control || reducedMotion.matches) {
+  const showPress = (press: ActiveTouchPress, isControl: boolean) => {
+    const { surface } = press;
+    surface.querySelectorAll(":scope > [data-touch-layer] .touch-ripple").forEach((node) => node.remove());
+    const rect = surface.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    press.rect = rect;
+
+    if (!isControl || reducedMotion.matches) {
       // Reduced motion: static state layer only, zero ripple or corner morph.
       surface.dataset.touchPressed = "true";
       return;
@@ -357,8 +385,8 @@ export function mountTouchEffects(): () => void {
       surface.appendChild(layer);
     }
 
-    const originX = Math.max(0, Math.min(rect.width, event.clientX - rect.left));
-    const originY = Math.max(0, Math.min(rect.height, event.clientY - rect.top));
+    const originX = Math.max(0, Math.min(rect.width, press.startX - rect.left));
+    const originY = Math.max(0, Math.min(rect.height, press.startY - rect.top));
     const maxRadius = Math.ceil(
       Math.hypot(Math.max(originX, rect.width - originX), Math.max(originY, rect.height - originY)),
     );
@@ -396,7 +424,7 @@ export function mountTouchEffects(): () => void {
       }
     }
 
-    // Apply pressed corner morph & scale within 1 frame of pointerdown.
+    // Apply pressed corner morph & scale in the next frame.
     press.frameId = requestAnimationFrame(() => {
       press.frameId = 0;
       if (!press.cancelled && !press.released) {
@@ -415,6 +443,7 @@ export function mountTouchEffects(): () => void {
       return;
     }
 
+    if (!press.rect) return;
     const { left, right, top, bottom } = press.rect;
     if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
       cancelPress(press, true);
@@ -427,6 +456,8 @@ export function mountTouchEffects(): () => void {
     activeByPointer.delete(event.pointerId);
 
     if (press.cancelled) return;
+    // Quicker than the wait: a tap.
+    press.begin?.();
     press.released = true;
 
     const elapsed = performance.now() - press.startTime;

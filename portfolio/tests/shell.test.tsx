@@ -5,7 +5,7 @@ import { Icon } from "../components/icon";
 import { barDestinations, destinations, isCurrentDestination, moreDestinations } from "../components/shell/destinations";
 import { SiteFooter } from "../components/site-footer";
 import { navigation } from "../content/profile";
-import { sampleEdge } from "../lib/shapes/navigation-indicator";
+import { moveFrames, sampleEdge } from "../lib/shapes/navigation-indicator";
 
 test("header, rail, bar and More sheet share one set of labels and icons", () => {
   assert.deepEqual(destinations.map(({ href, label }) => ({ href, label })), navigation.map(({ href, label }) => ({ href, label })));
@@ -39,6 +39,24 @@ test("the indicator's edges land on target, barely overshoot, and keep their spe
   const mid = sampleEdge(edge, 0.12);
   const redirected = sampleEdge({ from: mid.value, velocity: mid.velocity, to: 0, stiffness: 200 }, 0);
   assert.ok(Math.abs(redirected.value - mid.value) < 1e-9 && Math.abs(redirected.velocity - mid.velocity) < 1e-6);
+});
+
+test("the indicator's two pills show exactly what lies between its edges, and only shift and scale", () => {
+  const edge = (from: number, to: number, stiffness = 380) => ({ from, velocity: 0, to, stiffness });
+  const edges = { left: edge(0, 200, 200), right: edge(64, 264), top: edge(8, 8), bottom: edge(40, 40) };
+  const { size, outer, inner } = moveFrames(edges);
+  const numbers = (frame: string) => (frame.match(/-?[\d.]+/g) ?? []).map(Number);
+  const visible = outer.map((frame, step) => { const left = numbers(frame)[0]; return { left, right: left + size.width + numbers(inner[step])[0] }; });
+  const near = (value: number, wanted: number) => assert.ok(Math.abs(value - wanted) < .02, `${value} instead of ${wanted}`);
+  near(visible[0].left, 0); near(visible[0].right, 64);
+  near(visible.at(-1)!.left, 200); near(visible.at(-1)!.right, 264);
+  visible.forEach(({ left, right }, step) => {
+    if (step === visible.length - 1) return;
+    const seconds = step / (visible.length - 1) * .65;
+    near(left, sampleEdge(edges.left, seconds).value); near(right, sampleEdge(edges.right, seconds).value);
+  });
+  assert.ok(Math.max(...visible.map(({ left, right }) => right - left)) > 80, "it stretches on the way");
+  assert.ok([...outer, ...inner].every((frame) => /^(translate|translate[XY])\([^)]*\)( scale\([^)]*\))?$/.test(frame)));
 });
 
 test("the footer keeps its links and names its group", () => {

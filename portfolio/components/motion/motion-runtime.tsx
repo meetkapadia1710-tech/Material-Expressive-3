@@ -6,6 +6,8 @@ import type Lenis from "lenis";
 import { holdNoPage, holdPage } from "./held-page";
 import { mountScrollReveals } from "@/lib/scroll-reveal";
 import { mountSeenMarks } from "@/lib/when-seen";
+import { afterIntro } from "@/lib/intro-ready";
+import { holdLater, layOutAhead, showFirstScreen } from "@/lib/page-arrival";
 import { placeOf, returnTo, whileItSettles, type PagePlace } from "@/lib/page-place";
 import { ProjectHandover, projectBetween } from "@/lib/shared-project";
 import { registerViewTransition, skipActiveViewTransition, type ViewTransitionHandle } from "./view-transition-coordinator";
@@ -176,10 +178,14 @@ export function MotionRuntime() {
         // The browser runs this even when a newer press has skipped the transition.
         if (onItsWay.current !== change) return;
         change.enters = true;
+        // A page that opens further down needs its real heights at once.
+        const returnsTo = historyNavigation.current ? places.current.get(to)?.top : 0;
+        if (!returnsTo && !new URL(change.href, window.location.href).hash) holdLater();
         letIn();
         const limit = window.setTimeout(change.arrive, LONGEST_FREEZE_MS);
         await change.arrived;
         window.clearTimeout(limit);
+        showFirstScreen();
         if (playing !== transition) return;
         routeRoot.dataset.routeTransition = "enter";
         if (handover?.arrive()) routeRoot.dataset.routeDirection = isProject(to) ? "open" : "close";
@@ -422,6 +428,12 @@ export function MotionRuntime() {
 
     finish();
     return main ? whileItSettles(main, finish) : undefined;
+  }, [pathname]);
+
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    const cancel = afterIntro(() => { stop = layOutAhead(); });
+    return () => { cancel?.(); stop?.(); };
   }, [pathname]);
 
   // Idle prefetcher for main routes: respects Save-Data and 2G connections

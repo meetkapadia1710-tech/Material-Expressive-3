@@ -33,6 +33,8 @@
 .wall > * { grid-column: 1 / -1; }
 .group:not([hidden]), .practice:not([hidden]), .group ul { display: contents; }
 .group li, .group h3, .big { position: relative; min-width: 0; margin: 0; aspect-ratio: 1; list-style: none; }
+/* On a phone those below the first screen wait (`data-later`). A square needs no measured height. */
+.group [data-later] { contain-intrinsic-block-size: auto none; }
 .big { grid-column: span 2; grid-row: span 2; }
 .group:nth-child(even of :not([hidden])) > .big { grid-column: -3 / span 2; }
 @media (width >= 488px) {

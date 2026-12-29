@@ -3,6 +3,7 @@
 import { SHORTCUTS, SHORTCUT_GROUPS } from "@/content/shortcuts";
 import { Icon } from "@/components/icon";
 import { IconButton } from "@/components/ui/icon-button";
+import { KeyText } from "@/components/ui/key-text";
 import { closeDialog, Modal } from "@/components/ui/modal";
 import { Switch } from "@/components/ui/switch";
 import type { DialogSource } from "@/lib/grow-from-source";
@@ -44,7 +45,7 @@ export function ShortcutsModal({ open, source, onClose, singleKeyShortcutsEnable
             {SHORTCUTS.filter((shortcut) => shortcut.group === group).map((shortcut) => (
               <li key={shortcut.id} className="m3-list-item">
                 <span className="m3-list-text">{shortcut.description}</span>
-                <kbd className="m3-key">{shortcut.displayKey}</kbd>
+                <kbd className="m3-key"><KeyText>{shortcut.displayKey}</KeyText></kbd>
               </li>
             ))}
           </ul>
