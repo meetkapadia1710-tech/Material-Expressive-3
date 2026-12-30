@@ -64,11 +64,14 @@
 @media (--expanded) {
   .page .section, .topics { margin-top: 80px; }
   .page .section > h2 { margin-bottom: 24px; }
+  .topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* With the 96px rail on screen from 600px on, multi-column tiles reach the same width 96px later. */
+@media (width >= 936px) {
   .milestones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .campus { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* Three beside each other: a long word needs the room. */
   .campus > li { --tile-pad: clamp(16px, .06 * var(--page-width) - 26px, 40px); }
-  .topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (--large) {
   .schools { grid-template-columns: 2fr 1fr 1fr; }
