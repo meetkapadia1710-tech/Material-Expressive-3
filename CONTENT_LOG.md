@@ -97,3 +97,25 @@ Every content update below aligns components, structured data, tests, and metada
 | `/` (Phase 51 baseline: `100`, LCP `1,071 ms`) | **99** `[89–100]` | **100** | **0** | `1,071 [1,068–1,320] ms` | `111 [65–451] ms` | `144 [115–336] ms` |
 | `/projects` (Phase 51 baseline: `100`, LCP `1,213 ms`) | **99** `[99–100]` | **100** | **0** | `1,838 [1,759–1,888] ms` | `34 [25–57] ms` | `116 [99–119] ms` |
 | `/projects/repograde` | **100** `[100–100]` | **100** | **0** | `1,363 [1,351–1,377] ms` | `33 [29–37] ms` | `131 [129–138] ms` |
+
+## Part C: Six projects checked against their code (30 December 2026)
+
+On the branch `project-facts`, from `main` (`d3c6abe`). ChatGPT compared projects 1 to 6 with their repositories. Every claim was then checked again in the code, in the Git history and on the live sites. New texts for all six: the problem, and mostly a challenge and a fuller role.
+
+| Project | Before | After |
+| --- | --- | --- |
+| PlayHub | "Razorpay checkout", Razorpay and Vitest in the stack, no live link | None of the two is in the code. Shared split-cost bookings, held slots, Google Wallet passes, the live link, and a note that payments are recorded but not collected |
+| BD Buildcon & Bhumi Developers | "Filterable" project gallery, Lucide in the stack | The gallery has no filter. The 3D walkthrough, the brochures and floor plans, Three.js |
+| LearnFlex | "Mock tests", no status | Scheduled quizzes. Shipped. Saved sessions and reviews with figures |
+| RepoGrade | | Fix previews, scans of a whole account, scan history |
+| Hindsight | | Memories added by hand, history of past questions |
+| API Traffic Optimizer | | The benchmark is named as that of Prototype V2. Who built what |
+
+Not taken over from ChatGPT:
+
+- **PlayHub, role:** "You built phone-based friend search". 19 of about 380 lines of that page are Meet's. The role stays empty until Meet says what it was.
+- **PlayHub, challenge:** the sign-in document does not say what it was said to say.
+- **Bhumi Developers, contact page as Meet's work:** 16 of 267 lines.
+- **API Traffic Optimizer and LearnFlex without a code link:** both repositories are public, so the links stay.
+- **API Traffic Optimizer, cache keys without "response variants":** the code does tell them apart, by `Accept` and `Accept-Language`.
+- **Hindsight as a prototype, PlayHub as shipped:** both stay without a status until Meet decides.

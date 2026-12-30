@@ -30,21 +30,21 @@ test("null, blank strings, empty arrays and blank media do not create empty sect
 
 test("Hindsight renders only its supplied detail sections and repository", () => {
   const project = getProjectBySlug("hindsight")!;
-  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-features"]);
+  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-problem", "project-features", "project-reflection"]);
   const html = render(project);
   assert.ok(html.includes('href="https://github.com/meetkapadia1710-tech/hindsight"'));
   for (const id of ["project-links", "project-role", "project-stack"]) assert.ok(html.includes(`id="${id}"`), `${id} is in the opening`);
   // Its one screenshot is the hero, so there is no gallery with the same picture again.
-  assert.ok(html.includes("/projects/hindsight/repo") && !html.includes('id="project-problem"') && !html.includes('id="project-media"'));
-  assert.ok(!html.includes('id="project-reflection"') && !html.includes('id="project-status"'));
+  assert.ok(html.includes("/projects/hindsight/repo") && !html.includes('id="project-media"'));
+  assert.ok(!html.includes('id="project-status"'));
   assert.ok(!html.includes(projectDetailCopy.demo));
 });
 
-test("LearnFlex omits media and problem sections when absent from verified content", () => {
+test("LearnFlex omits what is absent from verified content", () => {
   const project = getProjectBySlug("learnflex")!;
-  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-features"]);
-  const html = render(project);
-  assert.ok(!html.includes('id="project-problem"') && !html.includes('id="project-media"'));
+  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-problem", "project-features", "project-reflection"]);
+  assert.ok(!render(project).includes('id="project-media"'));
+  assert.ok(!render({ ...project, problem: null }).includes('id="project-problem"'));
 });
 
 test("optional problem, reflections, media and demo render when content is supplied", () => {

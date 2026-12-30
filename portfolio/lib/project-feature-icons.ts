@@ -4,12 +4,12 @@ import type { MaterialShapeName } from "./shapes/material-shapes";
 
 /** One icon per feature, in the order of the project's `features`. A test keeps the two lists the same length. */
 export const featureIcons: Partial<Record<string, readonly IconName[]>> = {
-  repograde: ["chart", "file", "link", "github"],
-  hindsight: ["camera", "search", "clock", "shield"],
-  playhub: ["calendar", "card", "map", "people"],
-  "bd-buildcon-bhumi-developers": ["filter", "image", "home", "phone"],
+  repograde: ["chart", "file", "search", "link", "github"],
+  hindsight: ["camera", "search", "clock", "chat", "shield"],
+  playhub: ["calendar", "link", "map", "phone", "people"],
+  "bd-buildcon-bhumi-developers": ["layers", "image", "home", "download", "phone"],
   "api-traffic-optimizer": ["key", "graph", "shield", "chart"],
-  learnflex: ["book", "calendar", "zap", "trophy"],
+  learnflex: ["book", "clock", "calendar", "zap", "trophy"],
   "mann-beauty-studio": ["gift", "people", "clock", "download"],
   wanderstay: ["home", "user", "chat", "card"],
   meetos: ["monitor", "layers", "briefcase", "terminal", "phone"],

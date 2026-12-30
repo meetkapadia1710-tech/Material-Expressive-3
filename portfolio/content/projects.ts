@@ -48,8 +48,9 @@ export const projects: readonly Project[] = [
     ...provided, slug: "repograde", accentSeed: "#65D0EC", name: "RepoGrade", category: "Developer tools", kind: "Developer tooling",
     tagline: "Grades GitHub repository health and generates READMEs from the code it analyzes.",
     status: "shipped", statusDetail: "Live on Vercel.",
+    problem: "Documentation and repository setup fall behind the code, and maintainers rarely see where.",
     stack: ["Next.js 15", "TypeScript", "Go", "PostgreSQL", "Drizzle", "Upstash Redis", "Auth.js", "Inngest", "Gemini API", "tree-sitter", "Turborepo", "Plasmo"],
-    features: ["Letter grades across six repository health dimensions", "Documentation drift checks and code-grounded README generation", "Shareable report cards and embeddable badges", "GitHub Action for pull request scoring and a browser extension for inline grades"],
+    features: ["Letter grades across six repository health dimensions", "Documentation drift checks, README drafts from the code, and fix previews before a pull request", "Scans across a whole GitHub account, with a history of past scans", "Shareable report cards and embeddable badges", "GitHub Action for pull request scoring and a browser extension for inline grades"],
     media: [
       {
         kind: "image",
@@ -78,14 +79,16 @@ export const projects: readonly Project[] = [
         blurDataURL: "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAwBACdASoQACMAPs1UoUynpKMiNUgA8BmJZwDCgCzdP+5Xjpufh1lmEAAA/vB9QorI1PQwu7MxekBa5QzL/fKKzYFFVNTmgZrSkR7aSIkZLTDJQFSu6Gp5qTn39UZpucsdGtMcDVHSE++WdkYggfU8Ze/lw10UAAA=",
       },
     ],
+    challenges: "A repository can change after someone has reviewed a fix. RepoGrade compares it with the preview first, and asks for a new review if anything is different.",
     liveUrl: "https://repo-grade-web.vercel.app", featured: true, order: 1,
   },
   {
     ...provided, slug: "hindsight", accentSeed: "#AD63FB", name: "Hindsight", category: "AI", kind: "Local AI",
     tagline: "An offline memory tool for Windows that answers questions about your past activity and shows the evidence behind each answer.",
+    problem: "It is easy to forget where you saw something, or what you were working on earlier in the day.",
     role: "Solo project for the Supermemory localhost:6767 hackathon in July 2026.",
     stack: ["Python", "FastAPI", "Uvicorn", "JavaScript", "Supermemory Local", "Ollama", "WSL2", "pywin32", "Pillow"],
-    features: ["Local capture of window titles, clipboard text, Chromium history, and screenshot OCR", "Natural-language recall with a timestamped evidence timeline", "Time filters, a daily digest, and a Win+H search overlay", "Capture pause, source toggles, domain exclusions, and memory deletion"],
+    features: ["Local capture of window titles, clipboard text, Chromium history, and screenshot OCR", "Natural-language recall with a timestamped evidence timeline", "Time filters, a daily digest, and a Win+H search overlay", "Memories you add yourself, and a history of past questions", "Capture pause, source toggles, domain exclusions, and memory deletion"],
     media: [
       {
         kind: "image",
@@ -101,13 +104,16 @@ export const projects: readonly Project[] = [
         blurDataURL: "data:image/webp;base64,UklGRoQAAABXRUJQVlA4WAoAAAAQAAAADwAACgAAQUxQSCsAAAABL0CQbePPvO3XiIj4aUFRGykQl4CRghT821l4YSCi/xMQprS99Q07y4UBAFZQOCAyAAAA0AEAnQEqEAALAAMAUiWMAALnhttgggAA/vaqt0gJHm4Pg+u0iGETx4T52PcvzloAAAA=",
       },
     ],
+    challenges: "The local language model is not always running. Without it, Hindsight shows the matching records themselves instead of a written answer.",
     repoUrl: "https://github.com/meetkapadia1710-tech/hindsight", featured: true, order: 2,
   },
   {
     ...provided, slug: "playhub", accentSeed: "#677D6E", name: "PlayHub (PickleRage)", category: "Web & mobile apps", kind: "Sports booking",
     tagline: "A mobile-first court booking app for pickleball and box cricket, built for Android and the web.",
-    stack: ["React 19", "TypeScript", "Capacitor", "Tailwind CSS", "Leaflet", "Firebase", "Razorpay", "Framer Motion", "Vite", "Vitest"],
-    features: ["Live court availability and reservations", "Google sign-in and Razorpay checkout", "Interactive venue map and Android push notifications", "Admin tools for managing venues, courts, bookings, and users"],
+    statusDetail: "The web version is live. It records payments but does not collect them.",
+    problem: "Players need to find a court, see which times are free, and share the booking with their friends.",
+    stack: ["React 19", "TypeScript", "Capacitor", "Tailwind CSS", "Leaflet", "Firebase", "Framer Motion", "Vite"],
+    features: ["Live court availability, with slots held until the group is complete", "Bookings split between friends through a shared link", "Google sign-in and an interactive venue map", "Android push notifications and Google Wallet passes", "Admin tools for managing venues, courts, bookings, and users"],
     media: [
       {
         kind: "image",
@@ -136,14 +142,16 @@ export const projects: readonly Project[] = [
         blurDataURL: "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoQAAkAAwBSJZQCdAENdPnCS9wAAP7zEngZiVLH5WdMH5U5/gcDgV12l2riiNevKheNdmCDVypSj4p+23oDDc4CK3RVX9AAAAA=",
       },
     ],
-    repoUrl: "https://github.com/meetkapadia1710-tech/PickleRage_Booking", featured: true, order: 3,
+    repoUrl: "https://github.com/meetkapadia1710-tech/PickleRage_Booking", liveUrl: "https://pickle-rage-booking-pi.vercel.app/", featured: true, order: 3,
   },
   {
     ...provided, slug: "bd-buildcon-bhumi-developers", accentSeed: "#458CCE", name: "BD Buildcon LLP & Bhumi Developers", category: "Websites", kind: "Corporate websites",
     tagline: "Two internship-built corporate sites showcasing BD Buildcon’s industrial contracting work and Bhumi Developers’ real estate projects.",
-    status: "shipped", role: "Web Development Intern",
-    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion", "Lenis", "Lucide React"],
-    features: ["Filterable industrial project gallery with individual case pages", "Plant and machinery gallery for BD Buildcon", "Real estate portfolio covering upcoming, ongoing, and completed developments", "Responsive layouts with optimized imagery and deferred video on mobile"],
+    status: "shipped", statusDetail: "Both sites are live on their own domains.",
+    problem: "BD Buildcon needed to present its industrial services and past work. Bhumi Developers needed a place where buyers can browse properties and send an enquiry.",
+    role: "Web Development Intern, alongside another developer. Built BD Buildcon’s layout and its services, project, and enquiry pages, and Bhumi Developers’ navigation and downloads page.",
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion", "Three.js", "Lenis"],
+    features: ["Industrial project gallery with individual case pages", "Machinery gallery and a 3D construction walkthrough that follows the scroll for BD Buildcon", "Real estate portfolio covering upcoming, ongoing, and completed developments", "Brochures and floor plans to download for Bhumi Developers’ projects", "Responsive layouts with optimized imagery and deferred video on mobile"],
     media: [
       {
         kind: "image",
@@ -211,9 +219,9 @@ export const projects: readonly Project[] = [
   {
     ...provided, slug: "api-traffic-optimizer", accentSeed: "#E07B39", name: "API Traffic Optimizer", category: "Developer tools", kind: "Backend optimization",
     tagline: "An asynchronous FastAPI proxy that cuts duplicate upstream calls for public JSON GET requests.",
-    status: "prototype", statusDetail: "Validated locally with a mock upstream API.",
+    status: "prototype", statusDetail: "Prototype V2, validated locally with a mock upstream API.",
     problem: "Repeated polling wastes upstream work. When a popular cache entry expires, simultaneous misses can also overwhelm the origin before the first response returns.",
-    role: "Co-developed the prototype and co-authored the benchmark report with Neev Mendpara and Dishant Marchant.",
+    role: "Three-person team with Neev Mendpara and Dishant Marchant. Built the proxy, the mock upstream API, the Redis caching, and the dashboard, and co-authored the benchmark report.",
     stack: ["Python", "asyncio", "FastAPI", "Uvicorn", "HTTPX", "Redis", "React", "Vite"],
     features: [
       "SHA-256 cache keys normalize query parameter order while preserving repeated values and response variants.",
@@ -222,7 +230,7 @@ export const projects: readonly Project[] = [
       "A React dashboard tracks cache hits, upstream calls, and latency and lets developers simulate requests.",
     ],
     benchmark: {
-      methodology: "The report compares direct access, in-memory caching, single-instance Redis, and Redis shared by two proxy instances across 72 cases and 1,608 HTTP requests. The benchmark ran on one workstation with a mock upstream and a fixed 50 ms response delay.",
+      methodology: "The report on Prototype V2 compares direct access, in-memory caching, single-instance Redis, and Redis shared by two proxy instances across 72 cases and 1,608 HTTP requests. The benchmark ran on one workstation with a mock upstream and a fixed 50 ms response delay.",
       findings: [
         { workload: "Repeated queries", result: "The optimized modes made 1 upstream call instead of 30, a 96.67% reduction. In-memory caching lowered mean latency from 64.20 ms to 8.35 ms (86.99%)." },
         { workload: "Concurrent burst", result: "With 30 requests at concurrency 10, each optimized mode made 1 upstream call. Shared Redis across two instances lowered mean latency from 316.55 ms to 204.67 ms (35.34%)." },
@@ -235,10 +243,13 @@ export const projects: readonly Project[] = [
   },
   {
     ...provided, slug: "learnflex", accentSeed: "#EAB308", name: "LearnFlex", category: "Web & mobile apps", kind: "DBMS project",
-    tagline: "A team-built exam prep platform with topic practice, mock tests, daily challenges, and live quiz battles.",
-    role: "Practice Mode on a five-person team.",
+    tagline: "A team-built exam prep platform with topic practice, scheduled quizzes, daily challenges, and live quiz battles.",
+    status: "shipped", statusDetail: "The web app is live. Practice needs an account.",
+    problem: "Exam students need to practice single topics, with the scoring rules of their own exam, and to learn from earlier attempts.",
+    role: "Built Practice Mode on a five-person team: topic selection, exam scoring, saved sessions, and the review of past attempts.",
     stack: ["React 19", "Vite", "Tailwind CSS", "Node.js", "Express", "PostgreSQL", "Neon", "Socket.IO"],
-    features: ["Practice quizzes and scoring rules for JEE, NEET, and UPSC", "Daily challenges and scheduled mock tests", "Live one-on-one quiz battles with matchmaking", "Leaderboards and study activity heatmaps"],
+    features: ["Practice quizzes and scoring rules for JEE, NEET, and UPSC", "Saved practice sessions, and past attempts to review with their figures", "Daily challenges and scheduled quizzes", "Live one-on-one quiz battles with matchmaking", "Leaderboards and study activity heatmaps"],
+    challenges: "A review has to show each question as it was, with its figure, and an attempt must never be saved only in part. Submissions run in one database transaction.",
     repoUrl: "https://github.com/DhirGoplani/Learn_Flex", liveUrl: "https://learn-flex-yw72.vercel.app/HomePage", featured: true, order: 6,
   },
   {

@@ -28,6 +28,13 @@
       ]
     },
     {
+      "slug": "playhub",
+      "url": "https://pickle-rage-booking-pi.vercel.app/",
+      "outcome": "skipped-gate",
+      "reason": "The public page is only a Google sign-in, so the project keeps its two pictures from the repository.",
+      "screenshots": []
+    },
+    {
       "slug": "learnflex",
       "url": "https://learn-flex-yw72.vercel.app/HomePage",
       "outcome": "skipped-gate",
