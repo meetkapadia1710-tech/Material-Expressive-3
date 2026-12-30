@@ -2,7 +2,10 @@ import "./css-modules";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
+import { AppRouterContext, LayoutRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { Icon } from "../components/icon";
+import { DestinationNav } from "../components/shell/destination-nav";
 import { barDestinations, destinations, isCurrentDestination, moreDestinations } from "../components/shell/destinations";
 import { SiteFooter } from "../components/site-footer";
 import { navigation } from "../content/profile";
@@ -29,6 +32,28 @@ test("a destination stays selected on its inner pages, and Home only on itself",
   assert.equal(isCurrentDestination("/projects/repograde", "/projects"), true);
   assert.equal(isCurrentDestination("/projects", "/"), false);
   assert.equal(isCurrentDestination("/projects-old", "/projects"), false);
+});
+
+/** The header and the bar as the server writes them: for an address someone asked for, and the page that Next.js shows there. */
+const navigationOn = (address: string, ...page: (string | string[])[]) => {
+  const parentTree = ["", { children: page.reduceRight<unknown>((children, segment) => [segment, { children }], ["__PAGE__", {}]) }];
+  return renderToStaticMarkup(
+    <AppRouterContext.Provider value={{} as never}><LayoutRouterContext.Provider value={{ parentTree, parentRenderTree: { data: {} } } as never}><PathnameContext.Provider value={address}>
+      <DestinationNav label="Header" placement="header" destinations={destinations} />
+      <DestinationNav label="Bar" placement="edge" destinations={barDestinations} more={{ open: false, onOpen() {} }} />
+    </PathnameContext.Provider></LayoutRouterContext.Provider></AppRouterContext.Provider>,
+  );
+};
+const marked = (html: string) => [...html.matchAll(/<(?:a|button)[^>]*data-highlighted[^>]*>/g)].map(([tag]) => tag.match(/ href="([^"]*)"/)?.[1] ?? "more");
+
+test("the navigation marks the page that is shown, and nothing on the 404 page", () => {
+  assert.deepEqual(marked(navigationOn("/")), ["/", "/"]);
+  assert.deepEqual(marked(navigationOn("/skills", "skills")), ["/skills", "more"]);
+  assert.deepEqual(marked(navigationOn("/projects/repograde", "projects", ["slug", "repograde", "d"])), ["/projects", "/projects"]);
+  // The server makes the 404 page for one wrong address, keeps it for an hour and shows it for all the others.
+  const lost = navigationOn("/nowhere", "/_not-found");
+  assert.deepEqual(marked(lost), []);
+  for (const { href } of [...destinations, ...moreDestinations]) assert.equal(navigationOn(`${href}/gone`, "/_not-found"), lost, `${href}/gone`);
 });
 
 test("the indicator's edges land on target, barely overshoot, and keep their speed when redirected", () => {

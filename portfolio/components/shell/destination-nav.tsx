@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Icon, type IconName } from "@/components/icon";
 import { slideNavigationIndicator } from "@/lib/shapes/navigation-indicator";
 import { triggerFeedback } from "@/lib/sound-engine";
 import { isCurrentDestination, moreDestinations, type Destination } from "./destinations";
+import { usePagePath } from "./use-page-path";
 import styles from "./destination-nav.module.css";
 
 const MORE = "more";
@@ -38,7 +39,7 @@ export function DestinationNav({ label, placement, destinations, typing, more }:
   /** The bar and rail end with a button that opens the rest. */
   more?: { open: boolean; onOpen: (control: HTMLElement) => void };
 }) {
-  const pathname = usePathname();
+  const page = usePagePath();
   const router = useRouter();
   const listRef = useRef<HTMLDivElement>(null);
   const [pressed, setPressed] = useState<string>();
@@ -46,11 +47,11 @@ export function DestinationNav({ label, placement, destinations, typing, more }:
   const hasMore = Boolean(more);
   const keyOf = useCallback((path: string) => destinations.find((destination) => isCurrentDestination(path, destination.href))?.href
     ?? (hasMore && moreDestinations.some((destination) => isCurrentDestination(path, destination.href)) ? MORE : undefined), [destinations, hasMore]);
-  const current = keyOf(pathname);
+  const current = keyOf(page);
   const selected = more?.open ? MORE : pressed ?? current;
   const shown = useRef(selected);
 
-  useEffect(() => { setPressed(undefined); }, [pathname]);
+  useEffect(() => { setPressed(undefined); }, [page]);
   // Every way to another page starts here: a link in the page, a key, search. The indicator
   // leaves at once and the page follows (motion-runtime.tsx). Only one of the site's two
   // navigations is on the screen, and WebKit crashes when the hidden one changes just before a page does.
@@ -106,7 +107,7 @@ export function DestinationNav({ label, placement, destinations, typing, more }:
               onClick={(event) => {
                 if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                 triggerFeedback("tab");
-                if (pathname !== href) { setPressed(href); return; }
+                if (page !== href) { setPressed(href); return; }
                 event.preventDefault();
                 setPressed(undefined);
                 window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });

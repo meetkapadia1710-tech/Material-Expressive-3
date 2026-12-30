@@ -692,6 +692,15 @@ async function verifyOfflineFallback() {
     await page.locator('[data-route-ready="true"]').waitFor({ state: 'attached' });
     await page.locator('.stage-form[data-pointer-effect]').waitFor();
     await verifyStageForm(page, page.locator('.stage-art'), 'the 404 form');
+    // Below a page, too, it is what the server sent: nothing in the navigation is marked, and React does not build it again.
+    const errors = [];
+    page.on('pageerror', ({ message }) => errors.push(message));
+    for (const route of ['/projects', '/about', '/skills', '/achievements', '/contact', '/resume']) {
+      await page.goto(`${base}${route}/phase-38-404`);
+      await page.locator('[data-route-ready="true"]').waitFor({ state: 'attached' });
+      const marked = await page.locator('[data-nav-item]:is([aria-current], [data-highlighted])').count();
+      assert.deepEqual([marked, errors], [0, []], `a wrong address below ${route}`);
+    }
   } finally { await context.close(); }
 }
 

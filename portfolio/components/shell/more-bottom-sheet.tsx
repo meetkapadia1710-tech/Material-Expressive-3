@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Icon } from "@/components/icon";
 import { ThemeToggle } from "@/components/interface-controls";
 import { ColorSeedPicker } from "@/components/color-seed-picker";
@@ -13,6 +12,7 @@ import type { DialogSource } from "@/lib/grow-from-source";
 import { triggerFeedback } from "@/lib/sound-engine";
 import { isCurrentDestination, moreDestinations } from "./destinations";
 import { FeedbackSwitches, type FeedbackSwitchesProps } from "./feedback-switches";
+import { usePagePath } from "./use-page-path";
 import styles from "./more-bottom-sheet.module.css";
 
 export interface MoreBottomSheetProps extends FeedbackSwitchesProps {
@@ -38,7 +38,7 @@ export function MoreBottomSheet({
   onTriggerInstall,
   ...feedback
 }: MoreBottomSheetProps) {
-  const pathname = usePathname();
+  const page = usePagePath();
 
   return (
     <Modal open={open} prepared={prepared} source={source} variant="sheet" labelledBy="more-sheet-title" onClose={onClose}>
@@ -54,7 +54,7 @@ export function MoreBottomSheet({
           <p className="m3-list-title">Destinations</p>
           <div className="m3-list">
             {moreDestinations.map(({ href, label, icon, detail }) => {
-              const current = isCurrentDestination(pathname, href);
+              const current = isCurrentDestination(page, href);
               return (
                 <Link key={href} href={href} className={`m3-list-item m3-state ${styles.destination}`} aria-current={current ? "page" : undefined} onClick={(event) => { triggerFeedback("tab"); closeDialog(event); }}>
                   <span className={styles.destinationIcon}><Icon name={icon} filled={current} /></span>
