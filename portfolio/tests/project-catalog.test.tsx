@@ -24,7 +24,7 @@ test("category and status filters intersect rather than overwrite each other", (
 });
 
 test("a missing status can be filtered for", () => {
-  assert.equal(filterProjects(projects, { category: ALL_PROJECTS, status: WITHOUT_VALUE }).length, 5);
+  assert.equal(filterProjects(projects, { category: ALL_PROJECTS, status: WITHOUT_VALUE }).length, 4);
   assert.ok(filterProjects(projects, { category: ALL_PROJECTS, status: WITHOUT_VALUE }).every((p) => p.status === null));
 });
 

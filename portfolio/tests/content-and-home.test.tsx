@@ -48,14 +48,16 @@ test("unknown and unverified fields remain explicit", () => {
   assert.equal(links.leetcode.verification, "confirmed by owner");
   assert.equal(homeCopy.resumeCta.href, "/resume", "there is one resume");
   assert.equal(projects.filter((p) => p.repoUrl !== null).length, 6);
-  assert.equal(projects.filter((p) => p.liveUrl !== null).length, 5);
+  assert.equal(projects.filter((p) => p.liveUrl !== null).length, 6);
   assert.equal(getProjectBySlug("bd-buildcon-bhumi-developers")?.liveLinks?.length, 2);
   assert.equal(getProjectBySlug("meetos")?.liveUrl, "https://meetdevos.vercel.app/");
   assert.equal(getProjectBySlug("repograde")?.repoUrl, null);
   assert.equal(getProjectBySlug("wanderstay")?.repoUrl, null);
   assert.equal(getProjectBySlug("meetos")?.repoUrl, null);
-  assert.deepEqual(projects.filter((p) => p.challenges !== null).map((p) => p.slug), ["meetos"]);
+  assert.deepEqual(projects.filter((p) => p.challenges !== null).map((p) => p.slug), ["repograde", "hindsight", "learnflex", "meetos"]);
   assert.equal(getProjectBySlug("hindsight")?.status, null);
+  assert.equal(getProjectBySlug("playhub")?.status, null);
+  assert.ok(!JSON.stringify(getProjectBySlug("playhub")).includes("Razorpay"), "PlayHub collects no payments");
   assert.equal(codingProfiles.find((p) => p.id === "leetcode")?.problemsSolved, null);
   assert.equal(codingProfiles.find((p) => p.id === "geeksforgeeks")?.problemsSolved, null);
   assert.equal(codingProfiles.find((p) => p.id === "geeksforgeeks")?.rating, null);
