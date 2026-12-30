@@ -2,9 +2,40 @@
 
 Newest first.
 
+## A wrong address marks nothing (30 December 2026)
+
+On the branch `m3e-pages`, after it had been merged into `main`. Not in `main` and not deployed.
+
+### 1. What was wrong
+
+To know which entry to mark, the navigation looked at the address. On the 404 page the address says nothing about the page.
+
+- **On the live site too:** a wrong address below About, Achievements or Contact, such as `/about/gone`. The server sent the page with nothing marked, and in the browser "About" was marked. React does not accept such a difference (error #418). It threw the page away and built it a second time.
+- **On a server of our own:** it makes the 404 page again once an hour, for the first wrong address that comes, and shows that one for all the others. After `/projects/gone`, "Projects" stayed marked for an hour, whatever the address was. Whether Vercel does the same was not tested. It makes no difference any more.
+
+### 2. What it is now
+
+The navigation and the More sheet ask Next.js which page is shown: `usePagePath()` in `components/shell/use-page-path.ts`, from the official `useSelectedLayoutSegments()`. The 404 page has a name of its own there, on the server and in the browser. Real pages are marked as before, and so are the project pages.
+
+### 3. Checks
+
+- **New unit test:** the header and the bar, as the server writes them, for a wrong address below every page. It failed before. 230 unit tests pass, and so do lint, types and build.
+- **New in the browser suite:** six wrong addresses, with nothing marked and no error. It failed before, with #418. The whole suite in four parts passes, and the loading screen's own test too.
+- **The hourly renewal,** brought forward on a local server, with `/projects/gone` asked for first: before, "Projects" was marked on every wrong address. Now nothing is.
+- **By hand:** 390, 768 and 1440px, mouse, touch and keyboard, quick presses, back and forward, with and without motion.
+
+| Phone with a processor 4 times slower, medians | Before | Now |
+| --- | --- | --- |
+| First visit to `/about/gone`, busy for | 194 ms | 135 ms |
+| First visit to `/about/gone` and `/nothing-here` on slow 4G, largest part | 772 and 736 ms | 752 and 760 ms |
+| From Home to Projects, and from Achievements to About, the longest time busy in one go | 78 and 49 ms | 69 and 44 ms |
+| A tap on More, and on a link to a section | 128 and 112 ms | 136 and 104 ms |
+
+CLS is 0. Only the first line is a real difference. The others are smaller than those between two runs of the same version.
+
 ## Both together: m3e-bolder in m3e-pages (30 December 2026)
 
-The two entries below were made side by side, on the branches `m3e-bolder` and `m3e-pages`. Now `m3e-pages` has both. It is on GitHub with a preview, not in `main` and not deployed.
+The two entries below were made side by side, on the branches `m3e-bolder` and `m3e-pages`. Now `m3e-pages` has both. It is in `main` and on the live site since the same day.
 
 ### 1. Where the two met
 
@@ -49,7 +80,7 @@ CLS is 0 everywhere. The old version, served twice at the same time, differs fro
 
 By hand: About and Achievements whole at 390, 768 and 1440px, light and dark, and in two palettes of a visitor. Certificates with and without scripts. Every control on 19 pages can be pressed, at 390 and 1440px. Home, Projects, a project page, Skills, Contact and Résumé are the same as before the merge, pixel by pixel, in three sizes, light and dark, and so is the open menu. Held sideways, the suite finds what it found before in very low windows (next entry, section 4), and nothing new.
 
-**Seen on the way, not from this merge, and still open:** the 404 page can mark "Projects" in the navigation although the address has nothing to do with it. The server renders that page again once an hour, for the first wrong address that comes, and then shows it for all of them. If that one began with `/projects/`, "Projects" stays marked for an hour. `main` has the same code.
+**Seen on the way, not from this merge, and fixed in the entry above:** the 404 page can mark "Projects" in the navigation although the address has nothing to do with it. The server renders that page again once an hour, for the first wrong address that comes, and then shows it for all of them. If that one began with `/projects/`, "Projects" stays marked for an hour. `main` has the same code.
 
 ## Projects in their own color, a year in shapes, and a color to end with (30 December 2026)
 

@@ -32,7 +32,7 @@ Never write a second version of anything in this table. If a part cannot do what
 | Dialog | `<Modal>`; `compact="sheet"` or `"fullscreen"` below 600px. Pass `open` to get the closing motion too, `source` from `useDialogSource` to grow from what was pressed (with its `forms` when that is no box), and `accent` for the colors of a project | `portfolio/components/ui/modal.tsx`, `portfolio/lib/grow-from-source.ts` |
 | Dialog that unfolds out of a form and folds up into it again | `<FormDialog>`, with the form, its two colors and what stands on it. The skills and the certificates use it | `portfolio/components/ui/form-dialog.tsx` |
 | Bottom sheet | `<Modal variant="sheet">` with `<SheetDragHandle>`. How it follows the finger is in `portfolio/lib/sheet-drag.ts` | `portfolio/components/ui/sheet-drag-handle.tsx` |
-| Main navigation, in any form | `<DestinationNav>`. Labels and icons come from `destinations.ts` | `portfolio/components/shell/destination-nav.tsx`, `destinations.ts` |
+| Main navigation, in any form | `<DestinationNav>`. Labels and icons come from `destinations.ts`. It marks the page that is shown, from `usePagePath()`, and never reads the address: on the 404 page nothing is marked | `portfolio/components/shell/destination-nav.tsx`, `destinations.ts`, `use-page-path.ts` |
 | Navigation indicator that slides and morphs | `slideNavigationIndicator` | `portfolio/lib/shapes/navigation-indicator.ts` |
 | Connected button group | `m3-connected` with `m3-connected-item` around each radio | `portfolio/styles/kit.css` |
 | Buttons side by side, not connected | `m3-group` on the element that holds them. The neighbors of the pressed one give way | `portfolio/styles/kit.css` |

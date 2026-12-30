@@ -6,7 +6,7 @@ Run this ordered checklist on the live site, https://meet-material-portfolio.ver
 
 Record **Pass / Fail** and attach or name a **Screenshot** for each row.
 
-Everything below is on the live site since 26 December 2026, so no preview and no login is needed. Rows 12, 13, 20 and 26 describe pages as they were before. Leave them out: rows 37, 39, 32 and 31 take their place.
+Everything below is on the live site, so no preview and no login is needed. Rows 12, 13, 20 and 26 describe pages as they were before. Leave them out: rows 37, 39, 32 and 31 take their place.
 
 ---
 
@@ -114,7 +114,7 @@ Measured on a computer that was slowed down. Only a phone in the hand can tell w
 
 ## Projects in their own color, the year in shapes, and the end of a page
 
-Not on the live site yet: this and the tiles of row 19 are in the preview of the branch `m3e-pages`, https://material-expressive-3-git-m3e-pages-meet-kapadia-s-projects.vercel.app. It asks for the Vercel login once on each device. There, leave out the heatmap in row 11 and the last sentence of row 18: rows 48 and 47 take their place. On a computer, all of it passed in Chrome with simulated touch, and it was looked at in the engines of Safari and Firefox.
+On the live site since 30 December 2026, together with the tiles of row 19. Leave out the heatmap in row 11 and the last sentence of row 18: rows 48 and 47 take their place. On a computer, all of it passed in Chrome with simulated touch, and it was looked at in the engines of Safari and Firefox.
 
 | # | URL Path | Check & What to Look For | iPhone (Safari) — Pass / Fail | Android (Chrome) — Pass / Fail | Screenshot |
 | --- | --- | --- | --- | --- | --- |
