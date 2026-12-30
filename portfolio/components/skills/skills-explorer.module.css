@@ -24,9 +24,9 @@
 @media (width >= 488px) { .wall { --columns: 4; --gap: 8px; } }
 @media (width >= 712px) { .wall { --columns: 5; } }
 @media (width >= 824px) { .wall { --columns: 6; } }
-@media (--expanded) { .wall { --columns: 7; } }
-@media (width >= 952px) { .wall { --columns: 8; } }
-@media (width >= 1064px) { .wall { --columns: 9; } }
+@media (width >= 936px) { .wall { --columns: 7; } }
+@media (width >= 1048px) { .wall { --columns: 8; } }
+@media (width >= 1160px) { .wall { --columns: 9; } }
 /* A hundredth of a tile. */
 @property --unit { syntax: "<length>"; inherits: true; initial-value: 1px; }
 .wall { --unit: calc((var(--page-width) - (var(--columns) - 1) * var(--gap)) / var(--columns) / 100); }

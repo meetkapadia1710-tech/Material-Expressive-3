@@ -7,14 +7,15 @@ import { Icon, type IconName } from "@/components/icon";
 import { slideNavigationIndicator } from "@/lib/shapes/navigation-indicator";
 import { triggerFeedback } from "@/lib/sound-engine";
 import { isCurrentDestination, moreDestinations, type Destination } from "./destinations";
+import { RailButton } from "./rail-button";
 import { usePagePath } from "./use-page-path";
 import styles from "./destination-nav.module.css";
 
 const MORE = "more";
 /** A press that never becomes a visit gives the selection back after this long. */
 const PRESS_TIMEOUT_MS = 1600;
-/** From here on the header has the navigation, below it the bar or the rail (styles/shell.css). */
-const HEADER_QUERY = "(width >= 840px)";
+/** From here on the rail has every destination, below it the bar or the short rail (destination-nav.module.css). */
+const WIDE_QUERY = "(width >= 840px)";
 /** A finger that travels further is not pressing. Same value in touch-effects.ts. */
 const TOUCH_SLOP_PX = 10;
 
@@ -27,12 +28,13 @@ function ItemContent({ id, icon, label, selected }: { id: string; icon: IconName
 }
 
 /**
- * The site's navigation: a bottom bar on compact, a rail on medium and a row in
- * the header on expanded. Every form uses these items, states and indicator.
+ * The site's navigation: a bottom bar on compact, a rail on medium, and on expanded a rail
+ * with every destination that can be opened wider. All use these items, states and indicator.
  */
 export function DestinationNav({ label, placement, destinations, typing, more }: {
   label: string;
-  placement: "header" | "edge";
+  /** `edge` is the bar and the short rail with "More", `rail` the one for expanded windows. */
+  placement: "rail" | "edge";
   destinations: readonly Destination[];
   /** Someone fills in a form. The bar on a phone then hides. */
   typing?: boolean;
@@ -57,7 +59,7 @@ export function DestinationNav({ label, placement, destinations, typing, more }:
   // navigations is on the screen, and WebKit crashes when the hidden one changes just before a page does.
   useEffect(() => {
     const onIntent = (event: Event) => {
-      if (matchMedia(HEADER_QUERY).matches === (placement === "header")) setPressed(keyOf((event as CustomEvent<{ to: string }>).detail.to));
+      if (matchMedia(WIDE_QUERY).matches === (placement === "rail")) setPressed(keyOf((event as CustomEvent<{ to: string }>).detail.to));
     };
     window.addEventListener("portfolio:route-intent", onIntent);
     return () => window.removeEventListener("portfolio:route-intent", onIntent);
@@ -70,12 +72,13 @@ export function DestinationNav({ label, placement, destinations, typing, more }:
   useLayoutEffect(() => {
     if (shown.current === selected) return;
     // Not even a look at the hidden one: that would lay out the whole new page while the screen stands still.
-    if (matchMedia(HEADER_QUERY).matches === (placement === "header")) slideNavigationIndicator(listRef.current, shown.current, selected);
+    if (matchMedia(WIDE_QUERY).matches === (placement === "rail")) slideNavigationIndicator(listRef.current, shown.current, selected);
     shown.current = selected;
   }, [selected, placement]);
 
   return (
-    <nav className={placement === "header" ? styles.header : styles.edge} aria-label={label} data-fixed-ui={placement === "edge" || undefined} data-typing={typing || undefined}>
+    <nav className={placement === "rail" ? styles.rail : styles.edge} aria-label={label} data-fixed-ui data-typing={typing || undefined}>
+      {placement === "rail" ? <RailButton className={styles.menu} /> : null}
       <div className={styles.list} ref={listRef} data-whole>
         <span className={styles.indicator} data-nav-indicator aria-hidden="true" />
         {destinations.map(({ href, label: name, icon }) => {

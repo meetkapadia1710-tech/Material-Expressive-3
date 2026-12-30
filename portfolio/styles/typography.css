@@ -64,6 +64,8 @@
   --type-title-tracking: -.01em;
 }
 
+/* Beside the rail, open or not. */
+@media (--expanded) { :root { --type-stage-size: clamp(50px, .09 * var(--panel-width), 116px); } }
 @media (--compact) {
   :root {
     --type-display-large-size: clamp(3.25rem, 13vw, 5rem);

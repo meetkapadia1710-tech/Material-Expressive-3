@@ -65,33 +65,23 @@
   .site-header { padding-block: calc(8px + var(--safe-top)) 8px; }
 }
 @media (--medium) {
-  :root { --navigation-rail-width: calc(96px + var(--safe-left)); }
-  .site-shell { margin-inline-start: var(--navigation-rail-width); }
   .site-header { padding-block: calc(8px + var(--safe-top)) 8px; }
 }
+/* Beside the rail (destination-nav.module.css), and in the middle of what is left. Paper has none. */
+@media screen and (width >= 600px) {
+  :root { --navigation-rail-width: calc(96px + var(--safe-left)); }
+  .site-shell { margin-inline-start: calc(var(--navigation-rail-width) + max(0px, (100% - var(--navigation-rail-width) - 1600px) / 2)); }
+}
+@media screen and (--rail-opens) { :root[data-rail="open"] { --navigation-rail-width: calc(220px + var(--safe-left)); } }
 @media (--expanded) {
   .site-header { block-size: calc(80px + var(--safe-top)); }
-  .header-tools { grid-template-columns: var(--touch-target) var(--touch-target) 148px; }
+  .header-tools { grid-template-columns: 184px var(--touch-target) 148px; }
   .header-palette { display: block; }
   .site-header .theme-control { display: inline-flex; }
-}
-@media (--header-tight) {
-  .site-header { gap: 16px; }
-  .brand-name { display: none; }
-}
-@media (--large) {
-  .site-header { gap: 16px; }
-  .header-tools { grid-template-columns: 108px var(--touch-target) 148px; }
   /* From a fixed edge, not centered: the icon can be drawn before the label has arrived. */
-  .command-trigger { justify-content: flex-start; padding-inline-start: 16px; }
+  .command-trigger { justify-content: flex-start; padding-inline-start: 18px; }
   .command-trigger svg { width: 20px; height: 20px; }
-  .command-trigger > span:not([data-touch-layer]) { display: inline; }
-}
-@media (--header-roomy) {
-  .site-header { gap: 24px; }
-  .header-tools { grid-template-columns: 184px var(--touch-target) 148px; }
-  .command-trigger { padding-inline-start: 18px; }
-  .command-trigger > kbd { display: inline; }
+  .command-trigger > :is(kbd, span:not([data-touch-layer])) { display: inline; }
 }
 
 /* ---- Footer -------------------------------------------------------------- */
@@ -163,7 +153,7 @@
 .toast[data-open] { pointer-events: auto; }
 .toast .m3-icon-button { color: inherit; }
 .toast .m3-icon-button:focus-visible { outline-color: currentColor; outline-offset: -3px; }
-@media (--medium) { .toast-region { inset-inline-start: calc(var(--navigation-rail-width) + 20px); } }
+@media screen and (width >= 600px) { .toast-region { inset-inline-start: calc(var(--navigation-rail-width) + 20px); } }
 @media (--compact) { .toast-region { inset-inline: var(--page-inset); bottom: calc(var(--bottom-bar-height) + var(--card-room) + var(--safe-bottom) + 8px); } }
 /* Always upward: in from below, up for a newer one, and out at the top. */
 @media (prefers-reduced-motion: no-preference) {

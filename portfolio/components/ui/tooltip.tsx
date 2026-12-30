@@ -41,10 +41,12 @@ function startTooltips() {
     (control.closest("dialog") ?? document.body).append(tip);
     tip.showPopover();
     const box = control.getBoundingClientRect();
+    // In a column it would cover the next control, so there it stands beside its own.
+    const beside = "tooltipBeside" in control.dataset;
     const above = box.top - tip.offsetHeight - GAP;
-    const left = box.left + (box.width - tip.offsetWidth) / 2;
+    const left = beside ? box.right + GAP : box.left + (box.width - tip.offsetWidth) / 2;
     tip.style.left = `${Math.max(EDGE, Math.min(left, document.documentElement.clientWidth - tip.offsetWidth - EDGE))}px`;
-    tip.style.top = `${above >= EDGE ? above : box.bottom + GAP}px`;
+    tip.style.top = `${beside ? box.top + (box.height - tip.offsetHeight) / 2 : above >= EDGE ? above : box.bottom + GAP}px`;
     shown = control;
   };
 

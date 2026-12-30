@@ -92,7 +92,7 @@ export function SiteNavigation({ codingEntries = [] }: { codingEntries?: readonl
         <span className="brand-name" aria-hidden="true">{`${profile.displayName}.`}</span>
         <span className="sr-only">{profile.displayName} home</span>
       </Link>
-      <DestinationNav label={siteCopy.navigationLabel} placement="header" destinations={destinations} />
+      <DestinationNav label={siteCopy.navigationLabel} placement="rail" destinations={destinations} />
       <div className="header-tools">
         <CommandPaletteController codingEntries={codingEntries} />
         <div className="header-palette"><ColorSeedPicker /></div>

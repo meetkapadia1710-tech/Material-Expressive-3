@@ -21,7 +21,7 @@
 /* ---- Beside each other: the words at the top left, the form at the right ------ */
 .hero {
   /* Nearly as wide as the window. */
-  --poster-out: min(158px, max(var(--page-inset) - 10px, (100vw - 1240px) / 2 - 28px));
+  --poster-out: min(158px, max(var(--page-inset) - 10px, (100vw - var(--navigation-rail-width, 0px) - 1240px) / 2 - 28px));
   --poster-width: calc(var(--page-width) + 2 * var(--poster-out));
   /* What the header and a narrow edge below leave of the window, unless that is very tall. */
   --poster-height: min(100svh - 98px - var(--safe-top), .68 * var(--poster-width));
@@ -119,9 +119,14 @@
   .hero-actions .button:is(:active, [data-touch-pressed="true"]) > svg { translate: 10px 0; }
 }
 
-@media (600px <= width < 1320px) { .hero { --poster-bar: 8px; } }
+@media (600px <= width < 1416px) { .hero { --poster-bar: 8px; } }
 /* Not much room for the words beside it. */
-@media (--header-tight) { .hero { --art-most: calc(1.5 * var(--poster-full)); } }
+@media (840px <= width < 1016px) { .hero { --art-most: calc(1.5 * var(--poster-full)); } }
+@media (840px <= width < 936px) {
+  .hero { --art-most: max(1.2 * var(--poster-full), min(1.5 * var(--poster-full), 1.01 * var(--poster-width) - 372px)); }
+  .hero-actions .button { --button-space: 16px; }
+  .hero-actions .m3-icon-button { width: 48px; }
+}
 /* Even less: the form ends where the three buttons do, and they are a little narrower. The panel is at least as tall as letters of the full width need it. */
 @media (--medium) and (min-aspect-ratio: 1/1) {
   .hero {
@@ -133,15 +138,22 @@
 }
 
 /* ---- Three lines of headline where the window is not that flat ----------------- */
-@media (--medium), (840px <= width < 1360px) and (max-aspect-ratio: 5/3), (1360px <= width < 1640px) and (height >= 850px), (width >= 1640px) and (height >= 930px) {
+@media (--medium), (840px <= width < 1456px) and (max-aspect-ratio: 5/3), (1456px <= width < 1736px) and (height >= 850px), (width >= 1736px) and (height >= 930px) {
   .hero { --poster-lines: 3; --poster-headline: calc(var(--poster-column) / 12.6); }
 }
-/* And large buttons, the next official size, where they fit. Beside them the form is a little smaller. */
-@media (1360px <= width < 1640px) and (height >= 850px), (width >= 1640px) and (height >= 930px), (width >= 750px) and (max-aspect-ratio: 9/10) and (height >= 860px) {
-  .hero { --poster-button: 96px; --art-most: calc(1.54 * var(--poster-full)); }
-  .hero-actions .button { --button-height: 96px; --button-space: 48px; --button-gap: 12px; --button-icon: 32px; --button-label: var(--type-button-large); --press-corner: var(--shape-large); }
-  .hero-actions .m3-icon-button { --press-corner: var(--shape-large); width: 96px; height: 96px; border-width: 2px; border-radius: var(--shape-extra-large); }
-  .hero-actions .m3-icon-button svg { width: 32px; height: 32px; }
+/* And large buttons, the next official size, where they fit. Beside them the form is a little smaller.
+   The open rail takes 124px more, so there they come later (lib/rail.ts). */
+@media (1456px <= width < 1736px) and (height >= 850px), (width >= 1736px) and (height >= 930px), (width >= 750px) and (max-aspect-ratio: 9/10) and (height >= 860px) {
+  :root:not([data-rail]) .hero { --poster-button: 96px; --art-most: calc(1.54 * var(--poster-full)); }
+  :root:not([data-rail]) .hero-actions .button { --button-height: 96px; --button-space: 48px; --button-gap: 12px; --button-icon: 32px; --button-label: var(--type-button-large); --press-corner: var(--shape-large); }
+  :root:not([data-rail]) .hero-actions .m3-icon-button { --press-corner: var(--shape-large); width: 96px; height: 96px; border-width: 2px; border-radius: var(--shape-extra-large); }
+  :root:not([data-rail]) .hero-actions .m3-icon-button svg { width: 32px; height: 32px; }
+}
+@media (1580px <= width < 1736px) and (height >= 850px), (width >= 1860px) and (height >= 930px), (width >= 750px) and (max-aspect-ratio: 9/10) and (height >= 860px) {
+  :root[data-rail] .hero { --poster-button: 96px; --art-most: calc(1.54 * var(--poster-full)); }
+  :root[data-rail] .hero-actions .button { --button-height: 96px; --button-space: 48px; --button-gap: 12px; --button-icon: 32px; --button-label: var(--type-button-large); --press-corner: var(--shape-large); }
+  :root[data-rail] .hero-actions .m3-icon-button { --press-corner: var(--shape-large); width: 96px; height: 96px; border-width: 2px; border-radius: var(--shape-extra-large); }
+  :root[data-rail] .hero-actions .m3-icon-button svg { width: 32px; height: 32px; }
 }
 
 /* ---- Below each other: phones, and larger windows that are tall enough for it ---- */

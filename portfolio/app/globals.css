@@ -39,7 +39,7 @@
      browser lays out the whole page before its fonts are there, and then once more (M3E_MOTION.md). */
   --page-width: min(1240px, 100vw - var(--navigation-rail-width, 0px) - 2 * var(--page-inset));
   /* A panel of color is wider than the text on the page, but never up to the edge of the window. */
-  --panel-out: min(72px, max(var(--page-inset) - 10px, (100vw - 1240px) / 2 - 28px));
+  --panel-out: min(72px, max(var(--page-inset) - 10px, (100vw - var(--navigation-rail-width, 0px) - 1240px) / 2 - 28px));
   --panel-width: calc(var(--page-width) + 2 * var(--panel-out));
   --panel-corner: 64px;
 }

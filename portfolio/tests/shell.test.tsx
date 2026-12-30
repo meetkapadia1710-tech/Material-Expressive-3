@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext, LayoutRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { Icon } from "../components/icon";
+import { symbolPaths } from "../components/icon-paths";
 import { DestinationNav } from "../components/shell/destination-nav";
 import { barDestinations, destinations, isCurrentDestination, moreDestinations } from "../components/shell/destinations";
 import { SiteFooter } from "../components/site-footer";
@@ -22,9 +23,19 @@ test("header, rail, bar and More sheet share one set of labels and icons", () =>
   assert.ok(destinations.every(({ href }) => reachable.has(href)), "every destination is in the bar or behind More");
 });
 
-test("every navigation icon has a filled form for the selected state", () => {
-  for (const icon of [...destinations.map((destination) => destination.icon), "more" as const]) {
-    assert.match(renderToStaticMarkup(<Icon name={icon} filled />), /fill="currentColor"/, icon);
+test("icons come from one set, and the selected state has a filled form", () => {
+  for (const icon of [...destinations.map((destination) => destination.icon), "file" as const, "more" as const]) {
+    const [plain, filled] = [renderToStaticMarkup(<Icon name={icon} />), renderToStaticMarkup(<Icon name={icon} filled />)];
+    assert.match(plain, /viewBox="0 -960 960 960" fill="currentColor"/, icon);
+    // Lines and dots have nothing to fill.
+    assert.equal(plain === filled, icon === "code" || icon === "more", icon);
+  }
+});
+
+test("an icon only has a filled form when it differs", () => {
+  for (const [name, [plain, filled]] of Object.entries<[string, string?]>(symbolPaths)) {
+    assert.match(plain, /^m?M?[-\d]/, name);
+    assert.notEqual(filled, plain, name);
   }
 });
 
@@ -34,12 +45,12 @@ test("a destination stays selected on its inner pages, and Home only on itself",
   assert.equal(isCurrentDestination("/projects-old", "/projects"), false);
 });
 
-/** The header and the bar as the server writes them: for an address someone asked for, and the page that Next.js shows there. */
+/** The rail and the bar as the server writes them: for an address someone asked for, and the page that Next.js shows there. */
 const navigationOn = (address: string, ...page: (string | string[])[]) => {
   const parentTree = ["", { children: page.reduceRight<unknown>((children, segment) => [segment, { children }], ["__PAGE__", {}]) }];
   return renderToStaticMarkup(
     <AppRouterContext.Provider value={{} as never}><LayoutRouterContext.Provider value={{ parentTree, parentRenderTree: { data: {} } } as never}><PathnameContext.Provider value={address}>
-      <DestinationNav label="Header" placement="header" destinations={destinations} />
+      <DestinationNav label="Rail" placement="rail" destinations={destinations} />
       <DestinationNav label="Bar" placement="edge" destinations={barDestinations} more={{ open: false, onOpen() {} }} />
     </PathnameContext.Provider></LayoutRouterContext.Provider></AppRouterContext.Provider>,
   );

@@ -35,7 +35,7 @@ function useTyping() {
   return typing;
 }
 
-/** The sheet is made once the page is there and has nothing else to do. From 840px the header needs none. */
+/** The sheet is made once the page is there and has nothing else to do. From 840px the rail needs none. */
 function usePrepared() {
   const [prepared, setPrepared] = useState(false);
   useEffect(() => {
@@ -46,7 +46,7 @@ function usePrepared() {
   return prepared;
 }
 
-/** Bottom bar on compact, rail on medium. The header takes over from 840px. */
+/** Bottom bar on compact, rail on medium. From 840px the rail in the header takes over. */
 export function MobileBottomBar(sheet: Omit<MoreBottomSheetProps, "open" | "source" | "onClose">) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);

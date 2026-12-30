@@ -81,7 +81,7 @@
   .note b + span { display: none; }
 }
 /* Only the icons. The labels stay for those who cannot see them. */
-@media (--compact), (width < 1000px) and (--short-window) {
+@media (--compact), (width < 1096px) and (--short-window) {
   .links > :global(.button.m3-state) { width: 56px; padding: 0; border-radius: var(--shape-large); }
   .links > :global(.button) > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }

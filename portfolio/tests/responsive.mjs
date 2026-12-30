@@ -396,6 +396,80 @@ async function verifyDesktopNavigation() {
   console.log('Browser zoom 200% completed');
 }
 
+/** From 840px all six destinations are in the rail. From 1320px it opens wider, stays so for the next visit, and nothing on the way loses its place. */
+async function verifyWideRail() {
+  const open = async (path, options) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
+    await context.addInitScript((key) => {
+      sessionStorage.setItem(key, 'true');
+      window.shifts = [];
+      new PerformanceObserver((list) => window.shifts.push(...list.getEntries().filter(({ hadRecentInput }) => !hadRecentInput).map(({ value }) => value))).observe({ type: 'layout-shift', buffered: true });
+    }, introKey);
+    const page = await context.newPage();
+    await page.goto(base + path, { waitUntil: 'load' });
+    await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
+    return page;
+  };
+  const railOf = (page) => page.getByRole('navigation', { name: 'Main navigation' });
+  const look = (page) => railOf(page).evaluate((rail) => ({
+    width: rail.offsetWidth,
+    hidden: rail.scrollHeight - rail.clientHeight,
+    page: document.querySelector('.page-surface').getBoundingClientRect().left,
+    icons: [...rail.querySelectorAll('a svg')].map((icon) => { const { left, top, width, height } = icon.getBoundingClientRect(); return `${Math.round(left + width / 2)} ${Math.round(top + height / 2)}`; }),
+    cut: [...rail.querySelectorAll('[data-label]')].filter((label) => label.getBoundingClientRect().right > rail.getBoundingClientRect().right).map((label) => label.textContent),
+  }));
+  const rest = (page) => page.waitForFunction(() => !document.querySelector('.site-header, .page-surface').getAnimations({ subtree: true }).some(({ timeline }) => timeline === document.timeline));
+
+  const still = await open('/projects', { reducedMotion: 'reduce' });
+  for (const [width, height, button] of [[840, 360, false], [844, 390, false], [1024, 768, false], [1319, 700, false], [1320, 700, true], [1920, 1080, true]]) {
+    await still.setViewportSize({ width, height });
+    const rail = await look(still);
+    assert.equal(await railOf(still).getByRole('link').count(), 6);
+    assert(rail.width === 96 && rail.hidden <= 0 && !rail.cut.length && rail.page >= 96, `${width}x${height}: ${JSON.stringify(rail)}`);
+    assert.equal(await railOf(still).getByRole('button').isVisible(), button, `${width}px: the button`);
+  }
+  // Every page has room beside the open one.
+  await railOf(still).getByRole('button', { name: 'Expand navigation' }).click();
+  for (const route of routes) {
+    await still.goto(base + route, { waitUntil: 'load' });
+    for (const width of [1320, 1440, 1600]) {
+      await still.setViewportSize({ width, height: 900 });
+      assert.equal((await look(still)).width, 220, route);
+      await capture(still, route, width, 'rail open', null);
+    }
+  }
+  await still.context().close();
+
+  const page = await open('/about');
+  const text = page.getByRole('heading', { name: 'How I build' });
+  await text.evaluate((heading) => window.scrollTo({ top: heading.getBoundingClientRect().top + scrollY - 40, behavior: 'instant' }));
+  await rest(page);
+  const [narrow, top] = [await look(page), (await text.boundingBox()).y];
+  await railOf(page).getByRole('button', { name: 'Expand navigation' }).click();
+  await rest(page);
+  const wide = await look(page);
+  assert.deepEqual([wide.width, wide.page, wide.cut, wide.icons], [220, 220, [], narrow.icons], 'the icons keep their place');
+  assert(Math.abs((await text.boundingBox()).y - top) <= 2, `the text that is read moved from ${top} to ${(await text.boundingBox()).y}`);
+  // It is there from the first frame of the next visit.
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(600);
+  assert.deepEqual([(await look(page)).width, await page.evaluate(() => window.shifts)], [220, []]);
+  // The keyboard, and quick presses.
+  const button = railOf(page).getByRole('button');
+  await button.focus();
+  assert.equal(await button.getAttribute('aria-label'), 'Collapse navigation');
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  const tip = await page.locator('.m3-tooltip:popover-open').boundingBox();
+  const next = await railOf(page).getByRole('link').first().boundingBox();
+  assert(tip.y + tip.height <= next.y, 'the tooltip leaves the first destination free');
+  for (let press = 0; press < 5; press += 1) await page.keyboard.press('Enter');
+  await rest(page);
+  assert.deepEqual([(await look(page)).width, await button.getAttribute('aria-label'), await page.evaluate(() => localStorage.getItem('portfolio-rail'))], [96, 'Expand navigation', null]);
+  await page.context().close();
+  console.log('The wide rail checked');
+}
+
 /** "Back" shows the same part of a page at the same height, although sections that nobody has seen yet only have a guessed height. */
 async function verifyWayBack() {
   await Promise.all([[390, 844], [768, 1024], [1440, 900]].map(async ([width, height]) => {
@@ -1539,7 +1613,7 @@ async function verifyProjectToolbar() {
     // Beside and between the two, a finger means the page.
     if (bar.contains(document.elementFromPoint(18, innerHeight - 40))) wrong.push('the page cannot be pressed beside it');
     if (shown.length > 1 && Math.abs(innerWidth - shown[1].box.right - 16) > .6) wrong.push('the two do not stand on the right');
-    return { bar: parts[0].shown ? Math.round(parts[0].box.height) : 0, button: parts[1]?.shown ? Math.round(parts[1].box.height) : 0, center: shown.length === 1 && Math.abs(shown[0].box.left + shown[0].box.right - innerWidth) < 1, navigation: document.querySelector('nav[data-fixed-ui]').offsetWidth, wrong };
+    return { bar: parts[0].shown ? Math.round(parts[0].box.height) : 0, button: parts[1]?.shown ? Math.round(parts[1].box.height) : 0, center: shown.length === 1 && Math.abs(shown[0].box.left + shown[0].box.right - innerWidth) < 1, navigation: document.querySelector('nav[aria-label="Mobile Navigation"]').offsetWidth, wrong };
   });
 
   for (const [width, height, button] of [[320, 640, 56], [360, 780, 80], [390, 844, 80], [568, 320, 80]]) {
@@ -1622,7 +1696,7 @@ async function verifyProjectToolbar() {
   await toolbar(page).getByRole('link', { name: 'All projects' }).tap();
   await page.waitForURL(`${base}/projects`);
   await settled('Projects.');
-  assert.deepEqual(await page.evaluate(() => [document.querySelectorAll('[data-page-toolbar]').length, document.querySelector('nav[data-fixed-ui]').offsetWidth]), [0, 390], 'the list has the navigation bar again');
+  assert.deepEqual(await page.evaluate(() => [document.querySelectorAll('[data-page-toolbar]').length, document.querySelector('nav[aria-label="Mobile Navigation"]').offsetWidth]), [0, 390], 'the list has the navigation bar again');
   await page.goBack();
   await page.waitForURL(`${base}/projects/hindsight`);
   await settled('Hindsight');
@@ -1649,7 +1723,7 @@ async function verifyProjectToolbar() {
   for (const width of [600, 768, 1440]) {
     const large = await open('/projects/repograde', { viewport: { width, height: 900 }, isMobile: false, hasTouch: false });
     assert.equal(await large.locator('[data-page-toolbar]').isVisible(), false, `${width}px: a toolbar`);
-    assert.equal(await large.locator('nav[data-fixed-ui]').isVisible(), width < 840, `${width}px: the navigation rail`);
+    assert.equal(await large.locator('nav[data-fixed-ui]:visible').count(), 1, `${width}px: the navigation rail`);
     await large.context().close();
   }
   const plain = await open('/projects/repograde', { viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
@@ -2044,8 +2118,8 @@ async function verifySkillsMotion() {
       assert.deepEqual([await slide(2), await slide(1)], moves ? ['32px', '-32px'] : [null, null], `${kind}: a sample comes from the side of its tab`);
       const copy = page.locator('main [role=tabpanel]:not([hidden]) button:has(.m3-swap)');
       await copy.click();
-      await page.locator('.m3-swap[data-on]').waitFor();
-      await page.locator('.m3-swap:not([data-on])').waitFor();
+      await page.locator('main .m3-swap[data-on]').waitFor();
+      await page.locator('main .m3-swap:not([data-on])').waitFor();
 
       const plain = page.locator('#skill-groups li > span').first();
       await plain.scrollIntoViewIfNeeded();
@@ -3314,6 +3388,8 @@ try {
     catch (error) { failures.push(`Adaptive navigation: ${error.message}`); }
     try { await verifyDesktopNavigation(); }
     catch (error) { failures.push(`Expanded navigation: ${error.message}`); }
+    try { await verifyWideRail(); }
+    catch (error) { failures.push(`The wide rail: ${error.message}`); }
     try { await verifyWayBack(); }
     catch (error) { failures.push(`The way back: ${error.stack ?? error.message}`); }
     try { await verifyOfflineFallback(); }

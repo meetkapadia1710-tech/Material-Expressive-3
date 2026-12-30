@@ -21,7 +21,7 @@
 .score { z-index: 1; display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; }
 .score dt { font: var(--type-title-small); }
 .score dd { font: var(--type-hero-number); letter-spacing: var(--type-display-tracking); }
-.schools > .school { --tile-pad: clamp(24px, 2.8vw, 40px); justify-content: flex-start; }
+.schools > .school { --tile-pad: clamp(20px, .034 * var(--page-width) - 4px, 40px); justify-content: flex-start; }
 .school .schoolScore { margin-bottom: auto; padding-bottom: 28px; font: var(--type-tile-number); letter-spacing: var(--type-display-tracking); }
 .schools > .school h3 { font: var(--type-title-large); letter-spacing: var(--type-title-tracking); }
 .schools > .school p { margin-top: 8px; }
@@ -67,7 +67,7 @@
   .milestones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .campus { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* Three beside each other: a long word needs the room. */
-  .campus > li { --tile-pad: clamp(24px, 2.8vw, 40px); }
+  .campus > li { --tile-pad: clamp(16px, .06 * var(--page-width) - 26px, 40px); }
   .topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (--large) {

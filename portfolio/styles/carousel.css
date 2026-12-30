@@ -30,8 +30,8 @@
 }
 @media (width >= 720px) { .carousel-list { --edge: 8px; --second: 160px; --third: 56px; --height: 460px; --words: 128px; } }
 @media (--expanded) { .carousel-list { --second: 220px; --words: 148px; --tall: 1.48; } }
-@media (width >= 1064px) { .carousel-list { --second: 280px; --third: 136px; --fourth: 56px; --height: 560px; --words: 164px; --tall: 1.42; } }
-@media (width >= 1224px) { .carousel-list { --second: 340px; --third: 160px; } }
+@media (width >= 1160px) { .carousel-list { --second: 280px; --third: 136px; --fourth: 56px; --height: 560px; --words: 164px; --tall: 1.42; } }
+@media (width >= 1320px) { .carousel-list { --second: 340px; --third: 160px; } }
 /* A phone on its side: more of the picture, fewer words. */
 @media (height < 640px) { .carousel-list.carousel-list { --height: max(260px, 72svh); --words: 96px; --tall: 1.6; .carousel-tagline { display: none; } } }
 .carousel-list[data-count="1"] { --second: 0px; }
@@ -100,7 +100,7 @@
   .carousel-slot:not([data-front]) .carousel-open { scale: .4; }
 
   /* Wide enough for the second item to have words too. They are smaller there. */
-  @media (width >= 1064px) {
+  @media (width >= 1160px) {
     .carousel-slot:nth-child(2) .carousel-picture { scale: 1; }
     .carousel-slot:nth-child(2) .carousel-words { translate: none; }
     .carousel-words > .carousel-kind { transition: translate var(--m3-spatial-default); }

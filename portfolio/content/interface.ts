@@ -7,6 +7,7 @@ export const interfaceCopy = {
   copyEmail: "Copy email", copied: "Email address copied.", copyFailed: "Could not copy. Select and copy the email address below.", dismiss: "Dismiss notification",
   newTab: "opens in a new tab",
   github: { title: "GitHub activity", username: "meetkapadia1710-tech" },
+  rail: { open: "Expand navigation", close: "Collapse navigation" },
   command: {
     trigger: "Search",
     triggerLabel: "Search pages, projects, and actions",

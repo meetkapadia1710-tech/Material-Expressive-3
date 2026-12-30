@@ -75,7 +75,8 @@
   &:focus-visible { outline-color: var(--on-stage); }
 }
 
-@media (--below-expanded) {
+/* Beside the rail there is less room than the window has. */
+@media (width < 936px) {
   .stage { --stage-pad: 40px; padding-block: 40px; }
   .stage-art { width: calc(40 * var(--stage-unit)); }
   .stage-mark { font-size: calc(10 * var(--stage-unit)); }
@@ -106,7 +107,7 @@
   & h1 span { display: block; font-weight: 750; }
   & > form { align-self: stretch; color: var(--color-on-surface); }
 }
-@media (width >= 1000px) {
+@media (width >= 1096px) {
   .stage[data-stage="contact"] {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -118,7 +119,7 @@
     &:not(:has(> [data-whole-end])) .stage-art { visibility: hidden; }
   }
 }
-@media (width < 1000px) {
+@media (width < 1096px) {
   .stage[data-stage="contact"] {
     --stage-side: 8px;
     padding: min(34vw, 156px) var(--stage-side) 8px;
@@ -143,7 +144,7 @@
 
 /* ---- A phone held sideways: the title at the top, and the form beside it -------- */
 @media (--short-window) { .stage[data-stage="lost"] { min-height: 0; } }
-@media (--below-expanded) and (--short-window) {
+@media (width < 936px) and (--short-window) {
   .stage[data-stage] {
     --type-stage-text: 400 1rem/1.5 var(--body);
     --stage-pad: 28px;
@@ -157,7 +158,7 @@
   /* The story needs the whole width, so it follows below the form. */
   .stage[data-stage="about"] > header { display: grid; align-content: center; min-height: calc(44 * var(--stage-unit) - 28px); }
 }
-@media (width < 1000px) and (--short-window) {
+@media (width < 1096px) and (--short-window) {
   .stage[data-stage="contact"] {
     padding-block: 28px 8px;
     & h1 { font-size: calc(6.6 * var(--stage-unit)); }
