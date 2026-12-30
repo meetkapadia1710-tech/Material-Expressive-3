@@ -63,6 +63,7 @@ The suite learned two things: a label that only screen readers get is not cut of
 ### 4. Open
 
 - Measured in Chrome with a slowed processor, not on a phone. Rows 46 to 50 in `DEVICE_TEST_SHEET.md` are for that.
+- The extra sideways mode of the suite (`--landscape`) finds the title of Home, Achievements, Contact and Résumé only partly on the first screen in windows of 320 to 430px that are 180 to 240px high. The version before has the same, so it was left.
 - The branch `m3e-bolder` starts from the same commit and gives experience and hackathons on Achievements another look. A trial merge has conflicts in nine places of six files. It left the certificates and GitHub alone, so nothing has to be decided there, only put together.
 
 ## The loading screen becomes the poster (30 December 2026)
