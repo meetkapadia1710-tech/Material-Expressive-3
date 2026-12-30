@@ -37,10 +37,11 @@ Not tested yet. No row of `DEVICE_TEST_SHEET.md` is filled in. Rows 12 to 26, 31
 | A sheet can be swiped away. It follows the finger, keeps its speed and can be caught again | Swiping it away is official [9]. The rest is our choice | `<SheetDragHandle>` |
 | A menu opens away from the edge it hangs on, out of its chip | Official [3] | `<MaterialSelect>` |
 | The old page fades out before the new one fades in | Official [4] | `motion-runtime.tsx`, `held-page.tsx`, `app/globals.css` |
-| Both move 12px in navigation order: sideways with the bar and the header, up or down beside the rail | Our choice. Official has no direction [3][4] | The same |
+| Both move 12px in navigation order: sideways with the bar, up or down beside the rail | Our choice. Official has no direction [3][4] | The same |
 | From project to project, the page comes in 32px from the side of the link. A code sample does the same from the side of its tab | Our choice. Official: what lies side by side slides without a fade [3] | The same, and `code-samples.tsx` |
 | A dialog of the shell returns to its control before the page changes. One that belongs to the page fades away with it | Our choice | The same |
 | The selection slides to the new destination and stretches on the way. It leaves 70ms before the page, so both are one movement | Our choice, on official springs. Its corners stay round on the way: the change of the corners could not be drawn without the page | `slideNavigationIndicator`, `INDICATOR_LEAD_MS` |
+| The rail opens wider and pushes the page. The page has its new width at once and glides there, together with the rail and the header. The icons keep their place, the names fade in on their new side | Opening into the wide rail is official. How it moves is our choice, on official springs | `lib/rail.ts` **new** |
 | The top bar has the page's color, and a surface of its own once the page scrolls | Official [10] | `styles/shell.css` |
 | A theme spreads from its control. A palette blends all colors at the same time | Our choice | `runColorChange` |
 | A photo turns and grows in on its card. Then its first color spreads out from it over the page. The next ones blend in | Our choice | `photo-colors.tsx` **new** |

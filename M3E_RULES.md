@@ -13,7 +13,7 @@ Every page prompt in the Material 3 Expressive pass follows this file. If a prom
 5. **HIERARCHY.** One hero moment per page. Everything else stays calm. If two elements compete, tone one down.
 6. **CONTAINMENT.** Group related content in tonal surfaces instead of outlines and dividers. Avoid cards inside cards.
 7. **STATES.** Hover (fine pointer only), focus, press, selected, disabled, loading, empty and error.
-8. **LAYOUT.** Compact under 600px, medium 600 to 839px, expanded 840px and up. 48px touch targets.
+8. **LAYOUT.** Compact under 600px, medium 600 to 839px, expanded 840px and up. From 600px the rail takes 96px of the window, so a step inside the page comes 96px later than its number for the page alone (`--large` is 1296px). 48px touch targets.
 9. **ACCESS.** WCAG AA in both themes and every palette, full keyboard use, reduced motion.
 10. **LIMITS.** CLS 0, Accessibility 100, no worse LCP or long tasks. Keep content, routes and data unchanged.
 11. **PROOF.** Before and after screenshots at 390, 768 and 1440px, light and dark, Default plus two seeds. Run lint, typecheck, tests, responsive suite and build.
@@ -37,7 +37,7 @@ Never write a second version of anything in this table. If a part cannot do what
 | Connected button group | `m3-connected` with `m3-connected-item` around each radio | `portfolio/styles/kit.css` |
 | Buttons side by side, not connected | `m3-group` on the element that holds them. The neighbors of the pressed one give way | `portfolio/styles/kit.css` |
 | List of rows in a dialog or sheet | `m3-list`, `m3-list-title`, `m3-list-item`, `m3-list-text` | `portfolio/styles/kit.css` |
-| Tooltip on an icon-only control | `data-tooltip="Name"` on the control. `<TooltipLayer>` in the shell shows it on hover, keyboard focus and a long press. It repeats the name the control already has. Never use `title`, and never say something only there | `portfolio/components/ui/tooltip.tsx` |
+| Tooltip on an icon-only control | `data-tooltip="Name"` on the control. `<TooltipLayer>` in the shell shows it on hover, keyboard focus and a long press. It repeats the name the control already has. In a column of controls add `data-tooltip-beside`, or it covers the next one. Never use `title`, and never say something only there | `portfolio/components/ui/tooltip.tsx` |
 | Keyboard key | `m3-key` | `portfolio/styles/kit.css` |
 | State layer on any other control | `m3-state` | `portfolio/styles/kit.css` |
 | Something that must finish closing before it goes away | `afterExit` | `portfolio/lib/after-exit.ts` |
@@ -83,7 +83,8 @@ Never write a second version of anything in this table. If a part cannot do what
 | A size that follows the page | `--page-width`, never a size container (see "Sizes that follow the page") | `portfolio/app/globals.css` |
 | A script that runs before the first paint | `<StartScripts>`. From a server component it would be sent twice | `portfolio/components/shell/start-scripts.tsx` |
 | Going to a page from a script | `requestRoute` | `portfolio/components/motion/request-route.ts` |
-| Icon | `<Icon name>`. No inline SVG and no "×" or "✕" text | `portfolio/components/icon.tsx` |
+| Icon | `<Icon name>`: Google's Material Symbols, rounded, weight 600. `filled` when it is selected or stands on a form. A new one: add its name to `scripts/material-symbols.mjs` and run it. No inline SVG and no "×" or "✕" text | `portfolio/components/icon.tsx`, `icon-paths.ts` (written by the script) |
+| Wide rail | `setRailOpen()`, `isRailOpen()`. Its state is `data-rail` on the root, set before the first paint. What depends on the width of the page uses `--page-width`, which has the rail taken off | `portfolio/lib/rail.ts`, `portfolio/components/shell/rail-button.tsx` |
 
 Some pages still set `--chip-*` or `--tag-*` variables. They hold that page's old look. **Delete them in the page's own pass**, so the part falls back to its M3 default.
 
@@ -190,10 +191,11 @@ Use the pairs in CSS as `transition: transform var(--m3-spatial-fast), opacity v
 | Bottom sheet | Up to 640px wide, 28px top corners, 32×4px handle | Same, with 56px of backdrop left visible. On medium it opens beside the rail (our choice) |
 | Text field | 56px high, 16px corners, no line; in use it shows the raised label and the caret (new in 2026) | Same, on `surface-container-lowest`. In use also a 2px `primary` ring, and a hint of it under the mouse (our choice) |
 | Navigation bar | 64px high, 56×32px indicator | Same |
-| Navigation rail | 96px wide, 56×32px indicator | Same |
+| Navigation rail | 96px wide, 56×32px indicator | Same. Four destinations and "More" on medium, all six from 840px |
+| Navigation rail, opened wider | The names stand beside the icons, items 56px high | Same, 220px wide. Only from 1320px, so the page keeps its room (our choice) |
 | Floating toolbar | 64px high, at least 16px from the edges, 48px targets. Not together with a navigation bar. When the page scrolls it may stay, leave or fold | Same, in `primary-container` (the official "vibrant" colors). It stays |
 | Large button beside it (FAB) | 56, 80 or 96px, with 16, 20 or 28px corners and a 24, 28 or 36px icon | 80px, and 56px on screens under 360px |
-| Carousel | 28px corners, 8px gaps, 8px above and below, small items 40 to 56px wide. "Hero" is one large and one small item, "multi-browse" has a medium one too | Same. "Hero" below 720px. From 1064px on there is a fourth item |
+| Carousel | 28px corners, 8px gaps, 8px above and below, small items 40 to 56px wide. "Hero" is one large and one small item, "multi-browse" has a medium one too | Same. "Hero" below 720px. From 1160px on there is a fourth item |
 | Connected button group | 2px gaps, 8px inner corners, 4px when pressed, round when selected | Same, 48px high |
 | Loading indicator | 48px container, 38px shape | Same; larger inside the large button. The timing is our choice |
 

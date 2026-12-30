@@ -2,6 +2,47 @@
 
 Newest first.
 
+## Google's icons, and a rail on computers (30 December 2026)
+
+On the branch `m3e-icons-rail`, from `main` (`d3c6abe`). Not merged and not deployed.
+
+### 1. What is new
+
+| | Before | Now |
+| --- | --- | --- |
+| Icons | Thin lines, drawn for another set. A selected one was the same line, filled in | Google's Material Symbols, rounded, weight 600. What is selected, and what stands on a form, has the filled one |
+| Navigation from 840px | Names in a row in the header | A rail of 96px at the left edge with all six destinations, an icon over each name |
+| The same from 1320px | | A menu button above them opens the rail to 220px, with the names beside the icons |
+| Header from 840px | Name, six links, tools | Name at the left; search, palette and theme at the right |
+
+- **The rail stays as it was left**, on every page and on the next visit. It has its width from the first frame.
+- **Nothing on the way loses its place.** The page has its new width at once and glides there. Each icon stays exactly where it was, only the names change sides. The line that is being read stays at its height.
+- **600 to 839px** has the same rail as before, with four destinations and "More". Phones keep their bar.
+- GitHub and LinkedIn are not in Google's set. Their logos are solid now, to match.
+
+### 2. What had to follow
+
+The page is 96px narrower beside the rail, or 220px. So every step that depends on the width comes 96px later: the wall of skills, the carousel, the months, the poster, the ends of the pages. The large titles follow the room they have, not the window. A tooltip in the rail stands beside its button, because below it, it covered "Home".
+
+### 3. Checks
+
+- **New in the browser suite:** the rail, open and closed, at ten sizes and on every page. Icons in place, reading place, next visit without a shift, keyboard, quick presses, tooltip.
+- **Once, by script:** every page at about 80 window sizes with the rail closed, and from 1320px with it open too. Nothing overlaps, is cut off or stands under a form. What it found is repaired.
+- 231 unit tests, lint, types and build pass, the whole browser suite in parts, and the loading screen's own test.
+- **Looked at:** all pages, light and dark; high contrast, print, large text, focus.
+- **Not done:** a real tablet or a touch screen on a laptop. Rows 51 and 52 of `DEVICE_TEST_SHEET.md`.
+
+### 4. Speed
+
+This version and `main`, in turn, five times each, medians. A processor 4 times slower, no slow network.
+
+| Largest part shown | Before | Now |
+| --- | --- | --- |
+| Phone: Home, About, Skills | 488, 648, 364 ms | 500, 660, 400 ms |
+| Computer: Home, About, Skills | 740, 648, 752 ms | 728, 712, 880 ms |
+
+Single runs of one version differ by more than that. The time the page was busy went up on one page and down on others. CLS is 0. The icons are about 7.5 KB more to load. Opening the rail keeps such a slow computer busy for 0.12 to 0.18 seconds before it moves.
+
 ## A wrong address marks nothing (30 December 2026)
 
 On the branch `m3e-pages`, after it had been merged into `main`. Not in `main` and not deployed.

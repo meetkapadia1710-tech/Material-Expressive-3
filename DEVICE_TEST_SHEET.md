@@ -6,7 +6,7 @@ Run this ordered checklist on the live site, https://meet-material-portfolio.ver
 
 Record **Pass / Fail** and attach or name a **Screenshot** for each row.
 
-Everything below is on the live site, so no preview and no login is needed. Rows 12, 13, 20 and 26 describe pages as they were before. Leave them out: rows 37, 39, 32 and 31 take their place.
+Everything below is on the live site, so no preview and no login is needed. Only rows 51 and 52 at the end are not there yet. Rows 12, 13, 20 and 26 describe pages as they were before. Leave them out: rows 37, 39, 32 and 31 take their place.
 
 ---
 
@@ -123,3 +123,14 @@ On the live site since 30 December 2026, together with the tiles of row 19. Leav
 | 48 | `/achievements` (**GitHub**) | **The year in shapes:** The months grow in one after the other, once and without a stutter, and the days follow as one wave. Tap a large dot: a ring marks the day and its text shows. All numbers are easy to read, light and dark, also with the phone held sideways. | | | |
 | 49 | `/achievements` (**Certifications**) | **Badges:** Press a badge: it becomes another form. Tap it: it unfolds into the certificate with its topics and documents. Close it: it folds up into the same badge. Open a document from there and come back. | | | |
 | 50 | The end of `/`, `/projects`, `/about`, `/skills`, `/achievements` and `/resume` | **The end in color:** The large form turns into its place while you scroll to it, without a stutter. Tap **Say hello**: the panel becomes the one of Contact, and the form the form there. Go back: you are at the end again. The bottom bar covers none of it. | | | |
+
+---
+
+## Google's icons, and the rail
+
+On the branch `m3e-icons-rail`, not on the live site yet.
+
+| # | URL Path | Check & What to Look For | iPhone (Safari) — Pass / Fail | Android (Chrome) — Pass / Fail | Screenshot |
+| --- | --- | --- | --- | --- | --- |
+| 51 | Every page | **Icons:** They are bold and round, and equally strong everywhere. In the bar, the selected one is filled. None is blurred or cut off. | | | |
+| 52 | A tablet, upright and sideways | **The rail:** Upright it has four destinations and **More**, sideways all six. Turn the tablet a few times: the page never stands under the rail. On a large tablet held sideways (from 1320px), tap the menu button: names and page glide, the icons stay. Reload: it is still open. | | | |
