@@ -175,7 +175,7 @@ export function ProjectCatalog({ entries }: { entries: readonly Project[] }) {
                 return (
                   <section key={status} aria-labelledby={`projects-${status}-heading`} hidden={!shown(projects)}>
                     <header data-motion-item>
-                      <h3 id={`projects-${status}-heading`}><Icon name={statusIcons[status]} />{copy.explorationLabels[status]}</h3>
+                      <h3 id={`projects-${status}-heading`}><Icon name={statusIcons[status]} filled />{copy.explorationLabels[status]}</h3>
                       <p>{status === "concept" ? copy.conceptNote : copy.prototypeNote}</p>
                     </header>
                     <ul className="m3-list">{projects.map((project) => <ExplorationRow key={project.slug} project={project} hidden={!visible.has(project.slug)} onPreview={openPreview} />)}</ul>

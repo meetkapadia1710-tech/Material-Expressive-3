@@ -58,7 +58,7 @@
 .stage-art { position: absolute; top: calc(-6 * var(--stage-unit)); right: calc(-9 * var(--stage-unit)); width: calc(46 * var(--stage-unit)); aspect-ratio: 1; color: var(--on-form); }
 .stage-form { position: absolute; inset: 0; background: var(--form); }
 .stage-mark { position: absolute; inset: 0; display: grid; place-items: center; font: 750 calc(13 * var(--stage-unit))/1 var(--display); letter-spacing: -.035em; user-select: none; pointer-events: none; }
-.stage-mark svg { width: 30%; height: 30%; stroke-width: 1.5; }
+.stage-mark svg { width: 30%; height: 30%; }
 /* It turns while the page scrolls away from it. On a layer of its own nothing is drawn again. */
 @media screen and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {

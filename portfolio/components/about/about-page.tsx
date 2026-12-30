@@ -42,7 +42,7 @@ function TopicPanel({ id, title, caption, items, note, className }: {
       <ul className="m3-list">
         {items.map((item) => (
           <li key={item.id} className="m3-list-item" data-reveal>
-            <span className={styles.icon} aria-hidden="true"><Icon name={item.icon} /></span>
+            <span className={styles.icon} aria-hidden="true"><Icon name={item.icon} filled /></span>
             <span className="m3-list-text"><span className={styles.itemTitle}>{item.name}</span><small>{item.supportingText}</small></span>
             {item.status ? <span className="m3-tag m3-tag--inset">{item.status}</span> : null}
           </li>
@@ -101,7 +101,7 @@ export function AboutPage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSt
           {copy.milestones.map((entry, index) => {
             const [color, form] = MILESTONES[index % MILESTONES.length];
             return (
-              <ColorTile key={entry.id} color={color} form={form} mark={<Icon name={entry.icon} />} aria-current={entry.current ? "step" : undefined}>
+              <ColorTile key={entry.id} color={color} form={form} mark={<Icon name={entry.icon} filled />} aria-current={entry.current ? "step" : undefined}>
                 <p className="tile-lead">{entry.dateLabel}{entry.current ? `, ${copy.currentLabel.toLowerCase()}` : null}<br />{entry.category}</p>
                 <h3>{entry.title}</h3>
                 <p className="tile-sub">{entry.organization}</p>
@@ -120,7 +120,7 @@ export function AboutPage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSt
         <ul className={styles.principles}>
           {copy.principles.map((principle, index) => (
             <li key={principle.id}>
-              <span className={styles.mark} aria-hidden="true"><MaterialForm name={PRINCIPLES[index % PRINCIPLES.length]} /><Icon name={principle.icon} /></span>
+              <span className={styles.mark} aria-hidden="true"><MaterialForm name={PRINCIPLES[index % PRINCIPLES.length]} /><Icon name={principle.icon} filled /></span>
               <h3>{principle.title}</h3>
               <p>{principle.dynamicSummary && leetCodeStats
                 ? principle.dynamicSummary(leetCodeStats.totalDisplay, leetCodeStats.easy.count, leetCodeStats.medium.count, leetCodeStats.hard.count)
@@ -138,7 +138,7 @@ export function AboutPage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSt
           {copy.campusCommunities.map((community, index) => {
             const [color, form] = CAMPUS[index % CAMPUS.length];
             return (
-              <ColorTile key={community.id} color={color} form={form} mark={<Icon name={community.icon} />} inside>
+              <ColorTile key={community.id} color={color} form={form} mark={<Icon name={community.icon} filled />} inside>
                 <h3>{community.name}</h3>
                 <p className="tile-sub">{community.period}</p>
                 <p>{community.description}</p>

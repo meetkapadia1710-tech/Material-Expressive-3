@@ -67,7 +67,7 @@
 .form { position: absolute; top: 0; left: 0; width: calc(46 * var(--unit)); aspect-ratio: 1; color: var(--on-form); }
 .outline { position: absolute; inset: 0; background: var(--form); }
 .mark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
-.mark svg { width: 34%; height: 34%; stroke-width: 1.5; }
+.mark svg { width: 34%; height: 34%; }
 /* Its top left corner is always there. What does not fit is cut off at the bottom or, in a narrow panel, at the right. */
 .picture { --picture-corner: 0; position: absolute; inset: auto var(--pad) 0 32px; aspect-ratio: var(--ratio); max-height: calc(100% - 44px); overflow: hidden; border-radius: 28px 28px 0 0; background: var(--color-surface-container); }
 .picture > button { height: 100%; }

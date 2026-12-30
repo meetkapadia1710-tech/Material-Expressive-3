@@ -19,7 +19,7 @@ export function AchievementTiles({ entries, icon, looks }: { entries: readonly A
         const documents = [...entry.documents ?? []];
         if (entry.url && !documents.some(({ url }) => url === entry.url)) documents.push({ label: copy.entryLinkLabel, url: entry.url });
         return (
-          <ColorTile key={entry.id} color={color} form={form} mark={<Icon name={icon} />}>
+          <ColorTile key={entry.id} color={color} form={form} mark={<Icon name={icon} filled />}>
             {entry.dateLabel || entry.timeConstraint ? <p className="tile-lead">{entry.dateLabel}{entry.dateLabel && entry.timeConstraint ? <br /> : null}{entry.timeConstraint}</p> : null}
             <h3>{entry.title}</h3>
             {entry.organization ? <p className="tile-sub">{entry.organization}</p> : null}

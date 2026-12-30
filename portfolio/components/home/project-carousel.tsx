@@ -28,7 +28,7 @@ const ProjectItem = memo(function ProjectItem({ project }: { project: Project })
         <div className="carousel-picture" data-carousel-part="picture" {...(media ? projectPart(project.slug, "picture") : {})}>
           {media ? <ProjectMediaThumb media={media} sizes={mediaSizes} className="project-thumb-img" /> : (
             <div className="carousel-art" data-carousel-part="art" aria-hidden="true" {...projectPart(project.slug, "shape")}>
-              <MorphingShape className="project-art-shape" {...shape}><Icon name={projectIcon(project)} /></MorphingShape>
+              <MorphingShape className="project-art-shape" {...shape}><Icon name={projectIcon(project)} filled /></MorphingShape>
             </div>
           )}
         </div>

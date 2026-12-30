@@ -42,7 +42,7 @@
 .hello:focus-visible .form::after { opacity: var(--m3-state-focus); }
 .hello:active .form::after { opacity: var(--m3-state-press); }
 .label { position: relative; display: grid; justify-items: center; gap: .3em; }
-.label svg { width: 1.45em; height: 1.45em; stroke-width: 1.9; }
+.label svg { width: 1.45em; height: 1.45em; }
 /* It turns into its place while the page scrolls to its end, as the one at the top turns away. Never drawn again: it is a layer of its own. */
 @media screen and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {

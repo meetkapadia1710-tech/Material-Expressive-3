@@ -53,7 +53,7 @@ function Show({ project, picture, own = false, children }: { project: Project; p
       <span className={styles.ground} data-decoration aria-hidden="true" {...projectPart(project.slug, "shape")}>
         <span className={styles.form} data-lean="24">
           {own ? <StageForm form={form} change={change} /> : <MaterialForm className={styles.outline} name={form} change={change} />}
-          {picture ? null : <span className={styles.mark} data-lean-still><Icon name={projectIcon(project)} /></span>}
+          {picture ? null : <span className={styles.mark} data-lean-still><Icon name={projectIcon(project)} filled /></span>}
         </span>
       </span>
       {picture ? <div className={styles.picture} style={{ "--ratio": ratioOf(picture) } as CSSProperties} {...projectPart(project.slug, "picture")}>{children}</div> : null}

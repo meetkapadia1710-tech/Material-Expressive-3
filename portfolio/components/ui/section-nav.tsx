@@ -159,7 +159,7 @@ export function SectionNav({ sections, label, variant = "row", progress = false,
                   choose(index);
                 }}
               >
-                {icon ? <Icon name={icon} /> : null}
+                {icon ? <Icon name={icon} filled={active === id} /> : null}
                 <span className={styles.label} data-label={title}>{title}</span>
               </a>
             </li>

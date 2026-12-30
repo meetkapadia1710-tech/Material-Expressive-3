@@ -33,7 +33,7 @@ export function Stage({ page, form, change, icon, mark, as: Box = "div", growing
         <FormOutlines names={[form]} size={2000} />
         <span className="stage-art" data-lean="24" {...partOf("shape")}>
           <StageForm form={form} change={change} />
-          <span className="stage-mark" data-lean-still>{icon ? <Icon name={icon} /> : mark}</span>
+          <span className="stage-mark" data-lean-still>{icon ? <Icon name={icon} filled /> : mark}</span>
         </span>
       </span>
       {children}

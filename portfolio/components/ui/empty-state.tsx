@@ -13,7 +13,7 @@ export function EmptyState({ icon, title, text, as: Heading = "h2", children }: 
 }) {
   return (
     <div className="m3-empty">
-      <MorphingShape className="m3-empty-shape" shape="circle" viewShape="cookie" morphOnView><Icon name={icon} /></MorphingShape>
+      <MorphingShape className="m3-empty-shape" shape="circle" viewShape="cookie" morphOnView><Icon name={icon} filled /></MorphingShape>
       <Heading>{title}</Heading>
       <p>{text}</p>
       {children ? <div className="m3-empty-actions" data-whole>{children}<span data-whole-end hidden /></div> : null}

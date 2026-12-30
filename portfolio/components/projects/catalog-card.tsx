@@ -66,7 +66,7 @@ export const CatalogCard = memo(function CatalogCard({ project, size, third = fa
       ) : (
         <div className={`project-media ${styles.media}`}>
           <div className={`project-art ${styles.art}`} aria-hidden="true" {...projectPart(project.slug, "shape")}>
-            <MorphingShape className="project-art-shape" shape={projectShape(project)} hoverShape="blob" focusShape="blob" pressShape="scalloped"><Icon name={projectIcon(project)} /></MorphingShape>
+            <MorphingShape className="project-art-shape" shape={projectShape(project)} hoverShape="blob" focusShape="blob" pressShape="scalloped"><Icon name={projectIcon(project)} filled /></MorphingShape>
           </div>
         </div>
       )}
@@ -98,7 +98,7 @@ export const ExplorationRow = memo(function ExplorationRow({ project, hidden, on
   const opens = !hasProjectDetails(project) ? null : project.visibility === "public" ? "page" : "preview";
   const content = <>
     <span className={styles.rowIcon} aria-hidden="true" data-project-accent={project.slug} {...projectPart(project.slug, "shape")}>
-      <MorphingShape className={styles.rowShape} plain shape="circle" hoverShape="cookie" focusShape="cookie" pressShape="roundedSquare">{project.status ? <Icon name={statusIcons[project.status]} /> : null}</MorphingShape>
+      <MorphingShape className={styles.rowShape} plain shape="circle" hoverShape="cookie" focusShape="cookie" pressShape="roundedSquare">{project.status ? <Icon name={statusIcons[project.status]} filled /> : null}</MorphingShape>
     </span>
     <span className={`m3-list-text ${styles.rowText}`}>
       <ProjectName project={project} />

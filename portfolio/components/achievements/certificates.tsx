@@ -19,7 +19,7 @@ function CertificateDialog({ certificate, source, onClose }: { certificate: Cert
   return (
     <FormDialog
       id="certificate-title" open={Boolean(certificate)} source={source} onClose={onClose} closeLabel={copy.closeCertificate}
-      form={shown.form} color={styles.tone} tone={shown.tone} mark={<Icon name="school" />}
+      form={shown.form} color={styles.tone} tone={shown.tone} mark={<Icon name="school" filled />}
       title={shown.title} supporting={[shown.organization, shown.dateLabel].filter(Boolean).join(" · ")}
     >
       <AchievementDetails entry={shown} />
@@ -47,7 +47,7 @@ export function Certificates({ certificates }: { certificates: readonly Certific
               onClick={({ currentTarget }) => { opener.from(currentTarget, currentTarget, [change, form]); setOpen(certificate); }}
             >
               <MaterialForm className={styles.form} name={form} change={change} />
-              <Icon name="school" />
+              <Icon name="school" filled />
               {year ? <span>{year}</span> : null}
             </button>
             <h3>{title}</h3>

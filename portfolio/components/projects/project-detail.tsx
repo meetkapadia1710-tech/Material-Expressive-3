@@ -62,7 +62,7 @@ export function ProjectDetail({ project, previous, next }: { project: Project; p
             {content.features.map((feature, index) => (
               <li key={feature} data-long={feature.length > 90 || undefined} data-reveal>
                 <p>{feature}</p>
-                <span aria-hidden="true"><MaterialForm name={featureForm(index)} /><Icon name={featureIcon(project, index)} /></span>
+                <span aria-hidden="true"><MaterialForm name={featureForm(index)} /><Icon name={featureIcon(project, index)} filled /></span>
               </li>
             ))}
           </ul>

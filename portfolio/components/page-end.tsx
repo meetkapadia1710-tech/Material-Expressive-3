@@ -49,7 +49,7 @@ export function PageEnd({ colors, form, change, text }: EndLook) {
       <Link className={styles.hello} href="/contact" data-lean="24">
         <span className={styles.face} {...contactPart("shape")}>
           <span className={styles.art} data-lean-part><MaterialForm className={styles.form} name={form} change={change} /></span>
-          <span className={styles.label}><Icon name="mail" />{siteCopy.end.action}</span>
+          <span className={styles.label}><Icon name="mail" filled />{siteCopy.end.action}</span>
         </span>
       </Link>
       <span data-whole-end hidden />

@@ -84,7 +84,7 @@ const SkillTile = memo(function SkillTile({ item, detail, look, tone, off, away,
       {detail && projects ? (
         <button type="button" className={styles.tile} style={place} aria-haspopup="dialog" aria-label={[item.name, item.level, copy.projectsLabel(projects)].filter(Boolean).join(", ")} onClick={(event) => onOpen({ ...detail, ...item, form, tone }, look, event.currentTarget)}>
           <MaterialForm className={styles.form} name={form} change={change} />{words}
-          <span className={styles.projects}>{" "}<Icon name="layers" />{projects}</span>
+          <span className={styles.projects}>{" "}<Icon name="layers" filled />{projects}</span>
         </button>
       ) : <span className={styles.tile} style={place}><MaterialForm className={styles.form} name={form} />{words}</span>}
     </li>
@@ -199,7 +199,7 @@ export function SkillsExplorer({ categories, looks, leetCodeStats = null }: {
     <div className={styles.summary} data-whole>
       <p role="status" aria-live="polite" aria-atomic="true"><RollingText>{copy.resultsLabel(count, total)}</RollingText></p>
       {filtered ? <button type="button" className="button button-text button--small m3-state" onClick={() => { triggerFeedback("toggle"); clearAll(); }}>{interfaceCopy.clearFilters}</button> : null}
-      <p className={styles.legend}><Icon name="layers" />{copy.projectsLegend}</p>
+      <p className={styles.legend}><Icon name="layers" filled />{copy.projectsLegend}</p>
       <span data-whole-end hidden />
     </div>
 

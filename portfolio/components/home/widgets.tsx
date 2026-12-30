@@ -65,7 +65,7 @@ export function Widgets({ leetCodeStats, contributions }: { leetCodeStats: LeetC
             </div>
             {/* The whole widget is the link. */}
             <Link className="widget-mail" href={homeCopy.contactCta.href} aria-label={homeCopy.contactCta.label} data-tooltip={homeCopy.contactCta.label}>
-              <span><MaterialForm name="cookie9" change="softBurst" className="widget-form" /><Icon name="mail" /></span>
+              <span><MaterialForm name="cookie9" change="softBurst" className="widget-form" /><Icon name="mail" filled /></span>
             </Link>
           </li>
         ) : null}

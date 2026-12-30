@@ -19,7 +19,7 @@
 .badge:focus-visible { border-radius: 28%; }
 /* The name below it can be pressed as well. */
 .badge::after { content: ""; position: absolute; inset: 0; }
-.badge svg { width: calc(29 * var(--unit)); height: calc(29 * var(--unit)); stroke-width: 1.9; }
+.badge svg { width: calc(29 * var(--unit)); height: calc(29 * var(--unit)); }
 .form { position: absolute; z-index: -1; inset: 0 0 auto; aspect-ratio: 1; background: var(--strong); }
 .form::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity var(--m3-effects-fast); }
 @media (hover: hover) and (pointer: fine) { .badge:hover > .form::after { opacity: var(--m3-state-hover); } }

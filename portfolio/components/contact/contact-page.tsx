@@ -15,7 +15,7 @@ const [opening, idea] = copy.titleParts;
 const LinkMark = ({ icon }: { icon: IconName }) => (
   <span className={styles.mark}>
     <MorphingShape className={styles.markShape} plain shape="circle" hoverShape="cookie" focusShape="cookie" pressShape="clover" />
-    <Icon name={icon} />
+    <Icon name={icon} filled />
   </span>
 );
 

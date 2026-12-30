@@ -216,7 +216,7 @@ export function ThemeToggle() {
           setThemeChoice(option.value, event.currentTarget.closest<HTMLElement>(".theme-option"));
         }}
       />
-      <Icon name={option.icon} />
+      <Icon name={option.icon} filled={choice === option.value} />
       <span className="sr-only">{option.label}</span>
     </label>)}
   </fieldset>;
