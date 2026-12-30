@@ -34,14 +34,17 @@ The page is 96px narrower beside the rail, or 220px. So every step that depends 
 
 ### 4. Speed
 
-This version and `main`, in turn, five times each, medians. A processor 4 times slower, no slow network.
+This version and `main`, in turn, eleven times each, medians. A processor 4 times slower, no slow network.
 
 | Largest part shown | Before | Now |
 | --- | --- | --- |
-| Phone: Home, About, Skills | 488, 648, 364 ms | 500, 660, 400 ms |
-| Computer: Home, About, Skills | 740, 648, 752 ms | 728, 712, 880 ms |
+| Phone: Home, About, Skills | 360, 336, 424 ms | 416, 356, 328 ms |
+| Computer: Home, About, Skills | 560, 548, 492 ms | 372, 372, 440 ms |
+| Loading screen, pictures dropped on a computer 4 times slower | 12.8% | 13.0% |
 
-Single runs of one version differ by more than that. The time the page was busy went up on one page and down on others. CLS is 0. The icons are about 7.5 KB more to load. Opening the rail keeps such a slow computer busy for 0.12 to 0.18 seconds before it moves.
+CLS is 0. The new icons are about 7.5 KB more to load, and a page is 13 to 33 KB larger in all. Opening the rail keeps such a slow computer busy for 0.12 to 0.24 seconds before it moves.
+
+**The "⌘" in the search button cost more than all the rest.** From 840px that button shows its shortcut now. The site's font has no such sign, so the browser looked for it in every font of the computer: 70 to 150 ms more in the first layout, and the loading screen dropped 15 to 22% of its pictures instead of 11 to 14%. The sign is drawn now, as in the sheets (`<KeyText>`). `main` still has it as text in wide windows. The letters after it stay in the stylesheet: as text they would become part of the button's name.
 
 ## A wrong address marks nothing (30 December 2026)
 
