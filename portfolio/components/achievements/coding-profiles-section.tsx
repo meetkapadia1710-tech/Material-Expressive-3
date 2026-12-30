@@ -6,11 +6,11 @@ import type { ContentLink, LinkId } from "@/content/types";
 import { getAchievementsContent } from "@/lib/achievements";
 import type { CodingStatsBundle } from "@/lib/coding-stats";
 import { stampCodingStat } from "@/lib/coding-stats-core";
-import styles from "./achievements-page.module.css";
 import profileStyles from "./coding-profiles.module.css";
 import { LeetCodeWidget } from "./leetcode-widget";
 import { PlatformProfileCard } from "./platform-profile-card";
 import { Patterns } from "./patterns";
+import tileStyles from "./achievement-tiles.module.css";
 
 const STORAGE_KEY = "meet-portfolio:coding-stats:v1";
 const LATEST_SYNC_MS = 2600;
@@ -126,7 +126,7 @@ export function CodingProfilesSection({ codingProfiles, links, initialCodingStat
         <span data-whole-end hidden />
       </div>
     ) : null}
-    <div className={`${styles.practice} next-frame`} data-later="once">
+    <div className={`${tileStyles.practice} next-frame`} data-later="once">
       {leetCode?.patterns.length ? <Patterns patterns={leetCode.patterns} /> : null}
       {children}
     </div>

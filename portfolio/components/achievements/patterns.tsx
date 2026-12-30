@@ -1,16 +1,20 @@
+import { ColorTile, type TileColor } from "@/components/ui/color-tile";
 import { achievementsPageCopy as copy, type LeetCodePatternItem } from "@/content/achievements";
-import styles from "./achievements-page.module.css";
+import styles from "./achievement-tiles.module.css";
+
+const COLORS: readonly TileColor[] = ["primary", "secondary", "tertiary-soft", "primary-soft"];
 
 export function Patterns({ patterns }: { patterns: readonly LeetCodePatternItem[] }) {
   return (
-    <div className={styles.panel}>
+    <div className={styles.patterns}>
       <h3>{copy.patternsTitle}</h3>
-      <ul className="m3-list">
-        {patterns.map((pattern) => (
-          <li key={pattern.title} className="m3-list-item">
-            <span className="m3-list-text"><span className={styles.itemTitle}>{pattern.title}</span><small>{pattern.subtitle}</small></span>
-            <span className="m3-tag m3-tag--inset">{pattern.tag}</span>
-          </li>
+      <ul className="tiles">
+        {patterns.map((pattern, index) => (
+          <ColorTile key={pattern.title} color={COLORS[index % COLORS.length]}>
+            <h4>{pattern.title}</h4>
+            <p>{pattern.subtitle}</p>
+            <p>{pattern.tag}</p>
+          </ColorTile>
         ))}
       </ul>
     </div>

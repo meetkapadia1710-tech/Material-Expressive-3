@@ -1,40 +1,20 @@
-/* Everything on /achievements that is not a platform. The LeetCode panel is the hero
-   moment (coding-profiles.module.css), so this stays calm and flat. */
+/* What the parts of /achievements share: the links to them, their headings and what a certificate is about. */
 .nav { position: sticky; top: calc(var(--safe-top) + 8px); z-index: 20; width: fit-content; max-width: 100%; margin-inline: auto; box-shadow: var(--m3-elevation-2); }
 .section { margin-top: 64px; scroll-margin-top: 52px; }
 .nav + .section { margin-top: 32px; }
-.section > h2 { margin: 0 0 20px; font: var(--type-headline-medium); letter-spacing: var(--type-headline-tracking); }
+.section > h2 { margin: 0 0 20px; font: var(--type-headline-large); letter-spacing: var(--type-headline-tracking); }
 .hint { margin: -12px 0 24px; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
 /* It says what to press. */
 @media (scripting: none) { .hint { display: none; } }
 
-/* ---- Experience and hackathons ----------------------------------------------- */
-.cards { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.card {
-  display: grid;
-  grid-template-rows: subgrid;
-  grid-row: span 5;
-  min-width: 0;
-  padding: 24px;
-  border-radius: var(--shape-medium);
-  background: var(--color-surface-container);
-}
-.card :is(p, ul) { margin: 0; }
-.head { grid-row: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 4px; color: var(--color-on-surface-variant); font: var(--type-label-large); }
-.shape { display: grid; flex: none; place-items: center; width: 48px; height: 48px; background: var(--m3-selected-container); color: var(--color-primary); }
-.shape svg { width: 22px; height: 22px; }
-.title { grid-row: 2; }
-.title h3 { margin: 0; font: var(--type-title-large); letter-spacing: var(--type-title-tracking); text-wrap: balance; }
-.title p { margin-top: 4px; color: var(--color-primary); font: var(--type-label-large); }
-.text { grid-row: 3; max-width: 68ch; margin: 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
+/* ---- What a certificate is about, in its dialog ------------------------------- */
+.text { max-width: 68ch; margin: 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
 .tags, .documents { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.card .tags { grid-row: 4; align-content: start; margin-top: 4px; }
-.card .documents { grid-row: 5; align-content: start; gap: 8px; margin-top: 8px; }
 /* What can be opened is a filled chip. What can only be named has no container. */
 .documents :global(.m3-chip) { --chip-container: var(--color-surface-container-lowest); --chip-outline: transparent; --chip-content: var(--color-on-surface); max-width: 100%; padding-block: 6px; white-space: normal; text-align: start; }
 .documents svg { flex: none; width: 18px; height: 18px; color: var(--color-primary); }
 .document { display: flex; align-items: center; gap: 8px; min-height: 32px; padding-inline-end: 12px; font: var(--type-label-large); }
-/* Its hover tint is the color of the card, so its edge shows. */
+/* Its hover tint is the color of what is behind it, so its edge shows. */
 @media (hover: hover) and (pointer: fine) { .documents a:hover { --chip-outline: var(--color-outline-variant); } }
 /* What opens something gets round. */
 @media (prefers-reduced-motion: no-preference) {
@@ -44,42 +24,27 @@
   }
 }
 
-/* ---- Patterns and topics ------------------------------------------------------ */
-.practice { display: grid; gap: 8px; margin-top: 8px; contain-intrinsic-block-size: clamp(700px, calc(1240px - 100vw), 920px); }
-.panel { min-width: 0; padding: 24px; border-radius: var(--shape-medium); background: var(--color-surface-container); }
-.panel h3 { margin: 0 0 16px; font: var(--type-title-medium); letter-spacing: var(--type-title-tracking); }
-.itemTitle { font: var(--type-title-small); }
-
 /* ---- When the numbers were fetched -------------------------------------------- */
 .sync { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0; color: var(--color-on-surface-variant); font: var(--type-body-small); }
 
 @media (--expanded) {
-  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .practice { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
-  .card { padding: 28px; }
-  /* As high as the chips in the card next to it. */
+  /* As high as the chips beside it. */
   .document { min-height: var(--touch-target); }
-  /* One card on its own takes the row, with its documents on the other side. */
-  .card:first-child:nth-last-child(2) { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; column-gap: 40px; }
-  .card:first-child:nth-last-child(2) .documents { grid-area: 1 / 2 / -1; flex-direction: column; justify-content: center; margin: 0; }
-  .card:first-child:nth-last-child(2) .document { min-height: 32px; }
-  .practice > :only-child { grid-column: 1 / -1; }
 }
 @media (--compact) {
   .section { margin-top: 48px; }
-  .card, .panel { padding: 20px 16px; }
-  .panel :global(.m3-list-item):has(:global(.m3-tag)) { flex-wrap: wrap; gap: 8px; padding-block: 12px; }
-  .panel :global(.m3-list-item):has(:global(.m3-tag)) :global(.m3-list-text) { flex-basis: 100%; }
 }
 /* Sections far below the first screen are laid out when they come near it. Until then
    they take their measured height, so the page keeps its length. */
 @media (--below-expanded) {
   @supports (content-visibility: auto) and (overflow-clip-margin: 1px) {
-    .later { contain-intrinsic-block-size: auto 354px; }
-    .later:global(#achievement-hackathons) { contain-intrinsic-block-size: auto clamp(680px, calc(1290px - 102vw), 1034px); }
+    .later { contain-intrinsic-block-size: auto calc(886px - 61vw); }
+    .later:global(#achievement-hackathons) { contain-intrinsic-block-size: auto max(977px, 1850px - 114vw); }
     .later:global(#achievement-certifications) { contain-intrinsic-block-size: auto calc(82px + 114vw); }
     .later:global(#achievement-github) { contain-intrinsic-block-size: auto max(1235px, 2440px - 172vw); }
     @media (--compact) {
+      .later { contain-intrinsic-block-size: auto clamp(395px, calc(640px - 48vw), 494px); }
+      .later:global(#achievement-hackathons) { contain-intrinsic-block-size: auto clamp(980px, calc(1400px - 72vw), 1160px); }
       .later:global(#achievement-certifications) { contain-intrinsic-block-size: auto calc(275px + 101vw); }
       .later:global(#achievement-github) { contain-intrinsic-block-size: auto calc(1110px + 111vw); }
     }

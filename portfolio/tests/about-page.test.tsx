@@ -78,7 +78,7 @@ test("the bio opens with its own first sentence", () => {
 test("one entry is marked as current, in words too, and a status is not repeated on every topic", () => {
   const html = render();
   assert.equal(html.match(/aria-current="step"/g)?.length, 1);
-  assert.equal(html.match(/<\/svg>Current</g)?.length, 1);
+  assert.equal(html.match(/<li [^>]*aria-current="step"[^>]*>.*?<p class="tile-lead">Late 2026, current<br\/>/g)?.length, 1);
   assert.equal(html.match(/Core Focus/g)?.length, 1);
   assert.equal(html.match(/In progress/g)?.length, 1);
 });

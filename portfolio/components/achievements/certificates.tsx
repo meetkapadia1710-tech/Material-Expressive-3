@@ -8,7 +8,6 @@ import { FormDialog } from "@/components/ui/form-dialog";
 import { achievementsPageCopy as copy } from "@/content/achievements";
 import type { Certificate } from "@/lib/certificate-looks";
 import { useDialogSource, type DialogSource } from "@/lib/grow-from-source";
-import { AchievementCards } from "./achievement-card";
 import { AchievementDetails } from "./achievement-details";
 import styles from "./certificates.module.css";
 
@@ -28,7 +27,7 @@ function CertificateDialog({ certificate, source, onClose }: { certificate: Cert
   );
 }
 
-/** Certificates as large badges with their year. Pressing one opens what it stands for. Without scripts nothing opens, so there they are cards. */
+/** Certificates as large badges with their year. Pressing one opens what it stands for. Without scripts nothing opens, so there they are tiles (achievements-page.tsx). */
 export function Certificates({ certificates }: { certificates: readonly Certificate[] }) {
   const root = useRef<HTMLUListElement>(null);
   const opener = useDialogSource();
@@ -59,6 +58,5 @@ export function Certificates({ certificates }: { certificates: readonly Certific
       <li data-whole-end hidden />
     </ul>
     <CertificateDialog certificate={open} source={opener} onClose={close} />
-    <noscript><AchievementCards entries={certificates} icon="school" shape="cookie" /></noscript>
   </>;
 }

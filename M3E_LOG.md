@@ -2,6 +2,55 @@
 
 Newest first.
 
+## Both together: m3e-bolder in m3e-pages (30 December 2026)
+
+The two entries below were made side by side, on the branches `m3e-bolder` and `m3e-pages`. Now `m3e-pages` has both. Merged on this computer only: not pushed, not in `main` and not deployed.
+
+### 1. Where the two met
+
+| | Now |
+| --- | --- |
+| Certificates | Badges, from `m3e-pages`. Without scripts a badge cannot open, so there they are tiles, from `m3e-bolder`, with every text and link |
+| Experience and hackathons | Tiles, from `m3e-bolder`. The old card had no use left and is gone |
+| GitHub, and the end of the pages | From `m3e-pages` |
+| Forms on Achievements | Each has one outline, in one place. Both parts had brought their own |
+| Room kept free for what is further down | Measured again on About and Achievements, 320 to 839px |
+
+Git found nine files with changes in the same places. Three more things only showed in the finished page or in the tests: a label that had moved, a helper that was there twice, and the next one.
+
+### 2. Every page had a stylesheet more
+
+The page ends and the tiles both belong to the stylesheet of all pages. With both in it, it passed about 111,000 characters, and from there on the build cuts it in two. So every page waited for three files instead of two. Neither branch could see that alone. The suite did.
+
+- The menu and the loading indicator have files of their own now and come with their part, as the text field does. Only Projects has the one and only Contact the other. What only Home needs is in Home's file.
+- The colors of the tiles are written without repeating what dark mode and palettes made from one color have in common. All 90 pairs are the same as before.
+- It has 110,400 characters now, and every page waits for two files again. `M3E_MOTION.md` has the limit, under "One more stylesheet".
+
+### 3. Speed
+
+The version before the merge and this one, in turn, medians. A phone of 390 by 844px with a processor 4 times slower; the mouse wheel at 1440px.
+
+| | Before | Now |
+| --- | --- | --- |
+| From Home to Achievements, the longest time busy in one go | 172 ms | 176 ms |
+| From Home to About | 56 ms | 55 ms |
+| From Achievements to About | 58 ms | 49 ms |
+| Scrolling About and Achievements by finger, pictures dropped | 0 and 2 | 0 and 0 |
+| The same with the wheel | 0 and 0 | 0 and 0 |
+| First visit on slow 4G, largest part: Home, three series | 1068 to 1116 ms | 1112 to 1116 ms |
+| Projects, Contact, About | 1168, 980, 1028 ms | 1144, 992, 1052 ms |
+| Achievements, three series | 1020 to 1060 ms | 1064 to 1072 ms |
+
+CLS is 0 everywhere. The old version, served twice at the same time, differs from itself by 24 ms on Home and 40 ms on Achievements, so the first visit did not get slower by anything that can be measured. The work before the first picture, without a slow network, is the same: 364 ms on Home (before 358 and 374), 285 ms on Achievements (before 273 and 288). What has to arrive for it is 0.6 KB more on Home and 1.3 KB more on Achievements.
+
+### 4. Checks
+
+229 unit tests, lint, types and build. The loading screen's own test. The whole responsive suite in four parts on the last build, all passed, with the accessibility check (axe) on every page. The first run had found two things: the third stylesheet of section 2, and a check that still looked for the links on the old card. It looks at the links of the certificates now.
+
+By hand: About and Achievements whole at 390, 768 and 1440px, light and dark, and in two palettes of a visitor. Certificates with and without scripts. Every control on 19 pages can be pressed, at 390 and 1440px. Home, Projects, a project page, Skills, Contact and Résumé are the same as before the merge, pixel by pixel, in three sizes, light and dark, and so is the open menu. Held sideways, the suite finds what it found before in very low windows (next entry, section 3), and nothing new.
+
+**Seen on the way, not from this merge, and still open:** the 404 page can mark "Projects" in the navigation although the address has nothing to do with it. The server renders that page again once an hour, for the first wrong address that comes, and then shows it for all of them. If that one began with `/projects/`, "Projects" stays marked for an hour. `main` has the same code.
+
 ## Projects in their own color, a year in shapes, and a color to end with (30 December 2026)
 
 On the branch `m3e-pages`, from `m3e-preloader` (`3bdde0a`), so the new loading screen is in it too. Not pushed, not merged and not deployed. These are the three ideas from `SEND/ideas-next`. Their rules are in `M3E_RULES.md` and `M3E_MOTION.md`.
@@ -64,7 +113,53 @@ The suite learned two things: a label that only screen readers get is not cut of
 
 - Measured in Chrome with a slowed processor, not on a phone. Rows 46 to 50 in `DEVICE_TEST_SHEET.md` are for that.
 - The extra sideways mode of the suite (`--landscape`) finds the title of Home, Achievements, Contact and Résumé only partly on the first screen in windows of 320 to 430px that are 180 to 240px high. The version before has the same, so it was left.
-- The branch `m3e-bolder` starts from the same commit and gives experience and hackathons on Achievements another look. A trial merge has conflicts in nine places of six files. It left the certificates and GitHub alone, so nothing has to be decided there, only put together.
+
+## Bolder About and Achievements (30 December 2026)
+
+On the branch `m3e-bolder`, from `m3e-preloader` (`3bdde0a`). Not pushed, not merged and not deployed.
+
+### 1. What changed
+
+| | Before | Now |
+| --- | --- | --- |
+| Education | Beige cards, the CGPA as a line of numbers | The degree in the main color with the CGPA on a form, the two schools with their scores as large numbers |
+| Experience and milestones | A timeline with small marks and grey labels | Four large tiles of color, each with a form of Material's library in its corner. The timeline is gone |
+| How I build | Cards | Four forms with an icon, on the page itself. The daily environment in large type |
+| Campus | Cards with small shapes | Three tiles with a form each |
+| Patterns, DSA topics | A list and labels | Four tiles, and the topics in large type |
+| Experience, hackathons on Achievements | Beige cards | One wide tile and two large ones. The links are buttons in the color of the form |
+
+Every text is the one that was there, and so are the addresses of the sections. "Current" stands beside the date now. Certificates and GitHub activity are as before, because other work on them is under way.
+
+The colors are official roles. Which ones go together, the sizes and the motion are our choice. Dark mode and palettes made from one color have pairs of their own.
+
+### 2. What the checks found
+
+- In a teal palette the form was too close to its tile (below 3:1). The color of the page passed the test and looked like a bite taken out of the corner. Light palettes use `inverse-primary` now, dark ones the highest surface.
+- "Programming", "International" and "Photography" broke in the middle at some widths. No word breaks and none touches a form at 320 to 1920px; that is part of the suite now.
+- On paper, the round corners cut off the first letters.
+- The tile styles were a third style sheet for the page to wait for. They are in the main one now.
+- The overflow check knows that a tile cuts off its own form. What stands on the form still has to be inside.
+
+### 3. Results
+
+Medians of 3 runs on the slowed phone and 6 on the computer, both versions in turn. In Chrome without a graphics card.
+
+| | About before | About now | Achievements before | Achievements now |
+| --- | --- | --- | --- | --- |
+| Largest element, phone, processor 4 times slower | 540 ms | 564 ms | 296 ms | 336 ms |
+| Largest element, computer | 136 ms | 160 ms | 152 ms | 140 ms |
+| Frames dropped while scrolling, phone | 3.0 % | 0.7 % | 5.2 % | 6.7 % |
+| Frames dropped while scrolling, computer | 0 % | 0 % | 0 % | 0 % |
+| CLS | 0 | 0 | 0 | 0 |
+
+The differences are smaller than those between two runs of the same version. Some runs stalled, in both versions: other programs were busy. In a freshly started browser, eight times each, both dropped at most 1 %.
+
+### 4. Checks
+
+212 unit tests, two of them new (the color pairs in all palettes, one outline for each form), lint, types and build. The loader's own test passes. The responsive suite in 11 parts, three at a time, on the final build: nine passed. The carousel missed one of three quick presses once, and passed three times out of three when repeated. The new tile check scrolled before the page's script had started; it waits for that now and passed nine times out of nine. Print, forced colors and a phone held sideways were looked at in Chrome.
+
+Not checked: real phones. Row 19 of `DEVICE_TEST_SHEET.md` is new.
 
 ## The loading screen becomes the poster (30 December 2026)
 

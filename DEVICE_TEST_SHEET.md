@@ -39,7 +39,7 @@ The motions were tested on a computer, in Chrome and in the engines of Safari an
 | 16 | `/projects` | **Filtering:** Open **Filters**, choose a status, show the results. Then tap **Clear filters** on the page, and do the same a few times quickly. The cards travel, grow in and shrink away. In the end nothing overlaps and the number of results is right. | | | |
 | 17 | `/projects` (**Filters**) and **More** | **Sheets by finger:** Pull a sheet down a little and let go: it springs back. Throw it down: it leaves with your speed. Throw it again and catch it on its way: it stays under your finger and can be pushed back up. After it has closed, the first tap on the page works. | | | |
 | 18 | `/projects/repograde` | **Project page:** While you scroll, the row of sections marks the one you are reading. Tap a section: it goes straight there. Tap a screenshot: it opens out of its place, follows your swipe, and returns when you close it. At the end, tap the next project: its page comes from that side. | | | |
-| 19 | `/about` | **Timeline:** Scroll down slowly. The line fills, and each shape grows from a ring into its full form when the line reaches it, the current entry most of all. Scroll up: it goes back. *Before iOS 26 the whole line is filled from the start.* | | | |
+| 19 | `/about`, `/achievements` | **Color tiles:** Scroll down slowly. Each tile rises into place and its shape opens with it, once. No word touches a shape, also with large system text. The two buttons on the first hackathon open GitHub and the project. | | | |
 | 20 | `/skills` | **Skill chips:** Tap **TypeScript**: the chip grows into the list of its projects. Close it: the list returns to the same chip. Double-tap a chip: the list opens and stays open, and no project opens by itself. | | | |
 | 21 | `/achievements` | **Ring and calendar:** The ring grows once, part after part. Tap **Easy**, **Medium**, **Hard** and **All**: ring, bars and number move together, and **the bottom bar stays where it is**. Scroll to the calendar: it comes in as one wave. Tap a day: it is marked and its text shows. | | | |
 | 22 | `/contact` | **Form:** Tap a field: its label moves up, a ring shows which field is in use, and nothing else moves. Tap **Send Message** with empty fields: the errors fade in, and the form does not move, also with the keyboard open. *Only if you want to send yourself a real message:* the button closes to a circle and becomes the check mark. Then see if the message has arrived. | | | |
@@ -114,7 +114,7 @@ Measured on a computer that was slowed down. Only a phone in the hand can tell w
 
 ## Projects in their own color, the year in shapes, and the end of a page
 
-Not on the live site yet: this is on the branch `m3e-pages`. Once it is live, leave out the heatmap in row 11 and the last sentence of row 18, rows 48 and 47 take their place. On a computer, all of it passed in Chrome with simulated touch, and it was looked at in the engines of Safari and Firefox.
+Not on the live site yet: this and the tiles of row 19 are on the branch `m3e-pages`. Once they are live, leave out the heatmap in row 11 and the last sentence of row 18, rows 48 and 47 take their place. On a computer, all of it passed in Chrome with simulated touch, and it was looked at in the engines of Safari and Firefox.
 
 | # | URL Path | Check & What to Look For | iPhone (Safari) — Pass / Fail | Android (Chrome) — Pass / Fail | Screenshot |
 | --- | --- | --- | --- | --- | --- |

@@ -95,3 +95,24 @@ test("the words on the color, on the form and on the buttons can be read in ever
     assert.ok(contrast(stage, form) >= 1.2, `${page}: the form on the color, ${theme} ${palette} ${stage} ${form}`);
   }
 });
+
+test("the words on every tile and on its form can be read in every palette, and the form stands out", () => {
+  const rules = colorRules("styles/tiles.css");
+  for (const look of palettes) for (const color of ["primary", "secondary", "tertiary", "primary-soft", "tertiary-soft"]) {
+    const { theme, palette } = look;
+    const pair = colorsIn(rules.filter(({ selector }) => selector.includes(`data-tile="${color}"`)), look);
+    const [tile, onTile, form, onForm] = ["--tile", "--on-tile", "--tile-form", "--on-tile-form"].map((name) => pair[name]);
+    assert.ok(contrast(tile, onTile) >= 4.5, `${color}: words, ${theme} ${palette} ${tile} ${onTile}`);
+    assert.ok(contrast(form, onForm) >= 4.5, `${color}: what is on the form, ${theme} ${palette} ${form} ${onForm}`);
+    assert.ok(contrast(tile, form) >= 3, `${color}: the form on the tile, ${theme} ${palette} ${tile} ${form}`);
+  }
+});
+
+test("each form has one outline on a page, and every form that is shown has one", () => {
+  for (const [page, element] of Object.entries(pages)) {
+    const html = renderToStaticMarkup(element);
+    const outlines = [...html.matchAll(/<clipPath id="form-(\w+)"/g)].map(([, name]) => name);
+    assert.equal(new Set(outlines).size, outlines.length, `${page}: ${outlines}`);
+    for (const [, name] of html.matchAll(/clip-path:url\(#form-(\w+)\)/g)) assert.ok(outlines.includes(name), `${page}: ${name}`);
+  }
+});

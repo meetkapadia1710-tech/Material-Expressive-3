@@ -8,6 +8,7 @@
 @import "../styles/project-card.css";
 @import "../styles/kit.css";
 @import "../styles/stage.css";
+@import "../styles/tiles.css";
 @import "../styles/shell.css";
 @import "../styles/intro.css";
 
@@ -129,8 +130,6 @@ svg { flex-shrink: 0; }
 @media (hover: hover) and (pointer: fine) {
   .button-dark:hover { background: var(--color-surface-container-highest); color: var(--color-on-surface); }
 }
-.eyebrow { margin: 0 0 20px; display: flex; align-items: center; gap: 10px; font-size: var(--type-label-medium-size); font-weight: 650; letter-spacing: .09em; text-transform: uppercase; }
-.section-description { color: var(--color-on-surface-variant); font-size: var(--type-body-large-size); line-height: 1.7; max-width: 58ch; }
 
 @media (--compact) and (--short-window) {
   html:root { --bottom-bar-height: 52px; }
@@ -263,19 +262,8 @@ main:focus, main:focus-visible, #main-content:focus, #main-content:focus-visible
   ::view-transition-old(route-leave), ::view-transition-new(route-enter) { animation: none !important; }
 }
 
-/* Material 3 Expressive Skills Review Modal: Zero scrollbars & effective pointer interactions */
-
-/* The Home trace showed hundreds of offscreen layout objects during the intro. */
-.hero ~ section {
-  content-visibility: var(--skipped-sections, auto);
-  overflow-clip-margin: var(--interaction-headroom);
-  contain-intrinsic-block-size: auto 800px;
-}
 /* Measured, for phones and small tablets. */
 @media (--below-expanded) {
-  .hero ~ #selected-projects { contain-intrinsic-block-size: auto 735px; }
-  .hero ~ .skills-section { contain-intrinsic-block-size: auto max(740px, calc(1387px - 88vw)); }
-  .hero ~ .statement-section { contain-intrinsic-block-size: auto 250px; }
   .site-footer { contain-intrinsic-block-size: auto 259px; }
   /* In color, with the form to press. */
   .site-footer[data-later=""] { contain-intrinsic-block-size: auto calc(107vw - 37px); }
@@ -284,9 +272,6 @@ main:focus, main:focus-visible, #main-content:focus, #main-content:focus-visible
 @media (--compact) {
   .site-footer { contain-intrinsic-block-size: auto 244px; }
   .site-footer[data-later=""] { contain-intrinsic-block-size: auto min(85px + 137.5vw, 480px + 51vw); }
-}
-@supports not (overflow-clip-margin: 1px) {
-  .hero ~ section { content-visibility: visible; }
 }
 /* Skipped sections only have estimated heights, so a jump to an address lands
    off target. Opened at a section, a page lays every section out for real.

@@ -44,7 +44,8 @@ function inspectLayout() {
   const flags = { overflow: [], overlaps: [], small: [], clipped: [], covered: [], overlays: [] };
   const controls = [];
   const managedBounds = (element) => {
-    const parent = element.parentElement?.closest('[data-scroll-region], [data-decoration], .hero, footer [data-stage]');
+    // A tile cuts off its own form. What stands on the form has to be inside.
+    const parent = element.parentElement?.closest(element.matches('.tile-art, .tile-form') ? '.tile' : '[data-scroll-region], [data-decoration], .hero, footer [data-stage]');
     if (!parent) return null;
     const style = getComputedStyle(parent);
     const rect = parent.getBoundingClientRect();
@@ -1817,56 +1818,86 @@ async function verifyPhotoColors() {
   await page.context().close();
 }
 
-async function verifyTimeline() {
-  for (const kind of ['mouse', 'touch', 'reduced']) {
-    const touch = kind === 'touch';
-    const context = await browser.newContext({ viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: touch, hasTouch: touch, reducedMotion: kind === 'reduced' ? 'reduce' : 'no-preference' });
+/** A tile rises into place once and its form opens with it. Under a mouse the form turns, and nothing looks like a button. */
+async function verifyTiles() {
+  await Promise.all([['/about', '#about-experience', 'mouse'], ['/about', '#about-campus', 'touch'], ['/achievements', '#achievement-hackathons', 'touch'], ['/about', '#about-experience', 'reduced']].map(async ([route, section, kind]) => {
+    const touch = kind === 'touch', reduced = kind === 'reduced';
+    const context = await browser.newContext({ viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: touch, hasTouch: touch, reducedMotion: reduced ? 'reduce' : 'no-preference' });
     try {
-      await context.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+      await context.addInitScript((key) => {
+        sessionStorage.setItem(key, 'true');
+        window.opened = [];
+        addEventListener('animationstart', ({ animationName, target }) => { if (animationName === 'tile-form') window.opened.push(target); });
+      }, introKey);
       const page = await context.newPage();
-      await page.goto(base + '/about');
-      await page.waitForFunction((touch) => touch ? document.documentElement.dataset.touchRippleReady : document.querySelector('#about-experience [data-still]') || matchMedia('(prefers-reduced-motion: reduce)').matches, touch);
-      const entries = page.locator('#about-experience ol > li:has(> span > .shape-morph)');
-      const last = await entries.count() - 1;
-      const see = async (index, offset) => {
-        await entries.nth(index).evaluate((entry, by) => scrollTo({ top: entry.querySelector('.shape-morph').getBoundingClientRect().top + scrollY - innerHeight * 0.6 + by, behavior: 'instant' }), offset);
-        await page.waitForTimeout(300);
-        return entries.evaluateAll((items) => items.map((item) => {
-          const shape = item.querySelector('.shape-morph');
-          const line = getComputedStyle(item, '::after');
-          return { ring: getComputedStyle(shape, '::before').opacity === '1' && shape.parentElement.hasAttribute('data-ahead'), line: line.transform === 'none' ? 1 : new DOMMatrix(line.transform).d };
-        }));
-      };
-      for (const [index, offset] of [[0, -60], [1, -60], [last, 60], [1, -60], [0, -60]]) {
-        const reached = offset > 0 ? index + 1 : index;
-        const now = await see(index, offset);
-        if (kind === 'reduced') assert.ok(now.every(({ line }, place) => place === last || line === 1), 'Without motion the line is whole');
-        else {
-          assert.deepEqual(now.map(({ ring }) => ring), now.map((_, place) => place >= reached), `${kind}: the shapes at entry ${index}`);
-          assert.ok(now.every(({ line }, place) => place === last || (place < reached - 1 ? line === 1 : place < reached ? line > 0 : line === 0)), `${kind}: the line at entry ${index}: ${JSON.stringify(now)}`);
+      await page.goto(base + route, { waitUntil: 'load' });
+      const tiles = page.locator(`${section} .tile`);
+      const opened = () => tiles.evaluateAll((items) => items.map((item) => window.opened.filter((form) => item.contains(form)).length));
+      const count = await tiles.count();
+      assert.ok(count > 1 && (await opened()).every((times) => !times), `${route} ${kind}: nothing opens before it is seen`);
+      // Just before the tiles, until the script that lets them rise has begun: it marks what is still below.
+      if (!reduced) await page.waitForFunction((selector) => {
+        const part = document.querySelector(selector);
+        scrollTo({ top: part.getBoundingClientRect().top + scrollY - innerHeight * 1.1 + (performance.now() % 2), behavior: 'instant' });
+        return part.querySelector('[data-reveal-ready]');
+      }, section, { polling: 100 });
+      const see = async (index) => {
+        for (let step = 0; step < 60; step += 1) {
+          const there = await tiles.nth(index).evaluate((tile) => { const { top } = tile.getBoundingClientRect(); if (Math.abs(top - innerHeight * 0.4) < 200) return true; scrollBy({ top: Math.sign(top - innerHeight * 0.4) * 300, behavior: 'instant' }); return false; });
+          await page.waitForTimeout(60);
+          if (there) return;
         }
-      }
-      if (kind === 'reduced') assert.equal(await page.locator('#about-experience .shape-morph').evaluateAll((shapes) => shapes.filter((shape) => getComputedStyle(shape).transform !== 'none').length), 0, 'Without motion no shape is a ring');
-
-      // A community card opens nothing: its shape answers a finger, and nothing else does.
-      if (!touch) continue;
-      const card = page.locator('#about-campus li').first();
-      await card.scrollIntoViewIfNeeded();
-      const box = await card.boundingBox();
-      const look = () => card.evaluate((element) => [getComputedStyle(element.querySelector('.shape-morph')).clipPath, element.dataset.touchPressed]);
-      const [rest] = await look();
-      const cdp = await context.newCDPSession(page);
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] });
+        throw new Error(`${route} ${kind}: tile ${index} is not reached`);
+      };
+      for (let index = 0; index < count; index += 1) await see(index);
+      await page.waitForFunction((selector) => !document.querySelector(`${selector} [data-reveal-ready]`), section);
+      await see(0);
       await page.waitForTimeout(400);
-      const [pressed, mark] = await look();
-      assert.equal(mark, 'true');
-      assert.notEqual(pressed, rest, 'The shape answers');
+      assert.deepEqual(await opened(), Array(count).fill(reduced ? 0 : 1), `${route} ${kind}: each form opens once`);
+      const form = tiles.first().locator('.tile-form');
+      const look = () => form.evaluate((element) => getComputedStyle(element).transform);
+      assert.equal(await look(), 'none');
+      if (!touch) {
+        await tiles.first().hover();
+        await page.waitForTimeout(900);
+        assert.equal(await look() === 'none', reduced, `${kind}: the form under a mouse`);
+      }
+      assert.equal(await tiles.first().evaluate((tile) => getComputedStyle(tile).cursor), 'auto');
       assert.equal(await page.locator('.touch-ripple, .touch-state-layer').count(), 0);
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-      await cdp.detach();
     } finally { await context.close(); }
-  }
-  console.log('Timeline checks (line and shapes both ways, without motion, card that opens nothing) passed');
+  }));
+  // No word of a title breaks in the middle, and none touches a form, at any width.
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  try {
+    await context.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+    const page = await context.newPage();
+    for (const route of ['/about', '/achievements']) {
+      await page.goto(base + route, { waitUntil: 'load' });
+      await page.addStyleTag({ content: '[data-later] { content-visibility: visible !important; }' });
+      for (const width of [320, 360, 390, 430, 599, 600, 700, 768, 839, 840, 900, 1024, 1199, 1200, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        const wrong = await page.evaluate(() => [...document.querySelectorAll('.tile')].flatMap((tile) => {
+          const range = document.createRange(), found = [];
+          const form = tile.querySelector('.tile-form')?.getBoundingClientRect();
+          const walk = document.createTreeWalker(tile, NodeFilter.SHOW_TEXT);
+          while (walk.nextNode()) {
+            const node = walk.currentNode;
+            if (node.parentElement.closest('.sr-only, .tile-art')) continue;
+            for (const { index, 0: word } of node.data.matchAll(/[\p{L}\p{N}]+/gu)) {
+              range.setStart(node, index); range.setEnd(node, index + word.length);
+              const boxes = [...range.getClientRects()];
+              if (new Set(boxes.map(({ top }) => Math.round(top))).size > 1) found.push(`${word} breaks`);
+              // The corners of its square are empty.
+              if (form && boxes.some((box) => box.right > form.left + form.width * 0.08 && box.left < form.right && box.top < form.bottom - form.height * 0.08 && box.bottom > form.top)) found.push(`${word} is on the form`);
+            }
+          }
+          return found;
+        }));
+        assert.deepEqual(wrong, [], `${route} at ${width}px`);
+      }
+    }
+  } finally { await context.close(); }
+  console.log('Tile checks (forms open once, turn under a mouse, stay still without motion) passed');
 }
 
 /** A chip turns into its dialog and back. Filtering goes on from what is on the screen. The path is filled up to the current stage, once. */
@@ -2472,23 +2503,10 @@ async function verifyAchievementsMotion() {
       await page.waitForFunction(() => !dispatchEvent(new CustomEvent('portfolio:route-request', { detail: location.pathname, cancelable: true })));
       await verifyYear(page, kind);
 
-      if (!touch) {
-        const corner = (element) => getComputedStyle(element).borderRadius;
-        for (const [selector, opens] of [['ul[aria-label] a.m3-chip', true], ['ul[aria-label] li > span', false]]) {
-          const chip = page.locator(`main ${selector}`).first();
-          await chip.scrollIntoViewIfNeeded();
-          await page.mouse.move(2, 2);
-          await page.waitForTimeout(400);
-          const before = await chip.evaluate(corner);
-          await chip.hover();
-          await page.waitForTimeout(400);
-          assert.equal(await chip.evaluate(corner) !== before, opens && moves, `${kind}: only a chip that opens something changes its shape`);
-        }
-      }
       assert.deepEqual(await page.evaluate(() => ring.moved), [], `${kind}: nothing in the ring or the year shifts`);
     } finally { await context.close(); }
   }
-  console.log('Achievements motion (ring, new numbers, choices, section links, calendar, chips) checked');
+  console.log('Achievements motion (ring, new numbers, choices, section links, calendar) checked');
 }
 
 /** The months grow with what happened in them and stand in their panel. The days come in as one wave, and a marked one has its tooltip. */
@@ -2608,6 +2626,8 @@ const phoneSize = (width, height) => ({ viewport: { width, height }, isMobile: t
 
 /** Every certificate opens out of its badge and closes into it, in whatever way and however quickly. */
 async function verifyCertificates() {
+  /** How many without and how many with a link were looked at. */
+  const documents = [0, 0];
   for (const kind of ['touch', 'mouse', 'keyboard', 'reduced']) {
     const { page, context, close } = await openWatched({ ...(kind === 'touch' ? phoneSize(390, 844) : {}), reducedMotion: kind === 'reduced' ? 'reduce' : 'no-preference' }, '/achievements');
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -2647,6 +2667,14 @@ async function verifyCertificates() {
         await copyId.click();
         await page.waitForFunction(() => navigator.clipboard.readText().then((text) => text.length > 12));
       }
+      if (kind === 'mouse' || kind === 'reduced') for (const item of await dialog.locator('ul[aria-label] > li > :is(a, span)').all()) {
+        const corner = async () => { await page.waitForTimeout(400); return item.evaluate((element) => [element.localName === 'a', getComputedStyle(element).borderRadius]); };
+        await page.mouse.move(2, 2);
+        const [opens, before] = await corner();
+        await item.hover();
+        assert.equal((await corner())[1] !== before, opens && kind === 'mouse', `${at}: only a document that can be opened changes its shape`);
+        documents[Number(opens)] += 1;
+      }
       if (!index) {
         const axe = await new AxeBuilder({ page }).include('dialog[open]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         assert.deepEqual(axe.violations.map(({ id }) => id), [], at);
@@ -2675,6 +2703,7 @@ async function verifyCertificates() {
     assert.ok(await page.evaluate(() => { const from = scrollY; scrollBy({ top: -300, behavior: 'instant' }); return scrollY < from; }), `${kind}: the page can be scrolled again`);
     await close(kind);
   }
+  assert.ok(documents.every(Boolean), `documents: ${documents}`);
   console.log('Certificates checked');
 }
 
@@ -3307,8 +3336,8 @@ try {
       catch (error) { failures.push(`The toolbar of a project: ${error.message}`); }
       try { await verifyPhotoColors(); }
       catch (error) { failures.push(`Colors from a photo: ${error.message}`); }
-      try { await verifyTimeline(); }
-      catch (error) { failures.push(`Timeline: ${error.message}`); }
+      try { await verifyTiles(); }
+      catch (error) { failures.push(`Tiles: ${error.message}`); }
       try { await verifyCarousel(); }
       catch (error) { failures.push(`The carousel: ${error.message}`); }
       try { await verifySkillWall(); }

@@ -5,7 +5,7 @@ import type { CodingStatsBundle } from "@/lib/coding-stats";
 import { formatAsOfDate } from "@/lib/coding-stats-core";
 import { getCachedGitHubStats, getGitHubStats, type GitHubStats, type GitHubStatsWithMeta } from "@/lib/github";
 import { getCachedGitHubCalendar, getGitHubCalendar, type GitHubCalendarData, type GitHubCalendarWithMeta } from "@/lib/github-calendar";
-import { AchievementSection } from "./achievement-card";
+import { AchievementSection } from "./achievement-section";
 import { GitHubYear } from "./github-year";
 import { GitHubYearLater } from "./github-year-later";
 import styles from "./github.module.css";

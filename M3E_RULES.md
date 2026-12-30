@@ -42,9 +42,11 @@ Never write a second version of anything in this table. If a part cannot do what
 | State layer on any other control | `m3-state` | `portfolio/styles/kit.css` |
 | Something that must finish closing before it goes away | `afterExit` | `portfolio/lib/after-exit.ts` |
 | Filter sheet | `<FilterSheet>` | `portfolio/components/shell/filter-sheet.tsx` |
-| Menu to pick one value | `<MaterialSelect>`: a chip that opens an M3 menu, with arrow keys and type-ahead | `portfolio/components/ui/material-select.tsx` |
+| Menu to pick one value | `<MaterialSelect>`: a chip that opens an M3 menu, with arrow keys and type-ahead. It brings its own styles | `portfolio/components/ui/material-select.tsx`, `portfolio/styles/menu.css` |
 | Search bar | `<SearchField>` | `portfolio/components/ui/search-field.tsx` |
 | The colored panel a page opens with | `<PageHeader>`: title, one line and a form. `<Stage>` when more stands on it. A new page needs a pair of colors of its own | `portfolio/components/ui/page-header.tsx`, `stage.tsx`, `portfolio/styles/stage.css` |
+| A list as large tiles of color | `<ColorTile>` in `<ul className="tiles">`, with a form in its corner or `inside`. `tile-lead`, `tile-sub`, `<TileWords>` and `<TileLinks>` are its small lines, words and documents. Five pairs of colors, our choice of pairs from official roles; a sixth goes into the contrast test too. Only for a few entries that stand for themselves: long lists stay calm | `portfolio/components/ui/color-tile.tsx`, `portfolio/styles/tiles.css` |
+| Many names that need no box each | `<WordFlow>` | `portfolio/components/ui/color-tile.tsx` |
 | The top of a project page, and the panel of the next project at its end | `<ProjectStage>` and `<NextProject>`, inside `<TurningForms as="nav">` | `portfolio/components/projects/project-stage.tsx` |
 | The color a page ends in | An entry in `pageEnds`: the pair of colors of the page, a form and the one it turns into. Without an entry the page gets the quiet footer | `portfolio/components/site-footer.tsx`, `page-end.tsx` |
 | A name as large as its room | `fitName(name, height)` gives the lines and the size | `portfolio/lib/name-lines.ts` |
@@ -61,7 +63,7 @@ Never write a second version of anything in this table. If a part cannot do what
 | Screenshot that opens large | `<ProjectPicture>` inside `<ProjectPictures>`. Always give the picture's width and height | `portfolio/components/projects/project-pictures.tsx` |
 | Project card that becomes its page | `projectPart(slug, part)` on the panel, shape, picture and title | `portfolio/lib/shared-project.ts` |
 | Text field | `<TextField>`, with label, supporting text, error and count. It brings its own styles | `portfolio/components/ui/text-field.tsx`, `portfolio/styles/text-field.css` |
-| Waiting, up to about five seconds | `<LoadingIndicator>` | `portfolio/components/ui/loading-indicator.tsx` |
+| Waiting, up to about five seconds | `<LoadingIndicator>`. It brings its own styles | `portfolio/components/ui/loading-indicator.tsx`, `portfolio/styles/loading-indicator.css` |
 | Nothing to show | `<EmptyState>`, with the way out as buttons. `page` when it is the whole page | `portfolio/components/ui/empty-state.tsx` |
 | Project card surface, picture and link | `.project-card`, `.project-media`, `.project-title-link` | `portfolio/styles/project-card.css` |
 | Colors of a project | `data-project-accent={project.slug}` on whatever stands for the project: card, page, row icon. The color comes from its `accentSeed` in `content/projects.ts`; run `npm run colors` after a change | `portfolio/lib/project-colors.ts`, `portfolio/styles/project-colors.css` |

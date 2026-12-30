@@ -11,94 +11,36 @@
 .bio > p { margin: 0; font: var(--type-body-large); line-height: 1.65; }
 .opening { display: block; margin-bottom: 20px; font: var(--type-headline-medium-emphasized); letter-spacing: var(--type-headline-tracking); text-wrap: pretty; }
 
-.period { color: var(--color-on-surface-variant); font: var(--type-label-large); }
-.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+/* ---- Tiles of color (styles/tiles.css) ---------------------------------------- */
+.page .section { margin-top: 56px; }
+.page .section > h2 { margin-bottom: 20px; font: var(--type-headline-large); letter-spacing: var(--type-headline-tracking); }
 
-/* ---- Education, experience and how I build ---------------------------------- */
-.background { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; margin-top: 48px; }
+.page .schools > .degree { --tile-art: 280px; justify-content: flex-end; min-height: 300px; padding-block: 36px; }
+.degree > .period { margin: 0 0 12px; font: var(--type-title-small); }
+.degree > :not(h3) { max-width: calc(100% - var(--tile-art) + 60px); }
+.score { z-index: 1; display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; }
+.score dt { font: var(--type-title-small); }
+.score dd { font: var(--type-hero-number); letter-spacing: var(--type-display-tracking); }
+.schools > .school { --tile-pad: clamp(24px, 2.8vw, 40px); justify-content: flex-start; }
+.school .schoolScore { margin-bottom: auto; padding-bottom: 28px; font: var(--type-tile-number); letter-spacing: var(--type-display-tracking); }
+.schools > .school h3 { font: var(--type-title-large); letter-spacing: var(--type-title-tracking); }
+.schools > .school p { margin-top: 8px; }
 
-.schools { display: grid; gap: 8px; }
-.degree, .school, .card, .campus li { border-radius: var(--shape-medium); background: var(--color-surface-container); }
-.degree { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4px 16px; padding: 24px; background: var(--m3-selected-container); }
-.degree > :not(.degreeShape, .score) { grid-column: 1; }
-.degree p { margin: 0; }
-.degree h3 { font: var(--type-headline-small); letter-spacing: var(--type-headline-tracking); }
-.degree .period { color: inherit; }
-.degreeShape { display: grid; grid-column: 1 / -1; place-items: center; width: 64px; height: 64px; margin-bottom: 20px; background: var(--color-primary); color: var(--color-on-primary); }
-.degreeShape svg { width: 28px; height: 28px; }
-.score { display: flex; grid-area: 2 / 2 / span 3; flex-direction: column-reverse; align-items: flex-end; }
-.score dt { font: var(--type-label-large); }
-.score dd { font: var(--type-stat-large); letter-spacing: var(--type-display-tracking); font-variant-numeric: tabular-nums; }
-.school { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 24px; }
-.school h3 { font: var(--type-title-small); }
-.school p { margin: 4px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
-.school .period { font: var(--type-label-medium); }
-.schoolScore { font: var(--type-title-medium); font-variant-numeric: tabular-nums; }
-
-/* One line runs from the first shape to the last, below them. */
-.timeline { --node: 48px; isolation: isolate; display: grid; gap: 8px; }
-.milestone { position: relative; display: grid; grid-template-columns: var(--node) minmax(0, 1fr); gap: 16px; }
-.milestone:not(:last-child)::before, .milestone:not(:last-child)::after { content: ""; position: absolute; z-index: -1; inset: 40px auto -48px calc(var(--node) / 2 - 1px); width: 2px; background: var(--color-outline-variant); }
-.milestone:not(:last-child)::after { background: var(--color-primary); }
-.node { position: relative; display: grid; justify-items: center; align-content: start; padding-top: 20px; }
-.nodeShape { display: grid; place-items: center; width: 36px; height: 36px; background: var(--m3-selected-container); color: var(--color-on-surface); }
-.nodeShape svg { width: 18px; height: 18px; }
-.milestone[data-current] .node { padding-top: 14px; }
-.milestone[data-current] .nodeShape { width: 48px; height: 48px; background: var(--color-primary); color: var(--color-on-primary); }
-.milestone[data-current] .nodeShape svg { width: 22px; height: 22px; }
-
-/* What stands above is the finished timeline: for a browser without scroll timelines, for
-   reduced motion and on paper. Everywhere else the line fills down to 60% of the screen
-   while the page scrolls, and each shape is a small ring until the line gets there. */
-@media screen and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .milestone::after { transform-origin: top; animation: fill linear both; animation-timeline: view(60% 40%); }
-  }
-}
-@keyframes fill { from { transform: scaleY(0); } }
-/* `data-ahead` goes when the line gets there (timeline.tsx), so without scripts there are no rings. */
-@media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  @supports (animation-timeline: view()) {
-    .milestone { --ring: .8; --node-spring: var(--m3-spatial-fast); }
-    .milestone[data-current] { --ring: .6; --node-spring: var(--m3-spatial-default); }
-    .nodeShape { position: relative; isolation: isolate; }
-    .nodeShape::before { content: ""; position: absolute; z-index: -1; inset: calc(2px / var(--ring)); background: var(--color-background); clip-path: var(--morph-view); transform: scale(.5); opacity: 0; }
-    .node:not([data-still]) .nodeShape { transition: clip-path var(--node-spring), transform var(--node-spring), background-color var(--m3-effects-default), color var(--m3-effects-default); }
-    .node:not([data-still]) .nodeShape::before { transition: transform var(--m3-spatial-default), opacity var(--m3-effects-fast); }
-    .node[data-ahead] .nodeShape { clip-path: var(--morph-view); transform: scale(var(--ring)); background: var(--color-outline-variant); color: var(--color-on-surface-variant); }
-    .node[data-ahead] .nodeShape::before { transform: none; opacity: 1; }
-  }
-}
-.card { padding: 24px; }
-.card h3 { font: var(--type-title-medium); letter-spacing: var(--type-title-tracking); }
-.card > p { margin: 8px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
-.card > .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 24px; margin: 0 0 8px; font: var(--type-label-large); }
-.meta > :first-child { color: var(--color-primary); }
-.card > .organization { margin-top: 4px; color: var(--color-on-surface); font: var(--type-label-large); }
-.card .tags { margin-top: 16px; }
-.card .documents { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 20px; }
-.documents li { display: flex; align-items: center; gap: 12px; font: var(--type-label-large); }
-.documents li > svg { flex: none; width: 20px; height: 20px; color: var(--color-on-surface-variant); }
-.documents small { display: block; color: var(--color-on-surface-variant); font: var(--type-label-medium); }
-
-.principles li:not([class]) { display: flex; gap: 16px; padding-block: 12px; }
-.principles li > svg { flex: none; width: 24px; height: 24px; color: var(--color-primary); }
-.principles h3 { font: var(--type-title-small); }
-.principles li p { max-width: 60ch; margin: 4px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
-.page .principles > h3 { margin: 16px 0 12px; }
-
-/* ---- Campus communities ----------------------------------------------------- */
-.campus, .topics { margin-top: 56px; }
-.campus ul { display: grid; gap: 8px; }
-.campus li { padding: 24px; }
-.campusShape { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 20px; background: var(--m3-selected-container); color: var(--color-primary); }
-.campusShape svg { width: 24px; height: 24px; }
-.campus h3 { font: var(--type-title-medium); letter-spacing: var(--type-title-tracking); }
-.campus p { margin: 8px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
-.campus .period { margin-top: 4px; font: var(--type-label-large); }
+.principles { display: grid; gap: 32px; }
+.principles li { --mark: var(--color-primary); --on-mark: var(--color-on-primary); }
+.principles li:nth-child(4n + 2) { --mark: var(--color-secondary); --on-mark: var(--color-on-secondary); }
+.principles li:nth-child(4n + 3) { --mark: var(--color-tertiary); --on-mark: var(--color-on-tertiary); }
+.principles li:nth-child(4n) { --mark: var(--color-inverse-surface); --on-mark: var(--color-inverse-on-surface); }
+.mark { display: grid; place-items: center; width: 88px; height: 88px; margin-bottom: 20px; color: var(--on-mark); }
+.mark > * { grid-area: 1 / 1; }
+.mark > span { width: 100%; height: 100%; background: var(--mark); }
+.mark > svg { z-index: 1; width: 32px; height: 32px; }
+.principles h3 { font: var(--type-title-large); letter-spacing: var(--type-title-tracking); }
+.principles p { max-width: 48ch; margin: 8px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-large); }
+.page .tools { margin: 48px 0 12px; font: var(--type-title-small); }
 
 /* ---- Learning and learnt ---------------------------------------------------- */
-.topics { display: grid; gap: 8px; }
+.topics { display: grid; gap: 8px; margin-top: 56px; }
 .panel { padding: 24px 8px 16px; border-radius: var(--shape-extra-large); background: var(--color-surface-container); }
 .learning { background: var(--m3-selected-container); }
 .panel > :is(h2, p) { padding-inline: 16px; }
@@ -114,38 +56,43 @@
 @media (width >= 600px) {
   .panel { padding: 32px 16px 24px; }
 }
-@media (--medium) {
-  /* Three narrow columns would break the names, so the icon moves to the side. */
-  .campus li { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 20px; }
-  .campus li > * { grid-column: 2; }
-  .campus li > .campusShape { grid-area: 1 / 1 / span 3; margin: 0; }
+@media (width >= 600px) {
+  .schools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .degree { grid-column: 1 / -1; }
+  .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 32px; }
 }
 @media (--expanded) {
-  .header { padding-block: 16px 28px; }
-  /* The timeline is the tallest of the three. The other two share the column beside
-     it and take up its full height, so neither side ends early. */
-  .background { grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr); gap: 48px 40px; margin-top: 64px; }
-  .experience { display: flex; grid-area: 1 / 2 / span 2; flex-direction: column; }
-  .timeline { flex: 1; }
-  .principles { display: flex; grid-area: 2 / 1; flex-direction: column; }
-  .principles > ul:not(.tags) { display: grid; flex: 1; align-content: space-between; }
-  .campus, .topics { margin-top: 72px; }
-  .campus ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .page .section, .topics { margin-top: 80px; }
+  .page .section > h2 { margin-bottom: 24px; }
+  .milestones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .campus { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Three beside each other: a long word needs the room. */
+  .campus > li { --tile-pad: clamp(24px, 2.8vw, 40px); }
   .topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@media (--large) {
+  .schools { grid-template-columns: 2fr 1fr 1fr; }
+  .degree { grid-column: auto; }
+  .principles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (--compact) {
+  .page .schools > .degree { --tile-art: 200px; min-height: 0; padding-block: 190px 28px; }
+  .degree > :not(h3) { max-width: none; }
+}
+@media print { .score { align-items: flex-start; } .score dd { font: var(--type-stat-small); } .mark { display: none; } }
 
 /* Measured heights for what waits below the first screen (`data-later`, styles/motion.css): medium windows, then phones. */
 @media (--medium) {
-  .education { contain-intrinsic-block-size: auto 493px; }
-  .experience { contain-intrinsic-block-size: auto 1070px; }
-  .principles { contain-intrinsic-block-size: auto 579px; }
-  .campus { contain-intrinsic-block-size: auto 522px; }
-  .learning, .learnt { contain-intrinsic-block-size: auto 440px; }
+  .section:global(#about-education) { contain-intrinsic-block-size: auto calc(958px - 38vw); }
+  .section:global(#about-experience) { contain-intrinsic-block-size: auto calc(2560px - 105vw); }
+  .section:global(#about-principles) { contain-intrinsic-block-size: auto clamp(789px, calc(1530px - 90vw), 1009px); }
+  .section:global(#about-campus) { contain-intrinsic-block-size: auto 1129px; }
+  .learning, .learnt { contain-intrinsic-block-size: auto 496px; }
 }
 @media (--compact) {
-  .education { contain-intrinsic-block-size: auto calc(765px - 47vw); }
-  .experience { contain-intrinsic-block-size: auto calc(2732px - 282vw); }
-  .principles { contain-intrinsic-block-size: auto calc(1065px - 80vw); }
-  .campus { contain-intrinsic-block-size: auto calc(914px - 29vw); }
-  .learning, .learnt { contain-intrinsic-block-size: auto calc(600px - 29vw); }
+  .section:global(#about-education) { contain-intrinsic-block-size: auto clamp(778px, calc(1140px - 70vw), 867px); }
+  .section:global(#about-experience) { contain-intrinsic-block-size: auto clamp(1680px, calc(2980px - 270vw), 2233px); }
+  .section:global(#about-principles) { contain-intrinsic-block-size: auto calc(1620px - 74vw); }
+  .section:global(#about-campus) { contain-intrinsic-block-size: auto clamp(1003px, calc(1500px - 100vw), 1184px); }
+  .learning, .learnt { contain-intrinsic-block-size: auto clamp(480px, calc(980px - 120vw), 600px); }
 }

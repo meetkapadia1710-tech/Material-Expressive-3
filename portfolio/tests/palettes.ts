@@ -29,7 +29,7 @@ export function colorRules(file: string) {
   const rules: { selector: string; colors: Record<string, string> }[] = [];
   postcss.parse(read(file)).walkRules((rule) => {
     const colors = Object.fromEntries((rule.nodes ?? []).flatMap((node) => node.type === "decl" && node.prop.startsWith("--") && node.value.includes("var(--color-") ? [[node.prop, node.value]] : []));
-    if (Object.keys(colors).length) rules.push({ selector: `${(rule.parent as Rule).selector ?? ""} ${rule.selector}`.trim(), colors });
+    if (Object.keys(colors).length) for (const root of (rule.parent as Rule).selectors ?? [""]) rules.push({ selector: `${root} ${rule.selector}`.trim(), colors });
   });
   return rules;
 }

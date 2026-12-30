@@ -25,20 +25,6 @@
   --m3-effects-slow: 300ms cubic-bezier(.34, .88, .34, 1);
 }
 
-
-.lanyard {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-.lanyard-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 /* For what is always below the first screen of a phone: laid out one frame after the first
    paint, so the first paint does not wait for it. It needs `contain-intrinsic-block-size`,
    its measured height for that one frame. */

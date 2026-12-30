@@ -3,6 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icon";
 import { triggerFeedback } from "@/lib/sound-engine";
+import "@/styles/menu.css";
 
 export interface MaterialSelectOption {
   value: string;

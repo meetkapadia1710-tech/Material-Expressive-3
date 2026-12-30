@@ -285,66 +285,6 @@
 .m3-search input::-webkit-search-cancel-button { display: none; }
 .m3-search:has(input:focus-visible) { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 
-/* ---- Loading indicator ----------------------------------------------------- */
-.m3-loading { display: grid; place-items: center; width: 48px; height: 48px; color: var(--color-primary); }
-.m3-loading > span { width: 38px; height: 38px; background: currentColor; clip-path: var(--shape-polygon-cookie); }
-@media (forced-colors: active) { .m3-loading > span { background: CanvasText; } }
-@media (prefers-reduced-motion: no-preference) {
-  .m3-loading { animation: m3-loading-turn 4.6s linear infinite; }
-  .m3-loading > span { animation: m3-loading-shape 3.9s cubic-bezier(.38, 1.21, .22, 1) infinite; }
-}
-@keyframes m3-loading-turn { to { transform: rotate(360deg); } }
-@keyframes m3-loading-shape {
-  0%, 100% { clip-path: var(--shape-polygon-cookie); }
-  16.6% { clip-path: var(--shape-polygon-diamond); }
-  33.3% { clip-path: var(--shape-polygon-clover); }
-  50% { clip-path: var(--shape-polygon-rounded-square); }
-  66.6% { clip-path: var(--shape-polygon-scalloped); }
-  83.3% { clip-path: var(--shape-polygon-blob); }
-}
-
-/* ---- Menu that picks one value; it opens from a chip ---------------------- */
-.m3-select { position: relative; display: inline-flex; flex: none; }
-.m3-select > .m3-chip { padding-inline-end: 12px; }
-.m3-select > .m3-chip[aria-expanded="true"] { border-radius: calc(var(--touch-target) / 2); }
-.m3-select > .m3-chip svg { width: 20px; height: 20px; transition: transform var(--m3-spatial-fast); }
-.m3-select > .m3-chip[aria-expanded="true"] svg { transform: rotate(180deg); }
-.m3-select > .m3-menu {
-  position: absolute;
-  inset: calc(100% + 4px) auto auto 0;
-  z-index: 30;
-  display: none;
-  gap: 2px;
-  width: max-content;
-  min-width: 100%;
-  max-width: min(320px, calc(100vw - 32px));
-  max-height: min(420px, 60dvh);
-  margin: 0;
-  padding: 4px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border-radius: var(--shape-large);
-  background: var(--color-surface-container);
-  color: var(--color-on-surface);
-  box-shadow: var(--m3-elevation-2);
-  list-style: none;
-  transform-origin: top left;
-}
-.m3-select > .m3-menu[data-open] { display: grid; }
-.m3-menu-item { display: flex; align-items: center; gap: 12px; min-height: var(--touch-target); padding: 0 16px 0 12px; border-radius: var(--shape-medium); font: var(--type-body-medium); cursor: pointer; }
-.m3-menu-item svg { flex: none; width: 20px; height: 20px; visibility: hidden; }
-.m3-menu-item[aria-selected="true"] { background: var(--m3-selected-container); color: var(--color-primary); font-weight: 650; }
-.m3-menu-item[aria-selected="true"] svg { visibility: visible; }
-/* The keyboard's place in the menu; the pointer moves it too. */
-.m3-menu-item[data-active]::before { opacity: var(--m3-state-focus); }
-@media (prefers-reduced-motion: no-preference) {
-  /* Out of the chip's lower corner, and back into it. */
-  .m3-menu { opacity: 0; transform: translateY(-12px) scale(.7); transition: transform var(--m3-spatial-fast), opacity var(--m3-effects-fast), display 350ms allow-discrete; }
-  .m3-menu[data-open] { opacity: 1; transform: none; transition: transform var(--m3-spatial-default), opacity var(--m3-effects-default), display 350ms allow-discrete; }
-  .m3-menu:not([data-open]) { pointer-events: none; }
-  @starting-style { .m3-menu[data-open] { opacity: 0; transform: translateY(-12px) scale(.7); } }
-}
-
 /* ---- Badge: a count on an icon button ------------------------------------- */
 .m3-badged { position: relative; display: inline-grid; flex: none; }
 .m3-badge { position: absolute; inset: 4px 4px auto auto; display: grid; place-items: center; min-width: 20px; height: 20px; padding-inline: 5px; border-radius: 10px; background: var(--color-primary); color: var(--color-on-primary); font: var(--type-label-small); pointer-events: none; }
