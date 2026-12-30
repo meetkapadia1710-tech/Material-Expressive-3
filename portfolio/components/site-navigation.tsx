@@ -11,6 +11,7 @@ import type { CodingSearchEntry } from "@/lib/coding-stats";
 import { DestinationNav } from "@/components/shell/destination-nav";
 import { destinations } from "@/components/shell/destinations";
 import { MorphingShape } from "@/components/motion/morphing-shape";
+import { KeyText } from "@/components/ui/key-text";
 import { useDialogSource } from "@/lib/grow-from-source";
 import { afterIntro } from "@/lib/intro-ready";
 
@@ -61,7 +62,8 @@ function CommandPaletteController({ codingEntries = [] }: { codingEntries?: read
       event.currentTarget.focus({ preventScroll: true });
       openPalette();
     }}>
-      <Icon name="search" /><span>{interfaceCopy.command.trigger}</span><kbd aria-hidden="true" data-shortcut={interfaceCopy.command.shortcut} />
+      <Icon name="search" /><span>{interfaceCopy.command.trigger}</span>{/* The letters come from the stylesheet: they are no part of the name of the button. */}
+      <kbd aria-hidden="true" data-shortcut={interfaceCopy.command.shortcut.slice(1)}><KeyText>{interfaceCopy.command.shortcut[0]}</KeyText></kbd>
     </button>
     {paletteRequested ? <Suspense fallback={null}><CommandPalette open={paletteOpen} source={source} onDismiss={closePalette} codingEntries={codingEntries} /></Suspense> : null}
   </>;
