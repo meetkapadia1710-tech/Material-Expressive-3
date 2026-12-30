@@ -4,7 +4,7 @@ Newest first.
 
 ## Both together: m3e-bolder in m3e-pages (30 December 2026)
 
-The two entries below were made side by side, on the branches `m3e-bolder` and `m3e-pages`. Now `m3e-pages` has both. Merged on this computer only: not pushed, not in `main` and not deployed.
+The two entries below were made side by side, on the branches `m3e-bolder` and `m3e-pages`. Now `m3e-pages` has both. It is on GitHub with a preview, not in `main` and not deployed.
 
 ### 1. Where the two met
 

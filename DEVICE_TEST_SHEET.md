@@ -114,7 +114,7 @@ Measured on a computer that was slowed down. Only a phone in the hand can tell w
 
 ## Projects in their own color, the year in shapes, and the end of a page
 
-Not on the live site yet: this and the tiles of row 19 are on the branch `m3e-pages`. Once they are live, leave out the heatmap in row 11 and the last sentence of row 18, rows 48 and 47 take their place. On a computer, all of it passed in Chrome with simulated touch, and it was looked at in the engines of Safari and Firefox.
+Not on the live site yet: this and the tiles of row 19 are in the preview of the branch `m3e-pages`, https://material-expressive-3-git-m3e-pages-meet-kapadia-s-projects.vercel.app. It asks for the Vercel login once on each device. There, leave out the heatmap in row 11 and the last sentence of row 18: rows 48 and 47 take their place. On a computer, all of it passed in Chrome with simulated touch, and it was looked at in the engines of Safari and Firefox.
 
 | # | URL Path | Check & What to Look For | iPhone (Safari) — Pass / Fail | Android (Chrome) — Pass / Fail | Screenshot |
 | --- | --- | --- | --- | --- | --- |
