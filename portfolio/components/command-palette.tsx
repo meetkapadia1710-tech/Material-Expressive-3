@@ -1,21 +1,17 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import { interfaceCopy as copy } from "@/content/interface";
-import { homeCopy, navigation } from "@/content/profile";
-import { getPublicProjects, hasProjectDetails, projectCatalogCopy } from "@/content/projects";
 import { links } from "@/content/links";
-import { skillCategories } from "@/content/skills";
-import { getPrimaryDesktopMedia } from "@/lib/project-media";
-import Image from "next/image";
 import { useToast, toggleThemeChoice } from "@/components/interface-controls";
 import { Icon } from "@/components/icon";
 import { IconButton } from "@/components/ui/icon-button";
-import { KeyText } from "@/components/ui/key-text";
 import { closeDialog, Modal } from "@/components/ui/modal";
 import { requestRoute } from "@/components/motion/request-route";
 import { copyToClipboard } from "@/lib/clipboard";
+import { commandLook } from "@/lib/command-looks";
+import { getCommandItems, searchCommands, type CommandGroup, type CommandItem } from "@/lib/command-search";
 import type { DialogSource } from "@/lib/grow-from-source";
 import {
   isHapticEnabled,
@@ -27,139 +23,53 @@ import {
   triggerHaptic,
 } from "@/lib/sound-engine";
 import type { CodingSearchEntry } from "@/lib/coding-stats";
+import { turnBack, turnInto } from "@/lib/shapes/change-form";
+import { shapeChange, type MaterialShapeName } from "@/lib/shapes/material-shapes";
+import { splitName } from "@/lib/name-lines";
 import styles from "./command-palette.module.css";
 
-type GroupName = "Recent" | "Pages" | "Projects" | "Actions";
-type CommandItem = {
-  id: string;
-  label: string;
-  detail: string;
-  group: GroupName;
-  href?: string;
-  external?: boolean;
-  action?: "copy-email" | "toggle-theme" | "toggle-sound" | "toggle-haptics";
-  searchText?: string;
-  thumbnail?: string;
-  queryOnly?: boolean;
-};
-
 const RECENT_KEY = "portfolio-command-recent";
+
+/** On the same line, give or take what a browser rounds. */
+const SAME_LINE = 8;
+
+/** The option that a key leads to from this one, as it lies on the screen: the options stand beside each other as well as below. */
+function nextOption(options: readonly Element[], from: number, key: string) {
+  const step = key === "ArrowRight" ? 1 : key === "ArrowLeft" ? -1 : 0;
+  if (step) return (from + step + options.length) % options.length;
+  const down = key === "ArrowDown";
+  const boxes = options.map((option) => option.getBoundingClientRect());
+  const own = boxes[from];
+  const beyond = boxes.map((box, index) => ({ box, index })).filter(({ box }) => down ? box.top > own.bottom - SAME_LINE : box.bottom < own.top + SAME_LINE);
+  if (!beyond.length) return down ? 0 : options.length - 1;
+  const line = down ? Math.min(...beyond.map(({ box }) => box.top)) : Math.max(...beyond.map(({ box }) => box.bottom));
+  const middle = (box: DOMRect) => box.left + box.width / 2;
+  const away = ({ box }: { box: DOMRect }) => Math.abs(middle(box) - middle(own));
+  return beyond.filter(({ box }) => Math.abs((down ? box.top : box.bottom) - line) < SAME_LINE).reduce((first, next) => away(next) < away(first) ? next : first).index;
+}
 
 function itemId(item: CommandItem) {
   return `command-option-${item.group.toLowerCase()}-${item.id}`.replace(/[^a-z0-9_-]/gi, "-");
 }
 
-function fuzzyScore(query: string, value: string) {
-  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const fields = value.split("\u0000").map((field) => field.toLowerCase());
-
-  function scoreTerm(term: string) {
-    let best = Number.POSITIVE_INFINITY;
-    fields.forEach((field, fieldIndex) => {
-      const fieldPriority = fieldIndex * 5;
-      const exactIndex = field.indexOf(term);
-      if (exactIndex >= 0) {
-        const startsAtWord = exactIndex === 0 || /\W/.test(field[exactIndex - 1] ?? " ");
-        const score = fieldPriority + (startsAtWord ? 0 : 2) + exactIndex * 0.02;
-        best = Math.min(best, score);
-        return;
-      }
-
-      let cursor = 0;
-      let first = -1;
-      let last = -1;
-      for (const character of term) {
-        const found = field.indexOf(character, cursor);
-        if (found < 0) return;
-        if (first < 0) first = found;
-        last = found;
-        cursor = found + 1;
-      }
-
-      const gaps = last - first + 1 - term.length;
-      const maxGaps = Math.max(2, Math.floor(term.length / 3));
-      if (gaps <= maxGaps) {
-        best = Math.min(best, fieldPriority + 12 + gaps * 2 + first * 0.02);
-      }
-    });
-    return best;
-  }
-
-  if (terms.length === 0) return 0;
-  const scores = terms.map(scoreTerm);
-  if (scores.some((score) => !Number.isFinite(score))) return null;
-  return scores.reduce((total, score) => total + score, 0);
-}
-
+/** Marks what was typed. Where it is only found in other words of the item, nothing is marked. */
 function Highlight({ text, query }: { text: string; query: string }) {
-  const characters = query.toLowerCase().replace(/\s+/g, "").split("");
-  const matched = new Set<number>();
-  let cursor = 0;
-  for (const character of characters) {
-    const found = text.toLowerCase().indexOf(character, cursor);
-    if (found < 0) continue;
-    matched.add(found);
-    cursor = found + 1;
-  }
-  if (matched.size === 0) return text;
-  const chunks: { text: string; highlight: boolean }[] = [];
-  for (const [index, character] of Array.from(text).entries()) {
-    const highlight = matched.has(index);
-    const last = chunks.at(-1);
-    if (last?.highlight === highlight) last.text += character;
-    else chunks.push({ text: character, highlight });
-  }
-  return <>{chunks.map((chunk, index) => chunk.highlight ? <mark key={index}>{chunk.text}</mark> : chunk.text)}</>;
+  const terms = query.toLowerCase().trim().split(/\s+/).filter((term) => term && text.toLowerCase().includes(term));
+  if (!terms.length) return text;
+  // Longer ones first: the pattern takes the first that fits.
+  const pattern = new RegExp(`(${terms.sort((a, b) => b.length - a.length).map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
+  return <>{text.split(pattern).map((part, index) => index % 2 ? <mark key={index}>{part}</mark> : part)}</>;
 }
 
-function getBaseItems(codingEntries: readonly CodingSearchEntry[] = []): CommandItem[] {
-  const pages: CommandItem[] = navigation.map((page) => ({ id: `page:${page.href}`, label: page.label, detail: page.href, group: "Pages", href: page.href }));
-  const skills: CommandItem[] = skillCategories.flatMap((category) =>
-    category.items.filter((skill) => skill.level).map((skill) => ({
-      id: `skill:${category.id}:${skill.name}`,
-      label: skill.name,
-      detail: skill.level ?? "",
-      group: "Pages",
-      href: `/skills?q=${encodeURIComponent(skill.name)}`,
-      queryOnly: true,
-    })),
+/** The form and the icon of an item. The window can open on any page, so it brings its outlines itself. */
+function Mark({ item }: { item: CommandItem }) {
+  const { form, change, icon, color } = commandLook(item);
+  return (
+    <span className={styles.mark} data-color={color} aria-hidden="true">
+      <span className={styles.form} data-form={form} data-change={change} style={{ clipPath: shapeChange(form, change)[0] }} />
+      <Icon name={icon} filled />
+    </span>
   );
-  const statItems: CommandItem[] = codingEntries.map((entry) => ({
-    id: entry.id,
-    label: entry.label,
-    detail: entry.detail,
-    group: "Pages",
-    href: entry.href,
-    searchText: entry.searchText,
-  }));
-  const projectItems: CommandItem[] = getPublicProjects().map((project) => ({
-    id: `project:${project.slug}`,
-    label: project.name,
-    detail: [project.category, project.status === "prototype" || project.status === "concept" ? projectCatalogCopy.statusLabels[project.status] : null].filter(Boolean).join(" · "),
-    group: "Projects",
-    thumbnail: getPrimaryDesktopMedia(project)?.src,
-    href: hasProjectDetails(project) ? `/projects/${project.slug}` : `/projects?q=${encodeURIComponent(project.name)}`,
-    searchText: [
-      project.name,
-      project.tagline,
-      project.category,
-      project.kind,
-      project.status,
-      project.clientProject ? "Client project" : null,
-      ...(project.liveLinks?.flatMap((link) => [link.label, link.url]) ?? []),
-      ...(project.stack ?? []),
-    ].filter(Boolean).join(" "),
-  }));
-  const actions: CommandItem[] = [
-    { id: "action:copy-email", label: copy.command.copyEmail, detail: links.email.value ?? "", group: "Actions", action: "copy-email" },
-    ...(links.github.href ? [{ id: "action:github", label: copy.command.openGithub, detail: links.github.value ?? "", group: "Actions" as const, href: links.github.href, external: true }] : []),
-    ...(links.linkedin.href ? [{ id: "action:linkedin", label: copy.command.openLinkedIn, detail: links.linkedin.value ?? "", group: "Actions" as const, href: links.linkedin.href, external: true }] : []),
-    { id: "action:resume", label: copy.command.openResume, detail: "", group: "Actions", href: homeCopy.resumeCta.href },
-    { id: "action:theme", label: copy.command.toggleTheme, detail: "", group: "Actions", action: "toggle-theme" },
-    { id: "action:sound", label: copy.command.toggleSound, detail: copy.feedback.soundTitle, group: "Actions", action: "toggle-sound" },
-    { id: "action:haptics", label: copy.command.toggleHaptics, detail: copy.feedback.hapticTitle, group: "Actions", action: "toggle-haptics" },
-  ];
-  return [...pages, ...skills, ...statItems, ...projectItems, ...actions];
 }
 
 export default function CommandPalette({
@@ -181,7 +91,7 @@ export default function CommandPalette({
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [recentIds, setRecentIds] = useState<string[]>([]);
-  const baseItems = useMemo(() => getBaseItems(codingEntries), [codingEntries]);
+  const baseItems = useMemo(() => getCommandItems(codingEntries), [codingEntries]);
   const byId = useMemo(() => new Map(baseItems.map((item) => [item.id, item])), [baseItems]);
 
   // Runs after Modal has opened the dialog: a child's layout effects come first.
@@ -218,23 +128,8 @@ export default function CommandPalette({
     } catch { setRecentIds([]); }
   }, [open, byId]);
 
-  const groups = useMemo(() => {
-    const recent = recentIds.map((id) => byId.get(id)).filter((item): item is CommandItem => Boolean(item)).map((item) => ({ ...item, group: "Recent" as const }));
-    const source: { group: GroupName; items: CommandItem[] }[] = [
-      { group: "Recent", items: recent },
-      { group: "Pages", items: baseItems.filter((item) => item.group === "Pages" && (!item.queryOnly || query.trim())) },
-      { group: "Projects", items: baseItems.filter((item) => item.group === "Projects") },
-      { group: "Actions", items: baseItems.filter((item) => item.group === "Actions") },
-    ];
-    return source.map(({ group, items }) => ({
-      group,
-      items: items.map((item) => ({ item, score: query.trim() ? fuzzyScore(query, [item.label, item.detail, item.searchText ?? ""].join("\u0000")) : 0 }))
-        .filter((result): result is { item: CommandItem; score: number } => result.score !== null && !(query.trim() && group !== "Recent" && recentIds.includes(result.item.id)))
-        .sort((a, b) => a.score - b.score)
-        .map(({ item }) => item),
-    })).filter(({ items }) => items.length > 0);
-  }, [baseItems, byId, query, recentIds]);
-  const flatItems = groups.flatMap((group) => group.items);
+  const { best, groups } = useMemo(() => searchCommands(baseItems, query, recentIds), [baseItems, query, recentIds]);
+  const flatItems = [...(best ? [best] : []), ...groups.flatMap((group) => group.items)];
   const activeItem = flatItems[activeIndex];
 
   function saveRecent(item: CommandItem) {
@@ -278,8 +173,12 @@ export default function CommandPalette({
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
     if (!flatItems.length) return;
-    if (event.key === "ArrowDown") { event.preventDefault(); setActiveIndex((index) => (index + 1) % flatItems.length); }
-    if (event.key === "ArrowUp") { event.preventDefault(); setActiveIndex((index) => (index - 1 + flatItems.length) % flatItems.length); }
+    // In a text, left and right move the caret.
+    if (event.key === "ArrowDown" || event.key === "ArrowUp" || (!query && (event.key === "ArrowLeft" || event.key === "ArrowRight"))) {
+      event.preventDefault();
+      const options = [...resultsRef.current?.querySelectorAll("[role=option]") ?? []];
+      if (options[activeIndex]) setActiveIndex(nextOption(options, activeIndex, event.key));
+    }
     if (event.key === "Enter" && activeItem) {
       event.preventDefault();
       dialogRef.current?.close();
@@ -295,38 +194,71 @@ export default function CommandPalette({
       if (results && option) {
         const top = option.offsetTop;
         const bottom = top + option.offsetHeight;
-        if (top < results.scrollTop) results.scrollTop = top;
+        // The first line shows its heading too, and what is higher than the list shows its beginning.
+        if (activeIndex === 0) results.scrollTop = 0;
+        else if (top < results.scrollTop || option.offsetHeight > results.clientHeight) results.scrollTop = top;
         else if (bottom > results.scrollTop + results.clientHeight) results.scrollTop = bottom - results.clientHeight;
       }
       if (activeItem.href && !activeItem.external) {
         router.prefetch(activeItem.href);
       }
     }
-  }, [open, activeItem, router]);
+  }, [open, activeItem, activeIndex, router]);
 
-  let optionIndex = 0;
+  // The form of the one that is chosen has turned into another.
+  const activeId = open && activeItem ? itemId(activeItem) : null;
+  useEffect(() => {
+    const form = activeId ? document.getElementById(activeId)?.querySelector<HTMLElement>("[data-change]") : null;
+    if (!form) return;
+    const [own, other] = [form.dataset.form, form.dataset.change] as [MaterialShapeName, MaterialShapeName];
+    turnInto(form, own, other);
+    return () => { if (form.isConnected) turnBack(form, own, other); };
+  }, [activeId]);
+
+  /** What makes an element the option for an item. */
+  const option = (item: CommandItem, className: string) => {
+    const index = flatItems.indexOf(item);
+    return {
+      id: itemId(item), role: "option", "aria-selected": index === activeIndex, className,
+      "data-project-accent": item.project?.slug,
+      onMouseMove: () => setActiveIndex(index),
+      onClick: (event: ReactMouseEvent<HTMLElement>) => { closeDialog(event); selectItem(item); },
+    } as const;
+  };
+  const groupName = ({ group }: CommandGroup) => copy.command[group.toLowerCase() as Lowercase<typeof group>];
+
   return <Modal open={open} source={source} dialogRef={dialogRef} labelledBy="command-palette-title" compact="fullscreen" className={styles.dialog} onClose={onDismiss}>
-    <h2 id="command-palette-title" className="sr-only">{copy.command.title}</h2>
-    <div className={styles.searchRow}><Icon name="search" /><input ref={inputRef} inputMode="search" role="combobox" aria-label={copy.command.placeholder} aria-autocomplete="list" aria-expanded="true" aria-controls="command-palette-list" aria-activedescendant={activeItem ? itemId(activeItem) : undefined} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={onKeyDown} placeholder={copy.command.placeholder} autoComplete="off" /><kbd className="m3-key">ESC</kbd><IconButton icon="close" aria-label="Close command palette" onClick={closeDialog} /></div>
-    <p className={styles.resultCount} role="status" aria-live="polite" aria-atomic="true">{copy.command.resultCount(flatItems.length)}</p>
+    <header className={styles.head}>
+      <h2 id="command-palette-title">{copy.command.title}</h2>
+      <IconButton icon="close" size="medium" className={styles.close} aria-label={copy.command.close} onClick={closeDialog} />
+    </header>
+    <div className={styles.field}><Icon name="search" /><input ref={inputRef} inputMode="search" enterKeyHint="go" role="combobox" aria-label={copy.command.triggerLabel} aria-autocomplete="list" aria-expanded="true" aria-controls="command-palette-list" aria-activedescendant={activeItem ? itemId(activeItem) : undefined} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={onKeyDown} placeholder={copy.command.placeholder} autoComplete="off" /><kbd className="m3-key">ESC</kbd></div>
+    {/* With nothing typed the list speaks for itself. */}
+    <p className={query.trim() && flatItems.length ? styles.count : "sr-only"} role="status" aria-live="polite" aria-atomic="true">{copy.command.resultCount(flatItems.length)}</p>
     {/* One element scrolls and is the listbox, so the combobox's arrow keys cover keyboard scrolling. */}
-    <div className={styles.results} ref={resultsRef} id="command-palette-list" role="listbox" aria-label={copy.command.title} aria-activedescendant={activeItem ? itemId(activeItem) : undefined}>
-      {groups.length ? groups.map(({ group, items }) => <div role="group" aria-label={copy.command[group.toLowerCase() as "recent" | "pages" | "projects" | "actions"]} key={group}>
-        <h3 role="presentation" className={styles.groupHeading}>{copy.command[group.toLowerCase() as "recent" | "pages" | "projects" | "actions"]}</h3>
-        {items.map((item) => {
-          const index = optionIndex++;
-          return <div id={itemId(item)} key={`${group}-${item.id}`} role="option" aria-selected={index === activeIndex} className={`${styles.option}${index === activeIndex ? ` ${styles.active}` : ""}`} onMouseMove={() => setActiveIndex(index)} onClick={(event) => { closeDialog(event); selectItem(item); }}>
-            <span className={styles.optionContent}>
-              {item.id.startsWith("project:") ? (
-                item.thumbnail ? <Image src={item.thumbnail} width={44} height={32} alt="" className={styles.optionThumbnail} /> :
-                  <span className={styles.optionProjectIcon} aria-hidden="true" data-project-accent={item.id.slice("project:".length)}><Icon name="layers" filled /></span>
-              ) : null}
-              <span className={styles.optionText}><strong><Highlight text={item.label} query={query} /></strong>{item.detail ? <small>{item.detail}</small> : null}</span>
-            </span>
-            <span className={styles.optionEnd}>{item.external ? <Icon name="arrow-up-right" /> : item.href ? <kbd><KeyText>↵</KeyText></kbd> : null}</span>
-          </div>;
-        })}
-      </div>) : <p role="presentation" className={styles.empty}>{copy.command.empty}</p>}
+    <div className={styles.results} ref={resultsRef} id="command-palette-list" role="listbox" aria-label={copy.command.results} aria-activedescendant={activeItem ? itemId(activeItem) : undefined}>
+      {best ? <div {...option(best, styles.best)} data-cuts>
+        <span className={styles.bestWords}>
+          <small>{best.detail}</small>
+          <strong>{best.project ? splitName(best.label).main : best.label}</strong>
+          <span className={`button button--medium ${styles.go}`} aria-hidden="true">{copy.command.open}<Icon name={best.external ? "arrow-up-right" : "arrow-right"} /></span>
+        </span>
+        <Mark item={best} />
+      </div> : null}
+      {groups.map(({ group, items }) => <div role="group" aria-label={groupName({ group, items })} key={group}>
+        {group === "Pages" && !best ? null : <h3 role="presentation">{groupName({ group, items })}</h3>}
+        {best ? <div role="presentation" className={styles.rows}>{items.map((item) => (
+          <div key={item.id} {...option(item, styles.row)}>
+            <Mark item={item} />
+            <span className={styles.words}><strong><Highlight text={item.label} query={query} /></strong>{item.detail ? <small>{item.detail}</small> : null}</span>
+            {item.external ? <Icon name="arrow-up-right" /> : null}
+          </div>
+        ))}</div>
+        : group === "Pages" ? <div role="presentation" className={styles.pages}>{items.map((item) => <div key={item.id} {...option(item, styles.page)}><Mark item={item} /><strong>{item.label}</strong></div>)}</div>
+        : group === "Projects" ? <div role="presentation" className={styles.projects}>{items.map((item) => <div key={item.id} {...option(item, styles.project)}><small>{item.detail}</small><strong>{splitName(item.label).main}</strong></div>)}</div>
+        : <div role="presentation" className={styles.pills}>{items.map((item) => <div key={item.id} {...option(item, styles.pill)}><Icon name={commandLook(item).icon} filled />{item.label}</div>)}</div>}
+      </div>)}
+      {flatItems.length ? null : <p role="presentation" className={styles.empty}>{copy.command.empty}</p>}
     </div>
   </Modal>;
 }

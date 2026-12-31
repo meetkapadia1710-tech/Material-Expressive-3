@@ -1,35 +1,133 @@
-/* Surface, corners, scrim and motion come from `.m3-dialog` (styles/kit.css). */
-.dialog { --dialog-width: 680px; max-height: min(78dvh, 760px); gap: 0; padding: 0; overflow: hidden; }
-.searchRow { flex: none; min-height: 72px; display: flex; align-items: center; gap: 16px; padding: 12px 12px 12px 24px; }
-.searchRow > svg { width: 22px; height: 22px; color: var(--color-on-surface-variant); }
-.searchRow input { flex: 1; min-width: 0; min-height: 50px; border: 0; outline: 0; background: transparent; color: var(--color-on-surface); font: var(--type-body-large); }
-.searchRow input::placeholder { color: var(--color-on-surface-variant); }
-.resultCount { flex: none; margin: 0; padding: 0 24px 4px; color: var(--color-on-surface-variant); font-size: var(--type-label-small-size); }
-.results { position: relative; min-height: 0; max-height: min(62dvh, 600px); padding: 0 12px 16px; overflow-y: auto; overscroll-behavior: contain; }
-.groupHeading { margin: 15px 12px 7px; color: var(--color-on-surface-variant); font: var(--type-label-small); }
-.option { min-height: 58px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 8px 12px; border-radius: var(--shape-large); color: var(--color-on-surface); cursor: pointer; }
-.option.active, .option[aria-selected="true"] { background: var(--m3-selected-container); }
-.option:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 1px; }
-.optionText { min-width: 0; display: grid; gap: 3px; }
-.optionContent { min-width: 0; display: flex; align-items: center; gap: 12px; }
-.optionThumbnail, .optionProjectIcon { width: 44px; height: 32px; flex: none; border-radius: var(--shape-small); object-fit: cover; }
-.optionProjectIcon { display: grid; place-items: center; background: var(--m3-selected-container); color: var(--color-primary); }
-.optionProjectIcon svg { width: 18px; height: 18px; }
-.optionText strong { font: var(--type-body-medium); overflow-wrap: anywhere; }
-.optionText small { color: var(--color-on-surface-variant); font: var(--type-label-small); overflow-wrap: anywhere; }
-.option.active small, .option[aria-selected="true"] :is(small, .optionEnd) { color: inherit; }
-.optionEnd { display: inline-flex; align-items: center; gap: 8px; color: var(--color-on-surface-variant); }
-.optionEnd svg { width: 17px; height: 17px; }
-.optionEnd kbd { color: inherit; font: var(--type-label-small); }
-.option mark { color: var(--color-on-secondary); background: var(--color-secondary); border-radius: var(--shape-extra-small); }
-.empty { margin: 0; padding: 34px 20px 38px; color: var(--color-on-surface-variant); text-align: center; font: var(--type-body-medium); }
+/*
+ * The search: a window full of color. Motion, scrim and shadow come from `.m3-dialog` (styles/kit.css).
+ * Hero moments: its title, and the best match.
+ */
+.dialog {
+  --ground: var(--color-primary-container); --on-ground: var(--color-on-primary-container);
+  --title: var(--color-primary);
+  --pad: clamp(32px, 4.4vw, 60px);
+  --dialog-width: 1180px;
+  height: min(820px, 100dvh - 48px);
+  max-height: none;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--panel-corner);
+  background: var(--ground);
+  color: var(--on-ground);
+}
+/* As large as this, a light color would glare in the dark. */
+:global(:root[data-theme="dark"]) .dialog { --ground: var(--color-surface-container-high); --on-ground: var(--color-on-surface); }
+/* In a palette made from one color this color is strong, and the title would be lost on it. */
+:global(:root[data-color-palette="seed"]) .dialog { --ground: var(--color-surface-container-high); --on-ground: var(--color-on-surface); }
 
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 40px var(--pad) 0; }
+.head h2 { margin: 0; color: var(--title); font: var(--type-display-small-emphasized); letter-spacing: var(--type-display-tracking); }
+.close.close { background: var(--color-inverse-surface); color: var(--color-inverse-on-surface); }
+.field { display: flex; align-items: center; gap: 16px; min-height: 80px; margin: 24px var(--pad) 0; padding: 8px 24px 8px 32px; border-radius: 40px; background: var(--color-surface-container-lowest); color: var(--color-on-surface); }
+.field > svg { flex: none; width: 32px; height: 32px; color: var(--title); }
+.field input { flex: 1; min-width: 0; min-height: 56px; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: var(--type-title-large); }
+.field input::placeholder { color: var(--color-on-surface-variant); opacity: 1; }
+.field:has(input:focus-visible) { outline: 3px solid var(--title); outline-offset: 2px; }
+.count { margin: 16px calc(var(--pad) + 4px) 0; font: var(--type-label-large); }
+
+/* The padding holds the rings of the options. */
+.results { position: relative; flex: 1 1 0; min-height: 0; margin-top: 24px; padding: 8px var(--pad) 40px; overflow-y: auto; overscroll-behavior: contain; }
+.count + .results { margin-top: 0; }
+.results h3 { margin: 28px 4px 10px; font: var(--type-title-small); }
+.results small { font: var(--type-label-large); }
+.results [role="option"] { cursor: pointer; }
+
+/* ---- A form with an icon ---------------------------------------------------------- */
+.mark { --form: var(--color-primary); --on-form: var(--color-on-primary); display: grid; flex: none; place-items: center; width: var(--side); aspect-ratio: 1; color: var(--on-form); }
+.mark[data-color="secondary"] { --form: var(--color-secondary); --on-form: var(--color-on-secondary); }
+.mark[data-color="tertiary"] { --form: var(--color-tertiary); --on-form: var(--color-on-tertiary); }
+.mark[data-color="tertiary-soft"] { --form: var(--color-tertiary-container); --on-form: var(--color-on-tertiary-container); }
+.mark[data-color="inverse"] { --form: var(--color-inverse-surface); --on-form: var(--color-inverse-on-surface); }
+.mark > * { grid-area: 1 / 1; }
+.form { width: 100%; height: 100%; background: var(--form); }
+.mark > svg { z-index: 1; width: 34%; height: 34%; }
+
+/* ---- Nothing typed: the pages, the projects, and what can be done ------------------- */
+.pages { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.page { --side: 100%; display: grid; justify-items: center; gap: 8px; border-radius: var(--shape-extra-large); text-align: center; }
+.page strong { margin-inline: -12px; padding: 6px 14px; border-radius: var(--shape-full); font: var(--type-title-small); white-space: nowrap; }
+.page[aria-selected="true"] strong { background: var(--color-inverse-surface); color: var(--color-inverse-on-surface); }
+.projects { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.project, .best { --field: var(--color-primary); --on-field: var(--color-on-primary); background: var(--field); color: var(--on-field); }
+:global(:root[data-theme="dark"]) :is(.project, .best) { --field: var(--color-primary-container); --on-field: var(--color-on-primary-container); }
+.project { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; min-height: 160px; padding: 20px 24px; border-radius: var(--shape-extra-large-increased); }
+.project strong { font: var(--type-headline-small-emphasized); letter-spacing: var(--type-headline-tracking); overflow-wrap: anywhere; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 22px 8px 18px; border-radius: var(--shape-extra-large); background: var(--color-surface-container-lowest); color: var(--color-on-surface); font: var(--type-label-large); }
+.pill svg { flex: none; width: 22px; height: 22px; color: var(--title); }
+:is(.project, .pill, .best)[aria-selected="true"] { outline: 3px solid var(--on-ground); outline-offset: 2px; }
+
+/* ---- Something typed: the best match, and what else fits ----------------------------- */
+.best { --side: clamp(180px, 21vw, 270px); position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 260px; padding: 32px 40px; overflow: hidden; overflow: clip; border-radius: var(--shape-extra-extra-large); }
+/* Nothing else fits: it has the window to itself. */
+.best:only-child { --side: clamp(180px, 26vw, 340px); min-height: 100%; }
+.bestWords { display: grid; align-self: stretch; align-content: start; justify-items: start; gap: 8px; min-width: 0; }
+.best small { font: var(--type-title-small); }
+.best strong { font: var(--type-display-small-emphasized); letter-spacing: var(--type-display-tracking); text-wrap: balance; overflow-wrap: anywhere; }
+.go.go { align-self: end; margin-top: 16px; background: var(--color-secondary); color: var(--color-on-secondary); }
+:global(:root[data-color-palette="seed"]) .go { background: var(--color-tertiary-container); color: var(--color-on-tertiary-container); }
+.best .mark, .best .mark[data-color] { --form: var(--color-primary-container); --on-form: var(--color-on-primary-container); margin: -12px; }
+:global(:root[data-theme="dark"]) .best :is(.mark, .mark[data-color]) { --form: var(--color-primary); --on-form: var(--color-on-primary); }
+.rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }
+.row { --side: 56px; display: flex; align-items: center; gap: 16px; min-width: 0; min-height: 76px; padding: 8px 20px 8px 12px; border-radius: var(--shape-extra-large); }
+.row > svg { flex: none; width: 24px; height: 24px; margin-inline-start: auto; }
+.row .mark > svg { width: 44%; height: 44%; }
+.words { display: grid; gap: 2px; min-width: 0; }
+.words strong { font: var(--type-title-small); overflow-wrap: anywhere; }
+.words small { font: var(--type-body-small); overflow-wrap: anywhere; }
+.row[aria-selected="true"] { background: var(--color-surface-container-lowest); color: var(--color-on-surface); }
+.row mark { border-radius: var(--shape-extra-small); background: var(--color-secondary); color: var(--color-on-secondary); }
+.empty { max-width: 18em; margin: 24px 0 0; font: var(--type-headline-medium-emphasized); letter-spacing: var(--type-headline-tracking); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .page strong { transition: background-color var(--m3-effects-fast), color var(--m3-effects-fast); }
+  .go svg { transition: translate var(--m3-spatial-fast); }
+  .best[aria-selected="true"] .go svg { translate: 4px 0; }
+}
+
+@media (--below-expanded) {
+  .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rows { grid-template-columns: minmax(0, 1fr); }
+  .pages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .page { --side: min(100%, 160px); }
+}
 @media (--compact) {
   /* The on-screen keyboard shrinks the visual viewport, and the dialog follows it. */
-  .dialog[data-compact] { inset: var(--visual-top, 0px) 0 auto; height: var(--visual-height, 100dvh); max-height: none; padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); }
-  .searchRow { min-height: 64px; gap: 8px; padding: 8px var(--layout-margin); }
-  .searchRow input { font: var(--type-body-large); }
-  .searchRow > kbd { display: none; }
-  .results { flex: 1; max-height: none; }
-  .option { margin-block-end: var(--control-gap); }
+  .dialog[data-compact] { --pad: var(--layout-margin); inset: var(--visual-top, 0px) 0 auto; height: var(--visual-height, 100dvh); max-height: none; padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); }
+  .head { padding-top: 12px; }
+  .field { min-height: 60px; margin-top: 12px; padding: 2px 16px 2px 20px; gap: 12px; }
+  .field > svg { width: 26px; height: 26px; }
+  .field input { font: var(--type-title-medium); }
+  .field kbd { display: none; }
+  .count { margin-top: 12px; }
+  .results { margin-top: 12px; padding-bottom: 24px; }
+  .pages { gap: 12px 8px; }
+  .page { gap: 4px; }
+  .page strong { padding: 4px 10px; font: var(--type-label-large); }
+  .project { gap: 20px; min-height: 124px; padding: 16px; border-radius: var(--shape-extra-large); }
+  .project strong { font: var(--type-title-medium); }
+  /* The words have the whole width, and the form is in the corner beside the button. */
+  .best { --side: 128px; align-items: flex-start; min-height: 0; padding: 20px; border-radius: var(--shape-extra-large-increased); }
+  .best:only-child { --side: 64vw; }
+  .best .mark { position: absolute; z-index: -1; right: -20px; bottom: -20px; margin: 0; }
+  .best .go { margin-top: 28px; }
+  .row { padding-inline: 8px 12px; }
+}
+/* With the keyboard of a phone open, or on one held sideways, the room is for what was found. */
+@media (--compact) and (height < 480px), (--short-window) {
+  .head { padding-top: 12px; }
+  .head h2 { font: var(--type-title-large); }
+  .close.close { width: var(--touch-target); height: var(--touch-target); }
+  .field { min-height: 56px; margin-top: 8px; }
+  .results { margin-top: 8px; padding-bottom: 16px; }
+  .best, .best:only-child { --side: 120px; min-height: 0; padding-block: 20px; }
+}
+@media (forced-colors: active) {
+  .row[aria-selected="true"], .page[aria-selected="true"] { outline: 3px solid Highlight; }
 }

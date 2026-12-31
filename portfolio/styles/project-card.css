@@ -2,18 +2,19 @@
    The title link covers the whole card, so anything else to press needs z-index 2.
    A card is one tile in the color of its project (styles/project-colors.css). */
 .project-card {
+  --card: var(--color-primary-container);
   --color-on-surface: var(--color-on-primary-container);
   --color-on-surface-variant: color-mix(in srgb, var(--color-on-primary-container) 80%, var(--color-primary-container));
   position: relative;
   overflow: hidden;
   border-radius: var(--shape-medium);
-  background: var(--color-primary-container);
+  background: var(--card);
   color: var(--color-on-surface);
   transition: background-color var(--m3-effects-fast), box-shadow var(--m3-effects-default), scale var(--m3-spatial-fast);
 }
 @media (hover: hover) and (pointer: fine) {
   .project-card:hover { box-shadow: var(--m3-elevation-1); }
-  .project-card:not([data-pointer-effect="card"]):hover { background: color-mix(in srgb, var(--color-on-surface) var(--m3-state-hover), var(--color-primary-container)); }
+  .project-card:not([data-pointer-effect="card"]):hover { background: color-mix(in srgb, var(--color-on-surface) var(--m3-state-hover), var(--card)); }
 }
 .project-card:has(.project-title-link:focus-visible) { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 .project-title-link:focus-visible { outline: none; }

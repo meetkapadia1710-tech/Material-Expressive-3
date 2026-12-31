@@ -16,15 +16,8 @@ import styles from "./project-catalog.module.css";
 /** Chips on a card; the project's page has the full stack. */
 const STACK_LIMIT = 4;
 
-export type CardSize = "hero" | "large" | "medium";
-
 // The width the picture is shown at.
-const mediaSizes: Record<CardSize, string> = {
-  hero: "(width < 840px) calc(100vw - 32px), 740px",
-  large: "(width < 600px) calc(100vw - 32px), (width < 840px) 46vw, 600px",
-  medium: "(width < 600px) calc(100vw - 32px), 340px",
-};
-const thirdMediaSizes = "(width < 600px) calc(100vw - 32px), (width < 840px) 46vw, 400px";
+const mediaSizes = "(width < 600px) calc(100vw - 32px), 340px";
 
 export type EntryProps = {
   project: Project;
@@ -37,31 +30,22 @@ function ProjectName({ project }: { project: Project }) {
   return <span {...projectPart(project.slug, "title")}>{project.name}</span>;
 }
 
-/** Picture, status, title, summary, stack and one action, always in this order. */
-export const CatalogCard = memo(function CatalogCard({ project, size, third = false, single = false, later = false, hidden, onPreview }: EntryProps & {
-  size: CardSize;
-  /** In a row of three, from 840px. */
-  third?: boolean;
-  /** Below the first screen of a phone, and no filter has changed the page yet. */
-  later?: boolean;
-  /** Has no neighbor where the cards go in pairs, from 600 to 839px. */
-  single?: boolean;
-}) {
+/** Finished work that is not featured: picture, status, title, summary, stack and one action, always in this order. */
+export const CatalogCard = memo(function CatalogCard({ project, hidden, onPreview }: EntryProps) {
   const media = getPrimaryDesktopMedia(project);
   const category = [project.category, project.clientProject ? projectCatalogCopy.clientProjectNote : null].filter(Boolean).join(" · ");
 
   return (
     <article
-      className={["project-card", styles.card, styles[size], third && styles.third, single && styles.single].filter(Boolean).join(" ")}
+      className={`project-card ${styles.card}`}
       hidden={hidden}
       data-motion-item
-      data-later={later ? "phone" : undefined}
       data-project-accent={project.slug}
       {...projectPart(project.slug, "panel")}
     >
       {media ? (
         <div className={`project-media ${styles.media}`} {...projectPart(project.slug, "picture")}>
-          <ProjectMediaThumb media={media} sizes={third ? thirdMediaSizes : mediaSizes[size]} priority={size === "hero"} className="project-thumb-img" />
+          <ProjectMediaThumb media={media} sizes={mediaSizes} className="project-thumb-img" />
         </div>
       ) : (
         <div className={`project-media ${styles.media}`}>
@@ -70,8 +54,7 @@ export const CatalogCard = memo(function CatalogCard({ project, size, third = fa
           </div>
         </div>
       )}
-      {/* Centered beside the picture, so it waits for its last line on a slow connection. */}
-      <div className={styles.body} data-whole={size === "hero" || undefined}>
+      <div className={styles.body}>
         <div className={styles.meta}>
           <span>{category}</span>
           {project.status ? <ProjectStatus status={project.status} /> : null}
@@ -84,9 +67,8 @@ export const CatalogCard = memo(function CatalogCard({ project, size, third = fa
           {project.stack?.slice(0, STACK_LIMIT).map((item) => <li key={item} className="m3-tag m3-tag--inset">{item}</li>)}
         </ul>
         <div className={styles.action}>
-          <button type="button" className={`button ${size === "hero" ? "button-primary button--medium" : "button-secondary button--small"} m3-state`} aria-haspopup="dialog" aria-label={projectCatalogCopy.previewOf(project.name)} onClick={(event) => onPreview(project, event.currentTarget)}>{projectCatalogCopy.previewLabel}</button>
+          <button type="button" className="button button-secondary button--small m3-state" aria-haspopup="dialog" aria-label={projectCatalogCopy.previewOf(project.name)} onClick={(event) => onPreview(project, event.currentTarget)}>{projectCatalogCopy.previewLabel}</button>
         </div>
-        {size === "hero" ? <span data-whole-end hidden /> : null}
       </div>
       <span data-light />
     </article>

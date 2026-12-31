@@ -45,11 +45,18 @@ function inspectLayout() {
   const controls = [];
   const managedBounds = (element) => {
     // A tile cuts off its own form. What stands on the form has to be inside.
-    const parent = element.parentElement?.closest(element.matches('.tile-art, .tile-form') ? '.tile' : '[data-scroll-region], [data-decoration], .hero, footer [data-stage]');
+    const parent = element.parentElement?.closest(element.matches('.tile-art, .tile-form') ? '.tile' : element.matches('[data-cuts] :is([data-form], [data-form] *, :has(> [data-form]))') ? '[data-cuts]' : '[data-scroll-region], [data-decoration], .hero, footer [data-stage]');
     if (!parent) return null;
     const style = getComputedStyle(parent);
     const rect = parent.getBoundingClientRect();
     return rect.left >= -1 && rect.right <= viewport + 1 && /^(clip|hidden|auto|scroll)$/.test(style.overflowX) ? parent : null;
+  };
+
+  // A link that lies over its whole tile is as large as the tile.
+  const target = (element, rect) => {
+    const over = getComputedStyle(element, '::after');
+    const covers = over.content === '""' && over.position === 'absolute' && [over.top, over.right, over.bottom, over.left].every((side) => side === '0px');
+    return covers && getComputedStyle(element).position === 'static' && element.offsetParent ? element.offsetParent.getBoundingClientRect() : rect;
   };
 
   for (const element of root.querySelectorAll('*')) {
@@ -59,6 +66,7 @@ function inspectLayout() {
     if (!rect.width || !rect.height) continue;
     // Only for screen readers, such as the label of a button that shows its icon on small screens.
     if (rect.width <= 1 && rect.height <= 1) continue;
+    if (element.parentElement.getBoundingClientRect().width <= 1) continue;
     const style = getComputedStyle(element);
     const managed = managedBounds(element);
     if (rect.left < -1 || rect.right > viewport + 1) {
@@ -66,7 +74,8 @@ function inspectLayout() {
     }
     if (['sticky', 'fixed'].includes(style.position)) flags.overlays.push({ element: selector(element), position: style.position, bounds: bounds(rect) });
     if (element.matches(controlsSelector) && !element.closest('[aria-hidden=true]') && !element.matches('.skip-link, input[type=radio], input[type=checkbox]')) {
-      if (rect.width < 43.5 || rect.height < 43.5) flags.small.push({ element: selector(element), bounds: bounds(rect) });
+      const size = target(element, rect);
+      if (size.width < 43.5 || size.height < 43.5) flags.small.push({ element: selector(element), bounds: bounds(rect) });
       const clip = managed?.getBoundingClientRect();
       const visible = clip ? {
         left: Math.max(rect.left, clip.left), right: Math.min(rect.right, clip.right),
@@ -1901,6 +1910,156 @@ async function verifyPhotoColors() {
   await page.context().close();
 }
 
+/** The posters of the catalog, the search window, the Resume in tiles and the panel on About. */
+async function verifyPosters() {
+  await Promise.all(['mouse', 'touch', 'reduced'].map(async (kind) => {
+    const touch = kind === 'touch', reduced = kind === 'reduced';
+    const context = await browser.newContext({ viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: touch, hasTouch: touch, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    try {
+      await context.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(String(error)));
+      const press = (target, options) => touch ? target.tap(options) : target.click(options);
+      const open = async (path) => {
+        await page.goto(base + path, { waitUntil: 'load' });
+        await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
+      };
+
+      // A poster: its words stand clear of the form, and no word of a name is broken.
+      await open('/projects');
+      for (const width of touch ? [320, 360, 390, 430, 599] : [600, 768, 840, 1024, 1295, 1296, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.waitForTimeout(120);
+        const faults = await page.locator('main article[data-poster]').evaluateAll((posters) => posters.flatMap((poster) => {
+          const art = [...poster.querySelectorAll('[data-form]')].map((form) => form.getBoundingClientRect());
+          const words = [];
+          const texts = document.createTreeWalker(poster, NodeFilter.SHOW_TEXT);
+          while (texts.nextNode()) if (!texts.currentNode.parentElement.closest('[data-decoration], .button')) for (const match of texts.currentNode.data.matchAll(/\S+/g)) {
+            const range = document.createRange();
+            range.setStart(texts.currentNode, match.index);
+            range.setEnd(texts.currentNode, match.index + match[0].length);
+            const lines = new Set([...range.getClientRects()].map(({ top }) => Math.round(top)));
+            words.push({ word: match[0], box: range.getBoundingClientRect(), broken: lines.size > 1 && !match[0].includes('-') });
+          }
+          const edge = poster.getBoundingClientRect();
+          return words.filter(({ box, broken }) => broken || box.right > edge.right - 4 || art.some((form) => Math.min(form.right, box.right) - Math.max(form.left, box.left) > 1 && Math.min(form.bottom, box.bottom) - Math.max(form.top, box.top) > box.height * .3)).map(({ word, broken }) => `${word}${broken ? ' is broken' : ' is covered or cut off'}`);
+        }));
+        assert.deepEqual(faults, [], `${kind} ${width}px: the words of the posters`);
+        const gaps = await page.locator('main article[data-poster]').evaluateAll((posters) => { const right = Math.max(...posters.map((poster) => poster.getBoundingClientRect().right)); const rows = Map.groupBy(posters, (poster) => Math.round(poster.getBoundingClientRect().top)); return [...rows.values()].filter((row) => Math.max(...row.map((poster) => poster.getBoundingClientRect().right)) < right - 1).length; });
+        assert.equal(gaps, 0, `${kind} ${width}px: a row with a gap`);
+      }
+      await page.setViewportSize(touch ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+      // All of it opens the project, also far away from its name.
+      const poster = page.locator('main article[data-poster]').nth(1);
+      await poster.scrollIntoViewIfNeeded();
+      const forms = () => poster.locator('[data-form]').evaluateAll((elements) => elements.map((element) => getComputedStyle(element).clipPath));
+      const rest = await forms();
+      assert.equal(rest.length, 2);
+      if (!touch) {
+        await poster.hover({ position: { x: 60, y: 200 } });
+        await page.mouse.move(2, 2, { steps: 1 });
+        await poster.hover({ position: { x: 80, y: 220 } });
+        await page.waitForTimeout(600);
+        const turned = await forms();
+        assert.equal(turned[0], turned[1], `${kind}: the picture and the line around it turn together`);
+        assert.equal(turned[0] !== rest[0], !reduced, `${kind}: the forms turn`);
+      }
+      const size = await poster.boundingBox();
+      await press(poster.getByRole('button'));
+      await page.locator('main dialog[open]').waitFor();
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+      await page.waitForTimeout(500);
+      await press(poster, { position: { x: size.width - 24, y: size.height - 24 } });
+      await page.waitForURL('**/projects/hindsight');
+      await page.goBack();
+      await page.waitForURL('**/projects');
+
+      // The search: everything has its place, and the keys follow the screen.
+      await open('/skills');
+      const show = async () => { await press(page.getByRole('button', { name: /search/i }).first()); await page.getByRole('dialog', { name: 'Where to?' }).waitFor(); };
+      const field = page.getByRole('combobox', { name: 'Search pages, projects, and actions' });
+      const chosen = () => page.locator('dialog[open] [role=option][aria-selected=true]').textContent();
+      await show();
+      assert.ok(await field.evaluate((element) => element === document.activeElement));
+      assert.equal(await page.locator('dialog[open] [role=option]').count(), 21);
+      assert.equal(await chosen(), 'Home');
+      if (!touch) {
+        await page.keyboard.press('ArrowRight');
+        assert.equal(await chosen(), 'Projects');
+        await page.keyboard.press('ArrowLeft');
+        await page.keyboard.press('ArrowDown');
+        assert.match(await chosen(), /RepoGrade$/);
+        await page.keyboard.press('ArrowDown');
+        assert.match(await chosen(), /API Traffic Optimizer$/);
+        await page.keyboard.press('ArrowUp');
+        await page.keyboard.press('ArrowUp');
+        assert.equal(await chosen(), 'Home');
+        await page.keyboard.press('ArrowUp');
+        assert.ok(await page.locator('dialog[open] [aria-selected=true]').evaluate((element) => { const list = element.closest('[role=listbox]').getBoundingClientRect(), own = element.getBoundingClientRect(); return own.top >= list.top - 1 && own.bottom <= list.bottom + 1; }), 'The last one is on the screen');
+      }
+      await field.fill('hinds');
+      assert.match(await chosen(), /Hindsight/);
+      await field.press('Enter');
+      await page.waitForURL('**/projects/hindsight');
+      await show();
+      await field.fill('contact');
+      await press(page.locator('dialog[open] [role=option]').first());
+      await page.waitForURL('**/contact');
+      await show();
+      await field.fill('zzzz');
+      await page.getByText('Nothing found.').waitFor();
+      assert.equal(await page.locator('dialog[open] [role=option]').count(), 0);
+      await page.keyboard.press('Escape');
+
+      // The Resume: a tile of a project opens it. Paper has the same text and none of the decoration.
+      await open('/resume');
+      const project = page.locator('[data-section=projects] > li').first();
+      await project.scrollIntoViewIfNeeded();
+      const tile = await project.boundingBox();
+      await press(project, { position: { x: tile.width - 30, y: 40 } });
+      await page.waitForURL('**/projects/repograde');
+      await open('/resume');
+      await page.emulateMedia({ media: 'print' });
+      assert.equal(await page.locator('main [data-screen]:visible, main [data-section] [data-form]:visible').count(), 0, 'Paper has no decoration');
+      assert.equal(await page.locator('main [data-section] > :is(li, div)').evaluateAll((items) => items.filter((item) => { const { backgroundColor, borderTopLeftRadius } = getComputedStyle(item); return backgroundColor !== 'rgba(0, 0, 0, 0)' || borderTopLeftRadius !== '0px'; }).length), 0, 'Paper has no tiles');
+      assert.ok(await page.locator('main [data-section=projects] ul').first().isVisible(), 'Paper has the features of a project');
+      await page.emulateMedia({ media: null });
+
+      // How I build: one is picked at a time, its button grows, and the panel keeps its height.
+      await open('/about');
+      const panel = page.locator('#about-principles [data-picked]');
+      const tabs = panel.getByRole('tab');
+      await panel.scrollIntoViewIfNeeded();
+      const height = (await panel.boundingBox()).height;
+      const looks = new Set();
+      for (const index of [1, 3, 2, 0]) {
+        await press(tabs.nth(index));
+        if (!touch) await page.mouse.move(2, 2);
+        await page.waitForTimeout(700);
+        assert.equal(await panel.locator('[role=tabpanel]:visible').count(), 1);
+        assert.equal(await panel.locator('[role=tabpanel]:visible').getAttribute('aria-labelledby'), await tabs.nth(index).getAttribute('id'));
+        const sizes = await tabs.evaluateAll((all) => all.map((tab) => tab.firstElementChild.getBoundingClientRect().width));
+        assert.ok(sizes.every((width, at) => at === index || width < sizes[index] * .75), `${kind}: ${sizes}`);
+        assert.ok(Math.abs((await panel.boundingBox()).height - height) < 1, `${kind}: the panel keeps its height`);
+        looks.add(await panel.evaluate((element) => getComputedStyle(element).backgroundColor));
+      }
+      assert.equal(looks.size, 4, 'Each has a color of its own');
+      if (!touch) {
+        await tabs.nth(0).press('ArrowLeft');
+        assert.ok(await tabs.nth(3).evaluate((element) => element === document.activeElement && element.getAttribute('aria-selected') === 'true'));
+        await page.keyboard.press('Home');
+        assert.equal(await tabs.nth(0).getAttribute('aria-selected'), 'true');
+      }
+      assert.deepEqual(errors, [], kind);
+    } finally {
+      await context.close();
+    }
+  }));
+  console.log('Posters, search, Resume tiles and How I build checked');
+}
+
 /** A tile rises into place once and its form opens with it. Under a mouse the form turns, and nothing looks like a button. */
 /** The four middles: the tools on Home, the roadmap, the wall of ideas, and the topics that give Contact other colors. */
 async function verifyMiddles() {
@@ -3503,6 +3662,8 @@ try {
       catch (error) { failures.push(`The toolbar of a project: ${error.message}`); }
       try { await verifyPhotoColors(); }
       catch (error) { failures.push(`Colors from a photo: ${error.message}`); }
+      try { await verifyPosters(); }
+      catch (error) { failures.push(`Posters: ${error.message}`); }
       try { await verifyMiddles(); }
       catch (error) { failures.push(`Middles: ${error.message}`); }
       try { await verifyTiles(); }

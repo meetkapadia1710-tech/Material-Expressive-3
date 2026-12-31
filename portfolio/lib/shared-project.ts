@@ -114,7 +114,7 @@ export class ProjectHandover {
   private source: string | undefined;
   /** The page that comes is the one that opens. */
   readonly opens: boolean;
-  /** A card has its shape on the picture, a page behind it. */
+  /** A card on Home has its shape on the picture, a page and a poster behind it. */
   private swaps: boolean;
 
   private constructor(slug: string, parts: Parts, opens: boolean, swaps: boolean) {
@@ -146,9 +146,10 @@ export class ProjectHandover {
     if (panel && !dialog) bringToFront(panel);
     const parts = partsOf(slug, dialog ? isPreview ? dialog : null : panel);
     if (!parts) return null;
-    // In the catalog a card shows its picture or its shape, never both.
-    if (card && from.startsWith("/projects") && to.startsWith("/projects") && parts.has("picture")) parts.delete("shape");
-    return new ProjectHandover(slug, parts, isContact(to) || projectOf(to) === slug, Boolean(card));
+    // In the catalog a poster shows both, like the page. Any other card shows its picture or its shape.
+    const inCatalog = [from, to].includes("/projects");
+    if (card && inCatalog && parts.has("picture") && !panel?.hasAttribute("data-poster")) parts.delete("shape");
+    return new ProjectHandover(slug, parts, isContact(to) || projectOf(to) === slug, Boolean(card) && !inCatalog);
   }
 
   /** The new page is there. False when what they share cannot be seen on it. */
@@ -185,6 +186,8 @@ export class ProjectHandover {
         play(pair, { clipPath: [cut(from, panel?.[0].corners), cut(to, panel?.[1]?.corners)] }, "--m3-spatial-default");
       }
     });
+    // A poster's picture is cut to a form. What the page showed around that has to go.
+    if (!this.opens && this.parts.get("panel")?.hasAttribute("data-poster") && this.parts.has("picture")) play("::view-transition-old(project-picture)", { opacity: [1, 0] }, "--m3-effects-default");
     // It changes sides while one shape fades into the other.
     if (this.swaps && this.parts.has("shape") && this.parts.has("picture")) {
       const [from, to] = this.opens ? [4, 2] : [2, 4];

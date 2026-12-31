@@ -4,6 +4,8 @@ import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AboutPage } from "../components/about/about-page";
+import { colorRules, colorsIn, contrast, palettes } from "./palettes";
+import { principleForms } from "../lib/principle-looks";
 import { aboutCopy, profile } from "../content/profile";
 import { experience } from "../content/achievements";
 import { skills } from "../content/skills";
@@ -87,4 +89,34 @@ test("community cards state the membership period and no role", () => {
   const campus = render().match(/<section[^>]*id="about-campus".*?<\/section>/s)![0];
   for (const community of aboutCopy.campusCommunities) assert.ok(campus.includes(community.period));
   assert.doesNotMatch(campus, /\b(lead|leader|coordinator|president|head|founder|organi[sz]er)\b/i);
+});
+
+test("how I build is one panel: a button for each principle, and all of the texts in the page", () => {
+  const html = render();
+  const panel = html.slice(html.indexOf('id="about-principles"')).split("</section>")[0];
+  const tabs = panel.match(/<button[^>]*role="tab"[^>]*>/g) ?? [];
+  assert.equal(tabs.length, aboutCopy.principles.length);
+  assert.deepEqual(tabs.map((tab) => tab.includes('aria-selected="true"')), [true, false, false, false]);
+  assert.deepEqual(tabs.map((tab) => tab.includes('tabindex="0"')), [true, false, false, false]);
+  const text = panel.replace(/<br[^>]*>/g, "").replace(/<[^>]*>/g, "").replaceAll("&amp;", "&");
+  for (const { id, title, short, description } of aboutCopy.principles) {
+    assert.ok(panel.includes(`aria-controls="principle-${id}"`) && panel.includes(`role="tabpanel" id="principle-${id}" aria-labelledby="principle-${id}-tab"`), id);
+    assert.ok(text.includes(title) && text.includes(description) && panel.includes(`>${short}</span>`), id);
+  }
+  // Only the text that can be seen can be reached.
+  assert.equal(panel.match(/inert=""/g)?.length, 3);
+  for (const form of principleForms) assert.equal(html.split(`<clipPath id="form-${form}"`).length, 2, form);
+});
+
+test("how I build can be read in every palette, whichever principle is picked", () => {
+  const rules = colorRules("components/about/how-i-build.module.css");
+  for (const look of palettes) for (let index = 0; index < aboutCopy.principles.length; index += 1) {
+    const own = colorsIn(rules.filter(({ selector }) => /\.panel(?:\[|$)/.test(selector) && (!selector.includes("data-picked") || selector.includes(`data-picked="${index}"`))), look);
+    const where = `${index}, ${look.theme} ${look.palette}`;
+    assert.ok(contrast(own["--field"], own["--on-field"]) >= 4.5, `words on the color: ${where}`);
+    assert.ok(contrast(own["--form"], own["--on-form"]) >= 4.5, `the icon on the form: ${where}`);
+    // The name is at least 40px high, and bold.
+    assert.ok(contrast(own["--field"], own["--letters"]) >= 3, `the name: ${where} ${contrast(own["--field"], own["--letters"])}`);
+    assert.ok(contrast(own["--field"], own["--form"]) >= 3, `the form that is picked: ${where}`);
+  }
 });

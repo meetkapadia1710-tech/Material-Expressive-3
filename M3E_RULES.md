@@ -69,6 +69,10 @@ Never write a second version of anything in this table. If a part cannot do what
 | Text field | `<TextField>`, with label, supporting text, error and count. It brings its own styles | `portfolio/components/ui/text-field.tsx`, `portfolio/styles/text-field.css` |
 | Waiting, up to about five seconds | `<LoadingIndicator>`. It brings its own styles | `portfolio/components/ui/loading-indicator.tsx`, `portfolio/styles/loading-indicator.css` |
 | Nothing to show | `<EmptyState>`, with the way out as buttons. `page` when it is the whole page | `portfolio/components/ui/empty-state.tsx` |
+| A project as a poster | `<ProjectPoster>`: the project's color, its name as large as fits, and its picture in its form. Without a picture its icon stands there | `portfolio/components/projects/project-poster.tsx` |
+| A name as large as its room | `<ProjectName>` with `low` and `high`, how high it may get in a wide and in a tall place. It never breaks a word | `portfolio/components/projects/project-name.tsx`, `portfolio/lib/name-lines.ts` |
+| Choice whose circle becomes a form | `<PickedForm>` in the button | `portfolio/components/motion/picked-form.tsx` |
+| What the search finds | `getCommandItems` and `searchCommands`; its form, icon and color in `commandLook` | `portfolio/lib/command-search.ts`, `portfolio/lib/command-looks.ts` |
 | Project card surface, picture and link | `.project-card`, `.project-media`, `.project-title-link` | `portfolio/styles/project-card.css` |
 | Colors of a project | `data-project-accent={project.slug}` on whatever stands for the project: card, page, row icon. The color comes from its `accentSeed` in `content/projects.ts`; run `npm run colors` after a change | `portfolio/lib/project-colors.ts`, `portfolio/styles/project-colors.css` |
 | Project status, shape and icon | `<ProjectStatus>`, `projectShape`, `projectIcon`, `statusIcons` | `portfolio/components/projects/project-status.tsx`, `portfolio/lib/project-identity.ts` |

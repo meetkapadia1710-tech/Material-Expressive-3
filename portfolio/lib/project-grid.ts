@@ -1,15 +1,11 @@
-/** How many cards share a card's row: the whole row, two or three. */
-export type ProjectColumns = 1 | 2 | 3;
+/** Whether each of so many posters has its row to itself. */
+export type PosterRow = "wide" | "pair";
 
 /**
- * The first project is wide. The rest go in pairs, and an odd count gets one
- * row of three, second where possible, so no card is ever left alone in a row.
+ * The first poster is wide and the rest go in pairs. When one would be left alone, it is wide too,
+ * after the first pair, so no row has a gap.
  */
-export function projectColumns(count: number): ProjectColumns[] {
-  const rest = count - 1;
-  if (rest < 1) return count === 1 ? [1] : [];
-  if (rest === 1) return [1, 1];
-  const start = rest === 3 ? 0 : 2;
-  const trio = (index: number) => rest % 2 === 1 && index >= start && index < start + 3;
-  return [1, ...Array.from({ length: rest }, (_, index): ProjectColumns => (trio(index) ? 3 : 2))];
+export function posterRows(count: number): PosterRow[] {
+  const alone = count % 2 === 0 ? Math.min(3, count - 1) : -1;
+  return Array.from({ length: count }, (_, index) => index === 0 || index === alone ? "wide" : "pair");
 }

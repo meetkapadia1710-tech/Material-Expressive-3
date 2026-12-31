@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { colorRules, colorsIn, contrast, palettes } from "./palettes";
 import { ResumePage } from "../components/resume/resume-page";
 import { certifications, experience } from "../content/achievements";
 import { getFeaturedProjects } from "../content/projects";
@@ -43,14 +44,31 @@ test("the resume holds only what the content says", () => {
   assert.equal(JSON.stringify(section("certifications")).match(/Credential ID/g)?.length, 1);
 });
 
-test("below the color of the resume nothing can move, and on it only the form and the buttons answer", () => {
+test("below the color of the resume only the projects answer, and nothing appears on its own", () => {
   const html = renderToStaticMarkup(<ResumePage />);
-  assert.doesNotMatch(html.slice(html.indexOf("</h1>")), /data-(?:reveal|lean|light|seen|shape-scope|motion-item)|shape-morph|m3-group/);
+  const below = html.slice(html.indexOf("</h1>"));
+  assert.doesNotMatch(below, /data-(?:reveal|lean|light|seen|shape-scope|motion-item)|shape-morph|m3-group/);
   const buttons = html.match(/<button[^>]*>/g) ?? [];
   assert.equal(buttons.length, 3);
   for (const button of buttons) assert.match(button, /class="button [^"]*button--medium m3-state"/);
-  assert.equal(html.match(/m3-state/g)?.length, buttons.length);
-  assert.doesNotMatch(readFileSync("components/resume/resume-page.module.css", "utf8"), /transition|animation|:hover|:active/);
+  // Each project opens its page. Only what is a link has a form that turns.
+  const featured = getFeaturedProjects().slice(0, 4);
+  assert.deepEqual([...below.matchAll(/href="\/projects\/([^"]+)"/g)].map(([, slug]) => slug), featured.map(({ slug }) => slug));
+  assert.equal(below.match(/data-turns/g)?.length, featured.length);
+  assert.equal(below.match(/data-change/g)?.length, featured.length);
+  for (const [, form] of below.matchAll(/data-form="(\w+)"/g)) assert.equal(html.split(`<clipPath id="form-${form}"`).length, 2, form);
+  assert.doesNotMatch(readFileSync("components/resume/resume-page.module.css", "utf8"), /transition|animation|:active/);
+});
+
+test("what the tiles show large is hidden from paper, and a screen reader hears it once", () => {
+  const html = renderToStaticMarkup(<ResumePage codingStats={stats as never} />);
+  const large = html.match(/<(?:span|strong)[^>]*data-screen[^>]*>/g) ?? [];
+  // Two schools, three coding profiles, and every group of skills.
+  assert.equal(large.length, 2 + 3 + resume.sections.find(({ id }) => id === "skills")!.facts!.length);
+  for (const tag of large) assert.ok(tag.includes('aria-hidden="true"'), tag);
+  for (const art of html.match(/<span class="art"[^>]*>/g) ?? []) assert.ok(art.includes('aria-hidden="true"'));
+  const css = readFileSync("components/resume/resume-page.module.css", "utf8");
+  assert.match(css, /@media print \{\s*\.art, \.page \[data-screen\] \{ display: none; \}/);
 });
 
 test("the page, the copied text and the PDF say the same", () => {
@@ -79,4 +97,12 @@ test("the PDF is a complete file, and its fonts can write everything", () => {
   for (const [, length, stream] of raw.matchAll(/<< \/Length (\d+) >>\nstream\n([\s\S]*?)\nendstream/g)) assert.equal(stream.length, Number(length));
   for (const part of [resume.name, resume.headline, resume.location, ...said(resume)]) assert.ok(canWrite(part), part);
   for (const { href } of resume.contacts) assert.ok(raw.includes(`/URI (${href})`), href);
+});
+
+test("the words of the skills can be read in every palette", () => {
+  const rules = colorRules("components/resume/resume-page.module.css").filter(({ selector }) => selector.endsWith('.facts[data-section="skills"]'));
+  for (const look of palettes) {
+    const own = colorsIn(rules, look);
+    for (const word of ["--word", "--word-2", "--word-3", "--word-4"]) assert.ok(contrast(own["--ground"], own[word]) >= 4.5, `${word}: ${look.theme} ${look.palette}`);
+  }
 });

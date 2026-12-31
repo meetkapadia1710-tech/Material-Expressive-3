@@ -2,6 +2,51 @@
 
 Newest first.
 
+## Posters, "Where to?", Resume in tiles, How I build (31 December 2026)
+
+On the branch `m3e-posters`, from `main` (`57467d7`). Not merged and not deployed.
+
+### 1. What is new
+
+| Page | Before | Now |
+| --- | --- | --- |
+| Projects, the eight featured ones | White cards with a picture on top | Posters: the project's own color, its name as large as fits, and its picture in its form. The three without a picture show their icon. A press anywhere opens the project; its color and its picture go to their places on the page |
+| Search | A white list in a small window | A window full of color, "Where to?": the six pages as forms, the projects in their colors. While typing, the best match is one large tile |
+| Resume, on the screen | Black text on white | Tiles of color with the numbers large, the skills on one dark panel. A project's tile opens its page |
+| About, "How I build" | Four short texts in a row | One panel with four round buttons. The one that is picked grows into a form, and its name fills the panel in a color of its own |
+
+- **The Resume on paper is the same as before.** The printed page was compared with the live one, in light and dark, on A4 and Letter: no pixel differs. The PDF and the copied text come from the same content as before.
+- **On the screen the Resume leaves out the feature lines of the four projects,** because their tiles open the pages that have them. Screen readers, paper, the PDF and the copied text still have them.
+- **The search finds more:** all skills, all projects, and coding numbers. The best match comes first, whatever kind it is. Arrow keys follow the screen, not the order of a list.
+- **New words:** the texts of the search window, "Open" on a poster, and four short names for the principles (Real, Local, Expressive, Deep). No other text has changed.
+
+### 2. What the tests found
+
+- **Names too pale in palettes that visitors make.** There the containers are strong colors, so a name in one of them on a main color had 1.9:1. The search window, the skills panel and "How I build" have pairs of their own for those palettes now, and a unit test for each.
+- **The best match was not the best.** "react" found Mann Beauty Studio first.
+- **A long name broke** ("RepoGrad / e") as soon as the page had a scrollbar.
+- **On paper, two letters stood a hair closer** after a number got a large copy for the screen. The sentence on paper is one piece again.
+- The page check knows two more things: a tile may cut off its form, but not the words on it (`data-cuts`), and a link that lies over its whole tile is as large as the tile.
+
+### 3. Checks
+
+- **New in the browser suite,** with a mouse, a finger and reduced motion: no word of a poster is broken, covered or cut off at 13 widths, no row has a gap, a poster opens from its corner, the keys and the best match of the search, a project's tile on the Resume, paper without decoration, and "How I build" with mouse, finger and arrow keys, always at the same height.
+- 244 unit tests, lint, types and build pass, the whole browser suite in parts, and the loading screen's own test.
+- Two checks failed once and then passed twice: the wide rail, and the colors from a photo (it failed while many files were being copied).
+- **Looked at:** 320 to 1440px, light and dark, and two palettes made from a color.
+- **Not done:** a real phone.
+
+### 4. Speed
+
+A phone with a processor 4 times slower, no slow network, medians of seven. "Before" is `main`.
+
+| | Before | Now |
+| --- | --- | --- |
+| Largest part shown: Projects, About, Resume, Home | 336, 376, 320, 360 ms | 332, 428, 388, 400 ms |
+| Page before compression: Projects, About, Resume | 140, 124, 92 KB | 147, 124, 117 KB |
+
+CLS is 0. Every page still has two stylesheets, and the one of all pages is as large as before.
+
 ## The middles of four pages (31 December 2026)
 
 On the branch `m3e-middles`, from `main` (`e02f8fa`). Not merged and not deployed.

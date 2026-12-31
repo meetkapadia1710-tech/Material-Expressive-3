@@ -10,7 +10,6 @@ import { skillCategories, skills } from "../content/skills";
 import { getHomeStats } from "../lib/home-stats";
 import { toolRows } from "../lib/tool-rows";
 import { buildLeetCodeStats } from "../lib/leetcode";
-import { projectColumns } from "../lib/project-grid";
 import { POSTER_FORMS } from "../lib/home-forms";
 import { shapeOutline, shapesInTurn } from "../lib/shapes/material-shapes";
 import { cssOutline, shapeOutlines } from "../lib/shapes/rounded-polygons";
@@ -24,25 +23,6 @@ const section = (name: string) => {
   return html.slice(start, html.indexOf("</section>", start));
 };
 const actions = (part: string) => part.match(/<(?:a|button)\b/g)?.length ?? 0;
-
-test("the project grid starts wide and never leaves a card alone in a row", () => {
-  assert.deepEqual(projectColumns(0), []);
-  assert.deepEqual(projectColumns(1), [1]);
-  assert.deepEqual(projectColumns(2), [1, 1]);
-  assert.deepEqual(projectColumns(8), [1, 2, 2, 3, 3, 3, 2, 2]);
-  for (let count = 1; count <= 20; count += 1) {
-    const columns = projectColumns(count);
-    assert.equal(columns.length, count);
-    assert.equal(columns[0], 1);
-    let filled = 0;
-    for (const perRow of columns) {
-      filled += 6 / perRow;
-      assert.ok(filled <= 6, `${count} cards overflow a row`);
-      filled %= 6;
-    }
-    assert.equal(filled, 0, `${count} cards leave a gap`);
-  }
-});
 
 const widgets = (page: string) => [...page.slice(page.indexOf('<ul class="widgets')).split("</ul>")[0].matchAll(/<li class="widget.*?<\/li>/g)].map(([widget]) => widget);
 const words = (part: string) => part.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();

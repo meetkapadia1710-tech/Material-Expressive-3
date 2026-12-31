@@ -3,10 +3,12 @@ import type { LeetCodeStats } from "@/lib/leetcode";
 import { aboutCopy as copy, pageCopy, profile } from "@/content/profile";
 import { skills } from "@/content/skills";
 import { Icon, type IconName } from "@/components/icon";
-import { FormOutlines, MaterialForm } from "@/components/motion/material-form";
+import { FormOutlines } from "@/components/motion/material-form";
 import { ColorTile, TileLinks, TileWords, WordFlow, type TileColor } from "@/components/ui/color-tile";
 import { Stage } from "@/components/ui/stage";
+import { PRINCIPLE_REST, principleForms } from "@/lib/principle-looks";
 import type { MaterialShapeName } from "@/lib/shapes/material-shapes";
+import { HowIBuild } from "./how-i-build";
 import styles from "./about-page.module.css";
 
 /** The first sentence opens the page in large type. The words stay one paragraph. */
@@ -16,11 +18,10 @@ const restOfBio = copy.bio.slice(opening.length);
 /** The entries take turns with these colors and forms. The latest milestone has the strongest color. */
 const SCHOOLS: readonly TileColor[] = ["tertiary-soft", "primary-soft"];
 const MILESTONES: readonly (readonly [TileColor, MaterialShapeName])[] = [["tertiary-soft", "cookie4"], ["secondary", "clover4"], ["primary-soft", "pill"], ["primary", "sunny"]];
-const PRINCIPLES: readonly MaterialShapeName[] = ["cookie4", "clover4", "sunny", "cookie7"];
 const CAMPUS: readonly (readonly [TileColor, MaterialShapeName])[] = [["secondary", "cookie6"], ["primary-soft", "flower"], ["tertiary-soft", "softBurst"]];
 /** The page opens with one of these forms already. */
 const STAGE_FORM = "clover4";
-const FORMS = new Set<MaterialShapeName>(["cookie9", ...PRINCIPLES, ...[...MILESTONES, ...CAMPUS].map(([, form]) => form)]);
+const FORMS = new Set<MaterialShapeName>(["cookie9", PRINCIPLE_REST, ...principleForms, ...[...MILESTONES, ...CAMPUS].map(([, form]) => form)]);
 FORMS.delete(STAGE_FORM);
 
 function Score({ label, value, scale }: { label: string; value: ReactNode; scale?: number | null }) {
@@ -116,18 +117,12 @@ export function AboutPage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSt
       </section>
 
       <section className={styles.section} data-later="once" id="about-principles" aria-labelledby="about-principles-heading">
-        <h2 id="about-principles-heading">{copy.principlesTitle}</h2>
-        <ul className={styles.principles}>
-          {copy.principles.map((principle, index) => (
-            <li key={principle.id}>
-              <span className={styles.mark} aria-hidden="true"><MaterialForm name={PRINCIPLES[index % PRINCIPLES.length]} /><Icon name={principle.icon} filled /></span>
-              <h3>{principle.title}</h3>
-              <p>{principle.dynamicSummary && leetCodeStats
-                ? principle.dynamicSummary(leetCodeStats.totalDisplay, leetCodeStats.easy.count, leetCodeStats.medium.count, leetCodeStats.hard.count)
-                : principle.description}</p>
-            </li>
-          ))}
-        </ul>
+        <HowIBuild title={copy.principlesTitle} headingId="about-principles-heading" principles={copy.principles.map(({ id, title, short, icon, description, dynamicSummary }) => ({
+          id, title, short, icon,
+          text: dynamicSummary && leetCodeStats
+            ? dynamicSummary(leetCodeStats.totalDisplay, leetCodeStats.easy.count, leetCodeStats.medium.count, leetCodeStats.hard.count)
+            : description,
+        }))} />
         <h3 className={styles.tools} id="about-tools-heading">{copy.dailyEnvironmentLabel}</h3>
         <WordFlow aria-labelledby="about-tools-heading" words={copy.dailyEnvironment} />
       </section>

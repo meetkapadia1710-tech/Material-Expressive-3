@@ -335,6 +335,7 @@ export const projectCatalogCopy = {
   },
   explorationLabels: { prototype: "Prototypes", concept: "Concepts" },
   groupNavigationLabel: "Project groups",
+  posterLabel: "Open",
   previewLabel: "Quick preview",
   previewOf: (name: string) => `Quick preview of ${name}`,
   previewClose: "Close project preview",

@@ -2,11 +2,10 @@
 
 import { createContext, use, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icon";
-import { MaterialForm } from "@/components/motion/material-form";
+import { PickedForm } from "@/components/motion/picked-form";
 import { StageForm } from "@/components/ui/stage-form";
 import { contactTopics } from "@/content/contact";
 import { contactForm, TOPIC_REST, topicLooks } from "@/lib/contact-looks";
-import { turnBack } from "@/lib/shapes/change-form";
 
 const Topic = createContext<readonly [string | null, (id: string | null) => void]>([null, () => {}]);
 
@@ -17,16 +16,9 @@ export function ContactTopic({ children }: { children: ReactNode }) {
   return <Topic value={useState<string | null>(null)}>{children}</Topic>;
 }
 
-/** What the button of a topic stands on: a circle that becomes the form of the topic when it is picked. */
-export function TopicForm({ id, icon, picked, className }: { id: string; icon: IconName; picked: boolean; className: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const form = picked ? topicLooks[id].form : TOPIC_REST;
-  const last = useRef(form);
-  useLayoutEffect(() => {
-    if (last.current !== form) turnBack(ref.current!, form, last.current);
-    last.current = form;
-  }, [form]);
-  return <MaterialForm ref={ref} name={form} className={className}><Icon name={icon} filled={picked} /></MaterialForm>;
+/** What the button of a topic stands on. */
+export function TopicForm({ id, ...look }: { id: string; icon: IconName; picked: boolean; className: string }) {
+  return <PickedForm rest={TOPIC_REST} form={topicLooks[id].form} {...look} />;
 }
 
 /** The large form of the page and its icon. A topic gives both another look, and the panel other colors (contact-page.module.css). */

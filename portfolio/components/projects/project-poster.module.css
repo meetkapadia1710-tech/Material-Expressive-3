@@ -1,0 +1,121 @@
+/*
+ * A featured project in the catalog. Hero moments: its name, and its picture in one of Material's forms.
+ * It begins like the page that it opens (project-stage.module.css), so the one grows into the other.
+ * Sizes follow `--unit`, a hundredth of the room for the words.
+ */
+.poster {
+  --pad: 40px;
+  --width: var(--page-width);
+  --unit: calc((var(--width) - 2 * var(--pad)) / 100);
+  /* The light color of the project. */
+  --field: var(--color-primary-container); --on-field: var(--color-on-primary-container);
+  --letters: var(--color-on-primary-container);
+  --form: var(--color-primary); --on-form: var(--color-on-primary);
+  --main: var(--color-primary); --on-main: var(--color-on-primary);
+  --card: var(--field);
+  --color-on-surface: var(--on-field);
+  isolation: isolate;
+  display: grid;
+  border-radius: var(--shape-extra-extra-large);
+  color: var(--on-field);
+}
+.poster[hidden]:not([data-leaving]) { display: none; }
+/* Its main color. In the dark that would glare: there the poster is dark and the letters are bright. */
+.poster[data-strong] { --letters: var(--color-primary); --main: var(--color-secondary); --on-main: var(--color-on-secondary); }
+:global(:root:not([data-theme="dark"])) .poster[data-strong] {
+  --field: var(--color-primary); --on-field: var(--color-on-primary);
+  --letters: var(--color-primary-container);
+  --form: var(--color-primary-container); --on-form: var(--color-on-primary-container);
+}
+/* The site's green is only there in the Default palette. */
+:global(:root[data-color-palette="seed"]) .poster[data-strong] { --main: var(--color-tertiary-container); --on-main: var(--color-on-tertiary-container); }
+:global(:root[data-color-palette="seed"][data-theme="dark"]) .poster[data-strong] { --main: var(--color-on-tertiary-container); --on-main: var(--color-tertiary-container); }
+
+.top { grid-area: top; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; font: var(--type-title-small); }
+.top p { display: flex; flex-wrap: wrap; gap: 4px 16px; min-width: 0; margin: 0; }
+.status { display: flex; align-items: center; gap: 6px; }
+.status svg { width: 20px; height: 20px; }
+.place { flex: none; font-variant-numeric: tabular-nums; }
+
+/* A little more room than it needs, so a scrollbar or a wider stand-in font never breaks a word. */
+.poster h3 { grid-area: name; min-width: 0; margin: 0 calc(-.75 * var(--pad)) 0 0; }
+.poster .link { display: block; padding: 0; }
+/* The link covers the poster. A smaller link would cover less, and the press would be lost. */
+.poster .link:active { scale: none; }
+.name { --share: var(--high); --lines: var(--high-lines); display: block; color: var(--letters); font: 750 1em/.92 var(--display); font-size: calc(var(--share) * 100 * var(--unit)); letter-spacing: -.045em; overflow-wrap: anywhere; }
+.letters { display: block; margin-inline-start: -.06em; }
+.other { display: block; margin-top: .4em; font-size: max(.115em, 20px); font-weight: 550; line-height: 1.2; letter-spacing: -.01em; }
+.low { display: none; }
+.tagline { grid-area: words; max-width: 30em; margin: 0; font: var(--type-title-medium); letter-spacing: var(--type-title-tracking); text-wrap: pretty; }
+
+/* ---- The form, and the picture in it: cut off by the corner of the poster ------ */
+.art { grid-area: art; position: relative; z-index: -1; margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0; }
+.cut { position: absolute; inset: 0; overflow: hidden; overflow: clip; border-end-end-radius: var(--shape-extra-extra-large); }
+.form, .picture, .mark { --side: calc(var(--form-size) * var(--unit)); position: absolute; top: 0; left: var(--form-left); width: var(--side); height: var(--side); }
+.form { background: var(--form); }
+/* The form behind it is seen as a line around it. */
+.picture { scale: .93; overflow: hidden; background: var(--color-surface-container); }
+.mark { display: grid; place-items: center; color: var(--on-form); }
+.mark svg { width: 34%; height: 34%; }
+
+/* Above the link that covers the poster. Only the preview can be pressed on its own. */
+.actions { grid-area: actions; display: flex; align-self: end; align-items: center; gap: 8px; }
+.actions .open { background: var(--main); color: var(--on-main); }
+.actions .preview { position: relative; z-index: 2; background: color-mix(in srgb, var(--on-field) 14%, var(--field)); color: var(--on-field); }
+
+/* ---- In a column: the words above, the form below them at the right ------------- */
+.pair {
+  --form-size: 74; --form-left: calc(34 * var(--unit));
+  --width: calc((var(--page-width) - 12px) / 2);
+  grid-template: "top" auto "name" auto "words" auto "art" minmax(calc(60 * var(--unit)), 1fr) / minmax(0, 1fr);
+  row-gap: 20px;
+  padding: 36px var(--pad) var(--pad);
+}
+.pair .actions { grid-area: art; }
+
+/* ---- Over the whole page: the name is as wide as the poster ----------------------- */
+.wide {
+  --form-size: 52; --form-left: auto;
+  grid-template: "top top" auto "name name" auto "words art" auto "actions art" 1fr / minmax(0, 40fr) minmax(0, 60fr);
+  gap: 24px;
+  min-height: calc(.6 * var(--width));
+  padding: 36px var(--pad) var(--pad);
+}
+.wide .name { --share: var(--low); --lines: var(--low-lines); }
+.wide .low { display: inline; }
+.wide .high { display: none; }
+.wide :is(.form, .picture, .mark) { right: 2%; }
+
+@media (--below-expanded) {
+  .poster { --pad: 28px; }
+  .top { font: var(--type-label-large); }
+  .status svg { width: 18px; height: 18px; }
+  .tagline { font: var(--type-body-large); letter-spacing: normal; }
+  .pair { padding-block: 28px var(--pad); row-gap: 16px; }
+}
+@media (--compact) {
+  .poster { --pad: 24px; border-radius: var(--shape-extra-large-increased); }
+  .cut { border-end-end-radius: var(--shape-extra-large-increased); }
+  .poster.wide, .poster.pair {
+    --form-size: 78; --form-left: calc(38 * var(--unit));
+    --width: var(--page-width);
+    grid-template: "top" auto "name" auto "words" auto "art" calc(66 * var(--unit)) / minmax(0, 1fr);
+    gap: 14px;
+    min-height: 0;
+    padding: 24px var(--pad) var(--pad);
+  }
+  .wide .actions { grid-area: art; }
+  .wide .name { --share: var(--high); --lines: var(--high-lines); }
+  .wide .low { display: none; }
+  .wide .high { display: inline; }
+  .wide :is(.form, .picture, .mark) { right: auto; }
+}
+
+/* The arrow sets off to its side; a press goes further. */
+@media (prefers-reduced-motion: no-preference) {
+  .open svg { transition: translate var(--m3-spatial-fast); }
+  .poster:has(.link:focus-visible) .open svg { translate: 4px 0; }
+  @media (hover: hover) and (pointer: fine) { .poster:hover .open svg { translate: 4px 0; } }
+  .poster:is(:has(.link:active), [data-touch-pressed="true"]) .open svg { translate: 10px 0; }
+}
+@media (forced-colors: active) { .poster { border: 1px solid; } }

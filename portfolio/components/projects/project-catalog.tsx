@@ -18,13 +18,14 @@ import type { Project } from "@/content/types";
 import { useDialogSource } from "@/lib/grow-from-source";
 import { ALL_PROJECTS, WITHOUT_VALUE, filterProjects, getProjectCategories, groupProjects, projectGroupOrder, readProjectCategory, type ProjectFilters } from "@/lib/project-catalog";
 import { tileColumns } from "@/lib/idea-looks";
-import { projectColumns } from "@/lib/project-grid";
+import { posterRows } from "@/lib/project-grid";
 import { statusIcons } from "@/lib/project-identity";
 import { showDialog } from "@/lib/show-dialog";
 import { triggerFeedback } from "@/lib/sound-engine";
 import { CatalogCard } from "./catalog-card";
 import { ConceptForm, PrototypeTile } from "./idea-tiles";
 import ideaStyles from "./idea-tiles.module.css";
+import { ProjectPoster } from "./project-poster";
 import { ProjectPreview } from "./project-preview";
 import styles from "./project-catalog.module.css";
 
@@ -55,6 +56,8 @@ export function ProjectCatalog({ entries }: { entries: readonly Project[] }) {
 
   const concepts = useRef<HTMLUListElement>(null);
   useTurningForms(concepts);
+  const posters = useRef<HTMLDivElement>(null);
+  useTurningForms(posters);
 
   const change = useCallback((next: Partial<ProjectFilters>) => {
     rememberPlaces();
@@ -114,10 +117,8 @@ export function ProjectCatalog({ entries }: { entries: readonly Project[] }) {
   const visible = new Set(filterProjects(entries, filters).map((project) => project.slug));
   const shown = (projects: readonly Project[]) => projects.some((project) => visible.has(project.slug));
   const visibleGroups = projectGroupOrder.filter((group) => shown(groups[group]));
-  // After the hero, large cards go in pairs. An odd number has one row of three.
-  const largeCards = groups.featured.slice(1).filter((project) => visible.has(project.slug));
-  const inThree = new Set(largeCards.filter((_, index) => projectColumns(largeCards.length + 1)[index + 1] === 3).map((project) => project.slug));
-  const single = largeCards.length % 2 ? largeCards.at(-1)?.slug : undefined;
+  const featured = groups.featured.filter((project) => visible.has(project.slug));
+  const rows = posterRows(featured.length);
   const applied = [
     { key: "category", value: filters.category, options: categoryOptions },
     { key: "status", value: filters.status, options: statusOptions },
@@ -196,11 +197,16 @@ export function ProjectCatalog({ entries }: { entries: readonly Project[] }) {
                 );
               })}
             </div>
+          ) : group === "featured" ? (
+            <div ref={posters} className={styles.posters}>
+              {groups.featured.map((project, index) => {
+                const place = featured.indexOf(project);
+                return <ProjectPoster key={project.slug} project={project} wide={rows[place] === "wide"} strong={index % 2 === 0} place={`${place + 1} / ${featured.length}`} first={index === 0} hidden={place < 0} later={index > 0 && !touched} onPreview={openPreview} />;
+              })}
+            </div>
           ) : (
             <div className={styles.grid}>
-              {groups[group].map((project, index) => (
-                <CatalogCard key={project.slug} project={project} size={group === "more" ? "medium" : index === 0 ? "hero" : "large"} third={inThree.has(project.slug)} single={project.slug === single} hidden={!visible.has(project.slug)} later={group === "featured" && index > 0 && !touched} onPreview={openPreview} />
-              ))}
+              {groups.more.map((project) => <CatalogCard key={project.slug} project={project} hidden={!visible.has(project.slug)} onPreview={openPreview} />)}
             </div>
           )}
         </section>

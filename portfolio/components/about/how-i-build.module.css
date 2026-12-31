@@ -1,0 +1,108 @@
+/*
+ * "How I build" on About: one panel for all of the principles. Hero moment: the name of the picked one.
+ * Sizes follow `--unit`, a hundredth of the room inside.
+ */
+.panel {
+  --pad: 56px;
+  --unit: calc((var(--page-width) - 2 * var(--pad)) / 100);
+  --small: calc(17 * var(--unit)); --large: calc(28 * var(--unit));
+  --field: var(--color-primary); --on-field: var(--color-on-primary);
+  --letters: var(--color-primary-container);
+  --form: var(--color-primary-container); --on-form: var(--color-on-primary-container);
+  display: grid;
+  gap: 28px;
+  padding: 48px var(--pad) 40px;
+  overflow: hidden;
+  overflow: clip;
+  border-radius: var(--panel-corner);
+  background: var(--field);
+  color: var(--on-field);
+}
+.panel[data-picked="1"] { --field: var(--color-inverse-surface); --on-field: var(--color-inverse-on-surface); --letters: var(--color-inverse-primary); --form: var(--color-inverse-primary); --on-form: var(--color-inverse-surface); }
+.panel[data-picked="2"] { --field: var(--color-tertiary); --on-field: var(--color-on-tertiary); --letters: var(--color-tertiary-container); --form: var(--color-tertiary-container); --on-form: var(--color-on-tertiary-container); }
+.panel[data-picked="3"] { --field: var(--color-primary-container); --on-field: var(--color-on-primary-container); --letters: var(--color-primary); --form: var(--color-primary); --on-form: var(--color-on-primary); }
+/* As large as this, a light color would glare in the dark: the panel is dark and the letters are bright. */
+:global(:root[data-theme="dark"]) {
+  .panel { --field: var(--color-primary-container); --on-field: var(--color-on-primary-container); --letters: var(--color-primary); --form: var(--color-primary); --on-form: var(--color-on-primary); }
+  .panel[data-picked="1"] { --field: var(--color-surface-container-highest); --on-field: var(--color-on-surface); --letters: var(--color-on-surface); --form: var(--color-inverse-surface); --on-form: var(--color-inverse-on-surface); }
+  .panel[data-picked="2"] { --field: var(--color-tertiary-container); --on-field: var(--color-on-tertiary-container); --letters: var(--color-tertiary); --form: var(--color-tertiary); --on-form: var(--color-on-tertiary); }
+  .panel[data-picked="3"] { --field: var(--color-secondary-container); --on-field: var(--color-on-secondary-container); --letters: var(--color-secondary); --form: var(--color-secondary); --on-form: var(--color-on-secondary); }
+}
+/* In a palette made from one color the containers are strong, and no main color stands out on them. */
+:global(:root[data-color-palette="seed"]) {
+  .panel { --letters: var(--color-inverse-primary); --form: var(--color-inverse-primary); --on-form: var(--color-inverse-surface); }
+  .panel[data-picked="2"] { --letters: var(--color-on-tertiary); --form: var(--color-on-tertiary); --on-form: var(--color-tertiary); }
+  .panel[data-picked="3"] { --letters: var(--color-on-primary-container); --form: var(--color-on-primary-container); --on-form: var(--color-primary-container); }
+}
+:global(:root[data-color-palette="seed"][data-theme="dark"]) {
+  .panel { --field: var(--color-surface-container-high); --on-field: var(--color-on-surface); --letters: var(--color-primary); --form: var(--color-primary); --on-form: var(--color-on-primary); }
+  .panel[data-picked="2"] { --field: var(--color-surface-container-high); --on-field: var(--color-on-surface); --letters: var(--color-tertiary); --form: var(--color-tertiary); --on-form: var(--color-on-tertiary); }
+  .panel[data-picked="3"] { --field: var(--color-surface-container-highest); --on-field: var(--color-on-surface); --letters: var(--color-secondary); --form: var(--color-secondary); --on-form: var(--color-on-secondary); }
+}
+
+.panel .heading { margin: 0; font: var(--type-title-medium); letter-spacing: var(--type-title-tracking); }
+.panel .text :is(h3, p) { margin: 0; }
+.texts { display: grid; }
+/* All of them in the same place: the highest one gives the panel its height. */
+.text { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.text:not([data-on]) { opacity: 0; visibility: hidden; }
+.text p { max-width: 38em; font: var(--type-title-large); letter-spacing: var(--type-title-tracking); text-wrap: pretty; }
+.panel .text h3 { margin-inline-end: calc(-.5 * var(--pad)); }
+.name { --share: var(--low); display: block; color: var(--letters); font: 750 1em/.92 var(--display); font-size: calc(var(--share) * 100 * var(--unit)); letter-spacing: -.045em; overflow-wrap: anywhere; }
+.letters { display: block; margin-inline-start: -.06em; }
+.high { display: none; }
+
+/* The row is as high as the picked one, whichever that is. */
+.tabs { display: flex; align-items: flex-end; justify-content: space-between; height: calc(var(--large) + 44px); contain: layout; }
+.tab { display: grid; flex: none; justify-items: center; gap: 8px; min-width: 0; padding: 0; border: 0; border-radius: var(--shape-extra-large); background: none; color: inherit; cursor: pointer; }
+.form { display: grid; place-items: center; width: var(--small); height: var(--small); background: color-mix(in srgb, var(--on-field) 16%, var(--field)); color: var(--on-field); }
+.tab[aria-selected="true"] .form { width: var(--large); height: var(--large); background: var(--form); color: var(--on-form); }
+.form svg { width: 32%; height: 32%; }
+.short { padding: 4px 12px; border-radius: var(--shape-full); font: var(--type-title-small); }
+.tab:focus-visible { outline: 3px solid var(--on-field); outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .tab:hover .short { background: color-mix(in srgb, var(--on-field) var(--m3-state-hover), var(--field)); } }
+
+@media (--below-expanded) {
+  .panel { --pad: 32px; gap: 24px; padding-block: 32px 24px; }
+  .text { gap: 20px; }
+  .text p { font: var(--type-title-medium); }
+}
+@media (--compact) {
+  .panel { --pad: 24px; --small: max(48px, 18 * var(--unit)); --large: calc(38 * var(--unit)); padding-block: 28px 20px; }
+  .panel .heading { font: var(--type-title-small); }
+  .text p { font: var(--type-body-large); }
+  .name { --share: var(--high); }
+  .low { display: none; }
+  .high { display: inline; }
+  .short { padding: 2px 4px; font: var(--type-label-medium); }
+  .tabs { height: calc(var(--large) + 32px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .form { transition: width var(--m3-spatial-default), height var(--m3-spatial-default); }
+  .short { transition: background-color var(--m3-effects-fast); }
+  .text { transition: opacity var(--m3-effects-default), translate var(--m3-spatial-default), visibility 0s; }
+  /* The one that goes makes room first. It goes to the side on which its button is. */
+  .text:not([data-on]) { transition: opacity var(--m3-effects-fast), translate var(--m3-spatial-default), visibility 0s 200ms; }
+  .text[data-side="before"] { translate: -48px 0; }
+  .text[data-side="after"] { translate: 48px 0; }
+  /* A new theme or palette changes everything at once. */
+  :global(:root:not([data-color-change])) .panel { transition: background-color var(--m3-effects-default), color var(--m3-effects-default); }
+  :global(:root:not([data-color-change])) .form { transition: width var(--m3-spatial-default), height var(--m3-spatial-default), background-color var(--m3-effects-default), color var(--m3-effects-default); }
+}
+
+/* Without scripts nothing can be picked, and paper has no buttons: then they stand below each other. */
+@media (scripting: none) {
+  .tabs { display: none; }
+  .texts { gap: 40px; }
+  .text, .text:not([data-on]) { grid-area: auto; opacity: 1; translate: none; visibility: visible; }
+}
+@media print {
+  .panel { padding: 0; background: none; color: inherit; }
+  .tabs { display: none; }
+  .texts { gap: 16px; }
+  .text, .text:not([data-on]) { grid-area: auto; gap: 4px; opacity: 1; translate: none; visibility: visible; }
+  .name { font-size: 24px; color: inherit; }
+  .text p { font: var(--type-body-large); }
+}
+@media (forced-colors: active) { .panel { border: 1px solid; } .tab[aria-selected="true"] .short { background: SelectedItem; color: SelectedItemText; } }

@@ -343,24 +343,28 @@ export const aboutCopy = {
     {
       id: "grounded-reality",
       title: "Grounded in Reality",
+      short: "Real",
       description: "No synthetic AI fluff; software built on real codebases, verified data, and rigorous edge-case testing.",
       icon: "code" as const,
     },
     {
       id: "local-first",
       title: "Local-First & Privacy",
+      short: "Local",
       description: "Prioritizing on-device models (Ollama, Supermemory) and efficient SQLite/Postgres for private, zero-latency workflows.",
       icon: "layers" as const,
     },
     {
       id: "expressive-aesthetics",
       title: "M3 Expressive Aesthetics",
+      short: "Expressive",
       description: "Interfaces that respond with fluid physical springs, purposeful shape morphing, and accessible WCAG AA contrast.",
       icon: "spark" as const,
     },
     {
       id: "deep-fundamentals",
       title: "Deep Fundamentals",
+      short: "Deep",
       description: "Strong DSA and algorithmic fundamentals married to modern web frameworks, system design, and database engineering.",
       dynamicSummary: (total: string, easy: number, medium: number, hard: number) =>
         `Strong DSA base (${total} LeetCode solved: ${easy} Easy, ${medium} Medium, ${hard} Hard) married to modern web frameworks, system design, and database engineering.`,
