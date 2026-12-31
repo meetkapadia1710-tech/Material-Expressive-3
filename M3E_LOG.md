@@ -2,6 +2,36 @@
 
 Newest first.
 
+## Contact is one sentence (1 January 2027)
+
+On the branch `m3e-contact`, from `m3e-fan`. Not merged and not deployed.
+
+### 1. What is new
+
+| Part | Before | Now |
+| --- | --- | --- |
+| The form | A grey card with four small fields | A sentence in huge letters on the color of the page: "Hi Meet, I'm … Let's talk about … Write back to …". The message has a light card of its own |
+| The topics | Five grey circles that take a form when they are picked | Five different forms. The picked one grows, turns into its other form, and fills in the sentence. The page still takes its color |
+| Send | A wide button | A large form that turns under the mouse, becomes the loading indicator, and then the confirmation |
+
+- **The subject:** the sentence says "an internship". The message still arrives under the longer subject, "SDE / Internship Opportunity Discussion". One can also write anything else, and a topic never replaces it.
+- **What is gone:** the paragraph beside the form. The sentence says the same. Search engines still get it as the description of the page.
+- **Every blank is a real field** with a label, its own error and 48px to press.
+
+### 2. What the tests found
+
+- A usual email address did not fit at 320 and 600px. Every blank has a line of its own below 720px now.
+- The large form touched the title or the last topic at 390, 844 and 935px. It is smaller there.
+- Long words were pressed together: they had the letter spacing of the large ones.
+
+### 3. Checks
+
+- **New in the browser suite:** the sentence at 13 sizes, empty and with short, usual and very long words. The form keeps its height, nothing touches or leaves the panel. New unit tests: the order of the sentence, and the icons of the topics in 18 palettes with every topic.
+- 252 unit tests, lint, types and build pass, the whole browser suite in parts, and the loading screen's own test.
+- **Two checks of other pages were right only by luck** and are safe now: the tooltip of the wide rail (the page was still scrolling), and the moving tools on Home, which their panel cuts off.
+- **Speed:** the first picture of Contact comes as fast as before (436 ms, before 440, on a processor 4 times slower). CLS is 0, and the page still has two stylesheets.
+- **Not done:** a real phone, and a real message. The tests answer in place of the mail service.
+
 ## Projects like a fan, stories in panels, numbers as forms, "Pick a color" (1 January 2027)
 
 On the branch `m3e-fan`, from `main` (`ec4ddc3`). Not merged and not deployed.

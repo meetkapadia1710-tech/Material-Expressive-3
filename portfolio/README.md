@@ -26,7 +26,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```powershell
 npm run lint            # ESLint checks
-npm test                # Run 251 automated unit, integration, media, and contrast tests
+npm test                # Run 252 automated unit, integration, media, and contrast tests
 npm run typecheck       # Strict TypeScript validation
 npm run shots           # Capture idempotent AVIF/WebP project screenshots from live URLs/repos
 npm run colors          # Make the color scheme of each project from its accentSeed in content/projects.ts
@@ -77,7 +77,7 @@ components/                  Reusable UI components
   shell/                     Navigation, BottomBar, FilterSheet, MoreSheet, ThemeSelector, Audio/Haptics
 content/                     Single source of truth typed content layer
 lib/                         Pure utilities (sound/haptics, clipboard, project filtering, HCT tokens, spring driver)
-tests/                       251 unit tests + Playwright responsive/contrast/lightbox and loader suites
+tests/                       252 unit tests + Playwright responsive/contrast/lightbox and loader suites
 ```
 
 ---

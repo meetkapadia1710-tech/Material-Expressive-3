@@ -5,7 +5,7 @@ import { Icon, type IconName } from "@/components/icon";
 import { PickedForm } from "@/components/motion/picked-form";
 import { StageForm } from "@/components/ui/stage-form";
 import { contactTopics } from "@/content/contact";
-import { contactForm, TOPIC_REST, topicLooks } from "@/lib/contact-looks";
+import { contactForm, topicLooks } from "@/lib/contact-looks";
 
 const Topic = createContext<readonly [string | null, (id: string | null) => void]>([null, () => {}]);
 
@@ -18,7 +18,7 @@ export function ContactTopic({ children }: { children: ReactNode }) {
 
 /** What the button of a topic stands on. */
 export function TopicForm({ id, ...look }: { id: string; icon: IconName; picked: boolean; className: string }) {
-  return <PickedForm rest={TOPIC_REST} form={topicLooks[id].form} {...look} />;
+  return <PickedForm rest={topicLooks[id].change} form={topicLooks[id].form} {...look} />;
 }
 
 /** The large form of the page and its icon. A topic gives both another look, and the panel other colors (contact-page.module.css). */

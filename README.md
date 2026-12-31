@@ -21,7 +21,7 @@ The project goes beyond typical static portfolios by treating the developer port
 - **Zero CSS framework bloat**: 100% vanilla CSS Modules coupled with semantic Material 3 custom properties and design tokens.
 - **HCT Algorithmic Theming**: Real-time color generation using `@material/material-color-utilities` ensuring perceptually uniform contrast in both Light and Dark modes. In the window "Pick a color", visitors choose a preset, any color, or a photo, which is read on their own device and never sent.
 - **Strict Ethical Content Layer**: A single source of truth (`portfolio/content/`) with verification flags (`provided` vs `unverified`), ensuring no exaggerated metrics or fabricated achievements.
-- **Production Reliability**: 251 automated unit/integration tests (`node --test` / `tsx`), idempotent single-WebP screenshot capture (`npm run shots`), plus Playwright responsive/contrast/lightbox/zoom verification (`test:responsive`) and loader frame-pacing checks (`test:loader`).
+- **Production Reliability**: 252 automated unit/integration tests (`node --test` / `tsx`), idempotent single-WebP screenshot capture (`npm run shots`), plus Playwright responsive/contrast/lightbox/zoom verification (`test:responsive`) and loader frame-pacing checks (`test:loader`).
 
 ---
 
@@ -55,13 +55,14 @@ The project goes beyond typical static portfolios by treating the developer port
   - Live ticking Indian Standard Time clock (`Asia/Kolkata` • UTC+5:30) with tabular numerals to eliminate layout shift.
   - Context-aware daytime/nighttime availability indicator (_Active hours_ vs _Resting hours_).
   - Prominent availability signal: `Open to SDE & Full-Stack Internships (2026–2027)`.
-- **💼 Inquiry Topic Chips**:
+- **One Sentence Instead of a Form**: "Hi Meet, I'm … Let's talk about … Write back to …". The blanks grow with their words, and the words get smaller before they would need another line.
+- **💼 Inquiry Topics**:
   - Topics for internships, collaboration, tech chats, and feedback on RepoGrade and MeetOS.
-  - One-tap auto-fill: sets the subject line and tailors the message placeholder guide.
+  - One tap fills in the sentence, sets the subject of the message and tailors its hint. The page takes the color and the form of the topic.
   - URL query parameter pre-fill support (`/contact?topic=internship` or `/contact?project=repograde`).
 - **✉️ Direct Web Form Delivery**:
   - Seamless browser form submission powered by **Web3Forms** with invisible bot suppression honeypot (`botcheck`).
-  - The send button becomes the loading indicator, then the confirmation. Success shows only after the server confirms.
+  - The large form that sends becomes the loading indicator, then the confirmation. Success shows only after the server confirms.
   - Built-in graceful fallback to local desktop email clients (`mailto:`) if connectivity fails.
 
 ### 5. About & Background (`/about`)
@@ -96,7 +97,7 @@ The project goes beyond typical static portfolios by treating the developer port
 | **Typography**    | Google Sans Flex (round) & DM Sans                | Self-hosted variable typography (zero external CDN network requests)                                                  |
 | **Forms & Email** | [Web3Forms](https://web3forms.com/)               | Direct browser web forms with server-side proxy fallback                                                              |
 | **Audio**         | HTML5 Web Audio API                               | Synthesized tactile micro-interaction sounds (no heavy audio assets)                                                  |
-| **Testing**       | Node.js Test Runner + `tsx` + Playwright          | 251 automated unit/integration tests, screenshot capture, full viewport/axe/contrast/lightbox suite, and loader guard |
+| **Testing**       | Node.js Test Runner + `tsx` + Playwright          | 252 automated unit/integration tests, screenshot capture, full viewport/axe/contrast/lightbox suite, and loader guard |
 | **Deployment**    | [Vercel](https://vercel.com/)                     | Edge network hosting, continuous integration, and global CDN caching                                                  |
 
 ---
@@ -128,7 +129,7 @@ The project goes beyond typical static portfolios by treating the developer port
 │   │   ├── shapes/                  # Polygon shape generators and shared spring driver
 │   │   ├── project-catalog.ts       # Multi-criteria project filtering logic
 │   │   └── theme-tokens.ts          # HCT color palette mathematics
-│   └── tests/                       # 251 unit tests + Playwright responsive/lightbox/loader suites
+│   └── tests/                       # 252 unit tests + Playwright responsive/lightbox/loader suites
 ├── knowledge-base/                  # Material 3 Expressive research documentation
 └── README.md                        # Root repository guide
 ```
@@ -184,7 +185,7 @@ The codebase includes an extensive automated test harness to ensure strict adher
 npm run lint --prefix portfolio
 npm run typecheck --prefix portfolio
 
-# Run all 251 unit and integration tests
+# Run all 252 unit and integration tests
 npm test --prefix portfolio
 
 # Capture single-WebP desktop/mobile project screenshots from live URLs/repos

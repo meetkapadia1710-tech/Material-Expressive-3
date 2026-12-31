@@ -45,7 +45,7 @@ function inspectLayout() {
   const controls = [];
   const managedBounds = (element) => {
     // A tile cuts off its own form. What stands on the form has to be inside. In a row that scrolls, whole tiles are outside.
-    const parent = element.parentElement?.closest(element.matches('.tile-art, .tile-form') ? '.tile' : element.matches('[data-cuts] :is([data-form], [data-form] *, :has(> [data-form])):not([data-carousel] *)') ? '[data-cuts]' : '[data-scroll-region], [data-decoration], .hero, footer [data-stage]');
+    const parent = element.parentElement?.closest(element.matches('.tile-art, .tile-form') ? '.tile' : element.matches('[data-cuts] :is([data-form], [data-form] *, :has(> [data-form])):not([data-carousel] *)') ? '[data-cuts]' : '[data-scroll-region], [data-decoration], .hero, .tools-panel, footer [data-stage]');
     if (!parent) return null;
     const style = getComputedStyle(parent);
     const rect = parent.getBoundingClientRect();
@@ -464,6 +464,9 @@ async function verifyWideRail() {
   await button.focus();
   assert.equal(await button.getAttribute('aria-label'), 'Collapse navigation');
   await page.keyboard.press('Shift+Tab');
+  // The logo is at the top of the page. A page that still scrolls there closes the tooltip.
+  await page.waitForFunction(() => scrollY === 0);
+  await rest(page);
   await page.keyboard.press('Tab');
   const tip = await page.locator('.m3-tooltip:popover-open').boundingBox();
   const next = await railOf(page).getByRole('link').first().boundingBox();
@@ -803,7 +806,10 @@ async function verifyContactForm() {
     const done = page.getByRole('heading', { name: 'Message Sent Directly!' });
     const outline = () => button.evaluate(async (el) => {
       await Promise.all(el.getAnimations().map((animation) => animation.finished));
-      return getComputedStyle(el).clipPath;
+      const shape = el.querySelector('[data-form]');
+      await Promise.all(shape.getAnimations().map((animation) => animation.finished.catch(() => {})));
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      return getComputedStyle(shape).clipPath;
     });
     const height = () => form.evaluate((el) => el.getBoundingClientRect().height);
     const send = async (count) => {
@@ -812,7 +818,7 @@ async function verifyContactForm() {
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
       await page.locator('form button[type="submit"][aria-disabled="true"]').waitFor();
       while (sent.length < count) await page.waitForTimeout(20);
-      assert.match(await outline(), /50% - 48px/, 'the button closes to a circle while it sends');
+      assert.match(await outline(), /form-circle/, 'the form is a circle while it sends');
       assert.equal(sent.length, count, 'a second press sends nothing');
       assert.equal(await done.count(), 0, 'no success before the answer');
       release();
@@ -823,7 +829,8 @@ async function verifyContactForm() {
     const before = await height();
     await button.click();
     assert.equal(await height(), before, 'errors do not move the form');
-    assert.equal(await form.locator('.m3-field[data-error]').count(), 4);
+    assert.deepEqual(await form.locator('[aria-invalid="true"]').evaluateAll((fields) => fields.map(({ name }) => name)), ['name', 'subject', 'email', 'message']);
+    for (const name of ['name', 'subject', 'email']) assert.match(await form.locator(`[name="${name}"]`).evaluate((el) => document.getElementById(el.getAttribute('aria-describedby')).textContent), /^Enter /, `${name}: its error`);
     assert.equal(sent.length, 0, 'an empty form is not sent');
     assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('name')), 'name');
     const values = { name: 'Test Person', email: 'test@example.com', subject: 'Mocked test', message: 'This never leaves the browser.' };
@@ -832,7 +839,7 @@ async function verifyContactForm() {
     await send(1);
     await form.getByRole('alert').filter({ hasText: 'currently unavailable' }).waitFor();
     for (const [name, value] of Object.entries(values)) assert.equal(await form.locator(`[name="${name}"]`).inputValue(), value);
-    assert.equal(await outline(), 'inset(0px round 48px)', 'after a failure it is a whole button again');
+    assert.match(await outline(), /form-cookie12/, 'after a failure it has its own form again');
     assert.equal(await button.locator('.m3-loading').isVisible(), false);
     // A 200 that does not say it worked is not a success either.
     answer = { status: 200, json: { success: false } };
@@ -870,6 +877,97 @@ async function verifyContactForm() {
     const field = await form.locator('[name="message"]').boundingBox();
     assert.ok(field.y >= 0 && field.y + 60 <= 480, `the typed line stays visible, field at ${field.y}`);
   } finally { await context.close(); }
+}
+
+/** The form is one sentence with blanks. Whatever is written in them, nothing moves, touches or leaves the panel. */
+async function verifyContactSentence() {
+  const geometry = () => {
+    const wrong = [], box = (element) => element.getBoundingClientRect(), panel = box(document.querySelector('.stage'));
+    const words = (element) => { const range = document.createRange(); range.selectNodeContents(element); return [...range.getClientRects()].filter(({ width }) => width > 2); };
+    const form = document.querySelector('.stage form');
+    const topics = [...form.querySelectorAll('button[aria-pressed]')], blanks = [...form.querySelectorAll('input:not([aria-hidden])')], send = form.querySelector('button[type="submit"]'), link = form.querySelector('a[href^="mailto:"]');
+    for (const element of [...topics, ...blanks, send, link, form.querySelector('textarea')]) {
+      const { left, right, width, height } = box(element), name = element.getAttribute('aria-label') ?? element.name ?? element.textContent;
+      if (left < panel.left + 2 || right > panel.right - 8) wrong.push(`${name || 'Send'} leaves the panel`);
+      if (width < 48 || height < (element === link ? 40 : 48)) wrong.push(`${name || 'Send'} is ${width} by ${height}`);
+    }
+    const overlaps = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+    const names = topics.map((topic) => words(topic.lastElementChild)[0]);
+    names.forEach((name, index) => { if (names[index + 1] && overlaps({ ...name.toJSON(), right: name.right + 4 }, names[index + 1])) wrong.push(`the names of topic ${index + 1} and the next touch`); });
+    for (const blank of blanks) {
+      const [before, , end] = blank.parentElement.parentElement.children, own = box(blank);
+      if ([...words(before), ...words(end)].some((rect) => overlaps(rect, own))) wrong.push(`${blank.name} covers its sentence`);
+      if (Math.abs(box(end).top + box(end).height / 2 - own.top - own.height / 2) > 4) wrong.push(`the full stop after ${blank.name} is on another line`);
+      if (Number.parseFloat(getComputedStyle(blank).fontSize) < 16) wrong.push(`${blank.name} is too small to read`);
+    }
+    if (words(link).some((rect) => overlaps(rect, box(send)))) wrong.push('Send covers the link beside it');
+    // The large form is about round. The title and the topics stay beside it.
+    const art = box(document.querySelector('.stage-art')), [x, y, radius] = [art.left + art.width / 2, art.top + art.height / 2, art.width * .49];
+    for (const rect of [...words(document.querySelector('.stage h1')), ...topics.map((topic) => box(topic.firstElementChild)), ...names]) {
+      if (Math.hypot(Math.max(rect.left - x, 0, x - rect.right), Math.max(rect.top - y, 0, y - rect.bottom)) < radius) wrong.push(`the large form touches ${Math.round(rect.left)},${Math.round(rect.top)}`);
+    }
+    if (document.documentElement.scrollWidth > document.documentElement.clientWidth) wrong.push('the page can be scrolled sideways');
+    return { wrong, height: Math.round(box(form).height) };
+  };
+  const sizes = [[320, 568], [360, 740], [379, 800], [390, 844], [599, 900], [600, 900], [768, 1024], [844, 390], [935, 800], [936, 800], [1024, 768], [1366, 768], [1920, 1080]];
+  const texts = { short: ['Jo', 'AI', 'a@b.co'], usual: ['Priya Sharma', 'a design system', 'priya.sharma@example.com'], long: ['Maximilian Alexander von Hohenstein', 'WWWWWWWWWW MMMMMMMMMM distributed systems', 'maximilian.alexander.hohenstein@subdomain.example-company.com'] };
+  await Promise.all([0, 1, 2].map(async (worker) => {
+    const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
+    try {
+      await context.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+      const page = await context.newPage();
+      for (const [width, height] of sizes.filter((_, index) => index % 3 === worker)) {
+        await page.setViewportSize({ width, height });
+        await page.goto(base + '/contact', { waitUntil: 'load' });
+        await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
+        await page.evaluate(() => document.fonts.ready);
+        const empty = await page.evaluate(geometry);
+        const wrong = [...empty.wrong];
+        for (const [kind, values] of Object.entries(texts)) {
+          for (const [index, name] of ['name', 'subject', 'email'].entries()) await page.locator(`form [name="${name}"]`).fill(values[index]);
+          const now = await page.evaluate(geometry);
+          wrong.push(...now.wrong.map((text) => `${kind}: ${text}`));
+          if (now.height !== empty.height) wrong.push(`${kind}: the form is ${now.height} high, empty ${empty.height}`);
+          if (kind === 'usual') for (const name of ['name', 'subject', 'email']) if (await page.locator(`form [name="${name}"]`).evaluate((element) => element.scrollWidth > element.clientWidth + 1)) wrong.push(`${name} does not show all of its words`);
+        }
+        if (wrong.length) failures.push(`Contact sentence at ${width}x${height}: ${[...new Set(wrong)].join(', ')}`);
+      }
+    } finally { await context.close(); }
+  }));
+
+  // A topic writes its words, another one replaces them, and what somebody typed stays. The message goes out under the longer subject.
+  const context = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  try {
+    await context.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+    const sent = [];
+    await context.route('**/api/contact', async (route) => { sent.push(route.request().postDataJSON().subject); await route.fulfill({ status: 503, json: { success: false } }); });
+    const page = await context.newPage();
+    await page.goto(base + '/contact?topic=internship');
+    const form = page.locator('form'), subject = form.locator('[name="subject"]'), send = form.locator('button[type="submit"]');
+    const says = (text) => page.waitForFunction((text) => document.querySelector('form [name="subject"]').value === text, text);
+    await says('an internship');
+    await form.getByRole('button', { name: 'Tech Chat / Coffee' }).click();
+    await says('tech over coffee');
+    for (const [name, value] of [['name', 'Test Person'], ['email', 'test@example.com'], ['message', 'This never leaves the browser.']]) await form.locator(`[name="${name}"]`).fill(value);
+    await send.click();
+    await form.getByRole('alert').waitFor();
+    await subject.fill('a map of quiet places');
+    await form.getByRole('button', { name: 'Feedback on MeetOS' }).click();
+    assert.equal(await subject.inputValue(), 'a map of quiet places', 'a topic does not replace what somebody typed');
+    await send.click();
+    while (sent.length < 2) await page.waitForTimeout(20);
+    assert.deepEqual(sent, ['Informal Tech Chat & Discussion', 'a map of quiet places']);
+    // The form that sends turns under the mouse, and back.
+    const shape = send.locator('[data-form]');
+    await page.mouse.move(4, 4);
+    await page.waitForFunction(() => document.querySelector('form button[type="submit"] [data-form]').dataset.form === 'cookie12');
+    await send.hover({ position: { x: 90, y: 90 } });
+    await send.hover({ position: { x: 120, y: 120 } });
+    await page.waitForFunction(() => document.querySelector('form button[type="submit"] [data-form]').dataset.form === 'softBurst');
+    await motionEnds(shape);
+    assert.match(await shape.evaluate((element) => getComputedStyle(element).clipPath), /form-softBurst/);
+  } finally { await context.close(); }
+  console.log('The sentence of the contact form checked');
 }
 
 async function verifyNavigationRail() {
@@ -3747,6 +3845,8 @@ try {
     catch (error) { failures.push(`Home: ${error.stack ?? error.message}`); }
     try { await verifyContactForm(); }
     catch (error) { failures.push(`Contact form: ${error.message}`); }
+    try { await verifyContactSentence(); }
+    catch (error) { failures.push(`Contact sentence: ${error.message}`); }
     if (!touchSmoke) {
       try { await verifyStandInFonts(); }
       catch (error) { failures.push(`Stand-in fonts: ${error.message}`); }

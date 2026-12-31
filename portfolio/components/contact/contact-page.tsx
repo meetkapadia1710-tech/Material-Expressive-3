@@ -4,7 +4,7 @@ import { MorphingShape } from "@/components/motion/morphing-shape";
 import { Stage } from "@/components/ui/stage";
 import { contactCopy as copy } from "@/content/contact";
 import { links } from "@/content/links";
-import { contactForm, TOPIC_REST, topicLooks } from "@/lib/contact-looks";
+import { contactForm, contactForms } from "@/lib/contact-looks";
 import { Availability, CopyAddress } from "./contact-details";
 import { ContactForm } from "./contact-form";
 import { ContactTopic, TopicArt } from "./contact-topic";
@@ -26,10 +26,9 @@ export function ContactPage() {
   return (
     <article className={`page-width ${styles.page}`}>
       <ContactTopic>
-        <Stage page="contact" {...contactForm} art={<TopicArt />} artForms={[TOPIC_REST, ...Object.values(topicLooks).map(({ form }) => form)]} growing>
+        <Stage page="contact" {...contactForm} art={<TopicArt />} artForms={contactForms} growing>
           <header>
             <h1>{opening} <span>{idea}</span></h1>
-            <p>{copy.invitation}</p>
           </header>
           <ContactForm />
         </Stage>

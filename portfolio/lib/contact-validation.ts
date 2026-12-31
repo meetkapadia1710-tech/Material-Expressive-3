@@ -14,8 +14,8 @@ export function validateContact(values: ContactValues): ContactErrors {
   const errors: ContactErrors = {};
   if (!name) errors.name = copy.errors.nameRequired;
   else if (name.length > contactLimits.name) errors.name = copy.errors.nameTooLong;
-  if (!email) errors.email = "Enter your email address.";
-  else if (email.length > contactLimits.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Enter a valid email address.";
+  if (!email) errors.email = copy.errors.emailRequired;
+  else if (email.length > contactLimits.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = copy.errors.emailInvalid;
   if (!subject) errors.subject = copy.errors.subjectRequired;
   else if (subject.length > contactLimits.subject) errors.subject = copy.errors.subjectTooLong;
   if (!message) errors.message = copy.errors.messageRequired;

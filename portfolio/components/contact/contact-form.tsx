@@ -1,22 +1,28 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type CSSProperties, type FormEvent } from "react";
 import { Icon } from "@/components/icon";
 import { MorphingShape } from "@/components/motion/morphing-shape";
 import { playMotion } from "@/components/motion/motion-tokens";
+import { FormNow } from "@/components/motion/picked-form";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { TextField } from "@/components/ui/text-field";
 import { contactCopy as copy, contactTopics, type ContactTopic } from "@/content/contact";
 import { links } from "@/content/links";
+import { sendForms } from "@/lib/contact-looks";
 import { contactLimits, normalizeContact, validateContact, type ContactErrors, type ContactField, type ContactValues } from "@/lib/contact-validation";
 import { cssOutline, shapeOutlines } from "@/lib/shapes/rounded-polygons";
 import { triggerFeedback } from "@/lib/sound-engine";
 import { TopicForm, useContactTopic } from "./contact-topic";
 import styles from "./contact-form.module.css";
 
-const FIELD_ORDER: readonly ContactField[] = ["name", "email", "subject", "message"];
+/** The blanks of the sentence, in its order. The message comes after them. */
+const BLANKS = ["name", "subject", "email"] as const;
+const FIELD_ORDER: readonly ContactField[] = [...BLANKS, "message"];
 const EMPTY: ContactValues = { name: "", email: "", subject: "", message: "" };
-const isTopicSubject = (subject: string) => contactTopics.some((topic) => topic.subject === subject);
+const topicWithPhrase = (text: string) => contactTopics.find(({ phrase }) => phrase === text.trim());
+/** The sentence says "an internship". The message is sent under the longer subject of that topic. */
+const toSend = (values: ContactValues): ContactValues => ({ ...values, subject: topicWithPhrase(values.subject)?.subject ?? values.subject });
 
 /** `sent` is only ever set by an answer of the server that says so. */
 type Status = "idle" | "sending" | "failed" | "sent";
@@ -27,7 +33,7 @@ async function deliver(values: ContactValues, botcheck: string): Promise<keyof t
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       signal: AbortSignal.timeout(12_000),
-      body: JSON.stringify({ ...normalizeContact(values), botcheck: botcheck || undefined }),
+      body: JSON.stringify({ ...normalizeContact(toSend(values)), botcheck: botcheck || undefined }),
     });
     const data = await response.json().catch(() => null);
     if (response.ok && data?.success === true) return null;
@@ -35,6 +41,39 @@ async function deliver(values: ContactValues, botcheck: string): Promise<keyof t
   } catch {
     return "offline";
   }
+}
+
+/** A blank of the sentence. It is as wide as its words, and they get smaller before they would need another line. */
+function Blank({ label, error, empty, ...input }: { label: string; error?: string; empty: string; id: string; name: string; value: string } & ComponentPropsWithoutRef<"input">) {
+  const shown = input.value || empty;
+  return (
+    <span className={styles.blank} data-error={error ? "" : undefined} style={{ "--chars": shown.length } as CSSProperties}>
+      <label className="sr-only" htmlFor={input.id}>{label}</label>
+      <span className={styles.mirror} data-empty={input.value ? undefined : ""} aria-hidden="true">{shown}</span>
+      <input {...input} placeholder={empty} aria-invalid={Boolean(error)} aria-describedby={error ? `${input.id}-support` : undefined} />
+    </span>
+  );
+}
+
+/** The form that sends. It turns under the mouse and with the keyboard focus, and is a circle while it sends. */
+function SendButton({ busy, tried }: { busy: boolean; tried: boolean }) {
+  const [touched, setTouched] = useState(false);
+  return (
+    <button
+      className={styles.sendButton}
+      type="submit"
+      aria-disabled={busy || undefined}
+      onPointerMove={({ pointerType, movementX, movementY }) => { if (pointerType === "mouse" && (movementX || movementY)) setTouched(true); }}
+      onPointerLeave={() => setTouched(false)}
+      onFocus={({ currentTarget }) => { if (currentTarget.matches(":focus-visible")) setTouched(true); }}
+      onBlur={() => setTouched(false)}
+    >
+      <FormNow now={busy ? sendForms.busy : touched ? sendForms.hover : sendForms.rest} className={styles.sendForm} />
+      <span className={styles.sendLabel} aria-hidden={busy || undefined}><Icon name={tried ? "refresh" : "send"} filled />{tried ? copy.retry : copy.send}</span>
+      {busy ? <span className={styles.sending}>{copy.sending}</span> : null}
+      <LoadingIndicator />
+    </button>
+  );
 }
 
 /** The button has become an indicator. The result starts as exactly that, where it is, and turns into its own shape on the way. */
@@ -80,7 +119,7 @@ export function ContactForm() {
     const match = contactTopics.find(({ id }) => id === wanted);
     if (!match) return;
     setTopicId(match.id);
-    setValues((current) => ({ ...current, subject: match.subject }));
+    setValues((current) => ({ ...current, subject: match.phrase }));
   }, [setTopicId]);
 
   useLayoutEffect(() => {
@@ -109,7 +148,7 @@ export function ContactForm() {
     setTopicId(next?.id ?? null);
     setMessageHint(next?.hint ?? copy.messageHint);
     // Never replace a subject that somebody typed.
-    if (!values.subject.trim() || isTopicSubject(values.subject)) change("subject", next?.subject ?? "");
+    if (!values.subject.trim() || topicWithPhrase(values.subject)) change("subject", next?.phrase ?? "");
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -147,25 +186,29 @@ export function ContactForm() {
     maxLength: contactLimits[name],
     required: true,
     onBlur: () => checkOnLeave(name),
+    onChange: (event: { target: { value: string } }) => change(name, event.target.value),
   });
+  const inputs: Record<(typeof BLANKS)[number], Omit<ComponentPropsWithoutRef<"input">, "value" | "name" | "id">> = {
+    name: { autoComplete: "name", autoCapitalize: "words" },
+    subject: { autoComplete: "off", autoCapitalize: "none" },
+    email: { type: "email", inputMode: "email", autoComplete: "email", autoCapitalize: "none", spellCheck: false },
+  };
+  const wrong = BLANKS.filter((name) => errors[name]);
   const draft = links.email.value
-    ? `mailto:${links.email.value}?subject=${encodeURIComponent(values.subject.trim() || copy.defaultSubject)}&body=${encodeURIComponent(`Name: ${values.name.trim()}\nEmail: ${values.email.trim()}\n\n${values.message.trim()}`)}`
+    ? `mailto:${links.email.value}?subject=${encodeURIComponent(toSend(values).subject.trim() || copy.defaultSubject)}&body=${encodeURIComponent(`Name: ${values.name.trim()}\nEmail: ${values.email.trim()}\n\n${values.message.trim()}`)}`
     : null;
 
   return (
     <form ref={form} className={styles.form} data-status={status} aria-labelledby="contact-form-title" aria-busy={sending} onSubmit={submit} noValidate>
       <div className={styles.fields} inert={sent}>
-        <div>
-          <h2 id="contact-form-title">{copy.formTitle}</h2>
-          <p className={styles.note}>{copy.allRequired}</p>
-        </div>
+        <h2 id="contact-form-title" className="sr-only">{copy.formTitle}</h2>
 
         {/* A trap for bots: people never see it. */}
         <input type="text" name="botcheck" value={botcheck} onChange={(event) => setBotcheck(event.target.value)} className={styles.trap} aria-hidden="true" tabIndex={-1} autoComplete="off" />
 
         <div role="group" aria-labelledby="contact-topic-title" aria-describedby="contact-topic-hint">
           <h3 id="contact-topic-title">{copy.topicTitle}</h3>
-          <p id="contact-topic-hint" className={styles.note}>{copy.topicHint}</p>
+          <p id="contact-topic-hint" className="sr-only">{copy.topicHint}</p>
           <div className={styles.topics}>
             {contactTopics.map((item) => {
               const picked = topicId === item.id;
@@ -179,28 +222,30 @@ export function ContactForm() {
           </div>
         </div>
 
-        <div className={styles.controls}>
-          <TextField {...field("name")} autoComplete="name" autoCapitalize="words" enterKeyHint="next" onChange={(event) => change("name", event.target.value)} />
-          <TextField {...field("email")} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} enterKeyHint="next" placeholder={copy.emailPlaceholder} onChange={(event) => change("email", event.target.value)} />
-          <TextField {...field("subject")} className={styles.wide} autoComplete="off" enterKeyHint="next" onChange={(event) => change("subject", event.target.value)} />
-          <TextField {...field("message")} multiline className={styles.wide} rows={6} hint={messageHint} onFocus={() => setMessageHint(topic?.hint ?? copy.messageHint)} count onChange={(event) => change("message", event.target.value)} />
+        <div className={styles.sentence}>
+          {BLANKS.map((name) => {
+            const [before, empty] = copy.sentence[name];
+            return <div key={name} className={styles.line} data-line={name}><span>{before}</span><Blank {...inputs[name]} {...field(name)} empty={empty} enterKeyHint="next" /><span aria-hidden="true">.</span></div>;
+          })}
+          <div className={styles.support}>
+            {/* Keeps the room for all of them, so nothing moves when they come. */}
+            <p data-sizer aria-hidden="true">{copy.errors.nameRequired} {copy.errors.subjectRequired} {copy.errors.emailInvalid}</p>
+            {wrong.length
+              ? <p key="errors" className={styles.wrong}><Icon name="alert" /><span>{wrong.map((name) => <span key={name} id={`contact-${name}-support`}>{errors[name]} </span>)}</span></p>
+              : <p key="note">{copy.allRequired}</p>}
+          </div>
         </div>
 
-        <div>
-          <div ref={send} className={styles.send}>
-            <button className="button button-primary button--large m3-state" type="submit" aria-disabled={busy || undefined}>
-              <span className={styles.sendLabel} aria-hidden={busy || undefined}>{tried ? copy.retry : copy.send}<Icon name={tried ? "refresh" : "send"} /></span>
-              {busy ? <span className={styles.sending}>{copy.sending}</span> : null}
-              <LoadingIndicator />
-            </button>
-          </div>
+        <div className={styles.last}>
+          <TextField {...field("message")} multiline className={styles.message} rows={5} hint={messageHint} onFocus={() => setMessageHint(topic?.hint ?? copy.messageHint)} count />
+          <div ref={send} className={styles.send}><SendButton busy={busy} tried={tried} /></div>
           <div className={styles.outcome}>
             <div className={styles.messages}>
               {/* Keeps the room for the longest answer, so nothing moves when it comes. */}
-              <p className={styles.failure} data-sizer aria-hidden="true"><Icon name="alert" />{copy.failures.unavailable}</p>
+              <p className={styles.wrong} data-sizer aria-hidden="true"><Icon name="alert" />{copy.failures.unavailable}</p>
               {failure
-                ? <p key="failure" className={styles.failure} role="alert"><Icon name="alert" />{copy.failures[failure]}</p>
-                : <p key="hint" className={styles.note}>{copy.emailAppHint}</p>}
+                ? <p key="failure" className={styles.wrong} role="alert"><Icon name="alert" />{copy.failures[failure]}</p>
+                : <p key="hint">{copy.emailAppHint}</p>}
             </div>
             {draft ? <a href={draft} className="button button-text button--small m3-state">{copy.emailApp}<Icon name="arrow-up-right" /></a> : null}
           </div>
@@ -215,7 +260,7 @@ export function ContactForm() {
           </span>
           <h2 ref={sentTitle} tabIndex={-1}>{copy.sentTitle}</h2>
           <p>{copy.sentText}</p>
-          <button type="button" className="button button-tonal button--medium m3-state" onClick={startAgain}>{copy.sendAnother}</button>
+          <button type="button" className={`button button-tonal button--medium m3-state ${styles.again}`} onClick={startAgain}>{copy.sendAnother}</button>
         </div>
       ) : null}
     </form>

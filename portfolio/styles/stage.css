@@ -100,32 +100,20 @@
 }
 @media (--compact) { .stage[data-stage="about"] { padding-top: min(68vw, 264px); } }
 
-/* ---- Contact: the form to fill in stands on the color ------------------------ */
+/* ---- Contact: the sentence to fill in stands on the color ---------------------- */
 .stage[data-stage="contact"] {
   justify-content: flex-start;
-  & h1 { font-size: clamp(44px, 7 * var(--stage-unit), 96px); font-weight: 550; }
+  & h1 { font-size: clamp(36px, 5.4 * var(--stage-unit), 68px); font-weight: 550; }
   & h1 span { display: block; font-weight: 750; }
-  & > form { align-self: stretch; color: var(--color-on-surface); }
+  & > form { align-self: stretch; }
+  & .stage-art { width: calc(40 * var(--stage-unit)); }
 }
-@media (width >= 1096px) {
+@media (width < 936px) { .stage[data-stage="contact"] .stage-art { width: calc(30 * var(--stage-unit)); } }
+@media (--compact) {
   .stage[data-stage="contact"] {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    align-items: start;
-    gap: clamp(32px, 4vw, 56px);
-    & > form { margin-block: -8px; }
-    & .stage-art { top: auto; right: auto; bottom: calc(-9 * var(--stage-unit)); left: calc(-9 * var(--stage-unit)); width: calc(41 * var(--stage-unit)); }
-    /* At the bottom of a panel that is still arriving it would move down with every line. */
-    &:not(:has(> [data-whole-end])) .stage-art { visibility: hidden; }
-  }
-}
-@media (width < 1096px) {
-  .stage[data-stage="contact"] {
-    --stage-side: 8px;
-    padding: min(34vw, 156px) var(--stage-side) 8px;
-    & > header { padding: 0 calc(var(--stage-pad) - var(--stage-side)) 28px; }
-    & > form { border-radius: calc(var(--panel-corner) - var(--stage-side)); }
-    & .stage-art { top: max(-14 * var(--stage-unit), -60px); right: max(-12 * var(--stage-unit), -60px); width: min(58 * var(--stage-unit), 260px); }
+    --stage-pad: 20px;
+    padding-top: 84px;
+    & .stage-art { top: max(-14 * var(--stage-unit), -60px); right: max(-12 * var(--stage-unit), -60px); width: min(47 * var(--stage-unit), 220px); }
   }
 }
 
@@ -157,15 +145,9 @@
   }
   /* The story needs the whole width, so it follows below the form. */
   .stage[data-stage="about"] > header { display: grid; align-content: center; min-height: calc(44 * var(--stage-unit) - 28px); }
+  /* So does the sentence. */
+  .stage[data-stage="contact"] { & h1 { font-size: clamp(32px, 5.4 * var(--stage-unit), 68px); } & .stage-art { width: calc(30 * var(--stage-unit)); } }
 }
-@media (width < 1096px) and (--short-window) {
-  .stage[data-stage="contact"] {
-    padding-block: 28px 8px;
-    & h1 { font-size: calc(6.6 * var(--stage-unit)); }
-    & > header { max-width: calc(62 * var(--stage-unit)); }
-  }
-}
-
 @media print {
   .stage { display: block; min-height: 0; margin: 0; padding: 0; background: none; color: inherit; }
   /* It has the outline of its form, which other parts of the page use too. Without a box there would be none. */

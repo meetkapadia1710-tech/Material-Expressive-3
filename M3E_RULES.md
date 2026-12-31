@@ -48,6 +48,7 @@ Never write a second version of anything in this table. If a part cannot do what
 | A list as large tiles of color | `<ColorTile>` in `<ul className="tiles">`, with a form in its corner or `inside`. `tile-lead`, `tile-sub`, `<TileWords>` and `<TileLinks>` are its small lines, words and documents. Five pairs of colors, our choice of pairs from official roles; a sixth goes into the contrast test too. Only for a few entries that stand for themselves: long lists stay calm | `portfolio/components/ui/color-tile.tsx`, `portfolio/styles/tiles.css` |
 | Words in large letters that pass by | `<MovingTools rows>`. Always with its button to stop them, hidden from screen readers, and with the same words beside it as a list | `portfolio/components/home/moving-tools.tsx`, `portfolio/lib/tool-rows.ts` |
 | A prototype or a concept in the catalog | `<PrototypeTile>` and `<ConceptForm>`. A new project gets its icon in `ideaLook`, and a `shortName` when its name is too long for a form on a phone | `portfolio/components/projects/idea-tiles.tsx`, `portfolio/lib/idea-looks.ts` |
+| A blank in a sentence | `Blank`: a real field with its label, as wide as its words, at least 48px high. The words get smaller, down to 16px, before they would need another line | `portfolio/components/contact/contact-form.tsx` |
 | A choice that gives the whole panel another look | `<TopicForm>` and `<TopicArt>`. A new topic needs a look in `topicLooks` and its colors for light, dark and seed; the tests ask for all of them | `portfolio/components/contact/contact-topic.tsx`, `portfolio/lib/contact-looks.ts`, `contact-page.module.css` |
 | A control that covers the tile around it with `::after` | Also `filter: none` while it is pressed. The filter for pressed buttons makes the button itself the frame of `::after`, and the press is lost | `idea-tiles.module.css`, `learning-roadmap.module.css` |
 | Many names that need no box each | `<WordFlow>` | `portfolio/components/ui/color-tile.tsx` |
@@ -71,7 +72,7 @@ Never write a second version of anything in this table. If a part cannot do what
 | Nothing to show | `<EmptyState>`, with the way out as buttons. `page` when it is the whole page | `portfolio/components/ui/empty-state.tsx` |
 | A project as a poster | `<ProjectPoster>`: the project's color, its name as large as fits, and its picture in its form. Without a picture its icon stands there | `portfolio/components/projects/project-poster.tsx` |
 | A name as large as its room | `<ProjectName>` with `low` and `high`, how high it may get in a wide and in a tall place. It never breaks a word | `portfolio/components/projects/project-name.tsx`, `portfolio/lib/name-lines.ts` |
-| Choice whose circle becomes a form | `<PickedForm>` in the button | `portfolio/components/motion/picked-form.tsx` |
+| Choice whose form becomes another one | `<PickedForm>` in the button. `<FormNow>` for a form that has more than two | `portfolio/components/motion/picked-form.tsx` |
 | Text whose words get their color while it is read | `<FillingText>`. The stylesheet gives `[data-ahead]` the paler color, at least 3:1 | `portfolio/components/motion/filling-text.tsx` |
 | Forms as large as numbers | `formShares`: the areas are to each other as the counts, and the smallest one still holds its number | `portfolio/lib/coding-looks.ts` |
 | The window for the colors | The event `portfolio:open-colors` opens it, with the pressed element as `detail`. How a palette looks in it: `paletteLooks` | `portfolio/components/color-control.tsx`, `portfolio/components/color-window.tsx`, `portfolio/lib/palette-looks.ts` |
@@ -227,7 +228,7 @@ A browser can paint before all the HTML is here, so a later part must not move a
 
 - Give rows and columns that fill later a fixed size or place.
 - Where that is not possible (centered, shared or reordered space), mark the parent `data-whole` and end it with `<span data-whole-end hidden />`. It is painted once it is complete. Use it only for a few KB of HTML.
-- Where only something at the bottom would move, hide just that until the end is here. Contact does it with its form (`styles/stage.css`).
+- Where only something at the bottom would move, hide just that until the end is here.
 - The responsive suite sends every page in two pieces, cut at 12 places, at 390 and 1440px. A unit test finds a `data-whole` without its end: such a part would never appear.
 
 ### Sizes that follow the page
