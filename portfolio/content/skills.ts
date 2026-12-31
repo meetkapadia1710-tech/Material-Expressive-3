@@ -133,6 +133,7 @@ export const learningRoadmapCopy = {
   heading: "Learning roadmap",
   subtitle: "What I practice, what I am learning, and what I am only exploring so far. None of it is finished.",
   stages: { practicing: "Practicing", learning: "Currently learning", exploring: "Exploring" },
+  details: "What it covers",
 };
 
 // `skill` names the entry in skillCategories a topic belongs to. A topic without one is
@@ -147,7 +148,7 @@ export const learningRoadmapTopics = [
     details: [
       "Channel patterns & goroutine lifecycle",
       "Context timeouts & graceful cancellation",
-      "Checking concurrent paths with go test -race",
+      "Checking concurrent paths with go test -\u2060race",
     ],
   },
   {

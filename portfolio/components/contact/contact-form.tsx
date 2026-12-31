@@ -4,15 +4,14 @@ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "re
 import { Icon } from "@/components/icon";
 import { MorphingShape } from "@/components/motion/morphing-shape";
 import { playMotion } from "@/components/motion/motion-tokens";
-import { FilterChip } from "@/components/ui/filter-chip";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
-import { ScrollFade } from "@/components/ui/scroll-fade";
 import { TextField } from "@/components/ui/text-field";
 import { contactCopy as copy, contactTopics, type ContactTopic } from "@/content/contact";
 import { links } from "@/content/links";
 import { contactLimits, normalizeContact, validateContact, type ContactErrors, type ContactField, type ContactValues } from "@/lib/contact-validation";
 import { cssOutline, shapeOutlines } from "@/lib/shapes/rounded-polygons";
 import { triggerFeedback } from "@/lib/sound-engine";
+import { TopicForm, useContactTopic } from "./contact-topic";
 import styles from "./contact-form.module.css";
 
 const FIELD_ORDER: readonly ContactField[] = ["name", "email", "subject", "message"];
@@ -58,7 +57,7 @@ export function ContactForm() {
   const [failure, setFailure] = useState<keyof typeof copy.failures | null>(null);
   /** The button offers another try. It keeps saying so while its words fade. */
   const [tried, setTried] = useState(false);
-  const [topicId, setTopicId] = useState<string | null>(null);
+  const [topicId, setTopicId] = useContactTopic();
   const [messageHint, setMessageHint] = useState<string>(copy.messageHint);
   const [botcheck, setBotcheck] = useState("");
   const form = useRef<HTMLFormElement>(null);
@@ -82,7 +81,7 @@ export function ContactForm() {
     if (!match) return;
     setTopicId(match.id);
     setValues((current) => ({ ...current, subject: match.subject }));
-  }, []);
+  }, [setTopicId]);
 
   useLayoutEffect(() => {
     if (sent) {
@@ -167,14 +166,17 @@ export function ContactForm() {
         <div role="group" aria-labelledby="contact-topic-title" aria-describedby="contact-topic-hint">
           <h3 id="contact-topic-title">{copy.topicTitle}</h3>
           <p id="contact-topic-hint" className={styles.note}>{copy.topicHint}</p>
-          <ScrollFade className={styles.topics} data-whole>
-            {contactTopics.map((item) => (
-              <FilterChip key={item.id} selected={topicId === item.id} onClick={() => pickTopic(item)}>
-                <Icon name={topicId === item.id ? "check" : item.icon} />{item.label}
-              </FilterChip>
-            ))}
-            <span data-whole-end hidden />
-          </ScrollFade>
+          <div className={styles.topics}>
+            {contactTopics.map((item) => {
+              const picked = topicId === item.id;
+              return (
+                <button key={item.id} type="button" className={styles.topic} aria-pressed={picked} aria-label={item.label} onClick={() => pickTopic(item)}>
+                  <TopicForm id={item.id} icon={item.icon} picked={picked} className={styles.topicForm} />
+                  <span>{item.short}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className={styles.controls}>

@@ -18,18 +18,21 @@
 .form[data-status="sent"] .fields { opacity: 0; }
 
 /* ---- Topics ----------------------------------------------------------------- */
-.topics { display: flex; gap: 8px; overflow-x: auto; }
-.topics svg { width: 20px; height: 20px; }
-/* Only the check grows in. Two icons that take turns would cost a frame at each press. */
+/* Round buttons. The one that is picked has the form that the whole page then shows. */
+.topics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 4px; margin-top: 16px; }
+.topic { display: grid; justify-items: center; gap: 8px; min-width: 0; padding: 4px 0; border: 0; border-radius: var(--shape-large); background: none; color: var(--color-on-surface-variant); font: var(--type-label-large); cursor: pointer; }
+.topicForm { display: grid; place-items: center; width: 72px; height: 72px; background: var(--color-surface-container-highest); color: var(--color-on-surface); }
+.topicForm svg { width: 28px; height: 28px; }
+.topic[aria-pressed="true"] { color: var(--color-on-surface); }
+.topic[aria-pressed="true"] > .topicForm { background: var(--color-primary); color: var(--color-on-primary); }
 @media (prefers-reduced-motion: no-preference) {
-  .topics [aria-pressed="true"] > svg { animation: check-grow var(--m3-spatial-fast), check-fade var(--m3-effects-fast); }
+  .topicForm { transition: scale var(--m3-spatial-fast), background-color var(--m3-effects-default), color var(--m3-effects-default); }
+  .topic[aria-pressed="true"] > .topicForm { scale: 1.08; }
+  .topic:is(:active, [data-touch-pressed="true"]) > .topicForm { scale: .94; }
 }
-@keyframes check-grow { from { scale: .4; } }
-@keyframes check-fade { from { opacity: 0; } }
-.topics.topics { margin: 4px -16px 0; padding: 8px 16px; }
-@media (--medium), (--expanded) {
-  .topics.topics { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
-}
+@media (hover: hover) and (pointer: fine) { .topic:hover { color: var(--color-on-surface); } .topic[aria-pressed="false"]:hover > .topicForm { background: color-mix(in srgb, var(--color-on-surface) 8%, var(--color-surface-container-highest)); } }
+@media (--compact) { .topics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (forced-colors: active) { .topic[aria-pressed="true"] { outline: 2px solid Highlight; } }
 
 /* ---- Fields ----------------------------------------------------------------- */
 /* Lighter than the form. A field's own container is the same color as the form. */

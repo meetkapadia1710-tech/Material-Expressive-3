@@ -15,10 +15,23 @@ import { pageEnds, SiteFooter } from "../components/site-footer";
 import { SkillsPage } from "../components/skills/skills-page";
 import { getProjectBySlug } from "../content/projects";
 import { getAdjacentProjects } from "../lib/project-detail";
-import { materialShapes, shapeChange, shapeOutline, shapePath } from "../lib/shapes/material-shapes";
+import { materialShapes, shapeChange, shapeOutline, shapePath, shapeFrom } from "../lib/shapes/material-shapes";
 import { colorRules, colorsIn, contrast, palettes } from "./palettes";
 
 const TURN = Math.PI * 2;
+
+test("a form that is halfway to another one can go on to a third", () => {
+  const read = (polygon: string) => [...polygon.matchAll(/(-?[\d.]+)% (-?[\d.]+)%/g)].map(([, x, y]) => [Number(x), Number(y)]);
+  const [from, to] = shapeChange("cookie12", "clover4").map(read);
+  const shown = `polygon(${from.map(([x, y], index) => `${((x + to[index][0]) / 2).toFixed(2)}% ${((y + to[index][1]) / 2).toFixed(2)}%`).join(", ")})`;
+  for (const third of materialShapes) {
+    const [a, b] = shapeFrom(shown, third)!.map(read);
+    assert.ok(a.length === b.length && a.length >= from.length, third);
+    // It starts as exactly what is on the screen.
+    for (const [x, y] of read(shown)) assert.ok(a.some(([u, v]) => Math.hypot(u - x, v - y) < 0.4), `${third}: ${x} ${y}`);
+  }
+  assert.equal(shapeFrom("none", "gem"), null);
+});
 
 test("all 35 forms of Material's library are closed outlines without a crossing, and fill the same square", () => {
   assert.equal(materialShapes.length, 35);

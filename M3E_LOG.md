@@ -2,6 +2,48 @@
 
 Newest first.
 
+## The middles of four pages (31 December 2026)
+
+On the branch `m3e-middles`, from `main` (`e02f8fa`). Not merged and not deployed.
+
+### 1. What is new
+
+The pages opened and ended in color, but between that they were lists and grey panels.
+
+| Page | Before | Now |
+| --- | --- | --- |
+| Home, "Different tools. Same curiosity." | A grey panel with a table of tools | A purple panel. All 36 tools pass by in three rows of large letters, with forms between them. A button stops them |
+| Skills, the roadmap | A list along a thin line | Two large tiles for what is practiced and learned now, three small ones for what is only explored. A press anywhere on a tile opens what it covers |
+| Projects, "Explorations & Ideas" | Twelve equal rows | Prototypes are tiles of color. Concepts are forms with their name on them; the two that have a page have strong colors and an arrow |
+| Contact, the topics | Five chips | Five round buttons. The one that is picked becomes a form, the large form on the page turns into the same one with its icon, and the panel gets other colors |
+
+- **The wave above the roadmap says where the learning is, not how much is done.** It has one piece for each topic, a wave up to the current one and a plain line from there.
+- **The rows on Home** hold only tools from `content/skills.ts` that are marked as used, not those that are studied. Screen readers get them as a list by group.
+- **On phones** five concepts have a shorter name on their form (`shortName`). Screen readers get the whole one.
+- **No text of the site has changed,** apart from the short names, the short topics, "What it covers" and the two names of the button.
+
+### 2. What the tests found
+
+- **A press on a tile was lost, with a mouse only.** Pressed buttons get a filter, and a filter makes the button itself the frame of what it lays over the tile. So the area shrank under the mouse. Both kinds of tiles have no filter now, and the rule is in `M3E_RULES.md`.
+
+### 3. Checks
+
+- **New in the browser suite,** with a mouse, a finger and reduced motion: the rows rest off the screen and stop when asked, a tile opens from its corner and closes again, the preview of a prototype gives the focus back, five topics have five looks, also when they are picked faster than the form can turn.
+- **New unit tests:** contrast of all topics and of the moving names in every palette, all tools are there once for screen readers, no outline twice on a page, a form can go on to a third one from any point.
+- 236 unit tests, lint, types and build pass, the whole browser suite in parts, and the loading screen's own test.
+- **Looked at:** 320 to 1440px, light and dark.
+- **Not done:** a real phone.
+
+### 4. Speed
+
+A phone with a processor 4 times slower, no slow network, medians of seven. "Before" is the site from before the texts of six projects changed.
+
+| | Before | Now |
+| --- | --- | --- |
+| Largest part shown: Home, Skills, Projects, Contact | 372, 300, 312, 284 ms | 376, 352, 340, 252 ms |
+| Page before compression, same pages | 114, 149, 128, 75 KB | 139, 166, 144, 90 KB |
+
+CLS is 0. While the tools pass by, the same slow processor shows 60 pictures a second and is busy for 13 to 15% of the time, without a single new layout.
 ## Google's icons, and a rail on computers (30 December 2026)
 
 On the branch `m3e-icons-rail`, from `main` (`d3c6abe`). Not merged and not deployed.

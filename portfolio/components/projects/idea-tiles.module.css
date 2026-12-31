@@ -1,0 +1,55 @@
+/* Prototypes and concepts in the catalog: tiles of color (styles/tiles.css), and forms with a name on them. */
+.prototypes { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.prototypes .prototype { --tile-pad: 28px; --tile-art: 170px; grid-column: span 3; min-height: 260px; padding-block: 28px; }
+.prototypes .prototype[data-columns="2"] { --tile-art: 140px; grid-column: span 2; min-height: 220px; }
+.prototypes .prototype[data-columns="6"] { grid-column: 1 / -1; }
+.prototypes .prototype[data-form-place="corner"] { padding-top: calc(var(--tile-art) * .82 + 12px); }
+.prototypes .prototype[data-columns="2"] h4 { font: var(--type-headline-small-emphasized); }
+.prototypes .prototype > p { margin-top: 8px; }
+.prototype[hidden], .concept[hidden] { display: none; }
+/* The name is the control, and all of the tile belongs to it. */
+.open { min-block-size: 0; margin: -12px 0; padding: 12px 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: start; text-decoration: none; cursor: pointer; }
+.open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; transition: opacity var(--m3-effects-fast); }
+.open:focus-visible { outline: none; }
+.prototype:has(.open:focus-visible) { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.open:focus-visible::after { opacity: var(--m3-state-focus); }
+/* A filter would make the button the frame of `::after`, and the press would end beside it. */
+.open:active { filter: none; }
+.open:active::after { opacity: var(--m3-state-press); }
+@media (hover: hover) and (pointer: fine) { .open:hover:not(:active)::after { opacity: var(--m3-state-hover); } }
+
+/* The last row stands in the middle, so the forms lie like bricks. */
+.concepts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.concept { --size: calc((100% - 24px) / 4); flex: none; width: min(var(--size), 260px); }
+.idea { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; color: var(--on-tile); text-decoration: none; }
+button.idea { padding: 0; border: 0; background: none; cursor: pointer; }
+.idea:focus-visible { border-radius: var(--shape-extra-large); outline-offset: -2px; }
+.art, .form { position: absolute; inset: 0; }
+.form { background: var(--tile); }
+.label { position: relative; display: grid; justify-items: center; gap: 8px; width: 64%; text-align: center; pointer-events: none; }
+.label > svg { width: 36px; height: 36px; }
+.label > :is(.name, .short) + svg { width: 24px; height: 24px; }
+.name, .short { font: var(--type-title-small); line-height: 1.2; text-wrap: balance; }
+.short { display: none; }
+
+@media (--medium) { .concept { --size: calc((100% - 16px) / 3); } }
+@media (--compact) {
+  .prototypes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prototypes .prototype, .prototypes .prototype[data-columns="2"] { --tile-pad: 20px; --tile-art: 112px; grid-column: auto; min-height: 212px; padding-block: 20px; }
+  .prototypes .prototype[data-form-place="corner"] { padding-top: calc(var(--tile-art) * .82 + 8px); }
+  .prototypes .prototype[data-columns] h4 { font: var(--type-headline-small-emphasized); }
+  .prototypes .prototype > p { font: var(--type-body-medium); line-height: 1.35; }
+  /* An odd one out has the whole row. */
+  .prototypes .prototype:nth-child(1 of :not([hidden], [data-leaving])):nth-last-child(odd of :not([hidden], [data-leaving])) { grid-column: 1 / -1; min-height: 0; }
+  .concept { --size: calc((100% - 8px) / 2); }
+  .label { gap: 6px; }
+  .label > svg { width: 28px; height: 28px; }
+  [data-short] .short { display: block; }
+  [data-short] .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (width < 360px) {
+  .prototypes .prototype[data-columns] { --tile-pad: 16px; --tile-art: 100px; }
+  .prototypes .prototype[data-columns] h4 { font: var(--type-title-medium); }
+  .name, .short { font: var(--type-label-medium); }
+}
+@media (forced-colors: active) { .form { background: none; } .idea { border: 1px solid; border-radius: var(--shape-extra-large); } }

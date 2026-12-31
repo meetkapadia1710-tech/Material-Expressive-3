@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { SVGMaskEffectDemo } from "@/components/ui/svg-mask-effect";
 import { homeCopy } from "@/content/profile";
-import { skills } from "@/content/skills";
+import { skillCategories, skills } from "@/content/skills";
 import type { LeetCodeStats } from "@/lib/leetcode";
+import { TOOL_FORMS, toolRows } from "@/lib/tool-rows";
 import { Icon } from "../icon";
+import { FormOutlines } from "../motion/material-form";
 import { HomeIntro } from "./home-intro";
+import { MovingTools } from "./moving-tools";
 import { Poster } from "./poster";
 import { SelectedProjects } from "./selected-projects";
 import { Widgets } from "./widgets";
@@ -25,23 +28,20 @@ export function HomePage({ leetCodeStats = null, contributions = null }: { leetC
 
       {skills.length ? (
         <section className="skills-section page-width section-space" data-later="" aria-labelledby="skills-heading">
-          <div className="skills-panel" data-reveal>
-            <div className="skills-intro">
-              <p className="eyebrow">{homeCopy.skills.eyebrow}</p>
+          <div className="tools-panel" data-tile="primary" data-reveal>
+            <FormOutlines names={TOOL_FORMS} size={200} />
+            <div className="tools-head">
               <h2 id="skills-heading">{homeCopy.skills.title}</h2>
-              <p className="section-description">{homeCopy.skills.description}</p>
-              <Link className="button button-dark button--medium m3-state" href="/skills">
+              <p>{homeCopy.skills.description}</p>
+              <Link className="button button--medium m3-state" href="/skills">
                 {homeCopy.skills.linkLabel}
                 <Icon name="arrow-right" />
               </Link>
             </div>
-            <dl className="skills-overview">
-              {skills.map((group) => (
-                <div className="skill-row" key={group.id} data-reveal>
-                  <dt>{group.name}</dt>
-                  <dd>{group.overview}</dd>
-                </div>
-              ))}
+            <MovingTools rows={toolRows(skillCategories)} />
+            {/* All of it in words, for who does not see the rows. */}
+            <dl className="sr-only">
+              {skills.map((group) => <div key={group.id}><dt>{group.name}</dt><dd>{group.overview}</dd></div>)}
             </dl>
           </div>
         </section>

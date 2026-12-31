@@ -6,9 +6,9 @@ import { Icon } from "@/components/icon";
 import { MorphingShape } from "@/components/motion/morphing-shape";
 import { ProjectMediaThumb } from "@/components/projects/project-media-thumb";
 import { ProjectStatus } from "@/components/projects/project-status";
-import { hasProjectDetails, projectCatalogCopy } from "@/content/projects";
+import { projectCatalogCopy } from "@/content/projects";
 import type { Project } from "@/content/types";
-import { projectIcon, projectShape, statusIcons } from "@/lib/project-identity";
+import { projectIcon, projectShape } from "@/lib/project-identity";
 import { getPrimaryDesktopMedia } from "@/lib/project-media";
 import { projectPart } from "@/lib/shared-project";
 import styles from "./project-catalog.module.css";
@@ -26,7 +26,7 @@ const mediaSizes: Record<CardSize, string> = {
 };
 const thirdMediaSizes = "(width < 600px) calc(100vw - 32px), (width < 840px) 46vw, 400px";
 
-type EntryProps = {
+export type EntryProps = {
   project: Project;
   /** Filtered out: the card stays mounted, so nothing loads or flashes when it returns. */
   hidden: boolean;
@@ -90,29 +90,5 @@ export const CatalogCard = memo(function CatalogCard({ project, size, third = fa
       </div>
       <span data-light />
     </article>
-  );
-});
-
-/** A prototype or concept: one row that opens its page, or its preview when it has no page. With nothing but a name it only lists it. */
-export const ExplorationRow = memo(function ExplorationRow({ project, hidden, onPreview }: EntryProps) {
-  const opens = !hasProjectDetails(project) ? null : project.visibility === "public" ? "page" : "preview";
-  const content = <>
-    <span className={styles.rowIcon} aria-hidden="true" data-project-accent={project.slug} {...projectPart(project.slug, "shape")}>
-      <MorphingShape className={styles.rowShape} plain shape="circle" hoverShape="cookie" focusShape="cookie" pressShape="roundedSquare">{project.status ? <Icon name={statusIcons[project.status]} filled /> : null}</MorphingShape>
-    </span>
-    <span className={`m3-list-text ${styles.rowText}`}>
-      <ProjectName project={project} />
-      {project.tagline ? <small>{project.tagline}</small> : null}
-    </span>
-    {opens === "page" ? <Icon name="arrow-up-right" /> : null}
-  </>;
-  return (
-    <li hidden={hidden} data-motion-item>
-      {opens === "page"
-        ? <Link className="m3-list-item m3-state" href={`/projects/${project.slug}`} data-shape-scope scroll={false} {...projectPart(project.slug, "panel")}>{content}</Link>
-        : opens === "preview"
-          ? <button type="button" className="m3-list-item m3-state" aria-haspopup="dialog" data-shape-scope onClick={(event) => onPreview(project, event.currentTarget)}>{content}</button>
-          : <div className="m3-list-item">{content}</div>}
-    </li>
   );
 });

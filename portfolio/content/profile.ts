@@ -87,7 +87,7 @@ export const homeCopy = {
   illustration: { center: "Make it", emphasis: "thoughtful.", stopLabel: "Pause the moving shape", moveLabel: "Let the shape move", caption: "Ideas → interfaces → systems", topLabel: "Curiosity, in progress", bottomLabel: "Learning by building" },
   /* The widget shows the picture of one project: a photo says more there than a screen. */
   projects: { widgetPhoto: "playhub", eyebrow: "Ideas into things", title: "Selected projects.", description: "A few things I've been building across the web, backend systems, and applied AI.", listLabel: "Selected projects", previousLabel: "Previous project", nextLabel: "Next project", position: (name: string, at: number, of: number) => `${name}, ${at} of ${of}`, allLabel: "All projects" },
-  skills: { eyebrow: "The toolkit", title: "Different tools. Same curiosity.", description: "The languages, systems, and ideas I work with — and the ones I'm exploring next.", linkLabel: "Explore my skills" },
+  skills: { eyebrow: "The toolkit", title: "Different tools. Same curiosity.", description: "The languages, systems, and ideas I work with — and the ones I'm exploring next.", linkLabel: "Explore my skills", stopLabel: "Pause the moving tools", moveLabel: "Let the tools move" },
 };
 
 export const pageCopy = {

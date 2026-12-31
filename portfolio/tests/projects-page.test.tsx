@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { tileColumns } from "../lib/idea-looks";
 import { renderToStaticMarkup } from "react-dom/server";
 import "./css-modules";
 import Page from "../app/projects/page";
@@ -46,7 +47,7 @@ test("a featured prototype is labelled as one", () => {
   assert.match(card, /m3-tag--tertiary[^>]*><svg[\s\S]*?<\/svg>Prototype</);
 });
 
-test("prototypes and concepts are rows: a page, a preview, or only a name", () => {
+test("prototypes are tiles and concepts are forms: a page, a preview, or only a name", () => {
   const explorations = group("explorations");
   assert.equal(cards(explorations).length, 0);
   const rows: string[] = explorations.match(/<li[\s\S]*?<\/li>/g) ?? [];
@@ -61,7 +62,14 @@ test("prototypes and concepts are rows: a page, a preview, or only a name", () =
     kinds[kind] += 1;
   }
   assert.deepEqual(kinds, { link: 2, button: 4, name: 6 });
+  assert.equal(rows.filter((item) => item.includes('data-form-place="corner"')).length, 5);
+  for (const [, form] of explorations.matchAll(/data-form="(\w+)"/g)) assert.equal(html.split(`<clipPath id="form-${form}"`).length, 2, form);
+  for (const { name, shortName } of projects) if (shortName) assert.ok(shortName.split(" ").every((word) => name.includes(word)), name);
   assert.ok(explorations.includes(projectCatalogCopy.conceptNote) && explorations.includes(projectCatalogCopy.prototypeNote));
+});
+
+test("the tiles fill every row, whatever a filter leaves", () => {
+  assert.deepEqual([1, 2, 3, 4, 5].map(tileColumns), [[6], [3, 3], [2, 2, 2], [3, 3, 3, 3], [3, 3, 2, 2, 2]]);
 });
 
 test("filters use the kit, and only offer a status that a project has", () => {

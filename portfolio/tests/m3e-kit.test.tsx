@@ -20,7 +20,7 @@ test("springs match the M3 Expressive damping ratios, and effects never overshoo
 test("the kit uses roles and tokens that exist", () => {
   const css = ["app/globals.css", "components/achievements/platform-themes.module.css", ...readdirSync("styles").map((file) => `styles/${file}`)].map((file) => readFileSync(file, "utf8")).join("\n");
   // Set inline: the color picker's swatches, a screenshot's shape, what a shape turns into, the length of a progress bar, where a dialog grows from or a line begins and how long it is, the place in a row of what moves one after the other, where the mouse is, the size of a project's name, how much a section holds, and the numbers of a year.
-  const inline = ["--seed-color", "--seed-on-color", "--ratio", "--morph-view", "--morph-hover", "--share", "--from", "--length", "--order", "--mask-x", "--mask-y", "--low", "--low-lines", "--high", "--high-lines", "--tiles", "--rows", "--wide-pictures", "--tall-pictures", "--in-row", "--crowding", "--turn", "--letters", "--weeks", "--most"];
+  const inline = ["--seed-color", "--seed-on-color", "--ratio", "--morph-view", "--morph-hover", "--share", "--from", "--length", "--order", "--tools", "--mask-x", "--mask-y", "--low", "--low-lines", "--high", "--high-lines", "--tiles", "--rows", "--wide-pictures", "--tall-pictures", "--in-row", "--crowding", "--turn", "--letters", "--weeks", "--most"];
   const defined = new Set([...inline, ...[...(css + kit).matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1])]);
   const missing = [...kit.matchAll(/var\((--[\w-]+)\)/g)].map((match) => match[1]).filter((name) => !defined.has(name));
   assert.deepEqual([...new Set(missing)], []);

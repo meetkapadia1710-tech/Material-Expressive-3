@@ -64,12 +64,25 @@ test("the roadmap takes its levels from the skills data and marks everything els
 test("the path of the roadmap is filled up to the current stage and no further, also without scripts", () => {
   const html = renderToStaticMarkup(<SkillsPage />);
   const current = learningRoadmapTopics.findLastIndex(({ stage }) => stage === "learning");
-  const drawn = [...html.matchAll(/<li data-stage="(\w+)"([^>]*)>/g)].map(([, stage, rest]) => [stage, rest.includes("data-seen")]);
-  assert.deepEqual(drawn, learningRoadmapTopics.map(({ stage }, index) => [stage, index < current]));
+  const drawn = [...html.matchAll(/<path data-stage="(\w+)"([^>]*)>/g)].map(([, stage, rest]) => [stage, rest.includes("data-walked")]);
+  assert.deepEqual(drawn, learningRoadmapTopics.map(({ stage }, index) => [stage, index <= current]));
   const css = readFileSync("components/skills/learning-roadmap.module.css", "utf8");
-  const empty = css.split("\n").filter((line) => line.includes('data-seen="false"'));
-  assert.equal(empty.length, 1);
-  assert.match(empty[0], /^@media screen and \(scripting: enabled\) and \(prefers-reduced-motion: no-preference\)/);
+  const waiting = css.slice(css.indexOf("@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {"), css.indexOf("@keyframes walk"));
+  assert.equal(css.split('data-seen="false"').length, 2);
+  assert.ok(waiting.includes('data-seen="false"'));
+});
+
+test("every topic of the roadmap is a tile with its form, and opens what it covers", () => {
+  const html = renderToStaticMarkup(<SkillsPage />);
+  const roadmap = html.slice(html.indexOf('aria-labelledby="roadmap-heading"'));
+  for (const topic of learningRoadmapTopics) {
+    const name = renderToStaticMarkup(<>{topic.title}</>);
+    const tile = roadmap.match(/<li .*?<\/details><\/li>/gs)!.find((item) => item.includes(`<h3>${name}</h3>`))!;
+    assert.match(tile, new RegExp(`data-form-place="${topic.stage === "exploring" ? "inside" : "corner"}"`), topic.id);
+    assert.ok(tile.includes(`<summary>What it covers<span class="sr-only">: ${name}</span>`), topic.id);
+    for (const detail of topic.details) assert.ok(tile.includes(`<li>${renderToStaticMarkup(<>{detail}</>)}</li>`), detail);
+    assert.ok(html.includes(`<clipPath id="form-${tile.match(/data-form="(\w+)"/)![1]}"`), topic.id);
+  }
 });
 
 test("a group is one large form with its number and name, and that and every skill can travel on its own", () => {

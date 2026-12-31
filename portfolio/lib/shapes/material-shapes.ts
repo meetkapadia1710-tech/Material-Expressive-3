@@ -218,6 +218,16 @@ export function shapeChange(from: MaterialShapeName, to: MaterialShapeName): rea
   return [a, b];
 }
 
+/** What is on the screen halfway between two forms, and a third one it can go on to. Null when it is no such outline. */
+export function shapeFrom(shown: string, to: MaterialShapeName): readonly [string, string] | null {
+  if (!shown.startsWith("polygon")) return null;
+  const points = [...shown.matchAll(/(-?[\d.]+)% (-?[\d.]+)%/g)].map(([, x, y]): Point => [Number(x), Number(y)]);
+  const { center } = outlineOf(to);
+  const angles = points.map((point) => angleOf(point, center));
+  const [a, b] = onSameRays([{ bends: [], points, angles, center, keys: angles }, outlineOf(to)]);
+  return [a, b];
+}
+
 /** Several forms for one that goes on turning: all around the middle of the first. None reaches further than that one, or out of the box. */
 export function shapesInTurn(names: readonly MaterialShapeName[]): string[] {
   const all = names.map(outlineOf);

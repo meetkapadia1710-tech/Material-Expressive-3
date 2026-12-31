@@ -12,7 +12,7 @@ export type StagePage = "projects" | "about" | "skills" | "achievements" | "cont
  * The color a page opens with: a large panel with its title, and a form so large that the edge cuts
  * it off. The form leans toward the mouse and turns while the page scrolls. What is on it stays still.
  */
-export function Stage({ page, form, change, icon, mark, as: Box = "div", growing = false, children }: {
+export function Stage({ page, form, change, icon, mark, art, artForms = [], as: Box = "div", growing = false, children }: {
   page: StagePage;
   form: MaterialShapeName;
   /** What the form turns into under the mouse or a finger. */
@@ -20,6 +20,9 @@ export function Stage({ page, form, change, icon, mark, as: Box = "div", growing
   icon?: IconName;
   /** Two or three characters in place of the icon. */
   mark?: string;
+  /** In place of the form and its icon: one that changes later, and the other forms it can have. */
+  art?: ReactNode;
+  artForms?: readonly MaterialShapeName[];
   as?: "div" | "header";
   /** The words start at the top, so they may appear one after the other. Those at the bottom wait for the last one. */
   growing?: boolean;
@@ -30,10 +33,12 @@ export function Stage({ page, form, change, icon, mark, as: Box = "div", growing
   return (
     <Box className="stage" data-stage={page} data-whole={growing ? undefined : true} {...partOf("panel")}>
       <span className="stage-ground" data-decoration aria-hidden="true">
-        <FormOutlines names={[form]} size={2000} />
+        <FormOutlines names={[form, ...artForms]} size={2000} />
         <span className="stage-art" data-lean="24" {...partOf("shape")}>
-          <StageForm form={form} change={change} />
-          <span className="stage-mark" data-lean-still>{icon ? <Icon name={icon} filled /> : mark}</span>
+          {art ?? <>
+            <StageForm form={form} change={change} />
+            <span className="stage-mark" data-lean-still>{icon ? <Icon name={icon} filled /> : mark}</span>
+          </>}
         </span>
       </span>
       {children}

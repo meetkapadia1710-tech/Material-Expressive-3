@@ -12,16 +12,19 @@ const PREPARE_AFTER_MS = 1000;
 const TAP_MS = 450;
 
 /**
- * The form of a `<Stage>`. It arrives as the form of the last page and turns into its own. A mouse
+ * The form of a `<Stage>`. It arrives as the form of the last page and turns into its own, and so
+ * it does when the page gives it another one. A mouse
  * turns it into `change` for as long as it stays on the form, a tap for a moment.
  */
 export function StageForm({ form, change }: { form: MaterialShapeName; change: MaterialShapeName }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const arrived = useRef(false);
 
   useLayoutEffect(() => {
     const element = ref.current;
     const from = arriveAs(form);
-    if (element && from && from !== form) turnBack(element, form, from, "--m3-spatial-slow", ARRIVE_DELAY_MS);
+    if (element && from && from !== form) turnBack(element, form, from, "--m3-spatial-slow", arrived.current ? 0 : ARRIVE_DELAY_MS);
+    arrived.current = true;
   }, [form]);
 
   useLayoutEffect(() => {

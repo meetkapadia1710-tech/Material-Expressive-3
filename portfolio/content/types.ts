@@ -40,6 +40,8 @@ export interface Project {
    */
   accentSeed?: `#${string}`;
   name: string;
+  /** Part of the name, where there is little room: on a form in the catalog. */
+  shortName?: string;
   tagline: string | null;
   category: ProjectCategory;
   /** More exact than the category: for search, the resume and the icon. */

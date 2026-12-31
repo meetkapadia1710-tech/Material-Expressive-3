@@ -1902,6 +1902,88 @@ async function verifyPhotoColors() {
 }
 
 /** A tile rises into place once and its form opens with it. Under a mouse the form turns, and nothing looks like a button. */
+/** The four middles: the tools on Home, the roadmap, the wall of ideas, and the topics that give Contact other colors. */
+async function verifyMiddles() {
+  await Promise.all(['mouse', 'touch', 'reduced'].map(async (kind) => {
+    const touch = kind === 'touch', reduced = kind === 'reduced';
+    const context = await browser.newContext({ viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: touch, hasTouch: touch, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    try {
+      await context.addInitScript((key) => sessionStorage.setItem(key, 'true'), introKey);
+      const page = await context.newPage();
+      const press = (target) => touch ? target.tap() : target.click();
+      const finished = (target) => target.evaluate(async (element) => { await Promise.all(element.getAnimations().filter(({ timeline }) => timeline === document.timeline).map((animation) => animation.finished.catch(() => {}))); });
+
+      // The rows go on their own only while somebody can see them, and stop when asked.
+      await page.goto(base + '/', { waitUntil: 'load' });
+      const tools = page.locator('.tools-moving');
+      const states = () => tools.locator('.tools-row').evaluateAll((rows) => rows.map((row) => row.getAnimations()[0]?.playState ?? 'none'));
+      if (!reduced) assert.deepEqual(await states(), Array(3).fill('paused'), `${kind}: below the screen the tools rest`);
+      await tools.scrollIntoViewIfNeeded();
+      await page.locator('.tools-moving[data-seen-now]').waitFor();
+      const button = tools.locator('.tools-pause');
+      if (reduced) {
+        assert.deepEqual(await states(), Array(3).fill('none'));
+        assert.equal(await button.isVisible(), false);
+      } else {
+        assert.deepEqual(await states(), Array(3).fill('running'), kind);
+        // Half of a row is its copy, so the end is the same picture as the start.
+        assert.ok(await tools.locator('.tools-row').evaluateAll((rows) => rows.every((row) => Math.abs(row.children[0].getBoundingClientRect().width * 2 - row.getBoundingClientRect().width) < 1 && row.children[0].getBoundingClientRect().width > innerWidth)), `${kind}: a row is long enough`);
+        await press(button);
+        await page.getByRole('button', { name: 'Let the tools move' }).waitFor();
+        assert.deepEqual(await states(), Array(3).fill('paused'));
+        await press(button);
+        assert.deepEqual(await states(), Array(3).fill('running'));
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${kind}: the rows do not widen the page`);
+
+      // A press anywhere on a tile opens it, and another one closes it.
+      await page.goto(base + '/skills', { waitUntil: 'load' });
+      const tile = page.locator('[aria-labelledby="roadmap-heading"] .tile').nth(3);
+      await tile.scrollIntoViewIfNeeded();
+      const before = (await tile.boundingBox()).height;
+      const corner = { position: { x: 24, y: before - 24 } };
+      await (touch ? tile.tap(corner) : tile.click(corner));
+      await page.waitForFunction((element) => element.querySelector('details').open, await tile.elementHandle());
+      await page.waitForTimeout(700);
+      assert.ok((await tile.boundingBox()).height > before + 40, `${kind}: the tile grows`);
+      await tile.locator('summary').press('Enter');
+      await page.waitForTimeout(700);
+      assert.ok(Math.abs((await tile.boundingBox()).height - before) < 1, `${kind}: the tile is small again`);
+
+      // All of a prototype is its button.
+      await page.goto(base + '/projects', { waitUntil: 'load' });
+      const prototype = page.locator('#projects-explorations .tile', { has: page.getByRole('button') }).first();
+      await prototype.scrollIntoViewIfNeeded();
+      const place = await prototype.boundingBox();
+      const edge = { position: { x: place.width - 40, y: place.height - 24 } };
+      await (touch ? prototype.tap(edge) : prototype.click(edge));
+      await page.getByRole('dialog').waitFor();
+      await page.keyboard.press('Escape');
+      await page.getByRole('dialog').waitFor({ state: 'detached' }).catch(() => page.getByRole('dialog').waitFor({ state: 'hidden' }));
+      assert.ok(await prototype.getByRole('button').evaluate((element) => element === document.activeElement), `${kind}: the focus comes back`);
+
+      // Each topic has its own color and form, also when they are picked faster than a form can turn.
+      await page.goto(base + '/contact', { waitUntil: 'load' });
+      const stage = page.locator('.stage'), form = stage.locator('.stage-form');
+      const look = async () => { await finished(stage); await finished(form); return stage.evaluate((element) => `${getComputedStyle(element).backgroundColor} ${getComputedStyle(element.querySelector('.stage-form')).clipPath}`); };
+      const looks = [await look()];
+      const topics = page.locator('form button[aria-pressed]');
+      assert.equal(await topics.count(), 5);
+      for (let index = 0; index < 5; index += 1) {
+        await press(topics.nth(index));
+        assert.equal(await topics.nth(index).getAttribute('aria-pressed'), 'true');
+        assert.equal(await stage.locator('.stage-topic[data-on]').count(), 1);
+        if (!touch) await page.mouse.move(2, 2);
+        looks.push(await look());
+      }
+      assert.equal(new Set(looks).size, 6, `${kind}: six looks`);
+      for (const index of [0, 1, 2, 3]) await topics.nth(index).evaluate((element) => element.click());
+      await page.waitForTimeout(900);
+      assert.equal(await look(), looks[4], `${kind}: the last one counts`);
+    } finally { await context.close(); }
+  }));
+}
+
 async function verifyTiles() {
   await Promise.all([['/about', '#about-experience', 'mouse'], ['/about', '#about-campus', 'touch'], ['/achievements', '#achievement-hackathons', 'touch'], ['/about', '#about-experience', 'reduced']].map(async ([route, section, kind]) => {
     const touch = kind === 'touch', reduced = kind === 'reduced';
@@ -1998,13 +2080,13 @@ async function verifySkillsMotion() {
 
       // Only up to the current stage: the path must not say that anything further is done.
       // Before the filters, because a short list brings the path onto the screen.
-      const line = () => page.locator('li[data-stage]').evaluateAll((stages) => stages.map((stage) => {
-        const { content, transform } = getComputedStyle(stage, '::after');
-        return content === 'none' ? null : transform === 'none' ? 1 : new DOMMatrix(transform).d;
+      const line = () => page.locator('path[data-stage]').evaluateAll((pieces) => pieces.map((piece) => {
+        const { strokeDasharray } = getComputedStyle(piece);
+        return strokeDasharray === 'none' ? null : Math.round(parseFloat(strokeDasharray)) / 100;
       }));
-      const stages = await page.locator('li[data-stage]').evaluateAll((items) => items.map((item) => item.dataset.stage));
+      const stages = await page.locator('path[data-stage]').evaluateAll((items) => items.map((item) => item.dataset.stage));
       const current = stages.lastIndexOf('learning');
-      const filled = (value) => stages.map((_, index) => index < current ? value : null);
+      const filled = (value) => stages.map((_, index) => index <= current ? value : null);
       assert.deepEqual(await line(), filled(moves ? 0 : 1), `${kind}: the path before it is seen`);
 
       const chip = page.locator('#skill-groups button', { hasText: 'TypeScript' });
@@ -3421,6 +3503,8 @@ try {
       catch (error) { failures.push(`The toolbar of a project: ${error.message}`); }
       try { await verifyPhotoColors(); }
       catch (error) { failures.push(`Colors from a photo: ${error.message}`); }
+      try { await verifyMiddles(); }
+      catch (error) { failures.push(`Middles: ${error.message}`); }
       try { await verifyTiles(); }
       catch (error) { failures.push(`Tiles: ${error.message}`); }
       try { await verifyCarousel(); }

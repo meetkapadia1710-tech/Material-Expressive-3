@@ -32,6 +32,32 @@
 .availability time { font-variant-numeric: tabular-nums; }
 .period { white-space: nowrap; }
 
+/* ---- A topic gives the panel other colors ------------------------------------- */
+/* Each one has the colors of another page (styles/stage.css), in the dark and in a palette made from one color too. */
+.page :global(.stage[data-stage][data-topic="internship"]) { --stage: var(--color-secondary); --on-stage: var(--color-on-secondary); --form: var(--color-primary); --on-form: var(--color-on-primary); }
+.page :global(.stage[data-stage][data-topic="collaboration"]) { --stage: var(--color-tertiary); --on-stage: var(--color-on-tertiary); --form: var(--color-tertiary-container); --on-form: var(--color-on-tertiary-container); }
+.page :global(.stage[data-stage][data-topic="chat"]) { --stage: var(--color-tertiary-container); --on-stage: var(--color-on-tertiary-container); --form: var(--color-tertiary); --on-form: var(--color-on-tertiary); }
+.page :global(.stage[data-stage][data-topic="repograde"]) { --stage: var(--color-primary-container); --on-stage: var(--color-on-primary-container); --form: var(--color-primary); --on-form: var(--color-on-primary); }
+.page :global(.stage[data-stage][data-topic="meetos"]) { --stage: var(--color-inverse-surface); --on-stage: var(--color-inverse-on-surface); --form: var(--color-inverse-primary); --on-form: var(--color-inverse-surface); }
+:global(:root[data-theme="dark"]) .page :global(.stage[data-stage][data-topic="internship"]) { --stage: var(--color-secondary-container); --on-stage: var(--color-on-secondary-container); --form: var(--color-primary); --on-form: var(--color-on-primary); }
+:global(:root[data-theme="dark"]) .page :global(.stage[data-stage][data-topic="collaboration"]) { --stage: var(--color-tertiary-container); --on-stage: var(--color-on-tertiary-container); --form: var(--color-tertiary); --on-form: var(--color-on-tertiary); }
+:global(:root[data-theme="dark"]) .page :global(.stage[data-stage][data-topic="chat"]) { --stage: var(--color-surface-container-highest); --on-stage: var(--color-on-surface); --form: var(--color-tertiary); --on-form: var(--color-on-tertiary); }
+:global(:root[data-theme="dark"]) .page :global(.stage[data-stage][data-topic="repograde"]) { --stage: var(--color-primary-container); --on-stage: var(--color-on-primary-container); --form: var(--color-primary); --on-form: var(--color-on-primary); }
+:global(:root[data-theme="dark"]) .page :global(.stage[data-stage][data-topic="meetos"]) { --stage: var(--color-inverse-primary); --on-stage: var(--color-inverse-surface); --form: var(--color-inverse-surface); --on-form: var(--color-inverse-on-surface); }
+:global(:root[data-color-palette="seed"]) .page :global(.stage[data-stage][data-topic="internship"]) { --stage: var(--color-secondary-container); --on-stage: var(--color-on-secondary-container); --form: var(--color-primary); --on-form: var(--color-on-primary); }
+:global(:root[data-color-palette="seed"]:not([data-theme="dark"])) .page :global(.stage[data-stage][data-topic="repograde"]) { --stage: var(--color-primary); --on-stage: var(--color-on-primary); --form: var(--color-primary-container); --on-form: var(--color-on-primary-container); }
+:global(:root[data-color-palette="seed"][data-theme="dark"]) .page :global(.stage[data-stage][data-topic="meetos"]) { --stage: var(--color-surface-container-lowest); --on-stage: var(--color-on-surface); --form: var(--color-primary-container); --on-form: var(--color-on-primary-container); }
+
+.page :global(.stage-topic) { grid-area: 1 / 1; display: grid; place-items: center; width: 100%; height: 100%; opacity: 0; }
+.page :global(.stage-topic[data-on]) { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Not while a theme or a palette changes: that moves all colors by itself. */
+  :global(:root:not([data-color-change])) .page :global(.stage[data-topic]) { transition: background-color var(--m3-effects-slow), color var(--m3-effects-slow); }
+  :global(:root:not([data-color-change])) .page :global(.stage[data-topic] .stage-form) { transition: background-color var(--m3-effects-slow); }
+  .page :global(.stage-topic) { scale: .5; transition: opacity var(--m3-effects-default), scale var(--m3-spatial-slow); }
+  .page :global(.stage-topic[data-on]) { scale: 1; }
+}
+
 @media (--expanded) {
   /* The three addresses side by side, each a tile. */
   .aside { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }

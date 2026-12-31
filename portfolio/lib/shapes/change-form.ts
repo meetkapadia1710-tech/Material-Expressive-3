@@ -1,5 +1,5 @@
 import { playMotion } from "@/components/motion/motion-tokens";
-import { shapeChange, type MaterialShapeName } from "./material-shapes";
+import { shapeChange, shapeFrom, type MaterialShapeName } from "./material-shapes";
 
 type Change = { animation: Animation; pair: string };
 const changing = new WeakMap<HTMLElement, Change>();
@@ -11,8 +11,9 @@ function change(element: HTMLElement, own: MaterialShapeName, other: MaterialSha
   const [rest, turned] = shapeChange(own, other);
   const [from, to] = on ? [rest, turned] : [turned, rest];
   // Halfway, it goes on from what is on the screen. Only outlines of the same pair have their points on the same rays.
-  const now = last?.pair === pair ? getComputedStyle(element).clipPath : from;
-  const animation = playMotion(element, { clipPath: [now, to] }, token, { fill: "both", delay });
+  const now = last ? getComputedStyle(element).clipPath : from;
+  const clipPath = last && last.pair !== pair ? shapeFrom(now, on ? other : own) ?? [from, to] : [now, to];
+  const animation = playMotion(element, { clipPath: [...clipPath] }, token, { fill: "both", delay });
   changing.set(element, { animation, pair });
   last?.animation.cancel();
   return animation;

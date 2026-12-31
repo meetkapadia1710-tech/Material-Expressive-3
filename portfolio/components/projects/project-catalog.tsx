@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/icon";
 import { useItemMotion } from "@/components/motion/use-item-motion";
+import { useTurningForms } from "@/components/motion/use-turning-forms";
 import { FilterSheet } from "@/components/shell/filter-sheet";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterChip } from "@/components/ui/filter-chip";
@@ -16,11 +17,14 @@ import { projectCatalogCopy as copy } from "@/content/projects";
 import type { Project } from "@/content/types";
 import { useDialogSource } from "@/lib/grow-from-source";
 import { ALL_PROJECTS, WITHOUT_VALUE, filterProjects, getProjectCategories, groupProjects, projectGroupOrder, readProjectCategory, type ProjectFilters } from "@/lib/project-catalog";
+import { tileColumns } from "@/lib/idea-looks";
 import { projectColumns } from "@/lib/project-grid";
 import { statusIcons } from "@/lib/project-identity";
 import { showDialog } from "@/lib/show-dialog";
 import { triggerFeedback } from "@/lib/sound-engine";
-import { CatalogCard, ExplorationRow } from "./catalog-card";
+import { CatalogCard } from "./catalog-card";
+import { ConceptForm, PrototypeTile } from "./idea-tiles";
+import ideaStyles from "./idea-tiles.module.css";
 import { ProjectPreview } from "./project-preview";
 import styles from "./project-catalog.module.css";
 
@@ -48,6 +52,9 @@ export function ProjectCatalog({ entries }: { entries: readonly Project[] }) {
   const previewSource = useDialogSource();
   const filterDialog = useRef<HTMLDialogElement>(null);
   const { root: results, remember: rememberPlaces } = useItemMotion<HTMLDivElement>();
+
+  const concepts = useRef<HTMLUListElement>(null);
+  useTurningForms(concepts);
 
   const change = useCallback((next: Partial<ProjectFilters>) => {
     rememberPlaces();
@@ -172,13 +179,19 @@ export function ProjectCatalog({ entries }: { entries: readonly Project[] }) {
             <div className={styles.explorations}>
               {explorationStatuses.map((status) => {
                 const projects = groups[group].filter((project) => project.status === status);
+                const seen = projects.filter((project) => visible.has(project.slug));
+                const columns = tileColumns(seen.length);
                 return (
                   <section key={status} aria-labelledby={`projects-${status}-heading`} hidden={!shown(projects)}>
                     <header data-motion-item>
                       <h3 id={`projects-${status}-heading`}><Icon name={statusIcons[status]} filled />{copy.explorationLabels[status]}</h3>
                       <p>{status === "concept" ? copy.conceptNote : copy.prototypeNote}</p>
                     </header>
-                    <ul className="m3-list">{projects.map((project) => <ExplorationRow key={project.slug} project={project} hidden={!visible.has(project.slug)} onPreview={openPreview} />)}</ul>
+                    {status === "prototype" ? (
+                      <ul className={`tiles ${ideaStyles.prototypes}`}>{projects.map((project, index) => <PrototypeTile key={project.slug} project={project} index={index} columns={columns[seen.indexOf(project)] ?? 3} hidden={!visible.has(project.slug)} onPreview={openPreview} />)}</ul>
+                    ) : (
+                      <ul ref={concepts} className={ideaStyles.concepts}>{projects.map((project, index) => <ConceptForm key={project.slug} project={project} index={index} hidden={!visible.has(project.slug)} onPreview={openPreview} />)}</ul>
+                    )}
                   </section>
                 );
               })}

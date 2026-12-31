@@ -6,7 +6,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { HomePage } from "../components/home/home-page";
 import { homeCopy, profile } from "../content/profile";
 import { getFeaturedProjects } from "../content/projects";
+import { skillCategories, skills } from "../content/skills";
 import { getHomeStats } from "../lib/home-stats";
+import { toolRows } from "../lib/tool-rows";
 import { buildLeetCodeStats } from "../lib/leetcode";
 import { projectColumns } from "../lib/project-grid";
 import { POSTER_FORMS } from "../lib/home-forms";
@@ -161,8 +163,27 @@ test("the carousel lists every selected project with one link, the first one in 
   assert.ok(carousel.includes(`>${homeCopy.projects.allLabel}</a>`));
 });
 
-test("skills offer a single action", () => {
-  assert.equal(actions(section("skills-section")), 1);
+test("the tools offer one way on and a way to stop them, and are there in words", () => {
+  const tools = section("skills-section");
+  assert.equal(actions(tools), 2);
+  assert.ok(tools.includes(`aria-label="${homeCopy.skills.stopLabel}"`) && tools.includes('href="/skills"'));
+  const names = toolRows(skillCategories).flat().map(({ name }) => name);
+  assert.deepEqual([...names].sort(), skillCategories.flatMap(({ items }) => items).filter(({ practice }) => practice === "hands-on").map(({ name }) => name.replace(" integration", "")).sort());
+  // Each row twice, and nobody hears it twice.
+  assert.equal(tools.match(/class="tool"/g)?.length, names.length * 2);
+  assert.match(tools, /<div class="tools-rows" aria-hidden="true">/);
+  for (const group of skills) assert.ok(tools.includes(`<dt>${group.name}</dt>`), group.name);
+});
+
+test("every name in the rows can be read in every palette, and no outline is on the page twice", () => {
+  const rules = [...colorRules("styles/tiles.css").filter(({ selector }) => selector.includes('data-tile="primary"')), ...colorRules("styles/home.css")];
+  for (const look of palettes) {
+    const colors = colorsIn(rules, look);
+    // Letters as large as these need 3.
+    for (const name of ["--tool-1", "--tool-2", "--tool-3", "--tool-4"]) assert.ok(contrast(colors[name], colors["--tile"]) >= 3, `${name}, ${look.theme} ${look.palette}: ${colors[name]} ${colors["--tile"]}`);
+  }
+  const ids = [...html.matchAll(/<clipPath id="([\w-]+)"/g)].map(([, id]) => id);
+  assert.equal(new Set(ids).size, ids.length);
 });
 
 test("every outline in CSS has 32 points and starts at the top, so one grows straight into the other", () => {

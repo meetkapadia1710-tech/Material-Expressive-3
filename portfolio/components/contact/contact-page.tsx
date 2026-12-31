@@ -4,8 +4,10 @@ import { MorphingShape } from "@/components/motion/morphing-shape";
 import { Stage } from "@/components/ui/stage";
 import { contactCopy as copy } from "@/content/contact";
 import { links } from "@/content/links";
+import { contactForm, TOPIC_REST, topicLooks } from "@/lib/contact-looks";
 import { Availability, CopyAddress } from "./contact-details";
 import { ContactForm } from "./contact-form";
+import { ContactTopic, TopicArt } from "./contact-topic";
 import styles from "./contact-page.module.css";
 
 const profiles = [links.github, links.linkedin].filter((link) => link.href && link.verification !== "unverified");
@@ -23,13 +25,15 @@ export function ContactPage() {
   const { email } = links;
   return (
     <article className={`page-width ${styles.page}`}>
-      <Stage page="contact" icon="chat" form="cookie12" change="softBurst" growing>
-        <header>
-          <h1>{opening} <span>{idea}</span></h1>
-          <p>{copy.invitation}</p>
-        </header>
-        <ContactForm />
-      </Stage>
+      <ContactTopic>
+        <Stage page="contact" {...contactForm} art={<TopicArt />} artForms={[TOPIC_REST, ...Object.values(topicLooks).map(({ form }) => form)]} growing>
+          <header>
+            <h1>{opening} <span>{idea}</span></h1>
+            <p>{copy.invitation}</p>
+          </header>
+          <ContactForm />
+        </Stage>
+      </ContactTopic>
       <aside className={styles.aside} data-later="once" aria-label="Contact details and social profiles">
         <h2 className="m3-list-title">{copy.linksTitle}</h2>
         <ul className={`m3-list ${styles.links}`}>

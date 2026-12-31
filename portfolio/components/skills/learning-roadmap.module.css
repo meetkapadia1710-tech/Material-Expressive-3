@@ -1,38 +1,76 @@
-/* A simple path. The node says how far a topic is: filled, tonal or only an outline. */
+/* A path in tiles. What is practiced and learned now is large, what is only being explored is small. */
 .roadmap { margin-top: 72px; }
-.roadmap header { margin-bottom: 28px; }
-.roadmap h2 { margin: 0; font: var(--type-headline-medium); letter-spacing: var(--type-headline-tracking); }
-.roadmap header p { max-width: 60ch; margin: 8px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-large); }
-.roadmap ol, .roadmap ul { margin: 0; padding: 0; list-style: none; }
-.roadmap ol > li { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px 20px; padding-bottom: 36px; }
-.roadmap ol > li:last-child { padding-bottom: 0; }
-.roadmap ol > li:not(:last-child)::before, .roadmap ol > li[data-seen]::after { content: ""; position: absolute; inset: 56px auto 8px 23px; width: 2px; border-radius: 1px; background: var(--color-outline-variant); }
-/* Fills once, when it is first seen (lib/when-seen.ts). */
-.roadmap ol > li[data-seen]::after { background: var(--color-primary); transform-origin: top; transition: transform var(--m3-spatial-slow); }
-@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) { .roadmap ol > li[data-seen="false"]::after { transform: scaleY(0); } }
+.roadmap header { margin-bottom: 20px; }
+.roadmap h2 { margin: 0; font: var(--type-headline-large-emphasized); letter-spacing: var(--type-headline-tracking); }
+.roadmap header p { max-width: 60ch; margin: 8px 0 0; color: var(--color-on-surface-variant); font: var(--type-body-large); text-wrap: pretty; }
 
-.node { display: grid; place-items: center; width: 48px; height: 48px; background: var(--color-primary); color: var(--color-on-primary); }
-.node svg { width: 22px; height: 22px; }
-[data-stage="learning"] > .node { background: var(--m3-selected-container); color: var(--color-primary); }
-[data-stage="exploring"] > .node { background: var(--color-surface-container); color: var(--color-on-surface-variant); }
+/* A wave up to where the learning is now, then a plain line. It draws itself once, when it is first seen (lib/when-seen.ts). */
+.path { display: block; width: 100%; height: auto; margin-bottom: 16px; overflow: visible; }
+.path path { fill: none; stroke: var(--color-surface-container-highest); stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
+.path path[data-walked] { stroke: var(--color-primary); stroke-dasharray: 100 200; }
+.path circle { fill: var(--color-primary); }
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .path path[data-walked] { animation: walk var(--m3-spatial-slow) backwards; }
+  .path path[data-walked] + path[data-walked] { animation-delay: 160ms; }
+  .path[data-seen="false"] path[data-walked] { animation-play-state: paused; }
+}
+@keyframes walk { from { stroke-dasharray: 0 200; } }
 
-.topic > * { margin: 0; }
-.topic h3 { margin-block: 2px 6px; font: var(--type-title-medium); letter-spacing: var(--type-title-tracking); }
-.topic p { max-width: 60ch; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
-.topic > .stage { color: var(--color-primary); font: var(--type-label-large); }
-.roadmap ol ul { grid-column: 2; color: var(--color-on-surface-variant); font: var(--type-body-medium); }
-.roadmap ol ul li { position: relative; padding: 3px 0 3px 18px; }
-.roadmap ol ul li::before { content: ""; position: absolute; inset: 12px auto auto 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--color-outline); }
+.topics .topic { --tile-art: 170px; justify-content: flex-end; }
+.topics .topic[data-form-place="corner"] { --tile-art: 230px; min-height: 420px; }
+.topics .topic[data-form-place="corner"] h3 { font: var(--type-headline-large-emphasized); }
+.topics .topic[data-form-place="inside"] { --tile-art: 112px; }
+.topics .topic[data-form-place="inside"] h3 { font: var(--type-headline-small-emphasized); }
+.topic > .stage { margin: 0 0 8px; font: var(--type-title-small); }
+
+/* Pressing anywhere on the tile opens it. */
+.more { margin: 12px 0 -8px; }
+.more summary { display: flex; align-items: center; gap: 8px; width: fit-content; font: var(--type-label-large); list-style: none; cursor: pointer; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+/* A filter would make the summary the frame of `::after`, and the press would end beside it. */
+.more summary:active { filter: none; }
+.more summary:focus-visible { outline: none; }
+.topic:has(summary:focus-visible) { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.more summary svg { width: 24px; height: 24px; }
+.more[open] summary svg { rotate: 180deg; }
+.more ul { display: grid; gap: 6px; margin: 0; padding: 4px 0 8px; font: var(--type-body-large); list-style: none; }
+.more li { position: relative; padding-inline-start: 20px; }
+.more li::before { content: ""; position: absolute; inset: 9px auto auto 2px; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .more { interpolate-size: allow-keywords; }
+  .more summary svg { transition: rotate var(--m3-spatial-fast); }
+  .more::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size var(--m3-spatial-default), opacity var(--m3-effects-default), content-visibility var(--m3-spatial-default) allow-discrete; }
+  .more[open]::details-content { block-size: auto; opacity: 1; }
+}
 
 @media (--expanded) {
-  .roadmap ol > li { grid-template-columns: 48px minmax(0, 6fr) minmax(0, 5fr); column-gap: 24px; }
-  .roadmap ol ul { grid-column: 3; padding-top: 22px; }
+  .topics { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .topic { grid-column: span 4; }
+  .topic[data-stage="practicing"] { grid-column: span 7; }
+  .topic[data-stage="learning"] { grid-column: span 5; }
+}
+@media (--compact) {
+  .path path { stroke-width: 26; }
+  .path circle { r: 9px; }
+}
+@media (--below-expanded) {
+  .topics .topic[data-form-place="corner"] { --tile-art: 160px; min-height: 0; }
+  /* The form beside the words, so five tiles are not too long. */
+  .topics .topic[data-form-place="inside"] { --tile-art: 72px; display: grid; grid-template-columns: var(--tile-art) minmax(0, 1fr); column-gap: 16px; padding: 20px; }
+  .topics .topic[data-form-place="inside"] > .stage { margin: 0; }
+  .topics .topic[data-form-place="inside"] > :global(.tile-art) { grid-row: 1 / span 2; margin: 0; }
+  .topics .topic[data-form-place="inside"] > .stage { align-self: end; }
+  .topics .topic[data-form-place="inside"] h3 { font: var(--type-title-medium); }
+  .topics .topic[data-form-place="inside"] > :is(p:not(.stage), .more) { grid-column: 1 / -1; }
+  .topics .topic[data-form-place="inside"] > .more { margin-top: 4px; }
 }
 
 /* Measured heights for what waits below the first screen (`data-later`, styles/motion.css): medium windows, then phones. */
 @media (--medium) {
-  .roadmap { contain-intrinsic-block-size: auto 1244px; }
+  .roadmap { contain-intrinsic-block-size: auto 1650px; }
 }
 @media (--compact) {
-  .roadmap { contain-intrinsic-block-size: auto calc(2597px - 235vw); }
+  .roadmap { contain-intrinsic-block-size: auto max(1630px, calc(3000px - 325vw)); }
 }
+@media print { .more::details-content { content-visibility: visible; block-size: auto; opacity: 1; } .more summary { display: none; } }

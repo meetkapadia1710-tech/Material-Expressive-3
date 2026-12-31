@@ -1,12 +1,13 @@
 import type { IconName } from "@/components/icon";
 
-export type ContactTopic = { id: string; icon: IconName; label: string; subject: string; hint: string };
+export type ContactTopic = { id: string; icon: IconName; label: string; /** Below its button. Part of the label. */ short: string; subject: string; hint: string };
 
 export const contactTopics: readonly ContactTopic[] = [
   {
     id: "internship",
     icon: "briefcase",
     label: "SDE / Internship Opportunity",
+    short: "Internship",
     subject: "SDE / Internship Opportunity Discussion",
     hint: "Tell me about the role, company/team, tech stack, and location (remote or on-site)...",
   },
@@ -14,6 +15,7 @@ export const contactTopics: readonly ContactTopic[] = [
     id: "collaboration",
     icon: "rocket",
     label: "Project Collaboration",
+    short: "Project",
     subject: "Project Collaboration Proposal",
     hint: "Tell me about your project idea, goals, timeline, and how we could build it together...",
   },
@@ -21,20 +23,23 @@ export const contactTopics: readonly ContactTopic[] = [
     id: "chat",
     icon: "coffee",
     label: "Tech Chat / Coffee",
+    short: "Tech Chat",
     subject: "Informal Tech Chat & Discussion",
     hint: "What topics would you like to explore? (e.g. system design, full-stack architectures, AI)...",
   },
   {
     id: "repograde",
-    icon: "lightbulb",
+    icon: "chart",
     label: "Feedback on RepoGrade",
+    short: "RepoGrade",
     subject: "Feedback & Ideas for RepoGrade",
     hint: "Share your thoughts, suggestions, feature ideas, or issues with RepoGrade AST code scoring...",
   },
   {
     id: "meetos",
-    icon: "lightbulb",
+    icon: "monitor",
     label: "Feedback on MeetOS",
+    short: "MeetOS",
     subject: "Feedback & Ideas for MeetOS",
     hint: "Tell me what worked well on the MeetOS desktop and where you got stuck.",
   },

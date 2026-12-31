@@ -46,7 +46,7 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
 /* Measured, for phones and small tablets. */
 @media (--below-expanded) {
   .hero ~ #selected-projects { contain-intrinsic-block-size: auto 735px; }
-  .hero ~ .skills-section { contain-intrinsic-block-size: auto max(740px, calc(1387px - 88vw)); }
+  .hero ~ .skills-section { contain-intrinsic-block-size: auto max(848px - 93vw, 370px + 17vw); }
   .hero ~ .statement-section { contain-intrinsic-block-size: auto 250px; }
 }
 @supports not (overflow-clip-margin: 1px) {
@@ -54,7 +54,7 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
 }
 .section-space { margin-top: clamp(64px, 7vw, 104px); }
 .section-header { margin-bottom: 24px; }
-.section-header h2, .skills-intro h2 { margin: 0 0 12px; font: var(--type-headline-large); letter-spacing: var(--type-headline-tracking); text-wrap: balance; }
+.section-header h2 { margin: 0 0 12px; font: var(--type-headline-large); letter-spacing: var(--type-headline-tracking); text-wrap: balance; }
 .section-description { color: var(--color-on-surface-variant); font-size: var(--type-body-large-size); line-height: 1.7; max-width: 58ch; }
 .section-header .section-description { margin: 0; }
 
@@ -64,13 +64,43 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
 .projects-section .home-project-filters { margin-block: 0 10px; padding-block: 6px; }
 .home-filter-count { font: var(--type-label-medium); }
 
-/* ---- Skills: a quiet tonal section ---------------------------------------- */
-.skills-panel { padding: clamp(24px, 5vw, 64px); border-radius: var(--shape-extra-large); }
-.skills-panel { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px clamp(40px, 6vw, 88px); background: var(--color-surface-container); }
-.skills-intro .section-description { max-width: 38ch; margin: 0 0 28px; }
-.skills-overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; margin: 0; }
-.skill-row dt { font: var(--type-title-small); }
-.skill-row dd { margin: 4px 0 0; font: var(--type-body-medium); color: var(--color-on-surface-variant); }
+/* ---- Skills: the tools pass by in large letters ----------------------------- */
+/* The color of a tile (styles/tiles.css). Every name, and the form behind it, has one of four colors in turn. */
+.tools-panel { --tool-1: var(--color-on-primary); --tool-2: var(--color-secondary); --tool-3: var(--color-primary-container); --tool-4: var(--color-tertiary-container); }
+:root[data-theme="dark"] .tools-panel { --tool-1: var(--color-on-primary-container); --tool-2: var(--color-secondary); --tool-3: var(--color-primary); --tool-4: var(--color-tertiary); }
+/* In a palette made from one color only the text color is sure to stand out. */
+:root[data-color-palette="seed"] .tools-panel { --tool-1: var(--color-on-primary-container); --tool-2: color-mix(in srgb, var(--color-on-primary-container) 76%, var(--color-primary-container)); --tool-3: var(--color-on-primary-container); --tool-4: color-mix(in srgb, var(--color-on-primary-container) 76%, var(--color-primary-container)); }
+.tools-panel { position: relative; padding-block: clamp(28px, 4.4vw, 56px); overflow: hidden; overflow: clip; border-radius: var(--panel-corner); background: var(--tile); color: var(--on-tile); }
+.tools-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px 32px; padding-inline: clamp(24px, 4.4vw, 56px); }
+.tools-head h2 { margin: 0; max-width: 9em; font: var(--type-display-small-emphasized); letter-spacing: var(--type-display-tracking); text-wrap: balance; }
+.tools-head p { grid-row: 2; max-width: 60ch; margin: 0; font: var(--type-body-large); }
+.tools-head .button { grid-area: 2 / 2; }
+.tools-panel .button.m3-state { &, &:is(:hover, :focus-visible) { background: var(--tile-form); color: var(--on-tile-form); } &:focus-visible { outline-color: var(--on-tile); } }
+.tools-moving { margin-top: clamp(24px, 3.4vw, 44px); }
+.tools-rows { display: grid; gap: clamp(6px, 1vw, 14px); font: var(--type-display-small-emphasized); font-size: clamp(44px, 6.6vw, 88px); letter-spacing: -.035em; white-space: nowrap; user-select: none; }
+.tools-row, .tools-run { display: flex; width: max-content; }
+.tools-row:nth-child(2) { translate: -7% 0; }
+.tools-row:nth-child(3) { translate: -3% 0; }
+.tool { display: flex; align-items: center; gap: .3em; padding-inline-end: .3em; color: var(--tool-1); }
+.tool:nth-child(4n+2) { color: var(--tool-2); }
+.tool:nth-child(4n+3) { color: var(--tool-3); }
+.tool:nth-child(4n) { color: var(--tool-4); }
+.tool-form { flex: none; width: .82em; height: .82em; background: currentColor; }
+.tools-panel .tools-pause { position: absolute; top: 16px; right: 16px; color: inherit; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .tools-row { animation: tools-pass calc(var(--tools) * 6s) linear infinite paused; }
+  .tools-row:nth-child(2) { animation-direction: reverse; }
+  .tools-moving[data-seen-now]:not([data-resting]) .tools-row { animation-play-state: running; }
+}
+@keyframes tools-pass { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .tools-panel .tools-pause { display: none; } }
+@media (--below-expanded) {
+  .tools-head { grid-template-columns: minmax(0, 1fr); }
+  .tools-head h2 { padding-inline-end: 40px; }
+  .tools-head .button { grid-area: auto; justify-self: start; margin-top: 8px; }
+}
+@media print { .tools-panel { padding: 0; background: none; color: inherit; } .tools-moving { display: none; } }
+@media (forced-colors: active) { .tools-panel { border: 1px solid; } }
 
 /* ---- Statement: words only, no surface ------------------------------------ */
 .m3-mask-container { position: relative; display: grid; overflow: hidden; border-radius: var(--shape-extra-large); color: var(--color-on-surface); }
@@ -92,13 +122,6 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
 }
 @media (hover: none), (pointer: coarse) {
   .m3-mask-reveal-layer { display: none; }
-}
-
-@media (--below-expanded) {
-  .skills-panel { grid-template-columns: minmax(0, 1fr); }
-}
-@media (--compact) {
-  .skills-overview { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
 
 /* 3D badge dialog: content only, the dialog itself is in kit.css */
