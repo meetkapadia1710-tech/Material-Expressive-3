@@ -31,6 +31,14 @@ test("the best match comes first, whatever kind it is, and is not listed again",
   assert.deepEqual(search("zzzz"), { best: null, groups: [] });
 });
 
+test("a skill is listed under Skills, not under Pages", () => {
+  const { best, groups } = search("react");
+  assert.equal(best?.group, "Skills");
+  const under = (name: string) => groups.find(({ group }) => group === name)?.items.map(({ label }) => label) ?? [];
+  assert.ok(under("Skills").includes("React Three Fiber"));
+  for (const label of under("Pages")) assert.ok(navigation.some((page) => page.label === label), label);
+});
+
 test("every project, page and skill can be found by its name", () => {
   const names = [...navigation.map(({ label }) => label), ...getPublicProjects().map(({ name }) => name), ...skillCategories.flatMap((category) => category.items.map(({ name }) => name))];
   for (const name of names) assert.ok(labels(name).includes(name), name);

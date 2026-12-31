@@ -6,7 +6,7 @@ import { skillCategories } from "@/content/skills";
 import type { Project } from "@/content/types";
 import type { CodingSearchEntry } from "@/lib/coding-stats";
 
-export type GroupName = "Recent" | "Pages" | "Projects" | "Actions";
+export type GroupName = "Recent" | "Pages" | "Skills" | "Projects" | "Actions";
 export type CommandItem = {
   id: string;
   label: string;
@@ -28,7 +28,7 @@ export function getCommandItems(codingEntries: readonly CodingSearchEntry[] = []
   const skills = new Map<string, CommandItem>();
   for (const category of skillCategories) for (const skill of category.items) {
     if (skills.has(skill.name)) continue;
-    skills.set(skill.name, { id: `skill:${category.id}:${skill.name}`, label: skill.name, detail: skill.level ?? category.name, group: "Pages", href: `/skills?q=${encodeURIComponent(skill.name)}`, queryOnly: true });
+    skills.set(skill.name, { id: `skill:${category.id}:${skill.name}`, label: skill.name, detail: skill.level ?? category.name, group: "Skills", href: `/skills?q=${encodeURIComponent(skill.name)}`, queryOnly: true });
   }
   const statItems: CommandItem[] = codingEntries.map((entry) => ({
     id: entry.id,
@@ -113,6 +113,8 @@ export function fuzzyScore(query: string, value: string) {
   return scores.reduce((total, score) => total + score, 0);
 }
 
+const typedGroups = ["Pages", "Skills", "Projects", "Actions"] as const;
+
 export interface CommandGroup { group: GroupName; items: CommandItem[] }
 
 /** What the search window shows: everything to choose from, or the best match and what else fits. */
@@ -129,12 +131,12 @@ export function searchCommands(items: readonly CommandItem[], query: string, rec
     ];
     return { best: null, groups: groups.filter((group) => group.items.length) };
   }
-  const found = (["Pages", "Projects", "Actions"] as const).flatMap((group) => listed(group)
+  const found = typedGroups.flatMap((group) => listed(group)
     .map((item) => ({ item, score: fuzzyScore(query, [item.label, item.detail, item.searchText ?? ""].join("\u0000")) }))
     .filter((result): result is { item: CommandItem; score: number } => result.score !== null)
     .sort((a, b) => a.score - b.score));
-  // Among equals the first one stays: a page before a project before an action.
+  // Among equals the first one stays: a page before a skill before a project before an action.
   const best = found.reduce<(typeof found)[number] | null>((first, next) => first && first.score <= next.score ? first : next, null)?.item ?? null;
-  const groups = (["Pages", "Projects", "Actions"] as const).map((group) => ({ group, items: found.filter(({ item }) => item.group === group && item !== best).map(({ item }) => item) }));
+  const groups = typedGroups.map((group) => ({ group, items: found.filter(({ item }) => item.group === group && item !== best).map(({ item }) => item) }));
   return { best, groups: groups.filter((group) => group.items.length) };
 }

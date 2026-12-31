@@ -2,9 +2,13 @@
 
 Newest first.
 
+## Skills have their own heading in the search (31 December 2026)
+
+On `main`. Skills that the search found were listed under "Pages". They have the heading "Skills" now, and a unit test holds them there. 245 unit tests, lint, types, build and the search's browser check pass.
+
 ## Posters, "Where to?", Resume in tiles, How I build (31 December 2026)
 
-On the branch `m3e-posters`, from `main` (`57467d7`). Not merged and not deployed.
+On the branch `m3e-posters`, from `main` (`57467d7`). Merged and live since the same day.
 
 ### 1. What is new
 

@@ -19,6 +19,7 @@ export const interfaceCopy = {
     open: "Open",
     page: "Page",
     pages: "Pages",
+    skills: "Skills",
     projects: "Projects",
     actions: "Actions",
     recent: "Recent",
