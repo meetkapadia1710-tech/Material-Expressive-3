@@ -2,6 +2,53 @@
 
 Newest first.
 
+## Projects like a fan, stories in panels, numbers as forms, "Pick a color" (1 January 2027)
+
+On the branch `m3e-fan`, from `main` (`ec4ddc3`). Not merged and not deployed.
+
+### 1. What is new
+
+| Page | Before | Now |
+| --- | --- | --- |
+| Home, selected projects | A row of screenshots | One large poster, and the next projects beside it as strips of color with their names. A strip opens into a poster when the row is swiped or the strip is pressed. The next press opens the project |
+| Every project page | The problem, the role and the tools as small text and chips | Large panels. The problem fills one in huge letters that get their color while they are read. Status, role, what was hard and what was learned have a tile each. The tools are large colorful words |
+| Achievements, coding | A ring, three bars and three pale cards | The total, huge, and a form for each level, as large as what was solved in it. CodeChef and GeeksforGeeks are tiles in strong colors |
+| Colors, on every page | A small menu | A window, "Pick a color.": every palette is a form. The one that is picked grows, and its color spreads from it over the whole site. A photo, a color of one's own and light, dark or auto are in the same window |
+
+- **What is gone:** the choice of a level on Achievements, because all numbers are there at once, and the button "Reset", because "Default" is one of the forms.
+- **What stayed:** the filter above the projects on Home, and the circle for light and dark.
+- **Words:** new ones in the window for the colors, "Built with" for the tools, "Auto" instead of "System", and Hindsight's role begins with a short sentence. No fact has changed.
+
+### 2. What the tests found
+
+- **A color of one's own turned black.** The page follows a moment after the choice, and until then the field was set back.
+- **Quick arrow keys were lost** in the window, for the same reason.
+- **The message for a photo that cannot be read was behind the window.** It is in the window now.
+- **The form for "Hard" was too pale** in some palettes that visitors make (below 3:1).
+- **"All projects" stood over the edge** on phones up to 360px wide.
+- **On a phone held sideways, a name ran over the picture.** Measured again at 11 low windows.
+- **The first picture of Home came 0.09 s later** on a slow phone, because eight huge names were laid out before it. The projects wait for the next frame now, as the widgets do.
+- **The row of links on a project page jumped by a few pixels** when the page arrived in two pieces.
+
+### 3. Checks
+
+- 251 unit tests, lint, types and build pass, the whole browser suite in parts, and the loading screen's own test.
+- **New in the browser suite:** the window for the colors at 11 sizes with mouse, keys and reduced motion, and the panels of four project pages at 6 widths. New unit tests hold the contrast of all four parts in 18 palettes.
+- **Looked at:** 320 to 1920px, light and dark, four palettes, a phone held sideways, and paper.
+- **Not done:** a real phone.
+
+### 4. Speed
+
+A processor 4 times slower, no slow network, medians of 7 to 9 runs. "Before" is `main`.
+
+| | Before | Now |
+| --- | --- | --- |
+| Largest part shown on a phone: Home, a project, Achievements | 336, 344, 268 ms | 264, 344, 276 ms |
+| The same on a computer: Home | 424 ms | 316 ms |
+| Layout work on a computer: Home, all of it | 276 ms | 506 ms, most of it after the first picture |
+
+CLS is 0, and every page still has two stylesheets. With a real graphics card the row drops as few frames as before (1 to 3%). Drawn without one, it drops more: 43 to 67 of 220 frames at 1366px, before 2 to 5.
+
 ## Skills have their own heading in the search (31 December 2026)
 
 On `main`. Skills that the search found were listed under "Pages". They have the heading "Skills" now, and a unit test holds them there. 245 unit tests, lint, types, build and the search's browser check pass.

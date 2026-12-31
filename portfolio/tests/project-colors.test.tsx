@@ -60,13 +60,20 @@ test("everything on a project's tile is easy to read, also under the pointer and
 test("a project's page can be read in its colors, whatever palette the site has", () => {
   const stage = colorRules("components/projects/project-stage.module.css").filter(({ selector }) => selector.endsWith(".field"));
   const tiles = colorRules("components/projects/project-detail.module.css").filter(({ selector }) => selector.includes(".features"));
-  assert.ok(stage.length === 4 && tiles.length === 7);
+  const poster = colorRules("styles/carousel.css");
+  const story = colorRules("components/projects/project-story.module.css");
+  assert.ok(stage.length === 4 && tiles.length === 7 && poster.length === 4 && story.length > 10);
   for (const { slug, accentSeed } of getProjectPages()) for (const look of palettes) {
     const own = { ...look, colors: { ...look.colors, ...projectColors(accentSeed!, look.theme) } };
     const check = (what: string, pair: Record<string, string>, pairs: [string, string, number][]) => {
       for (const [one, other, least] of pairs) assert.ok(between(pair[one], pair[other]) >= least, `${slug}, ${what}, ${look.theme} ${look.palette}: ${one} ${pair[one]} and ${other} ${pair[other]} are ${between(pair[one], pair[other]).toFixed(2)}`);
     };
     check("stage", colorsIn(stage, own), [["--field", "--on-field", 4.5], ["--field", "--letters", 4.5], ["--form", "--on-form", 4.5], ["--main", "--on-main", 4.5], ["--field", "--form", 3], ["--field", "--main", 1.5]]);
+    check("poster on Home", colorsIn(poster, own), [["--field", "--on-field", 4.5], ["--field", "--letters", 4.5], ["--form", "--on-form", 4.5], ["--main", "--on-main", 4.5], ["--field", "--form", 3], ["--field", "--main", 1.5]]);
+    for (const kind of ["problem", "role", "status", "challenges", "lessons", "stack"]) {
+      const pair = colorsIn(story.filter(({ selector }) => (!selector.includes("data-kind") || selector.includes(`"${kind}"`)) && !selector.includes("data-ahead")), own);
+      check(kind, { ...pair, "--letters": pair["--letters"] ?? pair["--on-tile"] }, [["--tile", "--on-tile", 4.5], ["--tile", "--letters", 4.5], ...(["problem", "role", "status"].includes(kind) ? [["--form", "--on-form", 4.5], ["--tile", "--form", 1.5]] : []), ...(kind === "stack" ? [["--tile", "--word-2", 3], ["--tile", "--word-3", 3], ["--tile", "--word-4", 3]] : [])] as [string, string, number][]);
+    }
     for (const place of [1, 2, 3, 4]) {
       const rules = tiles.filter(({ selector }) => !selector.includes("nth-child") || selector.includes(`nth-child(4n + ${place})`));
       check(`tile ${place}`, colorsIn(rules, own), [["--tile", "--on-tile", 4.5], ["--form", "--on-form", 4.5], ["--tile", "--form", 1.5]]);

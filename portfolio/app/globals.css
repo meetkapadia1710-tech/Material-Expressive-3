@@ -52,7 +52,6 @@ body { font-size: 1rem; line-height: 1.5; overflow-wrap: break-word; }
 h1, h2, h3 { text-wrap: balance; }
 img, video, canvas { max-inline-size: 100%; block-size: auto; }
 svg, iframe { max-inline-size: 100%; }
-.glyph-icon { width: 1em; height: 1em; display: inline-block; vertical-align: -0.12em; flex-shrink: 0; }
 pre { max-inline-size: 100%; overflow: auto; }
 button, a[href], summary, input, select, textarea, [role="button"], [role="tab"] { touch-action: manipulation; }
 button, input:not([type="checkbox"], [type="radio"]), select, textarea, summary { min-block-size: var(--touch-target); }

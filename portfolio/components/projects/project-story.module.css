@@ -1,0 +1,131 @@
+/*
+ * The story of a project in large panels. Hero moment: the problem, in huge letters that get their color while they
+ * are read. Sizes follow `--unit`, a hundredth of the room inside a panel that is as wide as the page.
+ */
+.tile {
+  --pad: clamp(32px, 3.6vw, 52px);
+  --unit: calc((var(--panel-width) - 2 * var(--pad)) / 100);
+  --tile: var(--color-primary-container); --on-tile: var(--color-on-primary-container);
+  --form: var(--color-primary); --on-form: var(--color-on-primary);
+  --letters: var(--on-tile);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: calc(.9 * var(--pad)) var(--pad) var(--pad);
+  overflow: hidden;
+  overflow: clip;
+  border-radius: 48px;
+  background: var(--tile);
+  color: var(--on-tile);
+  scroll-margin-top: 60px;
+}
+.tile[data-kind="problem"] { --letters: var(--color-primary); }
+.tile[data-kind="role"] { --tile: var(--color-tertiary-container); --on-tile: var(--color-on-tertiary-container); --form: var(--color-on-tertiary-container); --on-form: var(--color-tertiary-container); }
+.tile[data-kind="status"] { --tile: var(--color-secondary); --on-tile: var(--color-on-secondary); }
+.tile[data-kind="challenges"] { --tile: var(--color-primary); --on-tile: var(--color-on-primary); }
+/* The words take turns: the colors of the project, and the site's green. */
+.tile[data-kind="stack"] { --tile: var(--color-inverse-surface); --on-tile: var(--color-inverse-on-surface); --word-2: var(--color-primary-container); --word-3: var(--color-secondary); --word-4: var(--color-tertiary-container); }
+/* In the dark one bright panel is enough. */
+:global(:root[data-theme="dark"]) {
+  .tile[data-kind="status"] { --tile: var(--color-secondary-container); --on-tile: var(--color-on-secondary-container); --form: var(--color-secondary); --on-form: var(--color-on-secondary); }
+  .tile[data-kind="challenges"] { --tile: var(--color-surface-container-highest); --on-tile: var(--color-on-surface); --letters: var(--color-primary); }
+  .tile[data-kind="stack"] { --tile: var(--color-surface-container-high); --on-tile: var(--color-on-surface); --word-2: var(--color-primary); --word-4: var(--color-on-tertiary-container); }
+}
+/* The site's green is only there in the Default palette. */
+:global(:root[data-color-palette="seed"]) {
+  .tile[data-kind="status"] { --tile: var(--color-on-tertiary-container); --on-tile: var(--color-tertiary-container); --form: var(--color-tertiary-container); --on-form: var(--color-on-tertiary-container); }
+  .tile[data-kind="stack"] { --word-3: var(--color-inverse-primary); }
+}
+:global(:root[data-color-palette="seed"][data-theme="dark"]) {
+  .tile[data-kind="status"] { --tile: var(--color-surface-container-highest); --on-tile: var(--color-on-surface); --form: var(--color-on-tertiary-container); --on-form: var(--color-tertiary-container); }
+  .tile[data-kind="stack"] { --word-3: var(--color-secondary); }
+}
+
+.problem, .pairs, .stack { margin: 12px calc(-1 * var(--panel-out)) 0; }
+.tile h2 { margin: 0; font: var(--type-title-small); }
+.tile p { margin: 0; overflow-wrap: anywhere; }
+
+/* On a phone a part that waits may draw outside its box (styles/motion.css). These cut their forms off. */
+.tile[data-later] { overflow-clip-margin: 0px; }
+
+/* ---- The problem ------------------------------------------------------------------- */
+.huge { position: relative; max-width: calc(71 * var(--unit)); margin-top: 20px; color: var(--letters); font: 750 1em/1 var(--display); font-size: calc(6.7 * var(--fit) * var(--unit)); letter-spacing: -.035em; text-wrap: pretty; }
+.huge [data-ahead] { color: color-mix(in srgb, var(--letters) 62%, var(--tile)); }
+.mark { position: absolute; z-index: -1; display: grid; place-items: center; width: var(--side); height: var(--side); color: var(--on-form); }
+.mark > * { grid-area: 1 / 1; }
+.form { width: 100%; height: 100%; background: var(--form); }
+.mark svg { z-index: 1; width: 36%; height: 36%; }
+.problem { min-height: calc(42 * var(--unit)); }
+.problem .mark { --side: calc(32 * var(--unit)); right: calc(-4 * var(--unit)); bottom: calc(-8 * var(--unit)); }
+
+/* ---- Where it stands, my role, and what was hard ------------------------------------- */
+.pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+/* The first one leads when their number is odd. */
+.pairs > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.pairs > .tile { min-height: 300px; }
+.pairs > .tile > h2 { margin-bottom: auto; padding-bottom: 40px; }
+.pairs .mark { --side: 190px; top: -26px; right: -26px; }
+.pairs [data-cuts] > h2 { padding-inline-end: 150px; padding-bottom: 104px; }
+.lead { color: var(--letters); font: var(--type-headline-large-emphasized); letter-spacing: var(--type-headline-tracking); text-wrap: balance; }
+.lead[data-size="medium"] { font: var(--type-headline-medium-emphasized); }
+.lead[data-size="small"] { font: var(--type-headline-small-emphasized); text-wrap: pretty; }
+.rest { max-width: 34em; padding-top: 12px; font: var(--type-body-large); font-size: 18px; text-wrap: pretty; }
+/* Over the whole row there is room beside the form. */
+.pairs > :first-child:nth-last-child(odd) { min-height: 0; &[data-cuts] { padding-inline-end: 200px; } &[data-cuts] > h2 { padding: 0 0 24px; } }
+
+/* ---- The tools ------------------------------------------------------------------------ */
+.stack ul { display: flex; flex-wrap: wrap; gap: 0 .28em; margin: 12px 0 0; padding: 0; font: 750 1em/1.1 var(--display); font-size: calc(6.7 * var(--fit) * var(--unit)); letter-spacing: -.035em; list-style: none; }
+.stack li { overflow-wrap: anywhere; }
+.stack li:nth-child(4n + 2) { color: var(--word-2); }
+.stack li:nth-child(4n + 3) { color: var(--word-3); }
+.stack li:nth-child(4n + 4) { color: var(--word-4); }
+
+@media (--below-expanded) {
+  .tile { border-radius: 40px; }
+  .huge { font-size: calc(7.6 * var(--fit) * var(--unit)); }
+  .pairs > .tile { min-height: 260px; }
+  .pairs .mark { --side: 150px; }
+  .pairs [data-cuts] > h2 { padding-inline-end: 110px; }
+}
+@media (--compact) {
+  .tile { --pad: 24px; padding-block: 24px 26px; border-radius: 36px; }
+  .problem, .pairs, .stack { margin-top: 8px; }
+  .huge { max-width: none; margin-top: 14px; font-size: calc(12.2 * var(--fit) * var(--unit)); }
+  /* The form stands below the words. */
+  .problem { padding-bottom: calc(38 * var(--unit)); }
+  .problem .mark { --side: calc(56 * var(--unit)); right: calc(-15 * var(--unit)); bottom: calc(-22 * var(--unit)); }
+  .problem .mark svg { translate: -14% -36%; }
+  .pairs { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pairs > .tile { min-height: 0; }
+  .pairs > .tile > h2 { padding-bottom: 18px; }
+  .pairs .mark { --side: 120px; }
+  .pairs [data-cuts] > h2, .pairs > :first-child:nth-last-child(odd)[data-cuts] > h2 { padding: 0 80px 56px 0; }
+  .pairs > :first-child:nth-last-child(odd)[data-cuts] { padding-inline-end: var(--pad); }
+  .rest { padding-top: 10px; font-size: 16px; }
+  .stack ul { font-size: calc(11.4 * var(--fit) * var(--unit)); }
+}
+
+/* Measured heights for what waits (`data-later`, styles/motion.css): medium windows, then phones. */
+@media (--medium) {
+  .problem { contain-intrinsic-block-size: auto calc(28px + 42vw); }
+  .pairs { contain-intrinsic-block-size: auto calc(710px - 84vw + var(--tiles) * 190px); }
+  .stack { contain-intrinsic-block-size: auto calc(49px + 26vw); }
+}
+@media (--compact) {
+  .problem { contain-intrinsic-block-size: auto calc(24px + 104vw); }
+  .pairs { contain-intrinsic-block-size: auto calc(var(--tiles) * 245px); }
+  .stack { contain-intrinsic-block-size: auto calc(51px + 73vw); }
+}
+
+@media (prefers-reduced-motion: no-preference) { .huge span { transition: color var(--m3-effects-slow); } }
+@media print {
+  .problem, .pairs, .stack { margin-inline: 0; }
+  .pairs > .tile > h2, .pairs [data-cuts] > h2 { margin-bottom: 0; padding: 0 0 4px !important; }
+  .tile { padding: 0; overflow: visible; border-radius: 0; background: none; color: inherit; min-height: 0 !important; }
+  .huge, .stack ul { max-width: none; font: var(--type-body-large); letter-spacing: normal; }
+  .tile :is(.huge, .huge span, .lead, li) { color: inherit; }
+  .mark { display: none; }
+}
+@media (forced-colors: active) { .tile { border: 1px solid; } }

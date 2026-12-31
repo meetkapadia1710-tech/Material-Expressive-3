@@ -140,10 +140,8 @@ test("all coding stats consumers display identical single-source values without 
     </AchievementsPage>,
   ).replace(/<!--.*?-->/g, "").replace(/<span class="m3-roll"><span>(\d+)<\/span><\/span>/g, "$1");
 
-  // The card, the ring, its description and the bars all agree on 768 = 372 + 340 + 56
-  assert.ok(achievementsHtml.includes(">768</dd>"));
-  assert.ok(achievementsHtml.includes("<strong>768</strong>"));
-  assert.ok(achievementsHtml.includes("768 problems solved: 372 easy, 340 medium and 56 hard"));
+  // The total and the forms agree on 768 = 372 + 340 + 56
+  assert.ok(achievementsHtml.includes('<strong id="leetcode-total">768</strong>'));
   for (const count of [372, 340, 56]) assert.ok(achievementsHtml.includes(`<strong>${count}</strong>`));
   assert.ok(achievementsHtml.includes('709'));
   assert.ok(!/\b763\b/.test(achievementsHtml) && !/\b767\b/.test(achievementsHtml) && !achievementsHtml.includes("111+"));
@@ -241,7 +239,7 @@ test("failed upstream fetch serves last good cached value with As of date, and e
       {cachedGithubEl}
     </AchievementsPage>,
   );
-  assert.equal(cachedHtml.match(/cached copy from/gi)?.length, 5);
+  assert.equal(cachedHtml.match(/cached copy from/gi)?.length, 4);
   assert.ok(!/updated <time/i.test(cachedHtml));
 
   // 3. Complete cold outage with empty cache hides dynamic stats cleanly (no hardcoded fallback numbers)

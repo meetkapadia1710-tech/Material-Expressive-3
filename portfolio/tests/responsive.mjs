@@ -44,8 +44,8 @@ function inspectLayout() {
   const flags = { overflow: [], overlaps: [], small: [], clipped: [], covered: [], overlays: [] };
   const controls = [];
   const managedBounds = (element) => {
-    // A tile cuts off its own form. What stands on the form has to be inside.
-    const parent = element.parentElement?.closest(element.matches('.tile-art, .tile-form') ? '.tile' : element.matches('[data-cuts] :is([data-form], [data-form] *, :has(> [data-form]))') ? '[data-cuts]' : '[data-scroll-region], [data-decoration], .hero, footer [data-stage]');
+    // A tile cuts off its own form. What stands on the form has to be inside. In a row that scrolls, whole tiles are outside.
+    const parent = element.parentElement?.closest(element.matches('.tile-art, .tile-form') ? '.tile' : element.matches('[data-cuts] :is([data-form], [data-form] *, :has(> [data-form])):not([data-carousel] *)') ? '[data-cuts]' : '[data-scroll-region], [data-decoration], .hero, footer [data-stage]');
     if (!parent) return null;
     const style = getComputedStyle(parent);
     const rect = parent.getBoundingClientRect();
@@ -194,10 +194,12 @@ async function verifyOverlayStates(page) {
   await page.getByRole('button', { name: 'More navigation and settings' }).click();
   const more = page.getByRole('dialog', { name: 'More Navigation & Tools' });
   await more.waitFor();
-  await more.locator("summary").click();
-  await capture(page, '/more-palette', 390, 'light', null, false);
+  await more.getByRole('button', { name: interfaceCopy.colors.label }).click();
+  const colorWindow = page.getByRole('dialog', { name: interfaceCopy.colors.title });
+  await colorWindow.waitFor();
+  await capture(page, '/colors', 390, 'light', null, false);
   await page.keyboard.press('Escape');
-  if (await more.isVisible()) await page.keyboard.press('Escape');
+  await colorWindow.waitFor({ state: 'hidden' });
   await page.getByRole('button', { name: 'More navigation and settings' }).click();
   await more.getByRole('button', { name: /shortcuts/i }).click();
   await page.getByRole('dialog', { name: 'Keyboard Shortcuts' }).waitFor();
@@ -258,12 +260,6 @@ async function verifyOverlayStates(page) {
     return region?.querySelector('path') && region.scrollWidth <= region.clientWidth;
   });
   assert(await heatmap.isVisible());
-  // The difficulty choice changes the number in the ring.
-  const ring = page.locator('[data-leetcode] p[aria-hidden]');
-  const solved = await ring.innerText();
-  await page.locator('[data-leetcode] label', { hasText: 'Hard' }).click();
-  await page.waitForFunction((before) => document.querySelector('[data-leetcode] p[aria-hidden]').innerText !== before, solved);
-  await capture(page, '/achievements-hard', 390, 'light', null, false);
   await page.getByRole('button', { name: 'More navigation and settings' }).click();
   await more.getByRole('link', { name: /^skills/i }).click();
   await page.waitForURL(base + '/skills');
@@ -1121,28 +1117,6 @@ function inspectPlatformPanelContrast() {
       const ratio = contrastRatio(effFg, bg);
       if (ratio < 3.0) issues.push(`${scheme} icon ${selectorOf(svg.parentElement)}: ${hex(effFg)} on ${hex(bg)} = ${ratio.toFixed(2)} < 3.0`);
     }
-    for (const sel of ['li[data-level] i']) {
-      for (const el of panel.querySelectorAll(sel)) {
-        const rect = el.getBoundingClientRect();
-        if (rect.width < 1 || rect.height < 1) continue;
-        const st = getComputedStyle(el);
-        const fgRaw = parseColor(st.backgroundColor);
-        const bg = getEffectiveBgAtPoint(el, rect.left + rect.width / 2, rect.top + rect.height / 2, true);
-        const effFg = compositeOver([fgRaw[0], fgRaw[1], fgRaw[2], fgRaw[3] * Number(st.opacity)], bg);
-        const ratio = contrastRatio(effFg, bg);
-        if (ratio < 3.0) issues.push(`${scheme} graphic ${selectorOf(el)}: ${hex(effFg)} on ${hex(bg)} = ${ratio.toFixed(2)} < 3.0`);
-      }
-    }
-    for (const seg of panel.querySelectorAll('circle[data-level]:not([data-state="off"])')) {
-      const rect = seg.getBoundingClientRect();
-      if (rect.width < 1 || rect.height < 1) continue;
-      const st = getComputedStyle(seg);
-      const strokeRaw = parseColor(st.stroke);
-      const bg = parseColor(getComputedStyle(panel).backgroundColor);
-      const effStroke = compositeOver([strokeRaw[0], strokeRaw[1], strokeRaw[2], strokeRaw[3] * Number(st.opacity)], bg);
-      const ratio = contrastRatio(effStroke, bg);
-      if (ratio < 3.0) issues.push(`${scheme} donut ${selectorOf(seg)}: ${hex(effStroke)} on ${hex(bg)} = ${ratio.toFixed(2)} < 3.0`);
-    }
     // A day without contributions is only a small dot.
     for (const p of panel.querySelectorAll('[data-heatmap] path:not([data-level="0"])')) {
       const ratio = contrastRatio(parseColor(getComputedStyle(p).stroke), parseColor(getComputedStyle(p.closest('[data-year]')).backgroundColor));
@@ -1181,22 +1155,9 @@ async function verifyPlatformContrast() {
             await page.locator('[data-heatmap] path').first().waitFor({ state: 'attached' });
           }
           await checkState('settled');
-          for (const seg of ['easy', 'medium', 'hard', 'all']) {
-            const btn = page.locator(`[data-leetcode] label:has(input[value="${seg}"])`);
-            await btn.scrollIntoViewIfNeeded();
-            await btn.click();
-            await page.waitForTimeout(40);
-            await checkState(`seg-${seg}-animating`);
-            await page.waitForTimeout(420);
-            await checkState(`seg-${seg}-settled`);
-          }
           if (vp.name === 'desktop') {
             for (const [label, loc] of [
-              ['hover-difficulty', '[data-leetcode] label >> nth=1'],
               ['hover-recent-link-0', '#achievement-coding .m3-list a >> nth=0'],
-              ['hover-profile-0', 'a[data-platform-scheme] >> nth=0'],
-              ['hover-profile-1', 'a[data-platform-scheme] >> nth=1'],
-              ['hover-profile-2', 'a[data-platform-scheme] >> nth=2'],
               ['hover-github-repo-0', '[data-platform-scheme="github"] li a >> nth=0'],
             ]) {
               const el = page.locator(loc);
@@ -1742,7 +1703,7 @@ async function verifyProjectToolbar() {
   await plain.context().close();
 }
 
-/** "Use a photo" in the color picker, and the card with the colors in it. */
+/** "Your photo" in the window for the colors, and the card with the colors in it. */
 async function verifyPhotoColors() {
   const { colors } = interfaceCopy;
   const open = async (path, options) => {
@@ -1770,10 +1731,12 @@ async function verifyPhotoColors() {
     return canvas.toDataURL('image/png').split(',')[1];
   }, kind), 'base64') });
   const small = (page) => page.viewportSize().width < 840;
-  const picker = (page) => page.locator(small(page) ? 'dialog details:has(input[type=file])' : '.header-palette details');
+  const picker = (page) => page.getByRole('dialog', { name: colors.title });
   const openPicker = async (page) => {
-    if (small(page)) await page.getByRole('button', { name: 'More navigation and settings' }).click();
-    await picker(page).locator('summary').click();
+    if (small(page)) {
+      await page.getByRole('button', { name: 'More navigation and settings' }).click();
+      await page.locator('dialog[open]').getByRole('button', { name: colors.label }).click();
+    } else await page.locator('.header-palette button').click();
     await picker(page).getByRole('button', { name: colors.photo }).waitFor();
   };
   const choose = async (page, file) => { await openPicker(page); await picker(page).locator('input[type=file]').setInputFiles(file); };
@@ -1819,7 +1782,7 @@ async function verifyPhotoColors() {
     assert.deepEqual(await place(page), [], at);
     assert.deepEqual(await dots(page).evaluateAll((all) => all.map((dot) => dot.ariaChecked)), ['true', ...Array(await dots(page).count() - 1).fill('false')], at);
     assert(await dots(page).count() > 1, `${at}: one color to choose from`);
-    assert.equal(await page.locator('dialog[open], details[open]:has(input[type=file])').count(), 0, `${at}: the picker is closed`);
+    assert.equal(await page.locator('dialog[open]').count(), 0, `${at}: the window is closed`);
     assert(await card(page).evaluate((element) => element === document.activeElement), `${at}: the focus is on the card`);
     const other = await dots(page).nth(1).getAttribute('aria-label');
     await dots(page).nth(1).click();
@@ -1842,7 +1805,7 @@ async function verifyPhotoColors() {
 
     await card(page).getByRole('button', { name: colors.closePhoto }).click();
     await card(page).waitFor({ state: 'detached' });
-    assert(await page.evaluate((phone) => document.activeElement.matches(phone ? '#main-content' : '.header-palette summary, nav [aria-haspopup]'), width < 600), `${at}: the focus is lost`);
+    assert(await page.evaluate((phone) => document.activeElement.matches(phone ? '#main-content' : '.header-palette button, nav [aria-haspopup]'), width < 600), `${at}: the focus is lost`);
     assert.equal(await seedOf(page), other, `${at}: the colors stay`);
     assert.deepEqual(sent, [], at);
     assert.deepEqual(await page.evaluate(() => window.shifts), [], `${at}: something jumped`);
@@ -1858,10 +1821,11 @@ async function verifyPhotoColors() {
   const keys = await open('/', { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const sunset = await draw(keys, 'sunset');
   const asked = keys.waitForEvent('filechooser');
-  await keys.locator('.header-palette summary').focus();
+  await keys.locator('.header-palette button').focus();
   await keys.keyboard.press('Enter');
   const button = picker(keys).getByRole('button', { name: colors.photo });
-  await keys.keyboard.press('Tab');
+  await button.waitFor();
+  assert.equal(await keys.evaluate(() => document.activeElement.textContent), colors.default, 'the window starts at the palette of the site');
   await keys.keyboard.press('Tab');
   assert(await button.evaluate((element) => element === document.activeElement), 'Tab leads to the photo');
   await keys.keyboard.press('Enter');
@@ -1884,7 +1848,7 @@ async function verifyPhotoColors() {
   assert.equal(await seedOf(keys), all[1], 'after quick keys');
   await keys.keyboard.press('Escape');
   await card(keys).waitFor({ state: 'detached' });
-  assert(await keys.locator('.header-palette summary').evaluate((summary) => summary === document.activeElement), 'the focus goes back to the picker');
+  assert(await keys.locator('.header-palette button').evaluate((control) => control === document.activeElement), 'the focus goes back to the button for the colors');
   await keys.context().close();
 
   // The same photo again, another one while the card is there, one that is none, and the picker beside it.
@@ -1897,17 +1861,189 @@ async function verifyPhotoColors() {
     assert.equal(await dots(page).first().getAttribute('aria-label'), seed);
   }
   await choose(page, { name: 'broken.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('this is not a picture') });
-  await page.getByText(colors.unreadablePhoto).waitFor();
+  await picker(page).getByText(colors.unreadablePhoto).waitFor();
   assert.equal(await seedOf(page), '#D65A4A', 'a broken file changes nothing');
   await picker(page).getByRole('radio', { name: /^Lagoon/ }).click();
   await wears(page, '#006A60');
-  assert.equal(await dots(page).and(page.locator('[aria-checked=true]')).count(), 0, 'another color is chosen in the picker');
+  await page.keyboard.press('Escape');
+  await picker(page).waitFor({ state: 'detached' });
+  assert.equal(await dots(page).and(page.locator('[aria-checked=true]')).count(), 0, 'another color is chosen in the window');
   await dots(page).first().click();
   await wears(page, '#D65A4A');
   await page.locator('.theme-control').getByRole('radio', { name: 'Dark' }).check({ force: true });
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
   assert.equal(await seedOf(page), '#D65A4A', 'dark in the same colors');
   await page.context().close();
+}
+
+/** The window for the colors: at every size all of it can be seen and pressed, the chosen form grows, and the page takes its colors. And the large panels of a project's story. */
+async function verifyColorWindow() {
+  const { colors } = interfaceCopy;
+  const open = async (path, options) => {
+    const context = await browser.newContext(options);
+    // In the window the forms make room for the chosen one. The page behind it stays. A rail that is higher than the window has a scrollbar that comes and goes.
+    await context.addInitScript((key) => {
+      sessionStorage.setItem(key, 'true');
+      window.shifts = [];
+      new PerformanceObserver((list) => list.getEntries().forEach((entry) => { const behind = entry.sources.filter(({ node }) => !node?.closest?.('dialog, nav')); if (!entry.hadRecentInput && behind.length) window.shifts.push(`${entry.value} ${behind.map(({ node }) => node?.outerHTML?.slice(0, 90))}`); })).observe({ type: 'layout-shift' });
+    }, introKey);
+    const page = await context.newPage();
+    page.setDefaultTimeout(10_000);
+    page.on('pageerror', (error) => failures.push(`The window for the colors: ${error.message}`));
+    await page.goto(base + path, { waitUntil: 'load' });
+    await page.locator('[data-route-ready=true]').waitFor({ state: 'attached' });
+    return page;
+  };
+  const picker = (page) => page.getByRole('dialog', { name: colors.title });
+  const quiet = (page) => page.waitForFunction(() => !document.getAnimations().some((animation) => animation.playState === 'running' && animation.timeline === document.timeline && animation.effect.getTiming().iterations !== Infinity));
+  /** On a phone the button is in the sheet with everything else. */
+  const show = async (page) => {
+    const button = page.locator('.header-palette button');
+    if (await button.isVisible()) await button.click();
+    else {
+      await page.getByRole('button', { name: 'More navigation and settings' }).click();
+      await page.locator('dialog[open]').getByRole('button', { name: colors.label }).click();
+    }
+    await picker(page).waitFor();
+    await quiet(page);
+  };
+  const faults = (page) => picker(page).evaluate((dialog) => {
+    const edge = dialog.getBoundingClientRect();
+    const wrong = [];
+    if (dialog.scrollHeight > dialog.clientHeight + 1 || dialog.scrollWidth > dialog.clientWidth + 1) wrong.push('it scrolls');
+    const parts = [...dialog.querySelectorAll('h2, p, button, label')].filter((part) => part.offsetWidth > 2);
+    const boxes = parts.map((part) => part.getBoundingClientRect());
+    parts.forEach((part, at) => {
+      const box = boxes[at], name = part.textContent.trim() || part.ariaLabel;
+      if (box.left < edge.left || box.right > edge.right || box.top < edge.top || box.bottom > edge.bottom) wrong.push(`${name} leaves the window`);
+      if (part.matches('button, label')) {
+        if (Math.min(box.width, box.height) < 47.5) wrong.push(`${name}: ${Math.round(box.width)}x${Math.round(box.height)}`);
+        if (!part.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))) wrong.push(`${name} cannot be pressed`);
+      }
+      parts.slice(at + 1).forEach((other, index) => {
+        const next = boxes[at + 1 + index];
+        if (box.left < next.right - 1 && box.right > next.left + 1 && box.top < next.bottom - 1 && box.bottom > next.top + 1) wrong.push(`${name} lies over ${other.textContent.trim() || other.ariaLabel}`);
+      });
+    });
+    return wrong;
+  });
+  /** The side of each form. */
+  const sides = (page) => picker(page).locator('[data-mark]').evaluateAll((marks) => marks.map((mark) => mark.offsetWidth));
+
+  const sizes = async (list) => {
+    for (const [width, height] of list) {
+      const page = await open('/', { viewport: { width, height }, isMobile: width < 600, hasTouch: width < 840, colorScheme: width % 2 ? 'dark' : 'light' });
+      await show(page);
+      for (const place of [0, 2, 4]) {
+        await picker(page).getByRole('radio', { name: [colors.default, ...colors.presets.map(({ label }) => label)][place], exact: true }).click();
+        await page.waitForFunction((seed) => (document.documentElement.dataset.colorSeed ?? null) === seed, place ? colors.presets[place - 1].seed.toUpperCase() : null);
+        await quiet(page);
+        assert.deepEqual(await faults(page), [], `${width}x${height}, palette ${place}`);
+        const seen = await sides(page);
+        assert(seen.every((side, at) => at === place ? side > Math.min(...seen) * 1.5 : side === Math.min(...seen)), `${width}x${height}: only the chosen form is large: ${seen}`);
+      }
+      const axe = await new AxeBuilder({ page }).include('dialog[open]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      assert.deepEqual(axe.violations.map(({ id }) => id), [], `${width}x${height}`);
+      assert.deepEqual(await page.evaluate(() => window.shifts), [], `${width}x${height}: something jumped`);
+      await page.context().close();
+    }
+  };
+  const keys = async () => {
+    const page = await open('/about', { viewport: { width: 1440, height: 900 } });
+    const button = page.locator('.header-palette button');
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await picker(page).waitFor();
+    const focused = () => page.evaluate(() => document.activeElement.textContent);
+    assert.equal(await focused(), colors.default);
+    const [violet, , , berry] = colors.presets;
+    for (const [key, { label, seed }] of [['ArrowRight', violet], ['End', berry], ['ArrowRight', { label: colors.default, seed: null }], ['ArrowLeft', berry], ['Home', { label: colors.default, seed: null }]]) {
+      await page.keyboard.press(key);
+      await page.waitForFunction((color) => (document.documentElement.dataset.colorSeed ?? null) === color, seed?.toUpperCase() ?? null);
+      assert.equal(await focused(), label, key);
+    }
+    // Quick keys: every one counts.
+    for (let press = 0; press < 7; press += 1) await page.keyboard.press('ArrowRight');
+    await page.waitForFunction((color) => document.documentElement.dataset.colorSeed === color, colors.presets[1].seed.toUpperCase());
+    await quiet(page);
+    assert.equal(await focused(), colors.presets[1].label, 'quick keys');
+    assert.equal(await picker(page).locator('[role=radio][aria-checked=true]').textContent(), colors.presets[1].label);
+    // A color of one's own: none of the forms is large, and the others share the room.
+    await quiet(page);
+    await picker(page).locator('input[type=color]').fill('#ff4081');
+    await page.waitForFunction(() => document.documentElement.dataset.colorSeed === '#FF4081');
+    await quiet(page);
+    assert.equal(new Set(await sides(page)).size, 1);
+    assert.equal(await picker(page).locator('input[type=color]').inputValue(), '#ff4081');
+    assert.equal(await picker(page).locator('[role=radio][aria-checked=true]').count(), 0);
+    // Light and dark in the same window.
+    await picker(page).getByRole('radio', { name: 'Dark' }).check({ force: true });
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.colorSeed), '#FF4081');
+    await page.keyboard.press('Escape');
+    await picker(page).waitFor({ state: 'detached' });
+    assert(await button.evaluate((element) => element === document.activeElement), 'the focus goes back');
+    await page.context().close();
+  };
+  /** The form grows from where it was, not at once. With reduced motion nothing moves. */
+  const grows = async (reducedMotion) => {
+    const page = await open('/', { viewport: { width: 1440, height: 900 }, reducedMotion });
+    await show(page);
+    await picker(page).evaluate((dialog) => {
+      window.widths = [];
+      const mark = dialog.querySelectorAll('[data-mark]')[3];
+      const look = () => { window.widths.push(Math.round(mark.getBoundingClientRect().width)); requestAnimationFrame(look); };
+      look();
+    });
+    await picker(page).getByRole('radio', { name: 'Amber' }).click();
+    await page.waitForFunction(() => document.documentElement.dataset.colorSeed === '#805600');
+    await quiet(page);
+    await page.waitForTimeout(100);
+    const widths = await page.evaluate(() => window.widths);
+    const between = widths.filter((width) => width > widths[0] + 2 && width < widths.at(-1) - 2).length;
+    assert(widths.at(-1) > widths[0] * 1.5, `${widths[0]} to ${widths.at(-1)}`);
+    assert.equal(between > 0, reducedMotion === 'no-preference', `${reducedMotion}: ${between} steps between`);
+    await page.context().close();
+  };
+  /** Every tile of a story holds its words, clear of its form, and the problem gets its color while it is read. */
+  const story = async (widths) => {
+    for (const slug of ['repograde', 'hindsight', 'api-traffic-optimizer', 'learnflex']) {
+      const page = await open(`/projects/${slug}`, { viewport: { width: widths[0], height: 400 } });
+      const ahead = () => page.locator('#project-problem [data-ahead]').count();
+      assert(await ahead() > 3, `${slug}: the problem waits for its color`);
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const id of ['project-problem', 'project-role', 'project-status', 'project-stack']) {
+          const tile = page.locator(`#${id}`);
+          if (!await tile.count()) continue;
+          await tile.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+          await page.waitForTimeout(60);
+          const wrong = await tile.evaluate((element) => {
+            const edge = element.getBoundingClientRect(), found = [];
+            const form = element.querySelector('[data-form]')?.getBoundingClientRect();
+            const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+            while (texts.nextNode()) for (const match of texts.currentNode.data.matchAll(/\S+/g)) {
+              const range = document.createRange();
+              range.setStart(texts.currentNode, match.index);
+              range.setEnd(texts.currentNode, match.index + match[0].length);
+              const box = range.getBoundingClientRect();
+              if (!box.width) continue;
+              if (box.right > edge.right - 8 || box.bottom > edge.bottom - 4) found.push(`${match[0]} is cut off`);
+              // The corners of its box are empty.
+              if (form && Math.hypot((box.left + box.right) / 2 - (form.left + form.right) / 2, (box.top + box.bottom) / 2 - (form.top + form.bottom) / 2) < form.width * .4) found.push(`${match[0]} lies on the form`);
+            }
+            return found;
+          });
+          assert.deepEqual(wrong, [], `${slug} ${width}px ${id}`);
+        }
+      }
+      assert.equal(await ahead(), 0, `${slug}: everything read has its color`);
+      await page.context().close();
+    }
+  };
+  await Promise.all([sizes([[320, 568], [359, 640], [390, 844], [430, 932], [667, 375], [844, 390]]), sizes([[600, 960], [768, 1024], [1024, 600], [1366, 768], [1920, 1080]]), keys()]);
+  await Promise.all([grows('no-preference').then(() => grows('reduce')), story([320, 390, 600]), story([840, 1366, 1920])]);
+  console.log('The window for the colors and the story of a project checked');
 }
 
 /** The posters of the catalog, the search window, the Resume in tiles and the panel on About. */
@@ -2407,12 +2543,12 @@ async function verifyCarousel() {
       const [box, card] = ['window', 'card'].map((part) => item.querySelector(`[data-carousel-part=${part}]`).getBoundingClientRect());
       const [left, right] = [Math.max(box.left, card.left) - row.left, Math.min(box.right, card.right) - row.left];
       if (right < 1 || left > row.width - 1) return [];
-      const words = item.querySelector('h3 span');
+      const words = item.querySelector('h3 .carousel-letters');
       const range = document.createRange();
       range.selectNodeContents(words);
       const text = range.getBoundingClientRect();
       if (words.checkVisibility({ opacityProperty: true }) && text.bottom <= card.bottom + 1 && (text.left - row.left < left || text.right - row.left > right)) wrong.push(`${words.textContent} is cut off`);
-      if (index === front && (text.bottom > card.bottom || text.top < card.top + 100)) wrong.push(`no room for ${words.textContent}`);
+      if (index === front && (text.bottom > card.bottom || text.top < card.top + 30)) wrong.push(`no room for ${words.textContent}`);
       return [{ index, left, right }];
     });
     return { front, slug: items[front]?.querySelector('[data-project]').dataset.project, width: row.width, count: items.length, seen, sizes: seen.map(({ left, right }) => Math.round(right - left)), wrong };
@@ -2487,10 +2623,11 @@ async function verifyCarousel() {
     await page.waitForTimeout(60);
     for (let press = 0; press < 2; press += 1) await click(previous);
     assert.equal(await front(page), 2, 'the other way while it moves');
-    // Without words it comes to the front, with words it opens its page too.
+    // A strip comes to the front. The next press opens it.
     await page.mouse.click(...await piece(page, 2));
-    assert.deepEqual([await front(page), new URL(page.url()).pathname], [4, '/'], 'a press on an item without words');
-    await opens(page, 'learnflex', async () => page.mouse.click(...await piece(page, 1)));
+    assert.deepEqual([await front(page), new URL(page.url()).pathname], [4, '/'], 'a press on the second strip');
+    await page.mouse.click(...await piece(page, 1));
+    assert.deepEqual([await front(page), new URL(page.url()).pathname], [5, '/'], 'a press on the first strip');
     await opens(page, 'learnflex', async () => page.mouse.click(...await piece(page, 0)));
     for (let press = 0; press < 6; press += 1) await click(next);
     assert.deepEqual([await front(page), await next.getAttribute('aria-disabled')], [7, 'true'], 'at the end');
@@ -2562,7 +2699,7 @@ async function verifyCarousel() {
       await list.scrollIntoViewIfNeeded();
       const boxes = await list.locator('[data-carousel-part=card]').evaluateAll((cards) => cards.map((card) => { const { width, height, top } = card.getBoundingClientRect(); return [width, height, top].map(Math.round).join(); }));
       assert.deepEqual([boxes.length, new Set(boxes).size], [8, 1], `${where}: all in one size`);
-      assert.equal(await list.evaluate((list) => [...list.querySelectorAll('h3, [data-carousel-part=picture]')].filter((element) => !element.checkVisibility({ opacityProperty: true }) || getComputedStyle(element).scale !== 'none').length), 0, `${where}: every project has its words`);
+      assert.equal(await list.evaluate((list) => [...list.querySelectorAll('.carousel-words > *, [data-carousel-part=shown]')].filter((element) => !element.checkVisibility({ opacityProperty: true }) || getComputedStyle(element).scale !== 'none').length), 0, `${where}: every project has its words`);
       if (options.reducedMotion) {
         assert.equal(await list.evaluate((list) => list.getAnimations({ subtree: true }).length), 0, where);
         await middle(page);
@@ -2711,7 +2848,7 @@ async function verifySkillWall() {
   console.log('The wall of skills completed');
 }
 
-/** The ring grows once and in order, new numbers only change it, and a choice moves all of its parts. A tap on a section marks only that one. The calendar comes in once, and a marked day has its tooltip. */
+/** The forms of the levels grow once and in order, and new numbers only change them. A tap on a section marks only that one. The calendar comes in once, and a marked day has its tooltip. */
 async function verifyAchievementsMotion() {
   for (const kind of ['mouse', 'touch', 'reduced']) {
     const touch = kind === 'touch';
@@ -2722,46 +2859,25 @@ async function verifyAchievementsMotion() {
         sessionStorage.setItem(key, 'true');
         const panel = () => document.querySelector('[data-leetcode]');
         const number = (element) => Number(element.textContent);
-        window.ring = {
-          grown: 0,
+        window.coding = {
+          /** The levels whose form has grown, in this order. */
+          grown: [],
           wrong: [],
           moved: [],
-          /** The parts as they are drawn: length, thickness, and the smallest gap between two round ends. */
-          parts() {
-            const parts = [...panel().querySelectorAll('circle')].map((circle) => {
-              const { strokeDasharray, strokeDashoffset, strokeWidth, opacity } = getComputedStyle(circle);
-              return { length: parseFloat(strokeDasharray), start: -parseFloat(strokeDashoffset), width: parseFloat(strokeWidth), opacity };
-            });
-            const around = 200 * Math.PI;
-            const gaps = parts.map(({ start, length, width }, index) => {
-              const next = parts[index + 1] ?? { ...parts[0], start: parts[0].start + around };
-              return next.start - next.width / 2 - (start + length + width / 2);
-            });
-            return { lengths: parts.map(({ length }) => length), widths: parts.map(({ width }) => width), opacities: parts.map(({ opacity }) => opacity), gap: Math.min(...gaps) };
-          },
-          total: () => number(panel().querySelector('p strong')),
+          total: () => number(panel().querySelector('#leetcode-total')),
           counts: () => [...panel().querySelectorAll('li strong')].map(number),
-          /** Halfway through a motion, at each of these moments. */
-          at(times) {
-            const running = panel().getAnimations({ subtree: true });
-            running.forEach((animation) => animation.pause());
-            const seen = times.map((time) => { running.forEach((animation) => { animation.currentTime = Math.min(time, animation.effect.getComputedTiming().endTime - 0.01); }); return ring.parts(); });
-            running.forEach((animation) => { animation.currentTime = 0; animation.play(); });
-            return seen;
-          },
+          sides: () => [...panel().querySelectorAll('li [data-form]')].map((form) => form.offsetWidth),
         };
-        addEventListener('animationstart', ({ target, animationName }) => {
-          if (!target.matches('[data-leetcode] circle, [data-leetcode] li *') || !/segment|share|remainder/.test(animationName)) return;
-          ring.grown += 1;
-          ring.entrance ??= ring.at([60, 180, 260, 420, 730]);
+        addEventListener('transitionstart', ({ target, propertyName }) => {
+          if (propertyName === 'scale' && target.matches('[data-level] > span')) coding.grown.push(target.parentElement.dataset.level);
         }, true);
         new PerformanceObserver((list) => {
-          for (const { sources } of list.getEntries()) ring.moved.push(...sources.filter(({ node }) => node?.closest?.('[data-leetcode], [data-year]')).map(({ node }) => node.outerHTML.slice(0, 80)));
+          // The forms are as large as their numbers, and this test changes those a lot.
+          for (const { sources } of list.getEntries()) coding.moved.push(...sources.filter(({ node }) => node?.closest?.('[data-leetcode], [data-year]') && !node.closest('[data-leetcode] ul, #leetcode-total')).map(({ node }) => node.outerHTML.slice(0, 80)));
         }).observe({ type: 'layout-shift', buffered: true });
         const watch = () => {
           requestAnimationFrame(watch);
-          if (!panel()?.querySelector('input[value=all]').checked) return;
-          if (ring.total() !== ring.counts().reduce((sum, count) => sum + count)) ring.wrong.push(ring.total());
+          if (panel()?.querySelector('li') && coding.total() !== coding.counts().reduce((sum, count) => sum + count)) coding.wrong.push(coding.total());
         };
         watch();
       }, introKey);
@@ -2774,35 +2890,25 @@ async function verifyAchievementsMotion() {
       await page.waitForFunction(() => !dispatchEvent(new CustomEvent('portfolio:route-request', { detail: location.pathname, cancelable: true })));
       const place = (selector, top) => page.locator(selector).evaluate((element, top) => scrollTo({ top: element.getBoundingClientRect().top + scrollY - top, behavior: 'instant' }), top);
 
-      await page.waitForFunction(() => document.querySelector('[data-leetcode]') && ring.total() === 540, null, { timeout: 8000 });
+      await page.waitForFunction(() => document.querySelector('[data-leetcode]') && coding.total() === 540, null, { timeout: 8000 });
       await place('[data-leetcode]', 90);
       await page.waitForFunction(() => !document.querySelector('[data-leetcode] [data-seen="false"]') && !document.querySelector('[data-leetcode]').getAnimations({ subtree: true }).length);
-      const grown = moves ? 9 : 0;
-      const first = await page.evaluate(() => ({ grown: ring.grown, entrance: ring.entrance?.map(({ lengths, gap }) => [lengths.map((length) => length > 1), Math.round(gap)]) }));
-      assert.equal(first.grown, grown, `${kind}: every part and both halves of its bar grow once`);
-      if (moves) {
-        assert.deepEqual(first.entrance.map(([started]) => started), [[true, false, false], [true, true, false], [true, true, true], [true, true, true], [true, true, true]], `${kind}: one after the other`);
-        assert.ok(first.entrance.every(([, gap]) => gap >= 4), `${kind}: the parts never touch: ${JSON.stringify(first.entrance)}`);
-      }
+      const grown = moves ? ['easy', 'medium', 'hard'] : [];
+      assert.deepEqual(await page.evaluate(() => coding.grown), grown, `${kind}: every form grows once, one after the other`);
+      /** Twice as many solved are twice the area, and the smallest form still holds its number. */
+      const large = async (counts) => {
+        const sides = await page.evaluate(() => coding.sides());
+        const shares = counts.map((count) => Math.max(.42, Math.sqrt(count / Math.max(...counts))));
+        assert.ok(sides.every((side, index) => Math.abs(side - sides[0] * shares[index]) <= 1.5), `${kind}: ${sides} for ${counts}`);
+      };
+      await large([300, 200, 40]);
 
       solve(310, 205, 40);
       await page.evaluate(() => dispatchEvent(new Event('online')));
-      await page.waitForFunction(() => ring.total() === 555);
+      await page.waitForFunction(() => coding.total() === 555);
       await page.waitForTimeout(700);
-      const input = (value) => page.locator(`[data-leetcode] input[value=${value}]`);
-      const chosen = async (value) => {
-        await input(value).evaluate((element) => element.click());
-        const between = moves ? await page.evaluate(async () => { await new Promise(requestAnimationFrame); return Math.min(...ring.at([40, 80, 120, 200, 340]).map(({ gap }) => gap)); }) : 4;
-        await page.waitForTimeout(700);
-        return { ...await page.evaluate(() => ({ ...ring.parts(), total: ring.total() })), between };
-      };
-      const hard = await chosen('hard');
-      assert.deepEqual([hard.total, hard.widths, hard.opacities], [40, [24, 24, 32], ['0.3', '0.3', '1']], `${kind}: number, thickness and the quiet parts go together`);
-      assert.ok(hard.gap >= 3 && hard.between >= 3, `${kind}: a thick part does not touch the others: ${JSON.stringify(hard)}`);
-      for (const value of ['easy', 'medium', 'hard', 'all', 'medium', 'easy']) { await input(value).evaluate((element) => element.click()); await page.waitForTimeout(40); }
-      const easy = await chosen('all');
-      assert.deepEqual([easy.total, easy.widths, easy.opacities], [555, [24, 24, 24], ['1', '1', '1']], `${kind}: fast choices end on the last one`);
-      assert.deepEqual(await page.evaluate(() => [ring.grown, ring.wrong, document.querySelectorAll('[data-leetcode] [data-roll]').length]), [grown, [], 0], `${kind}: new numbers and choices do not replay the entrance, and the total is always the real one`);
+      await large([310, 205, 40]);
+      assert.deepEqual(await page.evaluate(() => [coding.grown, coding.wrong, document.querySelectorAll('[data-leetcode] [data-roll]').length]), [grown, [], 0], `${kind}: new numbers do not replay the entrance, and the total is always the real one`);
 
       const link = page.locator('main nav [data-nav-pill]').last();
       const marked = () => page.evaluate(() => document.querySelector('main nav [aria-current]').dataset.navPill);
@@ -2827,10 +2933,10 @@ async function verifyAchievementsMotion() {
       await page.waitForFunction(() => !dispatchEvent(new CustomEvent('portfolio:route-request', { detail: location.pathname, cancelable: true })));
       await verifyYear(page, kind);
 
-      assert.deepEqual(await page.evaluate(() => ring.moved), [], `${kind}: nothing in the ring or the year shifts`);
+      assert.deepEqual(await page.evaluate(() => coding.moved), [], `${kind}: nothing in the numbers or the year shifts`);
     } finally { await context.close(); }
   }
-  console.log('Achievements motion (ring, new numbers, choices, section links, calendar) checked');
+  console.log('Achievements motion (forms, new numbers, section links, calendar) checked');
 }
 
 /** The months grow with what happened in them and stand in their panel. The days come in as one wave, and a marked one has its tooltip. */
@@ -3662,6 +3768,8 @@ try {
       catch (error) { failures.push(`The toolbar of a project: ${error.message}`); }
       try { await verifyPhotoColors(); }
       catch (error) { failures.push(`Colors from a photo: ${error.message}`); }
+      try { await verifyColorWindow(); }
+      catch (error) { failures.push(`The window for the colors: ${error.message}`); }
       try { await verifyPosters(); }
       catch (error) { failures.push(`Posters: ${error.message}`); }
       try { await verifyMiddles(); }

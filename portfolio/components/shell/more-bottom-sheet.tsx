@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { Icon } from "@/components/icon";
 import { ThemeToggle } from "@/components/interface-controls";
-import { ColorSeedPicker } from "@/components/color-seed-picker";
 import { IconButton } from "@/components/ui/icon-button";
 import { KeyText } from "@/components/ui/key-text";
 import { closeDialog, Modal } from "@/components/ui/modal";
 import { SheetDragHandle } from "@/components/ui/sheet-drag-handle";
+import { interfaceCopy } from "@/content/interface";
 import type { DialogSource } from "@/lib/grow-from-source";
 import { triggerFeedback } from "@/lib/sound-engine";
 import { isCurrentDestination, moreDestinations } from "./destinations";
@@ -92,8 +92,10 @@ export function MoreBottomSheet({
           <div className="m3-list">
             <div className={`m3-list-item ${styles.appearance}`}>
               <ThemeToggle />
-              <ColorSeedPicker inline />
             </div>
+            <button type="button" className="m3-list-item m3-state" onClick={(event) => { window.dispatchEvent(new CustomEvent("portfolio:open-colors", { detail: event.currentTarget })); closeDialog(event); }}>
+              <Icon name="palette" /><span>{interfaceCopy.colors.label}</span>
+            </button>
           </div>
         </section>
       </div>

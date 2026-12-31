@@ -7,6 +7,7 @@ import { SectionNav, type PageSection } from "@/components/ui/section-nav";
 import { achievementsPageCopy as copy } from "@/content/achievements";
 import { achievementsData, getAchievementsContent, type AchievementsData } from "@/lib/achievements";
 import { certificatesOf } from "@/lib/certificate-looks";
+import { CODING_FORMS } from "@/lib/coding-looks";
 import type { CodingStatsBundle } from "@/lib/coding-stats";
 import { AchievementSection } from "./achievement-section";
 import { AchievementTiles, type TileLook } from "./achievement-tiles";
@@ -32,6 +33,7 @@ export function AchievementsPage({ data = achievementsData, codingStats, childre
   const certificateTiles = certificates.map(({ form, tone }): TileLook => [CERTIFICATES[tone], form]);
   // Each form has one outline on the page, and it opens with one of them.
   const forms = new Set([...EXPERIENCE, ...HACKATHONS, ...certificateTiles].map(([, form]) => form));
+  if (content.profiles.length) CODING_FORMS.forEach((form) => forms.add(form));
   forms.delete(STAGE_FORM);
   const hasCoding = content.profiles.length > 0 || content.topics.length > 0;
   const hasContent = hasCoding || content.experience.length > 0 || content.hackathons.length > 0 || content.certifications.length > 0;

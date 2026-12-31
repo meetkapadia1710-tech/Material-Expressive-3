@@ -116,13 +116,16 @@ export function CodingProfilesSection({ codingProfiles, links, initialCodingStat
   }, [bundle]);
 
   const { profiles } = getAchievementsContent({ experience: [], hackathons: [], certifications: [], topics: [], codingProfiles, links }, hasStats ? bundle : undefined);
-  const leetCode = profiles.some(({ id }) => id === "leetcode") ? bundle?.leetcode ?? null : null;
+  const leetCodeProfile = profiles.find(({ id }) => id === "leetcode");
+  const leetCode = leetCodeProfile ? bundle?.leetcode ?? null : null;
+  // With its numbers LeetCode has the panel. Without them it is a tile like the others.
+  const tiles = leetCode ? profiles.filter((profile) => profile !== leetCodeProfile) : profiles;
 
   return <>
-    <LeetCodeWidget stats={leetCode} />
-    {profiles.length ? (
+    <LeetCodeWidget stats={leetCode} href={leetCodeProfile?.href} />
+    {tiles.length ? (
       <div className={`${profileStyles.platforms} next-frame`} data-later="once" data-whole>
-        {profiles.map((profile) => <PlatformProfileCard key={profile.id} profile={profile} />)}
+        {tiles.map((profile) => <PlatformProfileCard key={profile.id} profile={profile} />)}
         <span data-whole-end hidden />
       </div>
     ) : null}

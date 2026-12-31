@@ -40,7 +40,10 @@ export function colorsIn(rules: ReturnType<typeof colorRules>, { theme, palette,
     (!/(?<!:not\(\[)data-theme="dark"/.test(root) || theme === "dark") && (!root.includes(':not([data-theme="dark"])') || theme !== "dark") && (!root.includes('data-color-palette="seed"') || palette === "seed");
   const hex = (value: string): string => {
     const [, one, share, other] = value.match(/^color-mix\(in srgb, (.+?) (\d+)%, (.+)\)$/) ?? [];
-    if (!share) return colors[value.match(/^var\(--color-([\w-]+)\)$/)![1]];
+    if (!share) {
+      const [, name] = value.match(/^var\(--([\w-]+)\)$/)!;
+      return name.startsWith("color-") ? colors[name.slice(6)] : hex(all[`--${name}`]);
+    }
     const [a, b] = [parts(hex(one)), parts(hex(other))];
     return `#${a.map((part, index) => Math.round(part * Number(share) / 100 + b[index] * (1 - Number(share) / 100)).toString(16).padStart(2, "0")).join("")}`;
   };

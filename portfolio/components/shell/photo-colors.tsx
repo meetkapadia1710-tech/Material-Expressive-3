@@ -15,7 +15,7 @@ import styles from "./photo-colors.module.css";
 const { colors: copy } = interfaceCopy;
 
 /**
- * The photo a visitor chose (color-seed-picker.tsx) and the colors in it. The card stands over the
+ * The photo a visitor chose (color-window.tsx) and the colors in it. The card stands over the
  * page and blocks nothing, so that every color can be tried on the whole site, page after page.
  */
 export function PhotoColorsCard({ photo, onGone }: { photo: PhotoColors; onGone: () => void }) {
@@ -24,7 +24,7 @@ export function PhotoColorsCard({ photo, onGone }: { photo: PhotoColors; onGone:
   /** The photo whose card was closed. Another photo opens it again. */
   const [closed, setClosed] = useState<PhotoColors | null>(null);
   const open = closed !== photo;
-  /** The color the page has now, from here or from the picker. */
+  /** The color the page has now, from here or from the window. */
   const [seed, setSeed] = useState<string | null>(null);
 
   useEffect(() => {
@@ -66,9 +66,9 @@ export function PhotoColorsCard({ photo, onGone }: { photo: PhotoColors; onGone:
   }
 
   function close() {
-    // The focus goes back to where the photo was chosen: the picker, or the button that leads to it.
+    // The focus goes back to where the photo was chosen: the button for the colors, or the one that leads to it.
     if (card.current!.contains(document.activeElement)) {
-      const openers = document.querySelectorAll<HTMLElement>(".header-palette summary, nav[data-fixed-ui] [aria-haspopup]");
+      const openers = document.querySelectorAll<HTMLElement>(".header-palette button, nav[data-fixed-ui] [aria-haspopup]");
       // A project's page has neither on a phone.
       (Array.from(openers).find((control) => control.offsetWidth) ?? document.getElementById("main-content"))?.focus({ preventScroll: true });
     }

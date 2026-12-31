@@ -97,13 +97,13 @@ export function applyPalette(palette: DynamicColorRecord | null, origin?: HTMLEl
 }
 
 /** The palette that grows from one color. False when it would be hard to read, null when a newer choice has overtaken it. */
-export async function applySeed(seed: string) {
+export async function applySeed(seed: string, origin?: HTMLElement | null) {
   const request = ++latestPalette;
   const { createDynamicColorRecord } = await import("@/lib/dynamic-colors");
   if (request !== latestPalette) return null;
   const palette = createDynamicColorRecord(seed);
   if (!palette) return false;
-  applyPalette(palette);
+  applyPalette(palette, origin);
   return true;
 }
 
@@ -176,12 +176,30 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   </ToastContext.Provider>;
 }
 
-export function ThemeToggle() {
+export const themeOptions = [{ value: "light", label: copy.light, icon: "sun" }, { value: "dark", label: copy.dark, icon: "moon" }, { value: "system", label: copy.system, icon: "monitor" }] as const;
+
+/** The theme that was chosen, wherever that was, and the way to choose another. It spreads from `origin`. */
+export function useThemeChoice() {
   const [choice, setChoice] = useState<ThemeChoice>("system");
+  useEffect(() => {
+    setChoice(document.documentElement.dataset.preference as ThemeChoice || "system");
+    const onChoice = (event: Event) => setChoice((event as CustomEvent<ThemeChoice>).detail);
+    window.addEventListener("portfolio:theme-choice", onChoice);
+    return () => window.removeEventListener("portfolio:theme-choice", onChoice);
+  }, []);
+  const choose = useCallback((value: ThemeChoice, origin?: HTMLElement | null) => {
+    triggerFeedback("toggle");
+    setChoice(value);
+    setThemeChoice(value, origin);
+  }, []);
+  return [choice, choose] as const;
+}
+
+export function ThemeToggle() {
+  const [choice, choose] = useThemeChoice();
   // The header and the More sheet can both be mounted, and one name would make them one radio group.
   const name = useId();
   useEffect(() => {
-    setChoice(document.documentElement.dataset.preference as ThemeChoice || "system");
     const media = matchMedia("(prefers-color-scheme: dark)");
     const update = () => {
       if ((document.documentElement.dataset.preference || "system") !== "system") return;
@@ -192,29 +210,19 @@ export function ThemeToggle() {
         window.dispatchEvent(new CustomEvent("portfolio:theme-effective", { detail: nextTheme }));
       });
     };
-    const onChoice = (event: Event) => setChoice((event as CustomEvent<ThemeChoice>).detail);
     media.addEventListener("change", update);
-    window.addEventListener("portfolio:theme-choice", onChoice);
-    return () => {
-      media.removeEventListener("change", update);
-      window.removeEventListener("portfolio:theme-choice", onChoice);
-    };
+    return () => media.removeEventListener("change", update);
   }, []);
-  const options = [{ value: "light", label: copy.light, icon: "sun" }, { value: "dark", label: copy.dark, icon: "moon" }, { value: "system", label: copy.system, icon: "monitor" }] as const;
   return <fieldset className="theme-control m3-connected m3-group">
     <legend className="sr-only">{copy.theme}</legend>
-    {options.map((option) => <label className="theme-option m3-connected-item m3-state" key={option.value} data-tooltip={option.label}>
+    {themeOptions.map((option) => <label className="theme-option m3-connected-item m3-state" key={option.value} data-tooltip={option.label}>
       <input
         className="sr-only"
         type="radio"
         name={name}
         value={option.value}
         checked={choice === option.value}
-        onChange={(event) => {
-          triggerFeedback("toggle");
-          setChoice(option.value);
-          setThemeChoice(option.value, event.currentTarget.closest<HTMLElement>(".theme-option"));
-        }}
+        onChange={(event) => choose(option.value, event.currentTarget.closest<HTMLElement>(".theme-option"))}
       />
       <Icon name={option.icon} filled={choice === option.value} />
       <span className="sr-only">{option.label}</span>

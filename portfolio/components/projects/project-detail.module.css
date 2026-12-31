@@ -3,27 +3,17 @@
   padding-block: 4px 0;
 }
 
-/* ---- Facts --------------------------------------------------------------------- */
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 28px 48px; margin-top: 40px; }
-.facts h2 { margin: 0 0 12px; font: var(--type-title-small); }
-.facts p { margin: 0; color: var(--color-on-surface-variant); font: var(--type-body-large); overflow-wrap: anywhere; }
-.status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.facts .status p { font: var(--type-body-medium); }
-.stack { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-
 /* ---- Contents: a row that stays at the top while its sections pass by ------------- */
-.contents { position: sticky; top: calc(var(--safe-top) + 8px); z-index: 20; min-width: 0; margin-top: 40px; }
+.contents { position: sticky; top: calc(var(--safe-top) + 8px); z-index: 20; min-width: 0; margin-top: 32px; }
 .contents > nav { width: fit-content; max-width: 100%; margin-inline: auto; box-shadow: var(--m3-elevation-2); }
+
+/* The panels of the story are in project-story.module.css. */
+.contents + * { margin-top: 20px; }
 
 /* ---- Sections --------------------------------------------------------------------- */
 .section { margin-top: 56px; scroll-margin-top: 52px; }
-.contents + .section { margin-top: 32px; }
 .section > h2 { margin: 0 0 20px; font: var(--type-headline-medium); letter-spacing: var(--type-headline-tracking); }
-.section h3 { margin: 24px 0 8px; font: var(--type-title-small); }
-.section h2 + h3 { margin-top: 0; }
 .section > p { max-width: 68ch; margin: 0; color: var(--color-on-surface-variant); font: var(--type-body-large); line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
-.lead > p { max-width: 48ch; color: var(--color-on-surface); font: var(--type-lead); letter-spacing: var(--type-title-tracking); text-wrap: pretty; }
-.panel { padding: 32px; border-radius: var(--shape-extra-large); background: var(--color-surface-container); }
 
 .findings { --list-container: var(--color-surface-container); margin-block: 20px; }
 .findings > div { display: grid; gap: 4px; padding-block: 16px; }
@@ -69,12 +59,10 @@
   .features > li { border-radius: 40px; min-height: 220px; }
 }
 @media (--compact) {
-  .facts { margin-top: 28px; }
   .contents { margin-top: 28px; }
   .section { margin-top: 48px; }
   .section > h2 { margin-bottom: 16px; }
-  .panel { padding: 24px 20px; }
-  .features { --unit: calc(var(--panel-width) / 100); grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .features { --unit: calc(var(--panel-width) / 100); grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .features > li { min-height: 168px; border-radius: 36px; }
   .neighbors { margin-top: 48px; }
   .previous.previous { margin-inline-start: -12px; padding-inline: 12px; }
@@ -84,18 +72,14 @@
 
 /* Measured heights for what waits below the first screen (`data-later`, styles/motion.css): medium windows, then phones. */
 @media (--medium) {
-  .section:global(#project-problem) { contain-intrinsic-block-size: auto 128px; }
   .section:global(#project-features) { contain-intrinsic-block-size: auto calc(44px + var(--rows) * 232px); }
   .section:global(#project-benchmark) { contain-intrinsic-block-size: auto calc(1296px - 75vw); }
   .section:global(#project-media) { contain-intrinsic-block-size: auto 377px; }
-  .section:global(#project-reflection) { contain-intrinsic-block-size: auto 199px; }
   .neighbors { contain-intrinsic-block-size: auto 504px; }
 }
 @media (--compact) {
-  .section:global(#project-problem) { contain-intrinsic-block-size: auto calc(240px - 15vw); }
   .section:global(#project-features) { contain-intrinsic-block-size: auto calc(39px + var(--tiles) * 176px); }
   .section:global(#project-benchmark) { contain-intrinsic-block-size: auto calc(1540px - 128vw); }
   .section:global(#project-media) { contain-intrinsic-block-size: auto calc(48px + var(--wide-pictures) * (60vw + 13px) + var(--tall-pictures) * 563px); }
-  .section:global(#project-reflection) { contain-intrinsic-block-size: auto calc(336px - 28vw); }
   .neighbors { contain-intrinsic-block-size: auto calc(270px + 60vw); }
 }

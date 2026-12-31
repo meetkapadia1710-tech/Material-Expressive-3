@@ -1,22 +1,36 @@
 /* The carousel of projects on Home. It is here and not a CSS module, so that Home needs one stylesheet.
-   An M3 carousel: "hero" on a phone, one large item and a small one, and "multi-browse" from
-   there on. lib/carousel.ts plays the sizes below while the row scrolls. Without scripts, or
-   with reduced motion, the same items stand in an ordinary row, all in one size. */
+   An M3 carousel: "hero" on a phone, one large item and a small one, and "multi-browse" from there on.
+   The large item is a poster like in the catalog (project-poster.module.css). The small ones are strips
+   of color with a name. lib/carousel.ts plays the sizes below while the row scrolls. Without scripts,
+   or with reduced motion, the same posters stand in an ordinary row, all in one size. */
 @property --large { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --second { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --third { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --fourth { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --room { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --art { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --rim { syntax: "<length>"; inherits: true; initial-value: 0px; }
 
 .carousel-list {
+  /* Some browsers count the scrollbar in this width, and the last strip would be cut off: lib/carousel.ts sets the real one. */
+  --room: var(--page-width);
+  /* The strips and the large form in pixels, without a unit: how small the form gets is one divided by the other. */
+  --second-px: 56; --third-px: 0; --fourth-px: 0; --art-px: 260; --rim-px: 7;
+  --second: calc(1px * var(--second-px)); --third: calc(1px * var(--third-px)); --fourth: calc(1px * var(--fourth-px));
+  --art: calc(1px * var(--art-px)); --rim: calc(1px * var(--rim-px));
+  /* How far the large form reaches over the edges of the poster. */
+  --art-right: -60px; --art-bottom: -64px;
   --gap: 8px;
   /* Items leave through this margin, on a phone up to the edge of the screen. */
   --edge: var(--page-inset);
-  --second: 56px;
-  --height: 430px;
-  --words: 120px;
-  /* How much larger a picture gets that also takes the place of the words. */
-  --tall: 1.39;
-  --large: calc(var(--page-width) - var(--second) - var(--third) - var(--fourth) - min(var(--gap), var(--second)) - min(var(--gap), var(--third)) - min(var(--gap), var(--fourth)));
+  --height: 500px;
+  --pad: 22px;
+  /* Half of the narrowest strip, so that one is round. */
+  --corner: 28px;
+  --strip-size: 26px;
+  --large: calc(var(--room) - var(--second) - var(--third) - var(--fourth) - min(var(--gap), var(--second)) - min(var(--gap), var(--third)) - min(var(--gap), var(--fourth)));
+  /* A hundredth of the room for the words. */
+  --unit: calc((var(--large) - 2 * var(--pad)) / 100);
   display: flex;
   gap: var(--gap);
   margin: 0 calc(-1 * var(--edge));
@@ -28,84 +42,121 @@
   scrollbar-width: none;
   list-style: none;
 }
-@media (width >= 720px) { .carousel-list { --edge: 8px; --second: 160px; --third: 56px; --height: 460px; --words: 128px; } }
-@media (--expanded) { .carousel-list { --second: 220px; --words: 148px; --tall: 1.48; } }
-@media (width >= 1160px) { .carousel-list { --second: 280px; --third: 136px; --fourth: 56px; --height: 560px; --words: 164px; --tall: 1.42; } }
-@media (width >= 1320px) { .carousel-list { --second: 340px; --third: 160px; } }
-/* A phone on its side: more of the picture, fewer words. */
-@media (height < 640px) { .carousel-list.carousel-list { --height: max(260px, 72svh); --words: 96px; --tall: 1.6; .carousel-tagline { display: none; } } }
-.carousel-list[data-count="1"] { --second: 0px; }
-.carousel-list:is([data-count="1"], [data-count="2"]) { --third: 0px; }
-.carousel-list:not([data-count="4"]) { --fourth: 0px; }
+@media (width < 370px) { .carousel-list { --art-px: 220; } }
+@media (width >= 480px) { .carousel-list { --art-px: 320; } }
+@media (width >= 720px) { .carousel-list { --second-px: 88; --third-px: 72; --art-px: 360; --rim-px: 9; --art-right: -50px; --art-bottom: -90px; --edge: 8px; --height: 540px; --pad: 32px; --corner: 36px; --strip-size: 36px; } }
+@media (--expanded) { .carousel-list { --second-px: 104; --third-px: 80; --rim-px: 11; --corner: 40px; --strip-size: 42px; } }
+@media (width >= 1160px) { .carousel-list { --second-px: 120; --third-px: 104; --fourth-px: 88; --art-px: 420; --rim-px: 13; --art-right: -40px; --art-bottom: -110px; --height: 600px; --pad: 40px; --corner: 44px; --strip-size: 50px; } }
+@media (width >= 1320px) { .carousel-list { --second-px: 128; --third-px: 112; --fourth-px: 96; --art-px: 450; --height: 620px; --corner: 48px; } }
+/* A phone on its side: the name, the button and the form. */
+@media (height < 640px) { .carousel-list.carousel-list { --height: max(280px, 78svh); --art-px: 300; --art-bottom: -90px; .carousel-tagline { display: none; } } }
+@media (height < 480px) { .carousel-list.carousel-list { --art-px: 200; --art-bottom: -56px; .carousel-name { font-size: calc(var(--share) * 82 * var(--unit)); } } }
+.carousel-list[data-count="1"] { --second-px: 0; }
+.carousel-list:is([data-count="1"], [data-count="2"]) { --third-px: 0; }
+.carousel-list:not([data-count="4"]) { --fourth-px: 0; }
 
 /* Wider than its frame, unlike other rows that scroll. */
 .carousel > .carousel-list { max-inline-size: none; }
 
 .carousel-slot { flex: 0 0 var(--large); min-width: 0; margin: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-.carousel-window, .carousel-list .carousel-card { overflow: hidden; overflow: clip; border-radius: var(--shape-extra-large); }
+.carousel-window, .carousel-list .carousel-card { overflow: hidden; overflow: clip; border-radius: var(--corner); }
 /* It reaches over the items before it, and only what is in it can be pressed. */
 .carousel-window { position: relative; height: var(--height); pointer-events: none; }
 .carousel-list .carousel-card { position: absolute; inset: 0; box-shadow: none; pointer-events: auto; }
 .carousel-list .carousel-card.carousel-card { outline: none; }
 .carousel-window:has(:focus-visible) { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 
-.carousel-picture { position: absolute; inset: 0 0 var(--words); display: grid; place-items: center; transform-origin: 50% 0; }
-.carousel-picture:has(img) { background: color-mix(in srgb, var(--color-primary) 12%, transparent); }
-.carousel-art { height: 68%; aspect-ratio: 1; }
-.carousel-words { position: absolute; inset: auto 0 0; display: flex; flex-direction: column; justify-content: center; min-height: var(--words); padding: 16px 20px; background: var(--color-primary-container); }
-.carousel-words h3 { margin: 2px 0 0; font: var(--type-headline-medium-emphasized); letter-spacing: var(--type-headline-tracking); text-wrap: balance; }
-.carousel-link { display: block; margin-block: -8px; padding-block: 8px; }
-/* The link also covers the picture. The card cuts off what is too much. */
-.carousel-link::after { top: calc(-1 * var(--height)); }
-.carousel-kind, .carousel-tagline { margin: 0; color: var(--color-on-surface-variant); }
-/* The first line ends before the shape, which lies half on the picture. */
-.carousel-kind { margin-inline-end: 76px; font: var(--type-label-large); }
-.carousel-tagline { display: none; max-width: 62ch; margin-top: 4px; font: var(--type-body-large); text-wrap: pretty; }
-.carousel-open { position: absolute; inset-inline-end: 16px; top: -36px; width: 64px; height: 64px; }
-.carousel-open-shape { display: grid; place-items: center; width: 100%; height: 100%; background: var(--color-primary); color: var(--color-on-primary); }
-.carousel-open-shape svg { width: 28px; height: 28px; }
-@media (--expanded) {
-  .carousel-words { padding: 20px 28px; }
-  .carousel-tagline { display: block; }
-  .carousel-open { inset-inline-end: 24px; top: -52px; width: 88px; height: 88px; }
-  .carousel-open-shape svg { width: 36px; height: 36px; }
-  .carousel-kind { margin-inline-end: 100px; }
+/* ---- The poster: the main color of the project ------------------------------------- */
+.carousel-card {
+  --field: var(--color-primary); --on-field: var(--color-on-primary);
+  --letters: var(--color-primary-container);
+  --form: var(--color-primary-container); --on-form: var(--color-on-primary-container);
+  --main: var(--color-secondary); --on-main: var(--color-on-secondary);
 }
+/* In the dark that would glare: there the poster is dark and the letters are bright. */
+:root[data-theme="dark"] .carousel-card {
+  --field: var(--color-primary-container); --on-field: var(--color-on-primary-container);
+  --letters: var(--color-primary);
+  --form: var(--color-primary); --on-form: var(--color-on-primary);
+}
+/* The site's green is only there in the Default palette. */
+:root[data-color-palette="seed"] .carousel-card { --main: var(--color-tertiary-container); --on-main: var(--color-on-tertiary-container); }
+:root[data-color-palette="seed"][data-theme="dark"] .carousel-card { --main: var(--color-on-tertiary-container); --on-main: var(--color-tertiary-container); }
+.carousel-list .carousel-card { --card: var(--field); --color-on-surface: var(--on-field); isolation: isolate; color: var(--on-field); }
 
-.carousel-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 8px; }
-.carousel-actions > .m3-group { display: flex; gap: 8px; }
+.carousel-words { display: flex; flex-direction: column; align-items: flex-start; height: 100%; padding: var(--pad); }
+.carousel-top { display: flex; justify-content: space-between; gap: 16px; width: 100%; font: var(--type-label-large); }
+.carousel-top p { margin: 0; }
+.carousel-place { flex: none; font-variant-numeric: tabular-nums; }
+/* A little more room than it needs, so a wider stand-in font never breaks a word. */
+.carousel-words h3 { align-self: stretch; margin: 12px calc(-.75 * var(--pad)) 0 0; }
+.carousel-link { display: block; padding: 0; }
+/* The link covers the poster. A smaller link would cover less, and the press would be lost. */
+.carousel-link:active { scale: none; }
+.carousel-name { --share: var(--high); display: block; color: var(--letters); font: 750 1em/.92 var(--display); font-size: calc(var(--share) * 100 * var(--unit)); letter-spacing: -.045em; overflow-wrap: anywhere; }
+.carousel-letters { display: block; margin-inline-start: -.06em; }
+.carousel-other { display: block; margin-top: .3em; font-size: max(.115em, 18px); font-weight: 550; line-height: 1.2; letter-spacing: -.01em; }
+.carousel-low { display: none; }
+.carousel-tagline { max-width: 34ch; margin: 12px 0 0; font: var(--type-body-medium); font-weight: 550; line-height: 1.35; text-wrap: pretty; }
+.carousel-open.carousel-open { margin-top: auto; background: var(--main); color: var(--on-main); }
+@media (width >= 480px) {
+  .carousel-name { --share: var(--low); }
+  .carousel-low { display: inline; }
+  .carousel-high { display: none; }
+}
+@media (width >= 720px) {
+  .carousel-top { font: var(--type-title-small); }
+  .carousel-words h3 { margin-top: 16px; }
+  .carousel-tagline { max-width: 20em; margin-top: 20px; font: var(--type-title-small); }
+}
+@media (width >= 1160px) { .carousel-tagline { max-width: 17em; font: var(--type-title-medium); } }
+
+/* The form, and the picture in it: cut off by the corner of the poster. The form behind it is seen as a line around it. */
+.carousel-cut { position: absolute; inset: 0; z-index: -1; overflow: hidden; overflow: clip; border-radius: var(--corner); pointer-events: none; }
+.carousel-form, .carousel-photo { position: absolute; right: var(--art-right); bottom: var(--art-bottom); width: var(--art); height: var(--art); }
+.carousel-form { display: grid; place-items: center; background: var(--form); color: var(--on-form); }
+.carousel-form svg { width: 44%; height: 44%; }
+.carousel-photo { --in: calc(.035 * var(--art)); right: calc(var(--art-right) + var(--in)); bottom: calc(var(--art-bottom) + var(--in)); width: calc(var(--art) - 2 * var(--in)); height: calc(var(--art) - 2 * var(--in)); overflow: hidden; background: var(--color-surface-container); }
+
+/* ---- The strip: only its name, from top to bottom ------------------------------------ */
+.carousel-strip { position: absolute; top: calc(var(--corner) * .8); left: 0; color: var(--letters); font: 750 var(--strip-size)/1 var(--display); letter-spacing: -.03em; writing-mode: vertical-rl; white-space: nowrap; pointer-events: none; opacity: 0;
+  /* A long one is smaller: it ends above the form. */
+  font-size: min(var(--strip-size), (var(--height) - var(--corner) - var(--second) - 12px) / var(--letters-wide)); }
+
+.carousel-actions { display: flex; gap: 8px; min-height: 56px; margin-top: 8px; }
 .carousel-back svg { rotate: 180deg; }
 
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   /* Room to bring the last item to the front too. */
-  .carousel-list:not([data-count="1"])::after { content: ""; flex: 0 0 calc(var(--page-width) - var(--large) - var(--gap)); }
+  .carousel-list:not([data-count="1"])::after { content: ""; flex: 0 0 calc(var(--room) - var(--large) - var(--gap)); }
 
   /* How the items stand before the row has moved. From then on lib/carousel.ts has the same numbers. */
   .carousel-slot { --wide: var(--large); }
-  .carousel-slot:nth-child(2) { --wide: var(--second); --shift: calc(var(--second) - var(--large)); }
-  .carousel-slot:nth-child(3) { --wide: var(--third); --shift: calc(var(--second) + var(--third) - 2 * var(--large)); }
-  .carousel-slot:nth-child(4) { --wide: var(--fourth); --shift: calc(var(--second) + var(--third) + var(--fourth) - 3 * var(--large)); }
+  .carousel-slot:nth-child(2) { --wide-px: var(--second-px); --wide: var(--second); --shift: calc(var(--second) - var(--large)); }
+  .carousel-slot:nth-child(3) { --wide-px: var(--third-px); --wide: var(--third); --shift: calc(var(--second) + var(--third) - 2 * var(--large)); }
+  .carousel-slot:nth-child(4) { --wide-px: var(--fourth-px); --wide: var(--fourth); --shift: calc(var(--second) + var(--third) + var(--fourth) - 3 * var(--large)); }
   .carousel-window { translate: var(--shift, 0px); }
   /* A focused item is on its way to the front. */
   .carousel-slot:not([data-front]) > .carousel-window { outline: none; }
   .carousel-list .carousel-card { translate: calc(var(--large) - var(--wide)); }
-  .carousel-picture { translate: calc((var(--wide) - var(--large)) / 2); }
-  .carousel-slot:not(:first-child) .carousel-picture { scale: var(--tall); }
-  .carousel-slot:not(:first-child) .carousel-words { translate: 0 100%; }
-
-  /* What an item says waits until it is in front. */
-  .carousel-words > * { transition: opacity var(--m3-effects-default); }
-  .carousel-words > .carousel-open { transition: opacity var(--m3-effects-fast), scale var(--m3-spatial-default); }
-  .carousel-slot:not([data-front]) .carousel-words > * { opacity: 0; }
-  .carousel-slot:not([data-front]) .carousel-open { scale: .4; }
-
-  /* Wide enough for the second item to have words too. They are smaller there. */
-  @media (width >= 1160px) {
-    .carousel-slot:nth-child(2) .carousel-picture { scale: 1; }
-    .carousel-slot:nth-child(2) .carousel-words { translate: none; }
-    .carousel-words > .carousel-kind { transition: translate var(--m3-spatial-default); }
-    .carousel-words > h3 { transform-origin: 0 0; transition: scale var(--m3-spatial-default), translate var(--m3-spatial-default); }
-    .carousel-slot:not([data-front]) :is(.carousel-words h3, .carousel-kind) { opacity: 1; translate: 0 24px; }
-    .carousel-slot:not([data-front]) .carousel-words h3 { scale: .7; }
+  .carousel-slot:not(:first-child) :is(.carousel-form, .carousel-photo) {
+    translate: calc(var(--wide) / 2 - var(--large) + var(--art-right) + var(--art) / 2) calc(var(--art-bottom) + var(--art) / 2 - var(--wide) / 2);
+    scale: calc((var(--wide-px, var(--second-px)) - 2 * var(--rim-px)) / var(--art-px));
   }
+  .carousel-slot:not(:first-child) .carousel-cut[data-part="picture"] { opacity: 0; }
+  .carousel-strip { translate: calc(var(--second) / 2 - 50%); }
+  .carousel-slot:not(:first-child) .carousel-strip { translate: calc(min(var(--wide), var(--second)) / 2 - 50%); opacity: 1; }
+
+  /* What a poster says waits until it is in front. */
+  .carousel-words > * { transition: opacity var(--m3-effects-default); }
+  .carousel-slot:not([data-front]) .carousel-words > * { opacity: 0; transition-duration: 100ms; }
 }
+
+/* The arrow sets off to its side; a press goes further. */
+@media (prefers-reduced-motion: no-preference) {
+  .carousel-open svg { transition: translate var(--m3-spatial-fast); }
+  .carousel-card:has(.carousel-link:focus-visible) .carousel-open svg { translate: 4px 0; }
+  @media (hover: hover) and (pointer: fine) { .carousel-card:hover .carousel-open svg { translate: 4px 0; } }
+  .carousel-card:is(:has(.carousel-link:active), [data-touch-pressed="true"]) .carousel-open svg { translate: 10px 0; }
+}
+@media (forced-colors: active) { .carousel-list .carousel-card { border: 1px solid; } }

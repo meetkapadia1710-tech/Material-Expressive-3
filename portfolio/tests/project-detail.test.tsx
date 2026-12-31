@@ -9,6 +9,7 @@ import nextConfig from "../next.config";
 import sitemap from "../app/sitemap";
 import { getProjectBySlug, getProjectPages, getPublicProjects, hasProjectDetails, projects, projectDetailCopy } from "../content/projects";
 import type { Project } from "../content/types";
+import { fitText, leadSize, splitLead, STORY_FORMS } from "../lib/project-story";
 import { featureIcons } from "../lib/project-feature-icons";
 import { projectForm } from "../lib/project-identity";
 import { followJump, sectionAt, sectionStarts } from "../components/ui/section-nav";
@@ -30,10 +31,10 @@ test("null, blank strings, empty arrays and blank media do not create empty sect
 
 test("Hindsight renders only its supplied detail sections and repository", () => {
   const project = getProjectBySlug("hindsight")!;
-  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-problem", "project-features", "project-reflection"]);
+  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-problem", "project-reflection", "project-features"]);
   const html = render(project);
   assert.ok(html.includes('href="https://github.com/meetkapadia1710-tech/hindsight"'));
-  for (const id of ["project-links", "project-role", "project-stack"]) assert.ok(html.includes(`id="${id}"`), `${id} is in the opening`);
+  for (const id of ["project-links", "project-role", "project-stack"]) assert.ok(html.includes(`id="${id}"`), `${id} is there`);
   // Its one screenshot is the hero, so there is no gallery with the same picture again.
   assert.ok(html.includes("/projects/hindsight/repo") && !html.includes('id="project-media"'));
   assert.ok(!html.includes('id="project-status"'));
@@ -42,7 +43,7 @@ test("Hindsight renders only its supplied detail sections and repository", () =>
 
 test("LearnFlex omits what is absent from verified content", () => {
   const project = getProjectBySlug("learnflex")!;
-  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-problem", "project-features", "project-reflection"]);
+  assert.deepEqual(getProjectDetailContent(project).sections.map((s) => s.id), ["project-problem", "project-reflection", "project-features"]);
   assert.ok(!render(project).includes('id="project-media"'));
   assert.ok(!render({ ...project, problem: null }).includes('id="project-problem"'));
 });
@@ -61,12 +62,35 @@ test("optional problem, reflections, media and demo render when content is suppl
   assert.ok(html.includes('href="https://example.test/repository"') && html.includes('href="https://example.test/demo"'));
 });
 
+test("the first sentence of a text leads, and long texts are smaller", () => {
+  assert.deepEqual(splitLead("One thing. Then more. And more."), { lead: "One thing.", rest: "Then more. And more." });
+  assert.deepEqual(splitLead("Built with Next.js 16 and more"), { lead: "Built with Next.js 16 and more", rest: null });
+  assert.deepEqual([40, 41, 80, 81].map((length) => leadSize("x".repeat(length))), ["large", "medium", "medium", "small"]);
+  assert.equal(fitText(100, 100), 1);
+  assert.equal(fitText(400, 100), 0.5);
+  assert.equal(fitText(1, 100), 1.2);
+});
+
+test("the story has every word of the project, and every outline once", () => {
+  for (const project of getProjectPages()) {
+    const html = render(project);
+    const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    for (const part of [project.problem, project.role, project.challenges, project.lessons, ...(project.stack ?? [])]) if (part) {
+      const words = renderToStaticMarkup(<>{part}</>).split(/\s+/).filter(Boolean);
+      assert.ok(text.includes(words.join(" ")), `${project.slug}: ${part.slice(0, 40)}`);
+    }
+    const ids = [...html.matchAll(/<clipPath id="([\w-]+)"/g)].map(([, id]) => id);
+    assert.equal(new Set(ids).size, ids.length, project.slug);
+    for (const form of Object.values(STORY_FORMS)) assert.ok(!html.includes(`data-form="${form}"`) || ids.some((id) => id.includes(form)), `${project.slug}: ${form}`);
+  }
+});
+
 test("either reflection field can render independently", () => {
   const lessonsOnly = render({ ...projects[0], challenges: null, lessons: "A supplied lesson." });
   assert.ok(lessonsOnly.includes('id="project-reflection"') && lessonsOnly.includes("A supplied lesson."));
-  assert.ok(!lessonsOnly.includes(`<h3>${projectDetailCopy.challenges}</h3>`));
+  assert.ok(!lessonsOnly.includes(`>${projectDetailCopy.challenges}</h2>`));
   const challengesOnly = render({ ...projects[0], challenges: "A supplied challenge.", lessons: null });
-  assert.ok(challengesOnly.includes('id="project-reflection"') && !challengesOnly.includes(`<h3>${projectDetailCopy.lessons}</h3>`));
+  assert.ok(challengesOnly.includes('id="project-reflection"') && !challengesOnly.includes(`>${projectDetailCopy.lessons}</h2>`));
 });
 
 test("the optimizer shows measured results with their test conditions and trade-offs", () => {

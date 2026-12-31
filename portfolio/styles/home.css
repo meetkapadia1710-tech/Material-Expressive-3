@@ -45,20 +45,26 @@ a.hero-building-banner:active::before { opacity: var(--m3-state-press); }
 }
 /* Measured, for phones and small tablets. */
 @media (--below-expanded) {
-  .hero ~ #selected-projects { contain-intrinsic-block-size: auto 735px; }
+  .hero ~ #selected-projects { contain-intrinsic-block-size: auto 748px; }
+  @media (width >= 720px) { .hero ~ #selected-projects { contain-intrinsic-block-size: auto 800px; } }
   .hero ~ .skills-section { contain-intrinsic-block-size: auto max(848px - 93vw, 370px + 17vw); }
   .hero ~ .statement-section { contain-intrinsic-block-size: auto 250px; }
 }
+/* On a computer the projects wait for the next frame too: names this large take long to lay out. */
+@media (--expanded) { .hero ~ #selected-projects { contain-intrinsic-block-size: auto 850px; animation: next-frame 1ms step-end; } }
+@media (width >= 1160px) { .hero ~ #selected-projects { contain-intrinsic-block-size: auto 925px; } }
 @supports not (overflow-clip-margin: 1px) {
   .hero ~ section { content-visibility: visible; }
 }
 .section-space { margin-top: clamp(64px, 7vw, 104px); }
-.section-header { margin-bottom: 24px; }
-.section-header h2 { margin: 0 0 12px; font: var(--type-headline-large); letter-spacing: var(--type-headline-tracking); text-wrap: balance; }
-.section-description { color: var(--color-on-surface-variant); font-size: var(--type-body-large-size); line-height: 1.7; max-width: 58ch; }
-.section-header .section-description { margin: 0; }
 
-/* ---- Selected projects: the filter above the carousel --------------------- */
+/* ---- Selected projects: the title and the filter above the carousel --------- */
+.projects-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 20px; }
+.projects-head h2 { max-width: 5em; margin: 0; font: var(--type-display-small-emphasized); line-height: 1; letter-spacing: var(--type-display-tracking); }
+.projects-head .button { flex: none; }
+/* Both beside each other on every phone. */
+@media (width < 400px) { .projects-head { column-gap: 16px; } .projects-head .button { padding-inline: 16px; font: var(--type-label-large); } }
+@media (width < 360px) { .projects-head h2 { font-size: 30px; } }
 .home-project-filters { display: flex; gap: 8px; overflow-x: auto; }
 /* Two classes, to win over the scroller. The padding leaves room for the focus ring. */
 .projects-section .home-project-filters { margin-block: 0 10px; padding-block: 6px; }

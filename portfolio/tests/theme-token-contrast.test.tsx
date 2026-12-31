@@ -80,9 +80,9 @@ test("Default keeps its hand-designed roles", () => {
   assert.equal(staticThemes.dark["surface-container"], "#2D2935");
 });
 
-test("platform-scoped schemes provide verified contrast across all four platforms in both modes", () => {
+test("the scheme of GitHub provides verified contrast in both modes", () => {
   const platformCss = readFileSync(new URL("../components/achievements/platform-themes.module.css", import.meta.url), "utf8");
-  for (const platform of ["leetcode", "codechef", "github", "geeksforgeeks"]) {
+  for (const platform of ["github"]) {
     const lightMatch = platformCss.match(new RegExp(`^\\.page \\[data-platform-scheme="${platform}"\\]\\s*\\{([\\s\\S]*?)\\n\\}`, "m"));
     const darkMatch = platformCss.match(new RegExp(`:root\\[data-theme="dark"\\] \\.page \\[data-platform-scheme="${platform}"\\]\\s*\\{([\\s\\S]*?)\\n\\}`));
     assert.ok(lightMatch, `Missing light block for ${platform}`);

@@ -89,12 +89,13 @@ try {
   output.loader = release;
 
   const card = page.locator(".project-card").first();
-  const outline = card.locator("[data-shared-morph]");
+  const outline = card.locator("[data-form]").first();
   await outline.waitFor({ state: "attached" });
   await card.scrollIntoViewIfNeeded();
-  await card.hover();
-  const hover = await outline.evaluate(node => node.getAnimations().some(a => a.effect?.getKeyframes().some(frame => frame.clipPath?.startsWith("shape("))));
-  assert.ok(hover, "hover did not use shared motion");
+  // Where the mouse first appears, it has not moved yet.
+  for (const at of [60, 90]) await card.hover({ position: { x: at, y: at } });
+  // The form turns with the next frame in which the mouse has moved.
+  await page.waitForFunction(node => node.getAnimations().some(a => a.effect?.getKeyframes().some(frame => frame.clipPath?.startsWith("polygon("))), await outline.elementHandle(), { timeout: 3000 });
   await page.mouse.move(0, 0);
   await card.hover();
   await page.mouse.down();
@@ -105,8 +106,9 @@ try {
     while (performance.now() < until) { /* simulate a busy renderer */ }
   });
   await page.mouse.move(0, 0);
-  await page.waitForFunction(() => !document.querySelector(".project-card [data-shared-morph]")?.getAnimations().some(a => a.playState === "running"));
-  assert.match(await outline.evaluate(node => getComputedStyle(node).clipPath), /^shape\(/);
+  // The scroll moves it as well. That animation never ends.
+  await page.waitForFunction(() => !document.querySelector(".project-card [data-form]").getAnimations().some(a => a.playState === "running" && a.timeline === document.timeline));
+  await page.waitForFunction(node => getComputedStyle(node).clipPath.startsWith("url("), await outline.elementHandle(), { timeout: 3000 });
   output.card = "rapid hover, press and post-stall settlement passed";
 
   const skip = await context.newPage();

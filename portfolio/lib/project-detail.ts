@@ -39,14 +39,14 @@ export function getProjectDetailContent(project: Project) {
   const gallery = content.media.length === 1 && hero ? [] : content.media;
   const reflectionTitle = !content.lessons ? projectDetailCopy.challenges : !content.challenges ? projectDetailCopy.lessons : projectDetailCopy.reflection;
 
-  // The body. The tagline, the links, status, role and stack are at the top of the page.
+  // The parts of the page worth a link. The status, the role and the tools stand between the first two.
   const sections: { id: string; title: string }[] = [];
   if (content.problem) sections.push({ id: "project-problem", title: projectDetailCopy.problem });
+  if (content.challenges || content.lessons) sections.push({ id: "project-reflection", title: reflectionTitle });
   if (content.features.length) sections.push({ id: "project-features", title: projectDetailCopy.features });
   if (content.benchmark) sections.push({ id: "project-benchmark", title: projectDetailCopy.benchmark });
   if (gallery.length) sections.push({ id: "project-media", title: projectDetailCopy.media });
-  if (content.challenges || content.lessons) sections.push({ id: "project-reflection", title: reflectionTitle });
-  return { ...content, hero, gallery, reflectionTitle, sections };
+  return { ...content, hero, gallery, sections };
 }
 
 export function getAdjacentProjects(slug: string, entries: readonly Project[] = getProjectPages()) {

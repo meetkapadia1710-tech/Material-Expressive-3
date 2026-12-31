@@ -6,14 +6,14 @@ import Link from "next/link";
 import { profile, siteCopy } from "@/content/profile";
 import { interfaceCopy } from "@/content/interface";
 import { Icon } from "@/components/icon";
-import { ColorSeedPicker } from "@/components/color-seed-picker";
+import { ColorControl } from "@/components/color-control";
 import type { CodingSearchEntry } from "@/lib/coding-stats";
 import { DestinationNav } from "@/components/shell/destination-nav";
 import { destinations } from "@/components/shell/destinations";
 import { MorphingShape } from "@/components/motion/morphing-shape";
 import { KeyText } from "@/components/ui/key-text";
 import { useDialogSource } from "@/lib/grow-from-source";
-import { afterIntro } from "@/lib/intro-ready";
+import { useIdlePreload } from "@/lib/use-idle-preload";
 
 const loadCommandPalette = () => import("./command-palette");
 const CommandPalette = lazy(loadCommandPalette);
@@ -33,20 +33,7 @@ function CommandPaletteController({ codingEntries = [] }: { codingEntries?: read
     setPaletteOpen(true);
   }, [source]);
   const closePalette = useCallback(() => { isOpen.current = false; setPaletteOpen(false); }, []);
-  const preloadPalette = useCallback(() => { void loadCommandPalette().catch(() => {}); }, []);
-  useEffect(() => {
-    let cancelIdle: (() => void) | undefined;
-    const cancel = afterIntro(() => {
-      if ("requestIdleCallback" in window) {
-        const handle = window.requestIdleCallback(preloadPalette, { timeout: 2000 });
-        cancelIdle = () => window.cancelIdleCallback(handle);
-      } else {
-        const handle = setTimeout(preloadPalette, 1000);
-        cancelIdle = () => clearTimeout(handle);
-      }
-    });
-    return () => { cancel?.(); cancelIdle?.(); };
-  }, [preloadPalette]);
+  const preloadPalette = useIdlePreload(loadCommandPalette);
   useEffect(() => {
     const onShortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); openPalette(); }
@@ -97,7 +84,7 @@ export function SiteNavigation({ codingEntries = [] }: { codingEntries?: readonl
       <DestinationNav label={siteCopy.navigationLabel} placement="rail" destinations={destinations} />
       <div className="header-tools">
         <CommandPaletteController codingEntries={codingEntries} />
-        <div className="header-palette"><ColorSeedPicker /></div>
+        <ColorControl />
         <ThemeToggle />
       </div>
     </header>

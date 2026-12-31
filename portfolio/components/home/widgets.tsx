@@ -8,6 +8,7 @@ import { getFeaturedProjects } from "@/content/projects";
 import { getHomeStats } from "@/lib/home-stats";
 import type { LeetCodeStats } from "@/lib/leetcode";
 import { getPrimaryDesktopMedia } from "@/lib/project-media";
+import type { MaterialShapeName } from "@/lib/shapes/material-shapes";
 import { Icon } from "../icon";
 import { ClockWidget } from "./clock-widget";
 
@@ -35,6 +36,9 @@ function LevelWave({ counts }: { counts: number[] }) {
   );
 }
 
+/** Every outline is on the page once. */
+export const WIDGET_FORMS: readonly MaterialShapeName[] = ["cookie12", "clover8", "cookie4", "arch", "softBurst"];
+
 /** What there is to know at a glance, like the widgets on a phone's home screen. Each one but the clock opens more. */
 export function Widgets({ leetCodeStats, contributions }: { leetCodeStats: LeetCodeStats | null; contributions: number | null }) {
   const { availability, education } = profile;
@@ -45,7 +49,7 @@ export function Widgets({ leetCodeStats, contributions }: { leetCodeStats: LeetC
   return (
     <>
       {/* The nine-sided cookie is on the poster already. */}
-      <FormOutlines names={["cookie12", "clover8", "cookie4", "arch", "softBurst"]} size={600} />
+      <FormOutlines names={WIDGET_FORMS} size={600} />
       <TurningForms className="widgets page-width next-frame" data-later="once" aria-label="At a glance">
         <ClockWidget />
         {cgpa ? (

@@ -1,86 +1,110 @@
-/* The parts with a fixed platform scheme. Their roles come from platform-themes.module.css. */
+/* The coding numbers, in the site's own colors. */
 
-/* ---- LeetCode: the hero moment ------------------------------------------------ */
+/* ---- LeetCode, on a dark panel. Hero moment: a level is as large as what was solved in it. ---- */
 .hero {
+  --pad: max(48px, var(--panel-out));
+  --unit: calc((var(--panel-width) - 2 * var(--pad) - 16px) / 100);
+  --gap: 12px;
+  /* Beside the total, the forms have this room together. */
+  --room: calc(56 * var(--unit));
+  --field: var(--color-inverse-surface); --on-field: var(--color-inverse-on-surface);
+  --lead: var(--color-secondary);
   display: grid;
-  gap: 24px;
-  padding: 28px 20px;
-  border-radius: var(--shape-extra-large);
-  background: var(--color-surface-container);
-  color: var(--color-on-surface);
+  grid-template: "name solved" auto "total levels" 1fr "note note" auto / auto minmax(0, 1fr);
+  align-items: end;
+  margin-inline: calc(-1 * var(--panel-out));
+  padding: 36px var(--pad) 28px;
+  border-radius: var(--panel-corner);
+  background: var(--field);
+  color: var(--on-field);
 }
-.ring { position: relative; width: min(100%, 300px); margin-inline: auto; aspect-ratio: 1; }
-.ring svg { display: block; width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
-.ring circle { fill: none; stroke: var(--level); stroke-linecap: round; transition: stroke-width var(--m3-spatial-fast); }
-.ring circle[data-state="on"] { stroke-width: 32px; }
-/* Only fading out is animated. A part that comes back is readable at once. */
-.ring circle[data-state="off"] { opacity: .3; transition: stroke-width var(--m3-spatial-fast), opacity var(--m3-effects-default); }
-/* Each part grows from its start, one after the other, and its bar with it. Once: new numbers only change them. */
+.hero [data-level="easy"] { --form: var(--color-secondary); --on-form: var(--color-on-secondary); }
+.hero [data-level="medium"] { --form: var(--color-inverse-primary); --on-form: var(--color-inverse-surface); }
+.hero [data-level="hard"] { --form: var(--color-tertiary-container); --on-form: var(--color-on-tertiary-container); }
+/* In the dark the panel stays dark: turned around it would be the brightest thing on the page. */
+:global(:root[data-theme="dark"]) {
+  & .hero { --field: var(--color-surface-container-high); --on-field: var(--color-on-surface); }
+  & .hero [data-level="medium"] { --form: var(--color-primary); --on-form: var(--color-on-primary); }
+  & .hero [data-level="hard"] { --form: var(--color-on-tertiary-container); --on-form: var(--color-tertiary-container); }
+}
+/* A palette made from one color has no green. */
+:global(:root[data-color-palette="seed"]) {
+  & .hero { --lead: var(--color-inverse-primary); }
+  & .hero [data-level="easy"] { --form: var(--color-inverse-primary); --on-form: var(--color-primary); }
+  & .hero [data-level="medium"] { --form: var(--color-inverse-on-surface); --on-form: var(--color-inverse-surface); }
+  & .hero [data-level="hard"] { --form: var(--color-on-tertiary-container); --on-form: var(--color-tertiary-container); }
+}
+:global(:root[data-color-palette="seed"][data-theme="dark"]) {
+  & .hero { --lead: var(--color-primary); }
+  & .hero [data-level="easy"] { --form: var(--color-primary); --on-form: var(--color-on-primary); }
+  & .hero [data-level="medium"] { --form: var(--color-inverse-surface); --on-form: var(--color-inverse-on-surface); }
+  & .hero [data-level="hard"] { --form: var(--color-tertiary); --on-form: var(--color-on-tertiary); }
+}
+.hero h3 { grid-area: name; margin: 0; font: 700 22px/1.27 var(--display); }
+.hero h3 a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-inline-start: -16px; padding-inline: 16px; border-radius: 24px; color: inherit; text-decoration: none; }
+.hero h3 a:focus-visible { outline-color: var(--on-field); }
+.hero h3 svg { width: 24px; height: 24px; }
+.solved { grid-area: solved; display: grid; align-items: center; justify-self: end; min-height: 48px; margin: 0; font: 700 22px/1.27 var(--display); }
+.total { grid-area: total; margin: 0 0 58px; color: var(--lead); font: 780 1em/.76 var(--display); font-size: min(280px, 25 * var(--unit) * 3 / var(--digits)); letter-spacing: -.06em; }
+/* A round stroke begins a little inside its box. */
+.total strong { display: block; margin-inline-start: -.05em; font-weight: inherit; }
+
+.levels { --largest: calc((var(--room) - 2 * var(--gap)) / var(--shares)); grid-area: levels; display: flex; align-items: flex-end; justify-content: flex-end; gap: var(--gap); margin: 8px 0 0; padding: 0; list-style: none; }
+.levels li { --side: calc(var(--share) * var(--largest)); display: grid; flex: none; justify-items: center; width: var(--side); font: 650 18px/1.3 var(--display); white-space: nowrap; }
+.levels small { font: var(--type-label-large); font-variant-numeric: tabular-nums; }
+.form { display: grid; place-items: center; width: var(--side); height: var(--side); margin-bottom: 10px; color: var(--on-form); }
+.form > * { grid-area: 1 / 1; }
+.form > span { width: 100%; height: 100%; background: var(--form); }
+.form strong { z-index: 1; font: 750 calc(.35 * var(--side) * var(--letters))/1 var(--display); letter-spacing: -.03em; }
+.note { grid-area: note; margin-top: 20px; }
+.note p { color: inherit; }
+
+/* ---- The other platforms: a tile each (styles/tiles.css) ----------------------------- */
+.platforms { display: grid; gap: 8px; margin: 8px calc(-1 * var(--panel-out)) 0; contain-intrinsic-block-size: 634px; }
+.platform.platform { justify-content: flex-start; padding-top: 32px; text-decoration: none; }
+.platform h3 { display: flex; align-items: center; gap: 8px; margin-inline-end: calc(.82 * var(--tile-art) - var(--tile-pad) + 12px); font: 700 22px/1.27 var(--display); letter-spacing: normal; }
+.platform h3 svg { flex: none; width: 24px; height: 24px; }
+.platform > p { margin-top: 2px; font: var(--type-body-large); overflow-wrap: anywhere; }
+.platform > .handle { margin-inline-end: calc(.82 * var(--tile-art) - var(--tile-pad) + 12px); }
+.platform b { z-index: 1; font: 750 calc(.2 * var(--tile-art))/1 var(--display); letter-spacing: -.02em; }
+.platform dl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin: auto 0 0; padding-top: 28px; }
+.platform dl > div { display: flex; align-items: baseline; gap: .35em; font: var(--type-title-medium); }
+.platform dd { order: -1; margin: 0; font-variant-numeric: tabular-nums; }
+.platform dl > div:first-child { flex: 1 0 100%; flex-direction: column; gap: 10px; }
+.platform dl > div:first-child dd { font: 750 clamp(84px, 9vw, 132px)/.78 var(--display); letter-spacing: -.05em; }
+/* After the number and what it counts: "Highest rating 1475". */
+.platform dl > div:not(:first-child) dd { order: 1; }
+.platform .note { margin-top: 12px; }
+
+@media (width >= 920px) { .platforms { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; } }
+/* The names stay in one piece beside the forms. */
+@media (width < 1200px) { .platform.platform { --tile-art: 160px; } }
+/* The total above the forms, both as wide as the panel. */
+@media (width < 1000px) {
+  .hero { --room: calc(100 * var(--unit)); grid-template: "name solved" auto "total total" auto "levels levels" auto "note note" auto / auto minmax(0, 1fr); }
+  .total { margin: 20px 0 24px; font-size: min(280px, 58 * var(--unit) * 3 / var(--digits)); }
+  .levels { justify-content: space-between; }
+}
+@media (--below-expanded) { .hero { --pad: 40px; } }
+@media (--compact) {
+  .hero { --pad: 22px; --gap: 6px; padding-block: 18px 22px; }
+  .hero h3, .solved { font: 700 17px/1.4 var(--display); }
+  .hero h3 svg { width: 20px; height: 20px; }
+  .levels li { font-size: 15px; }
+  .form { margin-bottom: 6px; }
+  .platform.platform { --tile-art: 136px; padding-block: 24px; }
+}
+@media (width < 380px) {
+  .hero h3, .solved { font-size: 15px; }
+  .platform.platform { --tile-art: 104px; }
+  .platform h3 { font-size: 18px; }
+  .platform h3 svg { width: 20px; height: 20px; }
+}
+
+/* The forms grow when they are seen, one after the other. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .ring circle, .bar i, .bar::after { animation: segment var(--m3-spatial-default) calc(var(--order) * 120ms) backwards; }
-  .bar i { animation-name: share; }
-  .bar::after { animation-name: remainder; }
-  @media (scripting: enabled) {
-    .ring[data-seen="false"] circle, .levels[data-seen="false"] i, .levels[data-seen="false"] .bar::after { animation-play-state: paused; }
-  }
+  .form { transition: scale var(--m3-spatial-slow), rotate var(--m3-spatial-slow), opacity var(--m3-effects-default); transition-delay: calc(var(--turn) * 90ms); }
+  @media (scripting: enabled) { .levels[data-seen="false"] .form { scale: .3; rotate: -60deg; opacity: 0; } }
 }
-@keyframes segment { from { stroke-width: 0; stroke-dasharray: .01 629; } }
-@keyframes share { from { clip-path: inset(0 100% 0 0 round 8px); } }
-@keyframes remainder { from { clip-path: inset(0 round 8px); } }
-.hero [data-level="easy"] { --level: var(--color-tertiary); }
-.hero [data-level="medium"] { --level: var(--color-primary); }
-.hero [data-level="hard"] { --level: var(--color-error); }
-
-.total { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; margin: 0; }
-.total strong { font: var(--type-hero-number); letter-spacing: var(--type-display-tracking); font-variant-numeric: tabular-nums; }
-.total > span { font: var(--type-title-small); }
-
-.breakdown { display: grid; align-content: center; gap: 20px; min-width: 0; }
-.breakdown h3 { margin: 0; font: var(--type-headline-small); letter-spacing: var(--type-headline-tracking); }
-.breakdown fieldset { --connected-container: var(--color-surface-container-lowest); width: 100%; max-width: 440px; }
-.breakdown label { flex: 1 1 auto; padding-inline: 4px; font: var(--type-label-large); }
-.levels { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
-.levels li { display: grid; grid-template-columns: minmax(0, 1fr) auto 56px; align-items: baseline; gap: 6px 12px; font: var(--type-title-small); }
-.levels strong { font: var(--type-stat-small); font-variant-numeric: tabular-nums; }
-.levels small { color: var(--color-on-surface-variant); font: var(--type-label-large); font-variant-numeric: tabular-nums; text-align: end; }
-/* The level and what is left of the bar are both as wide as the bar and show their part of it, so nothing moves when they grow. */
-.bar { --end: max(var(--share), 16px); grid-column: 1 / -1; display: grid; height: 16px; transition: scale var(--m3-spatial-fast); }
-.bar i, .bar::after { grid-area: 1 / 1; }
-.bar i { clip-path: inset(0 calc(100% - var(--end)) 0 0 round 8px); background: var(--level); }
-.bar::after { content: ""; clip-path: inset(0 0 0 calc(var(--end) + 4px) round 8px); background: color-mix(in srgb, var(--level) 22%, transparent); }
-.levels li[data-state="on"] .bar { scale: 1 1.35; }
-.levels li[data-state="off"] .bar { opacity: .3; transition: scale var(--m3-spatial-fast), opacity var(--m3-effects-default); }
-
-/* ---- Platform cards ------------------------------------------------------------ */
-.platforms { display: grid; gap: 8px; margin-top: 8px; contain-intrinsic-block-size: 689px; }
-.platform {
-  display: grid;
-  grid-template-rows: subgrid;
-  grid-row: span 3;
-  gap: 16px;
-  min-width: 0;
-  padding: 24px;
-  border-radius: var(--shape-medium);
-  background: var(--color-surface-container);
-  color: var(--color-on-surface);
-  text-decoration: none;
-}
-.platformHead { display: flex; align-items: center; gap: 16px; min-width: 0; }
-.platformHead > svg { flex: none; width: 24px; height: 24px; margin-inline-start: auto; color: var(--color-primary); }
-.mark { display: grid; flex: none; place-items: center; width: 56px; height: 56px; background: var(--color-primary); color: var(--color-on-primary); font: var(--type-label-large); }
-.platformName { min-width: 0; color: var(--color-on-surface-variant); font: var(--type-body-small); overflow-wrap: anywhere; }
-.platformName h3 { margin: 0; color: var(--color-on-surface); font: var(--type-title-medium); letter-spacing: var(--type-title-tracking); }
-.metrics { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; margin: 0; }
-.metrics div { display: flex; flex-direction: column-reverse; }
-.metrics dt { color: var(--color-on-surface-variant); font: var(--type-label-large); }
-.metrics dd { margin: 0; font: var(--type-title-medium); font-variant-numeric: tabular-nums; }
-.metrics div:first-child dd { color: var(--color-primary); font: var(--type-stat-large); letter-spacing: var(--type-display-tracking); }
-.unavailable { margin: 0; font: var(--type-body-medium); }
-
-@media (--expanded) {
-  .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: 56px; padding: 48px 56px; border-radius: var(--shape-extra-extra-large); }
-  .ring { width: min(100%, 400px); }
-  .platforms { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (--compact) { .platform { padding: 20px 16px; } }
-@media (forced-colors: active) { .ring circle, .bar i { forced-color-adjust: none; } }
+@media print { .platform :global(.tile-art) { display: none; } .hero { padding: 0; margin: 0; background: none; color: inherit; } .total, .form { color: inherit; } .total { font-size: 48px; } .form { height: auto; } .form > span { display: none; } }
+@media (forced-colors: active) { .hero { border: 1px solid; } .form > span { display: none; } .form { border: 1px solid; border-radius: 50%; } }

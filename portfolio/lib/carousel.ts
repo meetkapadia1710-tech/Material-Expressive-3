@@ -12,8 +12,6 @@ import { whenSeen } from "./when-seen";
 
 /** From the front: `--large` is also what an item measures. Zero for a size that is not used. */
 const SIZES = ["--large", "--second", "--third", "--fourth"];
-/** An item beside the front that is narrower is all picture. Its words would be cut off. */
-const ROOM_FOR_WORDS = 260;
 /** An item that is this close to the front is there, in steps of one item. */
 const CLOSE = 0.15;
 /** On the way to an item: near enough for what waits for it. */
@@ -24,8 +22,10 @@ const REST_MS = 120;
 /** Chrome 115 and Safari 26 have it. */
 interface TimelineWindow { ScrollTimeline?: new (options: { source: Element; axis: "inline" }) => AnimationTimeline }
 interface Place { left: number; width: number }
-/** A part of an item, and what it looks like for each place where the row can rest. */
-type Part = [element: HTMLElement, looks: Record<string, string[]>];
+/** A part of an item, what it looks like for each place where the row can rest, and how it gets from there to the next one. */
+type Part = [element: HTMLElement, looks: Record<string, string[]>, easing?: string[]];
+/** The name on a strip goes at once and comes back at the end. The picture does the opposite. */
+const [EARLY, LATE] = ["cubic-bezier(.2, .6, .3, 1)", "cubic-bezier(.7, 0, .8, .4)"];
 
 export interface Carousel {
   /** Brings an item to the front, `now` without a motion. */
@@ -60,9 +60,9 @@ function placesAt(front: number, count: number, sizes: readonly number[], gap: n
 
 /**
  * The parts of an item are marked with `data-carousel-part`: "window" cuts off its right side,
- * "card" in it the left one. "picture" fills the item above the "words", or all of it when there
- * is no room for them, and "art" in it is a drawing that always fits. `onChange` gets the item
- * that is in front, or on its way there.
+ * "card" in it the left one. Beside the front an item is a narrow strip: "form" and "photo" stand
+ * small at its foot then, `--rim` away from its edges, without what is "shown" in front, and "strip" is its name. `onChange` gets the
+ * item that is in front, or on its way there.
  */
 export function mountCarousel(list: HTMLElement, onChange: (index: number) => void): Carousel {
   const items = Array.from(list.children) as HTMLElement[];
@@ -81,12 +81,9 @@ export function mountCarousel(list: HTMLElement, onChange: (index: number) => vo
   let front = 0;
   /** On its way to this one. What it passes does not count. */
   let goal: number | null = null;
-  /** Was pressed beside the front. It opens as soon as it is there. */
-  let opening: HTMLAnchorElement | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   /** For each place where the row can rest: how every item stands. Empty when all of them have one size. */
   let rests: Place[][] = [];
-  const hasWords = ({ width }: Place) => width >= Math.min(ROOM_FOR_WORDS, step - gap);
 
   const linkOf = (index: number) => items[index]?.querySelector("a") ?? null;
   const setCurrent = (index: number) => {
@@ -96,7 +93,7 @@ export function mountCarousel(list: HTMLElement, onChange: (index: number) => vo
     current = index;
     onChange(index);
   };
-  const letGo = () => { goal = null; opening = null; };
+  const letGo = () => { goal = null; };
 
   const read = () => {
     if (!step) return;
@@ -112,18 +109,14 @@ export function mountCarousel(list: HTMLElement, onChange: (index: number) => vo
       front = now;
     }
     if (goal === null) setCurrent(near);
-    else if (atEnd && goal === last || Math.abs(place - goal) < THERE) {
-      const link = opening;
-      letGo();
-      link?.click();
-    }
+    else if (atEnd && goal === last || Math.abs(place - goal) < THERE) letGo();
   };
 
   /** Every part goes through its looks as the row scrolls. */
   const animate = () => {
     if (animations.length) return;
     const timing: KeyframeAnimationOptions = ScrollTimeline ? { timeline: new ScrollTimeline({ source: list, axis: "inline" }), fill: "both" } : { duration: last, fill: "both" };
-    animations = parts.map(([element, looks]) => element.animate(looks, timing));
+    animations = parts.map(([element, looks, easing]) => element.animate(easing ? { ...looks, easing } : looks, timing));
     if (!ScrollTimeline) animations.forEach((animation) => { animation.pause(); animation.currentTime = list.scrollLeft / step; });
   };
   /** Until then, every part looks as it does when the row rests here. */
@@ -144,23 +137,34 @@ export function mountCarousel(list: HTMLElement, onChange: (index: number) => vo
     clear();
     measured = sizeOf();
     const style = getComputedStyle(list);
+    const edge = Number.parseFloat(style.paddingLeft) || 0;
+    const room = list.clientWidth - edge * 2;
+    if (Math.abs(Number.parseFloat(style.getPropertyValue("--room")) - room) > .5) list.style.setProperty("--room", `${room}px`);
     const sizes = SIZES.map((name) => Number.parseFloat(style.getPropertyValue(name)) || 0).filter(Boolean);
     const [large] = sizes;
     if (!large) return;
     gap = Number.parseFloat(style.columnGap) || 0;
-    const tall = Number.parseFloat(style.getPropertyValue("--tall")) || 1;
     step = large + gap;
     end = list.scrollWidth - list.clientWidth;
     if (grows.matches && sizes.length > 1 && items.length >= sizes.length) {
-      rests = items.map((_, index) => placesAt(index, items.length, sizes, gap, Number.parseFloat(style.paddingLeft) || 0));
+      rests = items.map((_, index) => placesAt(index, items.length, sizes, gap, edge));
+      const [art, rim] = ["--art", "--rim"].map((name) => Number.parseFloat(style.getPropertyValue(name)) || 0);
       items.forEach((item, index) => {
         const stands = rests.map((places) => places[index]);
-        const add = (name: string, of: (element: HTMLElement) => Part[1]) => item.querySelectorAll<HTMLElement>(`[data-carousel-part="${name}"]`).forEach((element) => parts.push([element, of(element)]));
+        const isLarge = ({ width }: Place) => width === large;
+        const add = (name: string, of: (element: HTMLElement) => Part[1], easing?: string[]) => item.querySelectorAll<HTMLElement>(`[data-carousel-part="${name}"]`).forEach((element) => parts.push([element, of(element), easing]));
         add("window", () => ({ translate: stands.map(({ left, width }, at) => `${left + width - large + (at - index) * step}px`) }));
         add("card", () => ({ translate: stands.map(({ width }) => `${large - width}px`) }));
-        add("picture", () => ({ translate: stands.map(({ width }) => `${(width - large) / 2}px`), scale: stands.map((place) => hasWords(place) ? "1" : String(tall)) }));
-        add("words", () => ({ translate: stands.map((place) => hasWords(place) ? "0px 0px" : "0px 100%") }));
-        add("art", ({ offsetWidth }) => ({ scale: stands.map((place) => String(Math.min(1, (place.width - gap * 2) / offsetWidth) / (hasWords(place) ? 1 : tall))) }));
+        // Its middle is as far from the foot of the strip as from its sides.
+        const small = ({ offsetLeft, offsetTop, offsetWidth }: HTMLElement) => ({
+          translate: stands.map((place) => isLarge(place) ? "0px 0px" : `${place.width / 2 - offsetLeft - offsetWidth / 2}px ${tall - place.width / 2 - offsetTop - offsetWidth / 2}px`),
+          scale: stands.map((place) => isLarge(place) ? "1" : `${(place.width - rim * 2) / art}`),
+        });
+        const tall = item.offsetHeight;
+        add("form", small);
+        add("photo", small);
+        add("shown", () => ({ opacity: stands.map((place) => isLarge(place) ? "1" : "0") }), stands.map((place) => isLarge(place) ? EARLY : LATE));
+        add("strip", () => ({ translate: stands.map(({ width }) => `calc(${Math.min(width, sizes[1]) / 2}px - 50%)`), opacity: stands.map((place) => isLarge(place) ? "0" : "1") }), stands.map((place) => isLarge(place) ? LATE : EARLY));
       });
       if (animated) animate();
     }
@@ -190,11 +194,9 @@ export function mountCarousel(list: HTMLElement, onChange: (index: number) => vo
     const index = indexOf(event);
     // Enter opens a link from anywhere, and a click with one of these keys opens a new tab.
     if (index < 0 || !rests.length || index === current || !event.detail || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // A strip becomes the poster. The next press opens that.
     event.preventDefault();
-    // Without words nobody knows yet what would open: then it only comes to the front.
-    const known = hasWords(rests[current][index]);
     show(index);
-    if (known) opening = linkOf(index);
   };
   const onKey = (event: KeyboardEvent) => {
     const from = indexOf(event);

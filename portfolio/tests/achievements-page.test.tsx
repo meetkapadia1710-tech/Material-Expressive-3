@@ -4,8 +4,9 @@ import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AchievementsPage } from "../components/achievements/achievements-page";
-import { ringSegments } from "../components/achievements/leetcode-widget";
 import { achievementsData, getAchievementsContent, type AchievementsData } from "../lib/achievements";
+import { CODING_FORMS, formShares } from "../lib/coding-looks";
+import { colorRules, colorsIn, contrast, palettes } from "./palettes";
 import { buildGFGProfileStats } from "../lib/geeksforgeeks";
 import { getCodeChefStats } from "../lib/codechef";
 import { buildLeetCodeStats } from "../lib/leetcode";
@@ -78,13 +79,17 @@ test("coding links and single-source statistics keep cards and widgets in sync w
   const html = render(achievementsData, sampleCodingStats);
   const cleanHtml = html.replace(/<!--.*?-->/g, "");
   for (const id of ["leetcode", "codechef", "geeksforgeeks"] as const) assert.ok(html.includes(`href="${links[id].href}"`));
-  assert.ok(cleanHtml.includes("768 problems solved: 372 easy, 340 medium and 56 hard"));
+  // The panel: the total, and a form for each level with its number, its name and its part.
+  const panel = cleanHtml.slice(cleanHtml.indexOf("data-leetcode")).split("data-whole-end")[0].replace(/<span class="m3-roll"><span>(\d+)<\/span><\/span>/g, "$1");
+  assert.match(panel, /<h3><a [^>]*href="[^"]*leetcode[^"]*"/);
+  assert.match(panel, /<strong id="leetcode-total">768<\/strong>/);
+  assert.deepEqual([...panel.matchAll(/<li data-level="(\w+)".*?<strong>(\d+)<\/strong><\/span><span>(\w+)<\/span><small>([\d.]+)%<\/small>/g)].map((match) => match.slice(1)), [["easy", "372", "Easy", "48.4"], ["medium", "340", "Medium", "44.3"], ["hard", "56", "Hard", "7.3"]]);
   assert.ok(cleanHtml.includes("1462") && cleanHtml.includes("Checked by hand on") && cleanHtml.includes("Not refreshed automatically"));
   assert.ok(cleanHtml.includes("111") && cleanHtml.includes("327") && !cleanHtml.includes("111+"));
 
   // A platform card is one link with nothing to press inside it, and its first number leads.
-  const cards = [...cleanHtml.matchAll(/<a[^>]*data-platform-scheme="(\w+)"[^>]*>([\s\S]*?)<\/a>/g)];
-  assert.deepEqual(cards.map(([, id, card]) => [id, card.match(/<dd>(\d+)<\/dd>/)?.[1]]), [["leetcode", "768"], ["codechef", "1462"], ["geeksforgeeks", "111"]]);
+  const cards = [...cleanHtml.matchAll(/<a[^>]*data-platform="(\w+)"[^>]*>([\s\S]*?)<\/a>/g)];
+  assert.deepEqual(cards.map(([, id, card]) => [id, card.match(/<dd>(\d+)<\/dd>/)?.[1]]), [["codechef", "1462"], ["geeksforgeeks", "111"]]);
   for (const [, , card] of cards) assert.ok(!/<(a|button)\b/.test(card));
 
   // Without statistics there is no number and no LeetCode panel.
@@ -103,7 +108,7 @@ test("coding links and single-source statistics keep cards and widgets in sync w
 test("topics-only, profiles-only and fully empty content omit empty sections gracefully", () => {
   const topicsOnly = render({ ...empty, topics: ["CPU scheduling", "  "] });
   assert.ok(topicsOnly.includes(copy.codingTitle) && topicsOnly.includes("CPU scheduling"));
-  assert.ok(!topicsOnly.includes("data-platform-scheme"));
+  assert.ok(!topicsOnly.includes("data-platform") && !topicsOnly.includes("data-leetcode"));
   assert.equal((topicsOnly.match(/<section\b/g) ?? []).length, 1);
   const profilesOnly = render({ ...empty, links, codingProfiles: [codingProfiles[0]] });
   assert.ok(!profilesOnly.includes(copy.topicsTitle));
@@ -135,19 +140,27 @@ test("experience and hackathons are tiles, and nothing is claimed that nobody ha
   assert.ok(!/winner|finalist|\baward|\blead(er)?\b|verified credential/i.test(html.replace(/<[^>]+>/g, " ")));
 });
 
-test("the ring's segments are separated, add up to a full circle and never disappear", () => {
-  const segments = ringSegments([379, 349, 59]);
-  segments.forEach(({ start, length }, index) => {
-    const next = segments[index + 1]?.start ?? 2 * Math.PI * 100 + segments[0].start;
-    // A round end of 12 on both sides leaves 8 between two segments.
-    assert.ok(Math.abs(next - (start + length) - 32) < 1e-9);
-  });
-  assert.ok(ringSegments([1000, 1, 0]).every(({ length }) => length > 0));
+test("a form is as large as what it stands for, and never too small for its number", () => {
+  const [easy, medium, hard] = formShares([379, 349, 59]);
+  assert.equal(easy, 1);
+  assert.ok(Math.abs(medium ** 2 - 349 / 379) < 1e-9);
+  assert.equal(hard, 0.42);
+  assert.deepEqual(formShares([0, 0, 0]), [0.42, 0.42, 0.42]);
+  assert.equal(new Set(CODING_FORMS).size, CODING_FORMS.length);
 });
 
-test("the page has one contents row and one difficulty control", () => {
+test("everything on the LeetCode panel can be seen in every palette", () => {
+  const rules = colorRules("components/achievements/coding-profiles.module.css").filter(({ selector }) => selector.includes(".hero"));
+  for (const look of palettes) for (const level of ["easy", "medium", "hard"]) {
+    const colors = colorsIn(rules.filter(({ selector }) => !selector.includes("data-level") || selector.includes(`"${level}"`)), look);
+    for (const [front, back, least] of [["--on-field", "--field", 4.5], ["--lead", "--field", 3], ["--form", "--field", 3], ["--on-form", "--form", 4.5]] as const) assert.ok(contrast(colors[front], colors[back]) >= least, `${level}: ${front} on ${back}, ${look.theme} ${look.palette}: ${colors[front]} ${colors[back]}`);
+  }
+});
+
+test("the page has one contents row, and no level to choose", () => {
   const html = render(achievementsData, sampleCodingStats);
   assert.equal(html.match(/<nav /g)?.length, 1);
   assert.deepEqual([...html.matchAll(/data-nav-pill="([^"]+)"/g)].map((match) => match[1]), ["achievement-coding", "achievement-experience", "achievement-hackathons", "achievement-certifications"]);
-  assert.deepEqual([...html.matchAll(/name="leetcode-difficulty"[^>]*value="(\w+)"/g)].map((match) => match[1]), ["all", "easy", "medium", "hard"]);
+  // Every number is there at once.
+  assert.ok(!html.includes('type="radio"'));
 });

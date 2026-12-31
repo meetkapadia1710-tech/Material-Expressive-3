@@ -238,10 +238,8 @@ export const achievementsPageCopy = {
   scoreLabel: "Coding score",
   leetCode: {
     title: "LeetCode",
-    solved: "problems solved",
-    difficulty: "Difficulty",
-    levels: { all: "All", easy: "Easy", medium: "Medium", hard: "Hard" },
-    ringLabel: (total: number, easy: number, medium: number, hard: number) => `${total} problems solved: ${easy} easy, ${medium} medium and ${hard} hard`,
+    solved: "Problems solved",
+    levels: { easy: "Easy", medium: "Medium", hard: "Hard" },
   },
   sync: {
     live: "Updated",

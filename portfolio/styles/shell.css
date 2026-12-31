@@ -32,6 +32,8 @@
 /* Fixed columns: the header arrives in pieces, and a later piece must not move an earlier one. */
 .header-tools { display: grid; grid-template-columns: var(--touch-target); gap: var(--control-gap); margin-inline-start: auto; }
 .header-palette, .site-header .theme-control { display: none; }
+/* The color that the site has now. */
+.header-palette button::after { content: ""; position: absolute; right: 8px; bottom: 8px; width: 10px; height: 10px; border: 2px solid var(--color-surface-container); border-radius: 50%; background: var(--color-seed); }
 
 .command-trigger {
   --press-corner: var(--shape-small);

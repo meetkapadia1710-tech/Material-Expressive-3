@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
+import { Icon } from "@/components/icon";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { ScrollFade } from "@/components/ui/scroll-fade";
 import { homeCopy } from "@/content/profile";
@@ -15,11 +17,10 @@ export function SelectedProjects() {
   const visible = useMemo(() => activeCategory === "all" ? featured : featured.filter(({ category }) => category === activeCategory), [featured, activeCategory]);
   if (!featured.length) return null;
   return (
-    <section id="selected-projects" className="projects-section page-width section-space" data-later="" aria-labelledby="projects-heading">
-      <div className="section-header" data-reveal>
-        <p className="eyebrow">{homeCopy.projects.eyebrow}</p>
+    <section id="selected-projects" className="projects-section page-width section-space next-frame" data-later="" aria-labelledby="projects-heading">
+      <div className="projects-head" data-reveal>
         <h2 id="projects-heading">{homeCopy.projects.title}</h2>
-        <p className="section-description">{homeCopy.projects.description}</p>
+        <Link className="button button-dark button--medium m3-state" href="/projects">{homeCopy.projects.allLabel}<Icon name="arrow-right" /></Link>
       </div>
       <ScrollFade className="home-project-filters" role="group" aria-label="Filter selected projects by category" data-reveal>
         {["all", ...getProjectCategories(featured)].map((category) => (

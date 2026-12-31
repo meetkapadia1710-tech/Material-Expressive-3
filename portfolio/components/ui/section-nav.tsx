@@ -141,7 +141,7 @@ export function SectionNav({ sections, label, variant = "row", progress = false,
   }, [active]);
 
   return (
-    <nav className={`${styles.nav} ${className}`.trim()} data-variant={variant} aria-label={label}>
+    <nav className={`${styles.nav} ${className}`.trim()} data-variant={variant} data-whole aria-label={label}>
       <div ref={setRow} className={styles.scroller} data-scroll-region data-scroll-fade="true" data-hide-scrollbar="true">
         <ul ref={list} className={styles.list}>
           <li className={styles.indicator} data-nav-indicator aria-hidden="true" />
@@ -166,6 +166,7 @@ export function SectionNav({ sections, label, variant = "row", progress = false,
           ))}
         </ul>
       </div>
+      <span data-whole-end hidden />
     </nav>
   );
 }

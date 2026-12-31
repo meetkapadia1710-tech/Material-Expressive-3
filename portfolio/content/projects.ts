@@ -86,7 +86,7 @@ export const projects: readonly Project[] = [
     ...provided, slug: "hindsight", accentSeed: "#AD63FB", name: "Hindsight", category: "AI", kind: "Local AI",
     tagline: "An offline memory tool for Windows that answers questions about your past activity and shows the evidence behind each answer.",
     problem: "It is easy to forget where you saw something, or what you were working on earlier in the day.",
-    role: "Solo project for the Supermemory localhost:6767 hackathon in July 2026.",
+    role: "Solo project. Built for the Supermemory localhost:6767 hackathon in July 2026.",
     stack: ["Python", "FastAPI", "Uvicorn", "JavaScript", "Supermemory Local", "Ollama", "WSL2", "pywin32", "Pillow"],
     features: ["Local capture of window titles, clipboard text, Chromium history, and screenshot OCR", "Natural-language recall with a timestamped evidence timeline", "Time filters, a daily digest, and a Win+H search overlay", "Memories you add yourself, and a history of past questions", "Capture pause, source toggles, domain exclusions, and memory deletion"],
     media: [
@@ -356,7 +356,7 @@ export const projectCatalogCopy = {
 export const projectDetailCopy = {
   problem: "The problem",
   role: "My role",
-  stack: "Stack",
+  stack: "Built with",
   features: "Key features",
   benchmark: "Benchmark results",
   media: "Gallery",

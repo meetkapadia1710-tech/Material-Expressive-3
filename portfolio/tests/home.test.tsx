@@ -133,14 +133,14 @@ test("the carousel lists every selected project with one link, the first one in 
   const carousel = section("projects-section");
   const list = carousel.slice(carousel.indexOf("<ul"), carousel.indexOf("</ul>"));
   const names = getFeaturedProjects().map(({ name }) => renderToStaticMarkup(<>{name}</>));
-  assert.deepEqual([...list.matchAll(/<h3><a [^>]*><span [^>]*>(.*?)<\/span><\/a><\/h3>/g)].map(([, name]) => name), names);
+  assert.deepEqual([...list.matchAll(/<h3><a [^>]*>(.*?)<\/a><\/h3>/g)].map(([, name]) => name.replace(/<[^>]+>/g, "")), names);
   assert.equal(actions(list), names.length);
   assert.deepEqual([...list.matchAll(/<li [^>]*>/g)].map(([item]) => item.includes("data-front")), names.map((_, index) => index === 0));
   assert.ok(list.includes(`aria-label="${homeCopy.projects.listLabel}"`));
   // At the start there is only one way to go.
   const buttons = [...carousel.slice(carousel.indexOf("</ul>")).matchAll(/<button [^>]*>/g)].map(([button]) => button);
   assert.deepEqual(buttons.map((button) => [button.includes('aria-disabled="true"'), button.includes("m3-icon-button--filled")]), [[true, false], [false, true]]);
-  assert.ok(carousel.includes(`>${homeCopy.projects.allLabel}</a>`));
+  assert.ok(carousel.includes(`href="/projects">${homeCopy.projects.allLabel}<svg`));
 });
 
 test("the tools offer one way on and a way to stop them, and are there in words", () => {
