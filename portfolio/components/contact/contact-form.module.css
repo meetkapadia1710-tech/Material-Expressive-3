@@ -33,8 +33,8 @@
 
 /* ---- The sentence ------------------------------------------------------------- */
 .sentence { display: grid; gap: calc(.2 * var(--words)); margin-top: calc(.62 * var(--words)); font: 750 var(--words)/1 var(--display); letter-spacing: -.035em; }
-/* `--before`: how much room the words before the blank take, in the size of the words. */
-.line { --before: 6.4; display: flex; align-items: center; gap: .24em; height: max(1.24em, 48px); white-space: nowrap; }
+/* `--before`: how much room the words before the blank take, in the size of the words. `--letter`: how wide a letter is at most. */
+.line { --before: 6.4; --letter: .59; display: flex; align-items: center; gap: .24em; height: max(1.24em, 48px); white-space: nowrap; }
 .line[data-line="subject"] { --before: 8; }
 .line[data-line="email"] { --before: 7.1; }
 .line > :last-child { margin-inline-start: -.18em; }
@@ -42,7 +42,7 @@
 /* The topic has the color of the form it gives the page. */
 .line[data-line="subject"] > .blank { --own: var(--form); --on-own: var(--on-form); }
 /* Smaller words instead of another line. A letter is about .59 of its size wide, and .92 is the space beside them. */
-.mirror, .blank > input { padding: 0 .46em .04em; font-size: clamp(16px, calc((100 * var(--stage-unit) - var(--before) * 1em) / (var(--chars) * .59 + .92)), 1em); letter-spacing: -.035em; }
+.mirror, .blank > input { padding: 0 .46em .04em; font-size: clamp(16px, calc((100 * var(--stage-unit) - var(--before) * 1em) / (var(--chars) * var(--letter) + .92)), 1em); letter-spacing: -.035em; }
 .mirror { overflow: hidden; visibility: hidden; white-space: pre; }
 .mirror[data-empty] { font-weight: 500; }
 .blank > input { position: absolute; inset: 0; width: 100%; border: 0; border-radius: inherit; background: transparent; color: inherit; font-family: inherit; font-weight: inherit; line-height: 1; outline: none; caret-color: currentColor; }
@@ -144,10 +144,14 @@
 /* Every blank has a line of its own, or a usual address would not fit. Beside the rail there is less room than on a phone. */
 @media (width < 720px) {
   .form { --words: calc(8.6 * var(--stage-unit)); }
-  .line, .line[data-line] { --before: .5; flex-wrap: wrap; height: auto; }
+  /* Wider letters than measured: some systems round every letter up to a whole pixel. */
+  .line, .line[data-line] { --before: .5; --letter: .62; flex-wrap: wrap; height: auto; }
   .line > :first-child { flex-basis: 100%; line-height: 1.12; }
   .line > .blank { max-width: calc(100% - .45em); height: max(1.3em, 48px); }
 }
+
+/* The letters are as small as they may be here, so the room beside them gives way. */
+@media (width < 360px) { .mirror, .blank > input { padding-inline: .3em; } }
 
 /* ---- Phones ------------------------------------------------------------------------ */
 @media (--compact) {
