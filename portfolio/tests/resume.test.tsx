@@ -39,7 +39,7 @@ test("the resume holds only what the content says", () => {
   assert.deepEqual(section("projects")?.entries?.map(({ title }) => title), getFeaturedProjects().slice(0, 4).map(({ name }) => name));
   assert.deepEqual(section("certifications")?.entries?.map(({ title }) => title), certifications.map(({ title }) => title));
   assert.equal(section("coding")?.facts?.[0].value, "768 solved (372 Easy, 340 Medium, 56 Hard)");
-  assert.equal(section("coding")?.facts?.[1].value, "1462 rating (someone, checked by hand on Nov 11, 2026)");
+  assert.equal(section("coding")?.facts?.[1].value, "1462 rating (someone, as of Nov 11, 2026)");
   // Some records hold a certificate's name where the ID belongs.
   assert.equal(JSON.stringify(section("certifications")).match(/Credential ID/g)?.length, 1);
 });

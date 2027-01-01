@@ -105,8 +105,9 @@
 
 /* ---- Buttons ------------------------------------------------------------------ */
 .hero-actions { grid-area: actions; display: flex; gap: 8px; margin-top: 20px; }
-.hero-actions .button.m3-state { &, &:is(:hover, :focus-visible) { background: var(--poster-name); color: var(--on-poster-name); } }
+.hero-actions .button-primary.m3-state { &, &:is(:hover, :focus-visible) { background: var(--poster-name); color: var(--on-poster-name); } }
 .hero-actions .m3-icon-button { border-color: currentColor; background: var(--poster); color: inherit; }
+.hero-actions .button-secondary.m3-state { &, &:is(:hover, :focus-visible) { border-color: currentColor; background: var(--poster); color: inherit; } }
 /* The main button: its corners draw in and its arrow sets off, and a press goes further. */
 @media (prefers-reduced-motion: no-preference) {
   .hero-actions .button > svg { transition: translate var(--m3-spatial-fast); }
@@ -149,6 +150,8 @@
   :root:not([data-rail]) .hero-actions .m3-icon-button { --press-corner: var(--shape-large); width: 96px; height: 96px; border-width: 2px; border-radius: var(--shape-extra-large); }
   :root:not([data-rail]) .hero-actions .m3-icon-button svg { width: 32px; height: 32px; }
 }
+/* Two words and an icon in one row, also on a narrow tablet. */
+@media (750px <= width < 840px) and (max-aspect-ratio: 9/10) and (height >= 860px) { :root:root .hero-actions .button { --button-space: 32px; } }
 @media (1580px <= width < 1736px) and (height >= 850px), (width >= 1860px) and (height >= 930px), (width >= 750px) and (max-aspect-ratio: 9/10) and (height >= 860px) {
   :root[data-rail] .hero { --poster-button: 96px; --art-most: calc(1.54 * var(--poster-full)); }
   :root[data-rail] .hero-actions .button { --button-height: 96px; --button-space: 48px; --button-gap: 12px; --button-icon: 32px; --button-label: var(--type-button-large); --press-corner: var(--shape-large); }
@@ -191,12 +194,13 @@
 @media (--compact) and (height < 620px) { .hero { --poster-top: 16px; --poster-foot: 16px; --message-size: .085; --message-x: -.04; --message-y: -.2; } }
 /* The narrow official width, for the words on the button beside them. */
 @media (width < 380px) {
+  /* No room for it beside the whole name. About and Contact say it too. */
+  .hero-eyebrow .location { display: none; }
   .hero-actions { gap: 6px; }
   .hero-actions .button { --button-space: 6px; }
   .hero-actions .m3-icon-button { width: 48px; }
 }
 @media (width < 360px) {
-  .hero-eyebrow { gap: 0 .35em; }
   .hero-actions .button { --button-space: 5px; & > svg { display: none; } }
 }
 @media (--medium) and (max-aspect-ratio: 1/1), (--expanded) and (max-aspect-ratio: 9/10) { .hero { --poster-side: 40px; --poster-top: 40px; --poster-foot: 32px; --poster-corner: 52px; } }

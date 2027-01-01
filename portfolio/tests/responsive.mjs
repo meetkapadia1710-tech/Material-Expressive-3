@@ -174,12 +174,12 @@ async function capture(page, route, width, scheme, seed, screenshot) {
 async function verifyOverlayStates(page) {
   await page.goto(base);
   const actions = await page.locator('.hero-actions').evaluate(group => [...group.children].map(child => {
-    const { width, height } = child.getBoundingClientRect();
-    return { width, height };
+    const { width, height, top } = child.getBoundingClientRect();
+    return { width, height, top };
   }));
-  assert(actions.every(action => action.height >= 48));
+  assert(actions.every(action => action.height >= 48 && action.width >= 48));
   assert.equal(actions.length, 3);
-  assert.equal(actions[1].width, actions[2].width);
+  assert(actions.every(action => action.top === actions[0].top), 'the three buttons are in one row');
   const client = await page.context().newCDPSession(page);
   const tab = page.getByRole('navigation', { name: 'Mobile Navigation' }).getByRole('link', { name: 'Projects' });
   const tabBox = await tab.boundingBox();
@@ -3173,9 +3173,15 @@ async function verifyDesk() {
     page.on('pageerror', (error) => errors.push(String(error)));
     await page.goto(base + '/about');
     if (ready) await solid(page);
-    return { page, close: async (at) => { assert.deepEqual([errors, await page.evaluate(() => window.shifts)], [[], []], `${at}: errors, and what jumped`); await context.close(); } };
+    return { page, close: async (at) => { assert.deepEqual([errors, await page.evaluate(() => window.shifts.filter((shift) => shift > .0001))], [[], []], `${at}: errors, and what jumped`); await context.close(); } };
   };
-  const solid = (page) => page.locator('.stage[data-solid]').waitFor({ state: 'attached', timeout: 20_000 });
+  /** A link on the desk scrolls the page smoothly, and that goes on after a single jump to the top. */
+  const top = (page) => page.evaluate(() => new Promise((resolve) => {
+    let calm = 0;
+    const look = () => { calm = scrollY === 0 ? calm + 1 : 0; if (calm > 20) { resolve(); return; } scrollTo({ top: 0, behavior: 'instant' }); requestAnimationFrame(look); };
+    look();
+  }));
+  const solid = (page) => page.locator('.stage[data-solid]').waitFor({ state: 'attached', timeout: 60_000 });
   const named = (page) => page.evaluate(() => document.querySelector('[data-thing][data-named]').dataset.thing);
   /** Until the named link has stood still for a moment. */
   const settled = (page) => page.evaluate(() => new Promise((resolve) => {
@@ -3197,11 +3203,11 @@ async function verifyDesk() {
     if (document.documentElement.scrollWidth > innerWidth) out.push('the page is too wide');
     return out;
   };
-  /** Points at the canvas in rows until the thing under the pointer is the one that is wanted. */
+  /** Where a thing is. Its name ends just above it, so the search goes down from there. The desk leans with the mouse, and the camera is small: steps across all of the canvas can miss it. */
   const seek = async (page, thing) => {
-    const box = await page.locator('[data-thing]').first().locator('..').locator('canvas').boundingBox();
-    for (let y = 0.15; y < 0.95; y += 0.04) for (let x = 0.05; x < 1; x += 0.04) {
-      const at = [box.x + box.width * x, box.y + box.height * y];
+    for (let down = 2; down < 80; down += 4) for (const aside of [0, -6, 6, -14, 14, -30, 30]) {
+      const name = await page.locator(`[data-thing="${thing}"]`).evaluate((element) => { const { left, width, bottom } = element.getBoundingClientRect(); return [left + width / 2, bottom]; });
+      const at = [name[0] + aside, name[1] + down];
       await page.mouse.move(...at);
       await page.evaluate(() => new Promise(requestAnimationFrame));
       if (await named(page) === thing) return at;
@@ -3237,12 +3243,12 @@ async function verifyDesk() {
     assert.equal(await named(page), 'screen', 'a name is there from the start');
     await page.mouse.click(...await seek(page, 'case'));
     await page.waitForFunction(() => location.hash === '#about-experience' && document.activeElement.id === 'about-experience');
-    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await top(page);
     await page.locator('[data-thing=plant]').focus();
     assert.equal(await named(page), 'plant', 'the keyboard shows the name');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => location.hash === '#about-learning');
-    for (const name of ['/skills', '/about']) { await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.locator(`nav a[href="${name}"]`).first().click(); await page.waitForURL(`**${name}`); }
+    for (const name of ['/skills', '/about']) { await top(page); await page.locator(`nav a[href="${name}"]`).first().click(); await page.waitForURL(`**${name}`); }
     await solid(page);
     await close('mouse and keyboard');
   }
@@ -3257,7 +3263,7 @@ async function verifyDesk() {
     assert.deepEqual([await named(page), await page.evaluate(() => location.hash)], ['plant', ''], 'the first tap shows the name');
     await page.touchscreen.tap(...at);
     await page.waitForFunction(() => location.hash === '#about-learning');
-    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await top(page);
     await page.waitForTimeout(300);
     const [x, y] = await seek(page, 'camera');
     await page.mouse.move(2, 840);

@@ -5,7 +5,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { SiteNavigation } from "@/components/site-navigation";
 import { SiteFooter } from "@/components/site-footer";
-import { siteCopy } from "@/content/profile";
+import { profile, siteCopy } from "@/content/profile";
 import { ToastProvider } from "@/components/interface-controls";
 import { DeferredMotionRuntime } from "@/components/motion/intro-loader";
 import { RouteTransitionContent } from "@/components/motion/route-transition-content";
@@ -22,7 +22,7 @@ const bodyFont = localFont({ src: "../node_modules/@fontsource-variable/dm-sans/
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteOrigin()),
-  title: { default: siteCopy.metadata.title, template: `%s · ${siteCopy.metadata.title}` },
+  title: { default: siteCopy.metadata.title, template: `%s · ${profile.name}` },
   description: siteCopy.metadata.description,
 };
 

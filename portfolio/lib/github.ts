@@ -13,6 +13,7 @@ export interface GitHubRepo {
   language: string | null;
   updated_at: string;
   pushed_at: string | null;
+  fork?: boolean;
 }
 
 export interface GitHubStats {
@@ -71,7 +72,8 @@ export async function getGitHubStats(
         ) {
           return null;
         }
-        repos.push(repo);
+        // A copy of somebody else's project says nothing about what Meet built.
+        if (repo.fork !== true) repos.push(repo);
       }
       if (batch.length < 100) break;
       if (page >= 100) return null;

@@ -80,7 +80,7 @@ test("Home uses content, the project scroll target, all featured routes and skil
   assert.ok(!html.includes("650+"));
   assert.ok(html.includes('href="#selected-projects"'));
   assert.ok(html.includes('id="selected-projects"'));
-  assert.ok(html.includes(profile.headline));
+  assert.ok(html.includes(homeCopy.lookingFor), "the first screen says who Meet is and what Meet looks for");
   assert.ok(html.includes(homeCopy.workCta.label));
   assert.ok(html.includes(homeCopy.contactCta.label));
   assert.ok(html.includes(homeCopy.githubCta.label));
@@ -97,9 +97,9 @@ test("Home uses content, the project scroll target, all featured routes and skil
   assert.ok(!html.includes("100% Local-First AI Focus"));
   assert.ok(!html.includes("DSA &amp; System Design Mastery"));
 
-  // Greeting row with responsive location
+  // The whole name, with responsive location
   assert.ok(html.includes('class="hero-eyebrow"'));
-  assert.ok(html.includes('class="hero-greeting-part"'));
+  assert.match(html, /class="hero-eyebrow"><span>Meet Kapadia</);
   assert.ok(html.includes(profile.location.label));
 });
 

@@ -19,3 +19,10 @@ test("GitHub aggregates only actual API data and preserves explicit zero counts"
   assert.deepEqual(result?.languages, [["TypeScript",1]]);
   assert.deepEqual(result?.activity, [["2026-09",1]]);
 });
+test("copies of other people's projects are not shown as Meet's work", async () => {
+  const repo = (name: string, language: string, fork: boolean) => ({ name, language, fork, html_url: `https://github.com/example/${name}`, updated_at: "2026-10-01T00:00:00Z", pushed_at: null });
+  const request: typeof fetch = async (url) => new Response(JSON.stringify(String(url).includes("/repos?") ? [repo("copied", "Go", true), repo("own", "Python", false)] : { public_repos: 2, followers: 0 }));
+  const result = await getGitHubStats(request);
+  assert.deepEqual(result?.recent.map(({ name }) => name), ["own"]);
+  assert.deepEqual(result?.languages, [["Python", 1]]);
+});

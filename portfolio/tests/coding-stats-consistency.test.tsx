@@ -151,7 +151,7 @@ test("all coding stats consumers display identical single-source values without 
   assert.ok(homeHtml.includes(">768<") && !homeHtml.includes("650+"));
 
   const aboutHtml = renderToStaticMarkup(<AboutPage leetCodeStats={bundle.leetcode} />).replace(/<!--.*?-->/g, "");
-  assert.ok(aboutHtml.includes("768 LeetCode solved") && !aboutHtml.includes("650+"));
+  assert.ok(aboutHtml.includes("768 LeetCode problems") && !aboutHtml.includes("650+"));
 
   const resumeCopy = buildResumeCodingLines(bundle);
   assert.ok(resumeCopy.headerLine.includes("768 solved, 340 Medium"));

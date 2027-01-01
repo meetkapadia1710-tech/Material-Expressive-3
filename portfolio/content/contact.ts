@@ -74,7 +74,7 @@ export const contactCopy = {
   sending: "Sending...",
   retry: "Try again",
   emailApp: "Or open email app",
-  emailAppHint: "Your email app opens with this message in it.",
+  sendHint: "Your message goes out from this page. You don't need an email app.",
   defaultSubject: "Portfolio Inquiry",
   sentTitle: "Message Sent Directly!",
   sentText: "Thank you for reaching out. Your message has been routed to Meet's inbox and you'll receive a response shortly.",

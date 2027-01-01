@@ -245,7 +245,7 @@ export function ContactForm() {
               <p className={styles.wrong} data-sizer aria-hidden="true"><Icon name="alert" />{copy.failures.unavailable}</p>
               {failure
                 ? <p key="failure" className={styles.wrong} role="alert"><Icon name="alert" />{copy.failures[failure]}</p>
-                : <p key="hint">{copy.emailAppHint}</p>}
+                : <p key="hint">{copy.sendHint}</p>}
             </div>
             {draft ? <a href={draft} className="button button-text button--small m3-state">{copy.emailApp}<Icon name="arrow-up-right" /></a> : null}
           </div>

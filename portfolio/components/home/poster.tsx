@@ -12,25 +12,17 @@ export function Poster() {
     <section className="hero" aria-labelledby="hero-heading" data-whole data-lean="40">
       <FormOutlines names={[POSTER_FORMS[0]]} size={2000} />
       <p className="hero-eyebrow">
-        <span className="hero-greeting-part">{homeCopy.eyebrow}</span>
+        <span>{profile.name}</span>
         <span className="location">{profile.location.label}</span>
       </p>
       <div className="hero-name">{name}</div>
-      <h1 id="hero-heading">{profile.headline}</h1>
+      <h1 id="hero-heading">{profile.availability.open ? homeCopy.lookingFor : profile.headline}</h1>
       <div className="hero-actions">
         <a className="button button-primary button--medium m3-state" href={homeCopy.workCta.href}>
           {homeCopy.workCta.label}
           <Icon name="arrow-right" />
         </a>
-        <IconLink
-          icon="file"
-          variant="outlined"
-          size="medium"
-          square
-          href={homeCopy.resumeCta.href}
-          aria-label={`${homeCopy.resumeCta.label}, Meet Kapadia's resume and credentials`}
-          data-tooltip={homeCopy.resumeCta.label}
-        />
+        <a className="button button-secondary button--medium m3-state" href={homeCopy.resumeCta.href}>{homeCopy.resumeCta.label}</a>
         <IconLink icon="mail" variant="outlined" size="medium" square href={homeCopy.contactCta.href} aria-label={homeCopy.contactCta.label} data-tooltip={homeCopy.contactCta.label} />
       </div>
       <PosterShape name={name} />

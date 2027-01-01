@@ -2,6 +2,32 @@
 
 Newest first.
 
+## Clearer words (1 January 2027)
+
+On the branch `m3e-clear`, from `main` (`7c49baf`). Not merged and not deployed.
+
+### 1. What is new
+
+| Part | Before | Now |
+| --- | --- | --- |
+| The first screen of Home | "Hello, I'm Meet." and "Building thoughtful software…". The resume was an icon | The whole name, "Computer science student looking for a software internship.", and "Resume" as a word. When `availability.open` is false, the old headline returns |
+| About | Claims larger than the work: "Distributed APIs" as learnt, "fluid physics interactions", "No synthetic AI fluff" | Plain sentences about what the projects show. Hindsight no longer names SQLite, which its repository does not use |
+| Achievements, recent repositories | Forks of other projects (Rocket.Chat, headlessui) at the top, as if Meet had built them | Only Meet's own. Forks no longer count for the languages either |
+| Contact | "Your email app opens…" beside Send, which sends directly | "Your message goes out from this page." |
+| Titles in the browser | "Resume · Meet Kapadia · Meet Kapadia — Portfolio" | "Resume · Meet Kapadia", and as short on every page |
+| Resume, CodeChef | "checked by hand on Nov 11, 2026" | "as of Nov 11, 2026" |
+
+- **What stayed:** the headline "Building thoughtful software…" on the resume, the student pass and the picture for links.
+
+### 2. The desk test
+
+It failed on `main` and had passed on the branch with the same code. A press on the plant scrolls the page smoothly to its part. The test jumped back to the top while that was still going on, so sometimes the desk was out of view when it looked for the camera. It now waits until the page rests at the top. It also looks for a thing just below its name, not across all of the canvas, waits longer for a slow computer, and lets a shift below .0001 pass. Five runs in a row passed.
+
+### 3. Checks
+
+- The first screen at 31 sizes from 320 to 2560px: one line for the name, at most three for the sentence, one row of buttons. On phones of 390px the mail button had dropped to a second row, half behind the bar.
+- 255 unit tests (new: forks), lint, types and build pass, and the whole browser suite in parts.
+
 ## A desk in 3D on About (1 January 2027)
 
 On the branch `m3e-desk`, from `m3e-contact` (`f3f9129`). Not merged and not deployed.

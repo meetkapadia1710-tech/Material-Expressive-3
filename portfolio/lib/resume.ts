@@ -51,7 +51,7 @@ export function buildResume(stats: ResumeCodingStatsLike | null = null): Resume 
   const cgpa = education.cgpa === null ? null : `${copy.cgpa}: ${education.cgpa}${education.cgpaScale === null ? "" : ` / ${education.cgpaScale}`}`;
   const facts = [
     leetcode ? { label: "LeetCode", value: `${leetcode.total} solved (${leetcode.easy.count} Easy, ${leetcode.medium.count} Medium, ${leetcode.hard.count} Hard)` } : null,
-    codechef ? { label: "CodeChef", value: `${codechef.rating} rating (${codechef.handle}, checked by hand on ${formatAsOfDate(codechef.checkedAt)})` } : null,
+    codechef ? { label: "CodeChef", value: `${codechef.rating} rating (${codechef.handle}, as of ${formatAsOfDate(codechef.checkedAt)})` } : null,
     geeksforgeeks ? { label: "GeeksforGeeks", value: `${geeksforgeeks.problemsSolved} solved, ${geeksforgeeks.score} score (${geeksforgeeks.username})` } : null,
   ].filter((fact) => fact !== null);
 

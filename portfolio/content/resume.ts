@@ -1,6 +1,6 @@
 export const resumeCopy = {
   meta: {
-    title: "Resume · Meet Kapadia",
+    title: "Resume",
     description: "Curriculum Vitae and Technical Experience of Meet Kapadia, Computer Science undergraduate at IIIT Vadodara.",
   },
   fileName: "Meet-Kapadia-Resume.pdf",

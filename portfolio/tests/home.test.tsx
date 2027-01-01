@@ -66,12 +66,13 @@ test("the wave has one piece for each level, as long as its share", () => {
   assert.ok(Math.abs(hard[1] - hard[0] - 100) < 1e-6, "it ends with the wave");
 });
 
-test("the poster has one main action and two small ones, each with a name", () => {
+test("the poster has one main action, the resume and a small one for writing, each with a name", () => {
   const hero = section("hero");
   assert.equal(hero.match(/<h1\b/g)?.length, 1);
   assert.equal(hero.match(/button-primary button--medium/g)?.length, 1);
   assert.equal(actions(hero), 4, "three links, and the button that stops the form");
-  for (const { label } of [homeCopy.resumeCta, homeCopy.contactCta]) assert.match(hero, new RegExp(`<a [^>]*aria-label="${label}[^>]*data-tooltip="${label}"`));
+  assert.match(hero, new RegExp(`<a [^>]*button-secondary[^>]*href="/resume">${homeCopy.resumeCta.label}</a>`), "the resume is a word, not only an icon");
+  assert.match(hero, new RegExp(`<a [^>]*aria-label="${homeCopy.contactCta.label}[^>]*data-tooltip="${homeCopy.contactCta.label}"`));
   assert.ok(hero.includes(`aria-label="${homeCopy.illustration.stopLabel}"`));
   assert.ok(hero.endsWith('<span data-whole-end="true" hidden=""></span>'), "it shows as soon as all of it is here, not before");
   const labels = html.slice(html.indexOf('class="hero-labels"')).split("</ul>")[0];
