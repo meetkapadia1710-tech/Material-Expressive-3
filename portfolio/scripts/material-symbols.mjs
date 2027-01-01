@@ -70,6 +70,7 @@ const SYMBOLS = {
   "spark": ["auto_awesome", true],
   "sun": ["light_mode", true],
   "terminal": ["terminal", false],
+  "turn": ["360", false],
   "trophy": ["trophy", true],
   "user": ["person", true],
   "volume": ["volume_up", false],

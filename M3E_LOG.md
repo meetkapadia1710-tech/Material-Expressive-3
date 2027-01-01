@@ -2,6 +2,37 @@
 
 Newest first.
 
+## A desk in 3D on About (1 January 2027)
+
+On the branch `m3e-desk`, from `m3e-contact` (`f3f9129`). Not merged and not deployed.
+
+### 1. What is new
+
+| Part | Before | Now |
+| --- | --- | --- |
+| The top of About | A flat form with an icon | The same form at first. When the page has come to rest, a desk in 3D grows out of it. It turns with a drag or a button and leans under a mouse |
+| Ways into the page | Scrolling | Five things on the desk lead to a part of the page: books to Education, the briefcase to Experience, the screen to How I build, the camera to Campus communities, the plant to What I'm learning |
+
+- **Names:** a mouse or the keyboard shows the name of a thing. On a phone the first tap shows it, and the second one goes there. "How I build" is there from the start, so one sees that there are names.
+- **Who keeps the flat form:** computers without a graphics card, weak ones, and visitors who save data.
+- **Colors** come from the palette and follow every change. In the light palettes made from one color the panel is dark, so the desk takes their light tones there.
+- **The panel is taller on phones and tablets**, because the desk needs more room than the form. That room is there from the start, so nothing jumps.
+
+### 2. What the tests found
+
+- **Chrome says it has a fast graphics card when it draws with the processor.** The page reads the name of the card as well.
+- **The mouse met only what stood in the back half of the desk.** The search for the thing began in the middle of the room.
+- **A tap near the top of a thing opened it at once,** because its name came up below the finger.
+- **The camera is smaller than the tip of a finger.** A tap up to 18px beside a thing counts.
+- **The page stood still for 450 ms** on a processor 6 times slower. The desk is built in small pieces now, and the longest pause is about 170 ms.
+
+### 3. Checks
+
+- **New in the browser suite:** the desk at 8 sizes, from four sides each, with mouse, touch, keyboard and reduced motion, and the flat form without a graphics card. New unit tests: every thing is whole and stands on the floor, and every link leads to a part of the page.
+- 254 unit tests, lint, types and build pass, the whole browser suite in parts, and the loading screen's own test.
+- **Speed:** the first picture of About comes as fast as before (452 ms, before 448, on a processor 4 times slower). The 3D library (about 150 KB) loads after that, and only on About. CLS is 0, and the page still has two stylesheets.
+- **Not done:** a real phone.
+
 ## Contact is one sentence (1 January 2027)
 
 On the branch `m3e-contact`, from `m3e-fan`. Not merged and not deployed.

@@ -95,10 +95,10 @@
 .stage[data-stage="about"] > header { max-width: calc(60 * var(--stage-unit)); }
 .stage[data-stage="about"] > section { max-width: calc(54 * var(--stage-unit)); }
 @media (--below-expanded) {
-  .stage[data-stage="about"] { padding-top: 34vw; }
+  .stage[data-stage="about"] { padding-top: min(58vw, 436px); }
   .stage[data-stage="about"] > :is(header, section) { max-width: none; }
 }
-@media (--compact) { .stage[data-stage="about"] { padding-top: min(68vw, 264px); } }
+@media (--compact) { .stage[data-stage="about"] { padding-top: min(92vw, 360px); } }
 
 /* ---- Contact: the sentence to fill in stands on the color ---------------------- */
 .stage[data-stage="contact"] {

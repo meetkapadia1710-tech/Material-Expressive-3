@@ -3152,6 +3152,135 @@ async function openWatched(options, path) {
 }
 const phoneSize = (width, height) => ({ viewport: { width, height }, isMobile: true, hasTouch: true });
 
+/** The desk on About. This browser draws with the processor, where the page keeps its flat form, so most of this asks for it all the same. */
+async function verifyDesk() {
+  const allow = () => {
+    const { getContext } = HTMLCanvasElement.prototype, { getParameter } = WebGL2RenderingContext.prototype, UNMASKED_RENDERER = 37446;
+    HTMLCanvasElement.prototype.getContext = function (kind, options) { return getContext.call(this, kind, { ...options, failIfMajorPerformanceCaveat: false }); };
+    WebGL2RenderingContext.prototype.getParameter = function (name) { return name === UNMASKED_RENDERER ? 'A graphics card' : getParameter.call(this, name); };
+    Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => 8 });
+    Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 8 });
+  };
+  const open = async (options, ready = true) => {
+    const context = await browser.newContext({ serviceWorkers: 'block', ...options });
+    await context.addInitScript((key) => {
+      sessionStorage.setItem(key, 'true');
+      window.shifts = [];
+      new PerformanceObserver((list) => list.getEntries().forEach(({ hadRecentInput, value }) => { if (!hadRecentInput) window.shifts.push(value); })).observe({ type: 'layout-shift', buffered: true });
+    }, introKey);
+    if (ready) await context.addInitScript(allow);
+    const page = await context.newPage(), errors = [];
+    page.on('pageerror', (error) => errors.push(String(error)));
+    await page.goto(base + '/about');
+    if (ready) await solid(page);
+    return { page, close: async (at) => { assert.deepEqual([errors, await page.evaluate(() => window.shifts)], [[], []], `${at}: errors, and what jumped`); await context.close(); } };
+  };
+  const solid = (page) => page.locator('.stage[data-solid]').waitFor({ state: 'attached', timeout: 20_000 });
+  const named = (page) => page.evaluate(() => document.querySelector('[data-thing][data-named]').dataset.thing);
+  /** Until the named link has stood still for a moment. */
+  const settled = (page) => page.evaluate(() => new Promise((resolve) => {
+    let last = '', same = 0;
+    const look = () => { const now = document.querySelector('[data-thing][data-named]').style.translate; same = now && now === last ? same + 1 : 0; last = now; if (same > 12) resolve(); else requestAnimationFrame(look); };
+    look();
+  }));
+  const wrong = () => {
+    const out = [], box = (element) => element.getBoundingClientRect(), panel = box(document.querySelector('.stage'));
+    const name = document.querySelector('[data-thing][data-named]'), turn = name.parentElement.querySelector('button');
+    const words = [...document.querySelectorAll('.stage h1, .stage p')].flatMap((element) => { const range = document.createRange(); range.selectNodeContents(element); return [...range.getClientRects()]; }).filter(({ width }) => width > 2);
+    for (const [what, element] of [['the name', name], ['the button', turn]]) {
+      const own = box(element);
+      if (own.left < panel.left || own.right > panel.right || own.top < panel.top || own.bottom > panel.bottom) out.push(`${what} leaves the panel`);
+      if (own.width < 48 || own.height < 47.9) out.push(`${what} is ${own.width} by ${own.height}`);
+      if (words.some((word) => word.left < own.right && own.left < word.right && word.top < own.bottom - 1 && own.top < word.bottom - 1)) out.push(`${what} covers words`);
+    }
+    if (getComputedStyle(document.querySelector('.stage-art')).visibility !== 'hidden') out.push('the flat form is still there');
+    if (document.documentElement.scrollWidth > innerWidth) out.push('the page is too wide');
+    return out;
+  };
+  /** Points at the canvas in rows until the thing under the pointer is the one that is wanted. */
+  const seek = async (page, thing) => {
+    const box = await page.locator('[data-thing]').first().locator('..').locator('canvas').boundingBox();
+    for (let y = 0.15; y < 0.95; y += 0.04) for (let x = 0.05; x < 1; x += 0.04) {
+      const at = [box.x + box.width * x, box.y + box.height * y];
+      await page.mouse.move(...at);
+      await page.evaluate(() => new Promise(requestAnimationFrame));
+      if (await named(page) === thing) return at;
+    }
+    throw new Error(`nothing on the desk is the ${thing}`);
+  };
+
+  {
+    const { page, close } = await open({ viewport: { width: 1440, height: 900 } }, false);
+    await page.waitForTimeout(3000);
+    assert.equal(await page.locator('.stage[data-solid]').count(), 0, 'without a graphics card the flat form stays');
+    assert.equal(await page.locator('.stage-art').evaluate((element) => getComputedStyle(element).visibility), 'visible');
+    assert.equal(await page.getByRole('button', { name: 'Turn the desk' }).count(), 0, 'nothing of the desk can be reached');
+    await close('flat');
+  }
+  const sizes = [[1440, 900], [1024, 768], [840, 900], [768, 1024], [600, 900], [390, 844], [320, 568], [844, 390]];
+  const check = async ([width, height]) => {
+    const { page, close } = await open(width < 840 || height < 500 ? phoneSize(width, height) : { viewport: { width, height } });
+    await page.waitForTimeout(900);
+    const turn = page.getByRole('button', { name: 'Turn the desk' });
+    for (let quarter = 0; quarter < 4; quarter += 1) {
+      await settled(page);
+      assert.deepEqual(await page.evaluate(wrong), [], `${width}x${height}, turned ${quarter} times`);
+      await turn.evaluate((button) => button.click());
+      await page.waitForTimeout(120);
+    }
+    await close(`${width}x${height}`);
+  };
+  for (let first = 0; first < sizes.length; first += 4) await Promise.all(sizes.slice(first, first + 4).map(check));
+  {
+    const { page, close } = await open({ viewport: { width: 1440, height: 900 } });
+    await settled(page);
+    assert.equal(await named(page), 'screen', 'a name is there from the start');
+    await page.mouse.click(...await seek(page, 'case'));
+    await page.waitForFunction(() => location.hash === '#about-experience' && document.activeElement.id === 'about-experience');
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await page.locator('[data-thing=plant]').focus();
+    assert.equal(await named(page), 'plant', 'the keyboard shows the name');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => location.hash === '#about-learning');
+    for (const name of ['/skills', '/about']) { await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.locator(`nav a[href="${name}"]`).first().click(); await page.waitForURL(`**${name}`); }
+    await solid(page);
+    await close('mouse and keyboard');
+  }
+  {
+    const { page, close } = await open(phoneSize(390, 844));
+    await settled(page);
+    const at = await seek(page, 'plant');
+    await page.mouse.move(2, 840);
+    await page.evaluate(() => document.activeElement?.blur());
+    await page.touchscreen.tap(...at);
+    await page.waitForTimeout(300);
+    assert.deepEqual([await named(page), await page.evaluate(() => location.hash)], ['plant', ''], 'the first tap shows the name');
+    await page.touchscreen.tap(...at);
+    await page.waitForFunction(() => location.hash === '#about-learning');
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForTimeout(300);
+    const [x, y] = await seek(page, 'camera');
+    await page.mouse.move(2, 840);
+    await page.touchscreen.tap(x - 14, y);
+    await page.waitForFunction(() => document.querySelector('[data-thing][data-named]').dataset.thing === 'camera');
+    await close('touch');
+  }
+  {
+    const { page, close } = await open({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const where = () => page.locator('[data-thing=screen]').evaluate((element) => element.style.translate);
+    const before = await where();
+    await page.waitForTimeout(300);
+    assert.equal(await where(), before, 'with reduced motion the desk stands still');
+    await page.getByRole('button', { name: 'Turn the desk' }).click();
+    await page.waitForFunction((old) => document.querySelector('[data-thing=screen]').style.translate !== old, before);
+    const after = await where();
+    await page.waitForTimeout(200);
+    assert.equal(await where(), after, 'and turns at once');
+    await close('reduced motion');
+  }
+  console.log(`The desk on About: ${sizes.length} sizes from every side, mouse, touch, keyboard, reduced motion, and the flat form`);
+}
+
 /** Every certificate opens out of its badge and closes into it, in whatever way and however quickly. */
 async function verifyCertificates() {
   /** How many without and how many with a link were looked at. */
@@ -3847,6 +3976,8 @@ try {
     catch (error) { failures.push(`Contact form: ${error.message}`); }
     try { await verifyContactSentence(); }
     catch (error) { failures.push(`Contact sentence: ${error.message}`); }
+    try { await verifyDesk(); }
+    catch (error) { failures.push(`The desk: ${error.message}`); }
     if (!touchSmoke) {
       try { await verifyStandInFonts(); }
       catch (error) { failures.push(`Stand-in fonts: ${error.message}`); }

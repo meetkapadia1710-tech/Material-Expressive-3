@@ -43,7 +43,7 @@ test("education and internship use supplied facts without an invented CGPA scale
     for (const document of item.documents ?? []) assert.ok(html.includes(document.label));
   }
   assert.equal(profile.education.cgpaScale, null);
-  assert.ok(!html.includes("<a ")); // Current certificate/recommendation URLs are unknown.
+  assert.ok(!/<a (?!href="#about-)/.test(html)); // Current certificate/recommendation URLs are unknown.
 });
 
 test("campus, current learning and future interests come only from the content layer", () => {

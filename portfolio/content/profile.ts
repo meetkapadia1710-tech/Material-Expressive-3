@@ -337,6 +337,7 @@ export const aboutSchoolEducation: readonly SchoolEducation[] = [
 // About-only copy. Keep the Home description above independent of this bio.
 export const aboutCopy = {
   bioTitle: "Bio",
+  desk: { label: "My desk, and what it leads to on this page", turnLabel: "Turn the desk", experience: "Experience" },
   principlesTitle: "How I build",
   bio: "I'm a Computer Science undergraduate at IIIT Vadodara with a strong interest in building practical software products. I enjoy working across the software development process, from creating responsive interfaces to implementing backend logic, designing data flows, and integrating external services. My interests include full-stack development, backend systems, database engineering, data structures and algorithms, and applied artificial intelligence. I believe the best way to learn software engineering is to build, test, debug, and continuously improve real projects.",
   principles: [

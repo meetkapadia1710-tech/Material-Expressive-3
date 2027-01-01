@@ -8,6 +8,7 @@ import { ColorTile, TileLinks, TileWords, WordFlow, type TileColor } from "@/com
 import { Stage } from "@/components/ui/stage";
 import { PRINCIPLE_REST, principleForms } from "@/lib/principle-looks";
 import type { MaterialShapeName } from "@/lib/shapes/material-shapes";
+import { Desk } from "./desk";
 import { HowIBuild } from "./how-i-build";
 import styles from "./about-page.module.css";
 
@@ -69,6 +70,13 @@ export function AboutPage({ leetCodeStats = null }: { leetCodeStats?: LeetCodeSt
           <h2 id="about-bio-heading">{copy.bioTitle}</h2>
           <p><span className={styles.opening}>{opening}</span>{restOfBio}</p>
         </section>
+        <Desk label={copy.desk.label} turnLabel={copy.desk.turnLabel} first="screen" places={[
+          { thing: "books", href: "#about-education", name: copy.educationTitle },
+          { thing: "case", href: "#about-experience", name: copy.desk.experience },
+          { thing: "screen", href: "#about-principles", name: copy.principlesTitle },
+          { thing: "camera", href: "#about-campus", name: copy.campusTitle },
+          { thing: "plant", href: "#about-learning", name: copy.learningTitle },
+        ]} />
       </Stage>
 
       <FormOutlines names={FORMS} />
